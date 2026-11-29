@@ -45,7 +45,12 @@
 
       @inlinable
       public mutating func next() -> UnsafeIndexV3? {
-        source.next().map { tree.index($0) }
+        switch source.next() {
+        case .some(let p):
+          tree.index(p)
+        case .none:
+          nil
+        }
       }
     }
   }

@@ -44,8 +44,11 @@
       @inlinable
       @inline(__always)
       public mutating func next() -> Base._MappedValue? {
-        return _source.next().map {
-          Base.__mapped_value_($0)
+        switch _source.next() {
+        case .some(let p):
+          Base.__mapped_value_ptr(p).pointee
+        case .none:
+          nil
         }
       }
     }

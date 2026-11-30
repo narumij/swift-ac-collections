@@ -212,7 +212,7 @@ import XCTest
         return lhs < rhs
       }
 
-      func __lazy_synth_three_way_comparator(
+      func __comp(
         _ lhs: borrowing _TrackingTag,
         _ rhs: borrowing _TrackingTag
       ) -> __int_compare_result {

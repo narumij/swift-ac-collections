@@ -242,6 +242,9 @@ extension UnsafeNode {
   @usableFromInline nonisolated(unsafe)
     package static var nullptr: UnsafeMutablePointer<UnsafeNode>
   { _singletonNull.nullptr }
+  // 初期化のチェックコストがアクセスの都度発生し、これをどうしてもキャンセルできない。
+  // このコストのキャンセルができると、各構造体に配置しているnullptrは不要になる
+  // このコストをキャンセルできる王道的な解決が待たれる。
 }
 
 @usableFromInline

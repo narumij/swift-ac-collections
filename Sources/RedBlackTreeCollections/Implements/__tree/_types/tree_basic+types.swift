@@ -256,7 +256,7 @@ where __parent_pointer == _Pointer {
 
 // 比較型の別名定義
 @usableFromInline
-protocol __node_value_type: ~Copyable, _KeyType
+package protocol __node_value_type: ~Copyable, _KeyType
 where __node_value_type == _Key {
   // 比較型の別名
   associatedtype __node_value_type
@@ -264,7 +264,7 @@ where __node_value_type == _Key {
 
 // 積載型の別名定義
 @usableFromInline
-protocol __value_type: ~Copyable, _PayloadValueType
+package protocol __value_type: ~Copyable, _PayloadValueType
 where __value_type == _PayloadValue {
   // 保持型の別名
   associatedtype __value_type

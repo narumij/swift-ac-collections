@@ -44,7 +44,7 @@ where Base: _BasePayloadValue_KeyInterface {}
 extension _PayloadValueBridge_Key {
 
   @inlinable
-  func __value_(_ p: Base._NodePtr) -> UnsafePointer<_PayloadValue> {
+  package func __value_(_ p: Base._NodePtr) -> UnsafePointer<_PayloadValue> {
     Base.__value_(p)
   }
 
@@ -67,7 +67,7 @@ where Base: _BaseKey_LessThanInterface {}
 extension _ValueCompBridge {
 
   @inlinable
-  func value_comp(_ a: _Key, _ b: _Key) -> Bool {
+  package func value_comp(_ a: _Key, _ b: _Key) -> Bool {
     Base.value_comp(a, b)
   }
 }

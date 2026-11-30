@@ -38,7 +38,7 @@ protocol BoundBothInterface: ~Copyable, _NodePtrType & _KeyType {
 
 // 昔からあるBoundインターフェースと同じシグネチャのもの
 @usableFromInline
-protocol BoundBasicInterface: ~Copyable, _NodePtrType & _KeyType {
+package protocol BoundBasicInterface: ~Copyable, _NodePtrType & _KeyType {
   @inlinable func __lower_bound_multi(_ __v: _Key, _ __root: _NodePtr, _ __result: _NodePtr) -> _NodePtr
   @inlinable func __upper_bound_multi(_ __v: _Key, _ __root: _NodePtr, _ __result: _NodePtr) -> _NodePtr
 }

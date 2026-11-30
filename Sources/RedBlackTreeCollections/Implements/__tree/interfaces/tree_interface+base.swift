@@ -48,7 +48,7 @@ protocol BeginNodeInterface: ~Copyable, _NodePtrType {
 }
 
 @usableFromInline
-protocol EndNodeInterface: ~Copyable, _NodePtrType {
+package protocol EndNodeInterface: ~Copyable, _NodePtrType {
   // 終端ノード（木の右端の次の仮想ノード）を返す
   @inlinable var __end_node: _NodePtr { get }
 }
@@ -57,7 +57,7 @@ protocol EndNodeInterface: ~Copyable, _NodePtrType {
 protocol EndInterface: ~Copyable, _end_interface {}
 
 @usableFromInline
-protocol RootInterface: ~Copyable, _NodePtrType {
+package protocol RootInterface: ~Copyable, _NodePtrType {
   // 木の根ノードを返す
   @inlinable var __root: _NodePtr { get }
 }
@@ -74,7 +74,7 @@ protocol RootPtrInterface: ~Copyable, _NodePtrType {
   // 非常に重要なポイントなので元ソース尊重よりもわかりやすさを優先しつつ、
   // エクスキューズ的に#ifで元の名前をリスペクトする感じ？
   @usableFromInline
-  protocol _TreeNode_KeyInterface: ~Copyable, _NodePtrType & _KeyType & _KeyPtrType {
+  package protocol _TreeNode_KeyInterface: ~Copyable, _NodePtrType & _KeyType & _KeyPtrType {
     // ノードから比較用の値を取り出す。
     // SetやMultisetではElementに該当する
     // DictionaryやMultiMapではKeyに該当する
@@ -83,7 +83,7 @@ protocol RootPtrInterface: ~Copyable, _NodePtrType {
 #else
   // 型の名前にねじれがあるので注意
   @usableFromInline
-  protocol _TreeNode_KeyInterface: ~Copyable, _NodePtrType & _KeyType & __node_value_type {
+  package protocol _TreeNode_KeyInterface: ~Copyable, _NodePtrType & _KeyType & __node_value_type {
     // ノードから比較用の値を取り出す。
     // SetやMultisetではElementに該当する
     // DictionaryやMultiMapではKeyに該当する
@@ -93,13 +93,13 @@ protocol RootPtrInterface: ~Copyable, _NodePtrType {
 
 // 型の名前にねじれがあるので注意
 @usableFromInline
-protocol _TreeNode_PayloadValueInterface: ~Copyable, NullPtrInterface & _PayloadValueType & __value_type {
+package protocol _TreeNode_PayloadValueInterface: ~Copyable, NullPtrInterface & _PayloadValueType & __value_type {
   // ノードの値要素を取得する
   @inlinable func __value_(_ p: _NodePtr) -> UnsafePointer<_PayloadValue>
 }
 
 @usableFromInline
-protocol _TreePayloadValue_KeyInterface: ~Copyable, _KeyType, _PayloadValueType {
+package protocol _TreePayloadValue_KeyInterface: ~Copyable, _KeyType, _PayloadValueType {
   // 要素から比較用のキー値を取り出す。
   @inlinable func __key(_ e: _PayloadValue) -> _Key
   @inlinable func __key(_ e: UnsafePointer<_PayloadValue>) -> UnsafePointer<_Key>
@@ -107,7 +107,7 @@ protocol _TreePayloadValue_KeyInterface: ~Copyable, _KeyType, _PayloadValueType 
 
 // 型の名前にねじれがあるので注意
 @usableFromInline
-protocol _TreeKey_CompInterface: ~Copyable, __node_value_type {
+package protocol _TreeKey_CompInterface: ~Copyable, __node_value_type {
   // キー同士を比較する。通常`<`と同じ
   @inlinable func value_comp(_: __node_value_type, _: __node_value_type) -> Bool
 }

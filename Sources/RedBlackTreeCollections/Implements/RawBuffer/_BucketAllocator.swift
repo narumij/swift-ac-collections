@@ -76,11 +76,11 @@ import Foundation
 @frozen
 @usableFromInline
 package struct _BucketAllocator {
-  
+
   #if false
   // 第1引数を_PayloadValueとみなして初期化解除する
   public typealias Deinitializer = (UnsafeMutableRawPointer) -> Void
-  
+
   @inlinable
   static func deinitializer<_PayloadValue: ~Copyable>(_ t: _PayloadValue.Type) -> (UnsafeMutableRawPointer) -> Void {
     {
@@ -88,7 +88,7 @@ package struct _BucketAllocator {
         .deinitialize(count: 1)
     }
   }
-  
+
   @usableFromInline
   static func create() -> Self {
     .init(valueType: Void.self, deinitialize: { _ in })
@@ -105,7 +105,7 @@ package struct _BucketAllocator {
     .init(valueType: Void.self, deinitialize: { _,_ in })
   }
   #endif
-  
+
   #if DISABLE_BULK_DEINITIALIZE // remove性能が解放性能より大事な場合に用いる
   @inlinable
   static func deinitializer<_PayloadValue: ~Copyable>(_ t: _PayloadValue.Type) -> (UnsafeMutableRawPointer, Int) -> Void {
@@ -118,20 +118,20 @@ package struct _BucketAllocator {
   #else
   @inlinable
   static func deinitializer<_PayloadValue: ~Copyable>(_ t: _PayloadValue.Type) -> (UnsafeMutableRawPointer, Int) -> Void {
-    
+
     let stride = _MemoryLayout(UnsafeNode.self, _PayloadValue.self).stride
-    
+
     return { p, c in
-      
+
       if c < 0 {
         p.assumingMemoryBound(to: _PayloadValue.self)
           .deinitialize(count: 1)
         return
       }
-      
+
       var (p,c) = (p.assumingMemoryBound(to: UnsafeNode.self),c)
       while c > 0 {
-        
+
           if p.pointee.___has_payload_content {
             UnsafeMutableRawPointer(p.advanced(by: 1))
               .assumingMemoryBound(to: _PayloadValue.self)
@@ -144,7 +144,7 @@ package struct _BucketAllocator {
           #if _TREE_ALLOCATION_COUNTER
             nodeDeinitializedCount += 1
           #endif
-          
+
         c &-= 1
         p = UnsafeMutableRawPointer(p)
           .advanced(by: stride)
@@ -164,7 +164,7 @@ package struct _BucketAllocator {
     self.payloadLayout = MemoryLayout<_PayloadValue>._memoryLayout
     self.deinitialize = deinitialize
   }
-  
+
   @inlinable
   public init<_PayloadValue: ~Copyable>(
     valueType: _PayloadValue.Type) {
@@ -235,7 +235,7 @@ extension _BucketAllocator {
     return header
   }
 
-  #if USE_HEAD_BUCKET_PAIRING && !COMPATIBLE_ATCODER_2025
+  #if USE_HEAD_BUCKET_PAIRING
     @usableFromInline
     package func initializeHeadBucket(
       storage: UnsafeMutableRawPointer, capacity: Int, nullptr: _NodePtr
@@ -319,7 +319,7 @@ extension _BucketAllocator {
     return _allocationSize(prefix: prefix, capacity: capacity)
   }
 
-  #if USE_HEAD_BUCKET_PAIRING && !COMPATIBLE_ATCODER_2025
+  #if USE_HEAD_BUCKET_PAIRING
     @inlinable
     package func _pairedHeadAllocationSize(capacity: Int) -> Int {
       _headAllocationSize(capacity: capacity) &+ (pairLayout.alignment &- 1)
@@ -389,7 +389,7 @@ extension _BucketAllocator {
 
 extension _BucketAllocator {
 
-  #if DEBUG || !USE_HEAD_BUCKET_PAIRING || COMPATIBLE_ATCODER_2025
+  #if DEBUG || !USE_HEAD_BUCKET_PAIRING
   @inlinable
   package func deallocate_FreeingHead(bucket b: _BucketPointer?) {
     var reserverHead = b
@@ -404,7 +404,7 @@ extension _BucketAllocator {
   }
   #endif
 
-  #if USE_HEAD_BUCKET_PAIRING && !COMPATIBLE_ATCODER_2025
+  #if USE_HEAD_BUCKET_PAIRING
   @inlinable
   package func deallocate(bucket b: _BucketPointer?) {
     var reserverHead = b
@@ -453,7 +453,7 @@ extension _BucketAllocator {
     }
   #endif
 
-  #if USE_HEAD_BUCKET_PAIRING && !COMPATIBLE_ATCODER_2025
+  #if USE_HEAD_BUCKET_PAIRING
     @inlinable
     func _deinitializeHeadBucket(_ b: _BucketPointer) {
       _deinitializeNodeAndValues(storage: b.primaryStorage(), b)
@@ -503,7 +503,7 @@ extension _BucketAllocator {
 
   @inlinable
   func _deinitializeNodeAndValues(storage: UnsafeMutableRawPointer, _ b: _BucketPointer) {
-    
+
     #if DISABLE_BULK_DEINITIALIZE
     var it = b._counts(storage: storage, nodeLayout: nodeLayout, pairLayout: pairLayout)
     while let p = it.pop() {
@@ -521,7 +521,7 @@ extension _BucketAllocator {
     #else
     deinitialize(b._start(storage: storage, nodeLayout: nodeLayout, pairLayout: pairLayout), b.count)
     #endif
-    
+
     #if DEBUG
       do {
         var it = b._capacities(storage: storage, pairLayout: pairLayout)
@@ -531,7 +531,7 @@ extension _BucketAllocator {
       }
     #endif
   }
-  
+
   // TODO: 取り急ぎの修正なので、再度吟味すること
   @inlinable
   func _deinitializeNodeAndValues_flush(storage: UnsafeMutableRawPointer, _ b: _BucketPointer) {
@@ -539,22 +539,22 @@ extension _BucketAllocator {
     while let p = it.pop() {
       if p.pointee.___has_payload_content {
         deinitialize(p.advanced(by: 1), -1)
-        
+
         #if _TREE_ALLOCATION_COUNTER
           payloadDeinitializedCount += 1
         #endif
       }
       p.pointee.___has_payload_content = false
-      
+
       p.pointee.___recycle_count &+= 1
-      
+
       p.deinitialize(count: 1)
-      
+
       #if _TREE_ALLOCATION_COUNTER
         nodeDeinitializedCount += 1
       #endif
     }
-    
+
     #if DEBUG
       do {
         var it = b._capacities(storage: storage, pairLayout: pairLayout)

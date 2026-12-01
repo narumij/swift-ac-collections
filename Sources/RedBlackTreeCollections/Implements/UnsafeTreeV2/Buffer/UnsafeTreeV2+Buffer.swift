@@ -20,7 +20,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-#if USE_HEAD_BUCKET_PAIRING && !COMPATIBLE_ATCODER_2025
+#if USE_HEAD_BUCKET_PAIRING
   @usableFromInline package typealias UnsafeTreeV2BufferElement = UInt8
 #else
   @usableFromInline package typealias UnsafeTreeV2BufferElement = Void
@@ -39,10 +39,7 @@ package final class UnsafeTreeV2Buffer:
         header.pointee._lazyDetach?.isDetached = true
       }
 
-      #if !COMPATIBLE_ATCODER_2025
       header.pointee.___deallocFreshPool()
-      #else
-      #endif
 
       #if ENABLE_EXPERIMENTAL_TSAN_SAFE
         if let p = header.pointee.lazyDetachPointer {
@@ -84,7 +81,7 @@ extension UnsafeTreeV2Buffer {
       allocator.pairLayout._preconditionOffsetDoesNotOverflow(forCount: nodeCapacity)
     #endif
 
-    #if USE_HEAD_BUCKET_PAIRING && !COMPATIBLE_ATCODER_2025
+    #if USE_HEAD_BUCKET_PAIRING
     let storage = UnsafeTreeV2Buffer.create(
       minimumCapacity: allocator._pairedHeadAllocationSize(capacity: nodeCapacity)
     ) { managedBuffer in
@@ -115,8 +112,6 @@ extension UnsafeTreeV2Buffer {
     let storage = UnsafeTreeV2Buffer.create(minimumCapacity: 0) { managedBuffer in
       var header = UnsafeTreeV2BufferHeader(allocator: .create(), nullptr: .nullptr, capacity: 0)
 
-      #if COMPATIBLE_ATCODER_2025
-      #endif
 
       header._lazyDetach = _emptyLazyDetach
 

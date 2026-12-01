@@ -20,159 +20,157 @@
 //
 //===----------------------------------------------------------------------===//
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeSet {
+extension RedBlackTreeSet {
 
-    /// A shorthand for `RedBlackTreeBoundExpression<Element>`.
-    ///
-    /// This type is used to describe element positions in the tree,
-    /// such as the first element, bounds, or relative offsets.
-    ///
-    /// - SeeAlso: `RedBlackTreeBoundExpression`
-    public typealias Bound = RedBlackTreeBoundExpression<Element>
+  /// A shorthand for `RedBlackTreeBoundExpression<Element>`.
+  ///
+  /// This type is used to describe element positions in the tree,
+  /// such as the first element, bounds, or relative offsets.
+  ///
+  /// - SeeAlso: `RedBlackTreeBoundExpression`
+  public typealias Bound = RedBlackTreeBoundExpression<Element>
 
-    /// A shorthand for `RedBlackTreeBoundRangeExpression<Element>`.
-    ///
-    /// This type represents ranges over the tree using `Bound` expressions
-    /// as endpoints.
-    ///
-    /// ## Example
-    ///
-    /// ```
-    /// let tree: RedBlackTreeSet<Int> = [1, 3, 5, 7, 9]
-    ///
-    /// // Elements in [3, 9)
-    /// let r1 = tree[.lowerBound(3) ..< .lowerBound(9)]
-    ///
-    /// // Elements in [5, ...]
-    /// let r2 = tree[.lowerBound(5)...]
-    ///
-    /// // Elements less than 7
-    /// let r3 = tree[..<lowerBound(7)]
-    ///
-    /// // Elements equal to 5
-    /// let r4 = tree[equalRange(5)]
-    /// ```
-    ///
-    /// - Note:
-    ///   - Endpoints are evaluated in the tree's sort order.
-    ///   - Reversed or otherwise unusable ranges produce an empty view.
-    ///
-    /// - SeeAlso:
-    ///   - `RedBlackTreeBoundRangeExpression`
-    ///   - `RedBlackTreeBoundExpression`
-    public typealias BoundRangeExpression = RedBlackTreeBoundRangeExpression<Element>
+  /// A shorthand for `RedBlackTreeBoundRangeExpression<Element>`.
+  ///
+  /// This type represents ranges over the tree using `Bound` expressions
+  /// as endpoints.
+  ///
+  /// ## Example
+  ///
+  /// ```
+  /// let tree: RedBlackTreeSet<Int> = [1, 3, 5, 7, 9]
+  ///
+  /// // Elements in [3, 9)
+  /// let r1 = tree[.lowerBound(3) ..< .lowerBound(9)]
+  ///
+  /// // Elements in [5, ...]
+  /// let r2 = tree[.lowerBound(5)...]
+  ///
+  /// // Elements less than 7
+  /// let r3 = tree[..<lowerBound(7)]
+  ///
+  /// // Elements equal to 5
+  /// let r4 = tree[equalRange(5)]
+  /// ```
+  ///
+  /// - Note:
+  ///   - Endpoints are evaluated in the tree's sort order.
+  ///   - Reversed or otherwise unusable ranges produce an empty view.
+  ///
+  /// - SeeAlso:
+  ///   - `RedBlackTreeBoundRangeExpression`
+  ///   - `RedBlackTreeBoundExpression`
+  public typealias BoundRangeExpression = RedBlackTreeBoundRangeExpression<Element>
+}
+
+extension RedBlackTreeSet {
+
+  /// Returns the signed distance between the two evaluated positions.
+  ///
+  /// The result is negative when `end` precedes `start`. The past-the-end
+  /// position is valid. Evaluation failure, such as moving before the start
+  /// or past the end, causes a runtime error.
+  ///
+  @inlinable
+  public func distance(
+    from start: RedBlackTreeBoundExpression<Element>,
+    to end: RedBlackTreeBoundExpression<Element>
+  )
+    -> Int
+  {
+    __tree_.distance(from: start, to: end).unsafeGet()
   }
+}
 
-  extension RedBlackTreeSet {
+extension RedBlackTreeSet {
 
-    /// Returns the signed distance between the two evaluated positions.
-    ///
-    /// The result is negative when `end` precedes `start`. The past-the-end
-    /// position is valid. Evaluation failure, such as moving before the start
-    /// or past the end, causes a runtime error.
-    ///
-    @inlinable
-    public func distance(
-      from start: RedBlackTreeBoundExpression<Element>,
-      to end: RedBlackTreeBoundExpression<Element>
-    )
-      -> Int
-    {
-      __tree_.distance(from: start, to: end).unsafeGet()
+  // 実は辞書の派生型という位置づけが自然な気もする
+
+  /// Returns the element at the evaluated position.
+  ///
+  /// If the evaluated position is `endIndex` or the lookup fails, `nil` is returned.
+  ///
+  @inlinable
+  public subscript(bound: RedBlackTreeBoundExpression<Element>) -> Element? {
+
+    @inline(__always)
+    get {
+      guard case .success(let p) = bound.evaluate(__tree_),
+        p != __tree_.__end_node
+      else { return nil }
+      return Base.__payload_ptr(p).pointee
     }
   }
+}
 
-  extension RedBlackTreeSet {
+extension RedBlackTreeSet {
 
-    // 実は辞書の派生型という位置づけが自然な気もする
-
-    /// Returns the element at the evaluated position.
-    ///
-    /// If the evaluated position is `endIndex` or the lookup fails, `nil` is returned.
-    ///
-    @inlinable
-    public subscript(bound: RedBlackTreeBoundExpression<Element>) -> Element? {
-      
-      @inline(__always)
-      get {
-        guard case .success(let p) = bound.evaluate(__tree_),
-          p != __tree_.__end_node
-        else { return nil }
-        return Base.__payload_ptr(p).pointee
+  /// Removes and returns the element at the position selected by a bound expression.
+  ///
+  /// - Parameter bound: A bound expression that selects a position in the set.
+  /// - Returns: The removed element, or `nil` if the expression selects
+  ///   `endIndex` or can't be evaluated.
+  @inlinable
+  public mutating func erase(_ bound: RedBlackTreeBoundExpression<Element>) -> Element? {
+      let __e = __tree_.__end_node
+      guard var p = bound.evaluate(__tree_).pointer, !p.___is_end else { return nil }
+      __tree_.ensureUnique()
+      if __e != __tree_.__end_node {
+        p = __tree_.__simple_retrieve(p)
       }
+      return __tree_.___unchecked_remove(at: p).payload
+  }
+}
+
+extension RedBlackTreeSet {
+
+  /// Accesses a view of the elements selected by a bound range expression.
+  ///
+  /// Mutating through this subscript modifies this set.
+  /// Mutating a view stored in a separate variable leaves this set unchanged.
+  ///
+  /// A range that evaluates to no ordered positions produces an empty view.
+  ///
+  /// - Parameter bounds: A bound range expression evaluated in this set.
+  /// - Returns: A view over the selected elements.
+  @inlinable
+  public subscript(bounds: BoundRangeExpression) -> View {
+
+    @inline(__always) get {
+      self[_sanitize: bounds.evaluate(__tree_).relative(to: __tree_)]
+    }
+
+    @inline(__always) _modify {
+      yield &self[_sanitize: bounds.evaluate(__tree_).relative(to: __tree_)]
     }
   }
+}
 
-  extension RedBlackTreeSet {
+extension RedBlackTreeSet {
 
-    /// Removes and returns the element at the position selected by a bound expression.
-    ///
-    /// - Parameter bound: A bound expression that selects a position in the set.
-    /// - Returns: The removed element, or `nil` if the expression selects
-    ///   `endIndex` or can't be evaluated.
-    @inlinable
-    public mutating func erase(_ bound: RedBlackTreeBoundExpression<Element>) -> Element? {
-        let __e = __tree_.__end_node
-        guard var p = bound.evaluate(__tree_).pointer, !p.___is_end else { return nil }
-        __tree_.ensureUnique()
-        if __e != __tree_.__end_node {
-          p = __tree_.__simple_retrieve(p)
-        }
-        return __tree_.___unchecked_remove(at: p).payload
-    }
+  /// Removes the elements in the range selected by a bound range expression.
+  ///
+  /// - Parameter bounds: A bound range expression that selects the elements
+  ///   to remove.
+  @inlinable
+  public mutating func erase(_ bounds: BoundRangeExpression) {
+
+    _ = __tree_.___erase_sanitize_range_with_many_care(
+      _range: bounds.evaluate(__tree_).relative(to: __tree_))
   }
 
-  extension RedBlackTreeSet {
+  /// Removes the elements in the selected range that satisfy a predicate.
+  ///
+  /// - Parameters:
+  ///   - bounds: A bound range expression that selects the elements to examine.
+  ///   - shouldBeRemoved: A closure that returns `true` for an element that
+  ///     should be removed.
+  @inlinable
+  public mutating func erase(
+    _ bounds: BoundRangeExpression, where shouldBeRemoved: (Element) throws -> Bool
+  ) rethrows {
 
-    /// Accesses a view of the elements selected by a bound range expression.
-    ///
-    /// Mutating through this subscript modifies this set.
-    /// Mutating a view stored in a separate variable leaves this set unchanged.
-    ///
-    /// A range that evaluates to no ordered positions produces an empty view.
-    ///
-    /// - Parameter bounds: A bound range expression evaluated in this set.
-    /// - Returns: A view over the selected elements.
-    @inlinable
-    public subscript(bounds: BoundRangeExpression) -> View {
-
-      @inline(__always) get {
-        self[_sanitize: bounds.evaluate(__tree_).relative(to: __tree_)]
-      }
-
-      @inline(__always) _modify {
-        yield &self[_sanitize: bounds.evaluate(__tree_).relative(to: __tree_)]
-      }
-    }
+    _ = try __tree_.___erase_sanitize_range_if_with_many_care(
+      bounds.evaluate(__tree_).relative(to: __tree_), shouldBeRemoved)
   }
-
-  extension RedBlackTreeSet {
-
-    /// Removes the elements in the range selected by a bound range expression.
-    ///
-    /// - Parameter bounds: A bound range expression that selects the elements
-    ///   to remove.
-    @inlinable
-    public mutating func erase(_ bounds: BoundRangeExpression) {
-
-      _ = __tree_.___erase_sanitize_range_with_many_care(
-        _range: bounds.evaluate(__tree_).relative(to: __tree_))
-    }
-
-    /// Removes the elements in the selected range that satisfy a predicate.
-    ///
-    /// - Parameters:
-    ///   - bounds: A bound range expression that selects the elements to examine.
-    ///   - shouldBeRemoved: A closure that returns `true` for an element that
-    ///     should be removed.
-    @inlinable
-    public mutating func erase(
-      _ bounds: BoundRangeExpression, where shouldBeRemoved: (Element) throws -> Bool
-    ) rethrows {
-
-      _ = try __tree_.___erase_sanitize_range_if_with_many_care(
-        bounds.evaluate(__tree_).relative(to: __tree_), shouldBeRemoved)
-    }
-  }
-#endif
+}

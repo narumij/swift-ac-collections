@@ -196,11 +196,11 @@ extension UnsafeTreeV2BufferHeader {
     while let s = usedNodes.next(), let d = other.popFresh() {
       // ノードを初期化する
       d.initialize(to: node(s.pointee))
-      
+
       #if ALLOW_CROSS_TREE_INDEX
         d.pointee.___recycle_count = s.pointee.___recycle_count
       #endif
-      
+
       #if _TREE_ALLOCATION_COUNTER
         nodeInitializedCount += 1
       #endif
@@ -229,7 +229,5 @@ extension UnsafeTreeV2BufferHeader {
     assert(other.count == count, "コピー前後で有効ノード数が一致すること")
 
     assert(other.count <= other.freshPoolCapacity, "容量が有効ノー度数を下回らないこと")
-    #if COMPATIBLE_ATCODER_2025
-    #endif
   }
 }

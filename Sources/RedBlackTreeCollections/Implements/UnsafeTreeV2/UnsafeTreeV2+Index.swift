@@ -20,14 +20,11 @@
 //
 //===----------------------------------------------------------------------===//
 
-#if !COMPATIBLE_ATCODER_2025
-  extension UnsafeTreeV2 where Base: ___TreeIndex {
+extension UnsafeTreeV2 where Base: ___TreeIndex {
 
-    public typealias Index = RedBlackTreeIndex
-  }
-#endif
+  public typealias Index = RedBlackTreeIndex
+}
 
-#if !COMPATIBLE_ATCODER_2025
 extension UnsafeTreeV2 {
 
   public typealias _PayloadValues = RedBlackTreeIterator.Values<Base>
@@ -37,7 +34,6 @@ extension UnsafeTreeV2 where Base: PairValueTrait {
 
   public typealias _KeyValues = RedBlackTreeIterator.KeyValues<Base>
 }
-#endif
 
 extension UnsafeTreeV2 {
 

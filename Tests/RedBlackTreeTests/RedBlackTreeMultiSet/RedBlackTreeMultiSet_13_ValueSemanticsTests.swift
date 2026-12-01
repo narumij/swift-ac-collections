@@ -9,10 +9,7 @@ final class RedBlackTreeMultiSetValueSemanticsTests: RedBlackTreeTestCase {
     var copy = original
 
     copy.insert(99)
-    #if COMPATIBLE_ATCODER_2025
-    #else
-      copy.eraseMulti(2)
-    #endif
+    copy.eraseMulti(2)
 
     XCTAssertEqual(Array(original), [1, 2, 2, 3])
     XCTAssertEqual(Array(copy), [1, 3, 99])

@@ -487,10 +487,7 @@ final class TreeFoundamentalTests: TreeTestCase, _UnsafeNodePtrType {
     let n = 6
     let base = Array(0..<n)
 
-    #if COMPATIBLE_ATCODER_2025
-    #else
     var permutations = base.nextPermutations()
-    #endif
     while let permutation = permutations.next() {
       let insertOrder = Array(permutation)
       let removalOrders: [[Int]] = [

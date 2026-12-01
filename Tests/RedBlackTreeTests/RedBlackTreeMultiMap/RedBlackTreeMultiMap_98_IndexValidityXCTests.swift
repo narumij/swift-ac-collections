@@ -1,4 +1,4 @@
-#if DEBUG && !COMPATIBLE_ATCODER_2025
+#if DEBUG
 @testable import RedBlackTreeCollections
 import XCTest
 
@@ -137,7 +137,7 @@ final class RedBlackTreeMultiMapIndexValidityXCTests: RedBlackTreeTestCase {
 }
 #endif
 
-#if DEBUG && !COMPATIBLE_ATCODER_2025
+#if DEBUG
 extension RedBlackTreeMultiMapIndexValidityXCTests {
   #if false
   // 性能退行があるので、RBT-071で再検討

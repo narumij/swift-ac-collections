@@ -159,9 +159,7 @@ extension RedBlackTreeDictionary.Base: _PairBasePayload_KeyProtocol_ptr {}
 extension RedBlackTreeDictionary.Base: _BaseNode_NodeCompareProtocol {}
 extension RedBlackTreeDictionary.Base: _BaseNode_SignedDistanceProtocol {}
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeDictionary: _RedBlackTreeKeyValuesV2 {}
-#endif
+extension RedBlackTreeDictionary: _RedBlackTreeKeyValuesV2 {}
 
 // MARK: - Inspecting a MultiMap
 
@@ -325,74 +323,72 @@ extension RedBlackTreeDictionary {
   }
 }
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeDictionary {
+extension RedBlackTreeDictionary {
 
-    /// Inserts a key-value pair, using `hint` as a suggested insertion position.
-    ///
-    /// An incorrect hint doesn't change the result; it can only affect performance.
-    /// `endIndex` is a valid hint.
-    ///
-    /// - Parameters:
-    ///   - key: The key to insert.
-    ///   - value: The value to associate with `key` when insertion succeeds.
-    ///   - hint: A valid index of this dictionary to use as an insertion hint.
-    /// - Returns: Whether insertion occurred and the index of the inserted or existing pair.
-    /// - Precondition: `hint` is valid for this dictionary.
-    @inlinable
-    @discardableResult
-    public mutating func insert(key: Key, value: Value, hint: Index)
-      -> (inserted: Bool, indexAfterInsert: Index)
-    {
-      insert((key: key, value: value), hint: hint)
-    }
+  /// Inserts a key-value pair, using `hint` as a suggested insertion position.
+  ///
+  /// An incorrect hint doesn't change the result; it can only affect performance.
+  /// `endIndex` is a valid hint.
+  ///
+  /// - Parameters:
+  ///   - key: The key to insert.
+  ///   - value: The value to associate with `key` when insertion succeeds.
+  ///   - hint: A valid index of this dictionary to use as an insertion hint.
+  /// - Returns: Whether insertion occurred and the index of the inserted or existing pair.
+  /// - Precondition: `hint` is valid for this dictionary.
+  @inlinable
+  @discardableResult
+  public mutating func insert(key: Key, value: Value, hint: Index)
+    -> (inserted: Bool, indexAfterInsert: Index)
+  {
+    insert((key: key, value: value), hint: hint)
+  }
 
-    /// Inserts a key-value pair, using `hint` as a suggested insertion position.
-    ///
-    /// - Parameters:
-    ///   - newMember: A key-value pair to insert.
-    ///   - hint: A valid index of this dictionary to use as an insertion hint.
-    /// - Returns: Whether insertion occurred and the index of the inserted or existing pair.
-    /// - Precondition: `hint` is valid for this dictionary.
-    @inlinable
-    @discardableResult
-    public mutating func insert(_ newMember: Element, hint: Index)
-      -> (inserted: Bool, indexAfterInsert: Index)
-    {
-        guard let __p = __tree_.__purified_(hint).pointer else {
-          fatalError(.invalidIndex)
-        }
-        let (__r, __inserted) = __tree_.__emplace_hint_unique_if_not_present(
-          Base.__payload_(newMember), __p)
-        return (__inserted, ___index(__r))
-    }
-
-    /// Inserts or replaces a key-value pair, using `hint` as a suggested insertion position.
-    ///
-    /// - Parameters:
-    ///   - newMember: The pair to insert or use as a replacement.
-    ///   - hint: A valid index of this dictionary to use as an insertion hint.
-    /// - Returns: The replaced pair, or `nil` if `newMember` was newly inserted.
-    /// - Precondition: `hint` is valid for this dictionary.
-    @inlinable
-    @discardableResult
-    public mutating func update(_ newMember: Element, hint: Index)
-      -> Element?
-    {
-      __tree_.ensureUniqueAndCapacity()
-      let p = __tree_.__purified_(hint)
-      guard let __p = p.pointer else {
+  /// Inserts a key-value pair, using `hint` as a suggested insertion position.
+  ///
+  /// - Parameters:
+  ///   - newMember: A key-value pair to insert.
+  ///   - hint: A valid index of this dictionary to use as an insertion hint.
+  /// - Returns: Whether insertion occurred and the index of the inserted or existing pair.
+  /// - Precondition: `hint` is valid for this dictionary.
+  @inlinable
+  @discardableResult
+  public mutating func insert(_ newMember: Element, hint: Index)
+    -> (inserted: Bool, indexAfterInsert: Index)
+  {
+      guard let __p = __tree_.__purified_(hint).pointer else {
         fatalError(.invalidIndex)
       }
-      let (__r, __inserted) = __tree_.___emplace_hint_unique_(
-        __p, newMember.key, Base.__payload_(newMember))
-      guard !__inserted else { return nil }
-      let old = Base.__element_(__r)
-      Base.__payload_ptr(__r).pointee = Base.__payload_(newMember)
-      return old
-    }
+      let (__r, __inserted) = __tree_.__emplace_hint_unique_if_not_present(
+        Base.__payload_(newMember), __p)
+      return (__inserted, ___index(__r))
   }
-#endif
+
+  /// Inserts or replaces a key-value pair, using `hint` as a suggested insertion position.
+  ///
+  /// - Parameters:
+  ///   - newMember: The pair to insert or use as a replacement.
+  ///   - hint: A valid index of this dictionary to use as an insertion hint.
+  /// - Returns: The replaced pair, or `nil` if `newMember` was newly inserted.
+  /// - Precondition: `hint` is valid for this dictionary.
+  @inlinable
+  @discardableResult
+  public mutating func update(_ newMember: Element, hint: Index)
+    -> Element?
+  {
+    __tree_.ensureUniqueAndCapacity()
+    let p = __tree_.__purified_(hint)
+    guard let __p = p.pointer else {
+      fatalError(.invalidIndex)
+    }
+    let (__r, __inserted) = __tree_.___emplace_hint_unique_(
+      __p, newMember.key, Base.__payload_(newMember))
+    guard !__inserted else { return nil }
+    let old = Base.__element_(__r)
+    Base.__payload_ptr(__r).pointee = Base.__payload_(newMember)
+    return old
+  }
+}
 
 extension RedBlackTreeDictionary {
 
@@ -418,38 +414,36 @@ extension RedBlackTreeDictionary {
   }
 }
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeDictionary {
+extension RedBlackTreeDictionary {
 
-    /// Updates or inserts a value, using `hint` as a suggested insertion position.
-    ///
-    /// - Parameters:
-    ///   - value: The value to store.
-    ///   - key: The key whose value to update.
-    ///   - hint: A valid index of this dictionary to use as an insertion hint.
-    /// - Returns: The previous value, or `nil` if a new key-value pair was inserted.
-    /// - Precondition: `hint` is valid for this dictionary.
-    @inlinable
-    @discardableResult
-    public mutating func updateValue(
-      _ value: Value,
-      forKey key: Key,
-      hint: Index
-    ) -> Value? {
-      __tree_.ensureUniqueAndCapacity()
-      let p = __tree_.__purified_(hint)
-      guard let __p = p.pointer else {
-        fatalError(.invalidIndex)
-      }
-      let (__r, __inserted) = __tree_.___emplace_hint_unique_(
-        __p, key, Base.__payload_((key: key, value: value)))
-      guard !__inserted else { return nil }
-      let oldMember = Base.__mapped_value_(__r)
-      Base.__mapped_value_ptr(__r).pointee = value
-      return oldMember
+  /// Updates or inserts a value, using `hint` as a suggested insertion position.
+  ///
+  /// - Parameters:
+  ///   - value: The value to store.
+  ///   - key: The key whose value to update.
+  ///   - hint: A valid index of this dictionary to use as an insertion hint.
+  /// - Returns: The previous value, or `nil` if a new key-value pair was inserted.
+  /// - Precondition: `hint` is valid for this dictionary.
+  @inlinable
+  @discardableResult
+  public mutating func updateValue(
+    _ value: Value,
+    forKey key: Key,
+    hint: Index
+  ) -> Value? {
+    __tree_.ensureUniqueAndCapacity()
+    let p = __tree_.__purified_(hint)
+    guard let __p = p.pointer else {
+      fatalError(.invalidIndex)
     }
+    let (__r, __inserted) = __tree_.___emplace_hint_unique_(
+      __p, key, Base.__payload_((key: key, value: value)))
+    guard !__inserted else { return nil }
+    let oldMember = Base.__mapped_value_(__r)
+    Base.__mapped_value_ptr(__r).pointee = value
+    return oldMember
   }
-#endif
+}
 
 // MARK: - Remove
 
@@ -469,23 +463,21 @@ extension RedBlackTreeDictionary {
   }
 }
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeDictionary {
+extension RedBlackTreeDictionary {
 
-    /// Removes and returns the key-value pair with the greatest key.
-    ///
-    /// Returns `nil` if the dictionary is empty.
-    ///
-    /// - Returns: The removed key-value pair, or `nil` if the dictionary was empty.
-    /// - Complexity: O(log `count`)
-    @inlinable
-    public mutating func popLast() -> Element? {
-      guard __tree_.count > 0 else { return nil }
-      __tree_.ensureUnique()
-      return __tree_.___remove_last().map { Base.__element_($0) }
-    }
+  /// Removes and returns the key-value pair with the greatest key.
+  ///
+  /// Returns `nil` if the dictionary is empty.
+  ///
+  /// - Returns: The removed key-value pair, or `nil` if the dictionary was empty.
+  /// - Complexity: O(log `count`)
+  @inlinable
+  public mutating func popLast() -> Element? {
+    guard __tree_.count > 0 else { return nil }
+    __tree_.ensureUnique()
+    return __tree_.___remove_last().map { Base.__element_($0) }
   }
-#endif
+}
 
 extension RedBlackTreeDictionary {
 
@@ -504,24 +496,22 @@ extension RedBlackTreeDictionary {
   }
 }
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeDictionary {
+extension RedBlackTreeDictionary {
 
-    /// Removes and returns the key-value pair with the greatest key.
-    ///
-    /// - Returns: The removed key-value pair.
-    /// - Precondition: The dictionary isn't empty.
-    /// - Complexity: O(log *n*)
-    @inlinable
-    @discardableResult
-    public mutating func removeLast() -> Element {
-      guard let element = popLast() else {
-        preconditionFailure(.emptyLast)
-      }
-      return element
+  /// Removes and returns the key-value pair with the greatest key.
+  ///
+  /// - Returns: The removed key-value pair.
+  /// - Precondition: The dictionary isn't empty.
+  /// - Complexity: O(log *n*)
+  @inlinable
+  @discardableResult
+  public mutating func removeLast() -> Element {
+    guard let element = popLast() else {
+      preconditionFailure(.emptyLast)
     }
+    return element
   }
-#endif
+}
 
 extension RedBlackTreeDictionary {
 
@@ -579,39 +569,37 @@ extension RedBlackTreeDictionary {
   }
 }
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeDictionary {
+extension RedBlackTreeDictionary {
 
-    /// Removes the key-value pair at the given position from the dictionary and returns the index of the next element.
-    ///
-    /// - Parameter ptr: A valid index of the dictionary. The index must refer
-    ///   to an element, not the dictionary's `endIndex`.
-    /// - Returns: The index that followed `ptr` before removal, or `endIndex`
-    ///   if the removed key-value pair was last.
-    /// - Precondition: `ptr` is valid for this dictionary and isn't `endIndex`.
-    /// - Complexity: Amortized O(1)
-    @discardableResult
-    @inlinable
-    public mutating func erase(_ ptr: Index) -> Index {
-      __tree_.ensureUnique()
-      return ___index(__tree_.erase(__tree_.__purified_(ptr).accessible.pointer!))
-    }
+  /// Removes the key-value pair at the given position from the dictionary and returns the index of the next element.
+  ///
+  /// - Parameter ptr: A valid index of the dictionary. The index must refer
+  ///   to an element, not the dictionary's `endIndex`.
+  /// - Returns: The index that followed `ptr` before removal, or `endIndex`
+  ///   if the removed key-value pair was last.
+  /// - Precondition: `ptr` is valid for this dictionary and isn't `endIndex`.
+  /// - Complexity: Amortized O(1)
+  @discardableResult
+  @inlinable
+  public mutating func erase(_ ptr: Index) -> Index {
+    __tree_.ensureUnique()
+    return ___index(__tree_.erase(__tree_.__purified_(ptr).accessible.pointer!))
   }
+}
 
-  extension RedBlackTreeDictionary {
+extension RedBlackTreeDictionary {
 
-    /// Removes all elements that satisfy the given predicate.
-    ///
-    /// - Parameter shouldBeRemoved: A closure that returns `true` for a
-    ///   key-value pair that should be removed.
-    /// - Complexity: O(n log n)
-    @inlinable
-    public mutating func erase(where shouldBeRemoved: (Element) throws -> Bool) rethrows {
-        let __first = __tree_.__begin_node_.unchecked
-        let __last = __tree_.__end_node.unchecked
-        let result = try __tree_.___erase_range_if_with_many_care(
-          __first, __last, { try shouldBeRemoved(Base.__element_($0)) })
-        assert(result.error == nil)
-    }
+  /// Removes all elements that satisfy the given predicate.
+  ///
+  /// - Parameter shouldBeRemoved: A closure that returns `true` for a
+  ///   key-value pair that should be removed.
+  /// - Complexity: O(n log n)
+  @inlinable
+  public mutating func erase(where shouldBeRemoved: (Element) throws -> Bool) rethrows {
+      let __first = __tree_.__begin_node_.unchecked
+      let __last = __tree_.__end_node.unchecked
+      let result = try __tree_.___erase_range_if_with_many_care(
+        __first, __last, { try shouldBeRemoved(Base.__element_($0)) })
+      assert(result.error == nil)
   }
-#endif
+}

@@ -20,247 +20,235 @@
 //
 //===----------------------------------------------------------------------===//
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeSet {
+extension RedBlackTreeSet {
 
-    /// - Important:
-    ///   When an element or its corresponding node is removed, any related index becomes invalid.
-    ///   Using an invalid index may result in a runtime error or undefined behavior.
-    public typealias Index = RedBlackTreeIndex
-  }
-#endif
+  /// - Important:
+  ///   When an element or its corresponding node is removed, any related index becomes invalid.
+  ///   Using an invalid index may result in a runtime error or undefined behavior.
+  public typealias Index = RedBlackTreeIndex
+}
 
 // MARK: -
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeSet {
+extension RedBlackTreeSet {
 
-    /// Returns whether the given index refers to an accessible element.
-    ///
-    /// `endIndex` is a valid collection boundary, but it is not an element,
-    /// so this method returns `false` for `endIndex`.
-    ///
-    /// - Parameter index: The index to validate.
-    /// - Returns: `true` if `index` identifies an accessible element of this set; otherwise, `false`.
-    /// - Complexity: O(1)
-    @inlinable
-    public func isElement(at index: Index) -> Bool {
-      __tree_.__purified_(index).accessible.error == nil
-    }
-
-    /// Returns whether the given index is this set's valid end position.
-    ///
-    /// An invalid or stale index returns `false`.
-    ///
-    /// - Parameter index: The index to validate.
-    /// - Returns: `true` if `index` is this set's `endIndex`; otherwise, `false`.
-    /// - Complexity: O(1)
-    @inlinable
-    public func isEnd(_ index: Index) -> Bool {
-      __tree_.__purified_(index).pointer?.___is_end == true
-    }
-  }
-#endif
-
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeSet {
-
-    /// Returns the distance between two indices.
-    ///
-    /// The result is negative when `end` precedes `start`.
-    ///
-    /// - Parameters:
-    ///   - start: A valid index of this set.
-    ///   - end: Another valid index of this set.
-    /// - Returns: The number of index steps from `start` to `end`.
-    /// - Precondition: Both indices are valid for this set.
-    /// - Complexity: O(log *n* + *k*)
-    @inlinable
-    public func distance(from start: Index, to end: Index)
-      -> Int
-    {
-      __tree_.distance(from: start, to: end).unsafeGet()
-    }
-  }
-#endif
-
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeSet {
-
-    /// Returns the index of `member` in the set.
-    ///
-    /// - Parameter member: The element to find.
-    /// - Returns: The index of `member`, or `nil` if the set doesn't contain it.
-    /// - Complexity: O(log `count`)
-    @inlinable
-    public func firstIndex(of member: Element) -> Index? {
-      ___index_or_nil(__tree_.find(member))
-    }
+  /// Returns whether the given index refers to an accessible element.
+  ///
+  /// `endIndex` is a valid collection boundary, but it is not an element,
+  /// so this method returns `false` for `endIndex`.
+  ///
+  /// - Parameter index: The index to validate.
+  /// - Returns: `true` if `index` identifies an accessible element of this set; otherwise, `false`.
+  /// - Complexity: O(1)
+  @inlinable
+  public func isElement(at index: Index) -> Bool {
+    __tree_.__purified_(index).accessible.error == nil
   }
 
-  extension RedBlackTreeSet {
-
-    /// The position of the first element in a nonempty set.
-    ///
-    /// - Complexity: O(1)
-    @inlinable
-    public var startIndex: Index { ___index(_start) }
-
-    /// The set's “past the end” position.
-    ///
-    /// - Complexity: O(1)
-    @inlinable
-    public var endIndex: Index { ___index(_end) }
+  /// Returns whether the given index is this set's valid end position.
+  ///
+  /// An invalid or stale index returns `false`.
+  ///
+  /// - Parameter index: The index to validate.
+  /// - Returns: `true` if `index` is this set's `endIndex`; otherwise, `false`.
+  /// - Complexity: O(1)
+  @inlinable
+  public func isEnd(_ index: Index) -> Bool {
+    __tree_.__purified_(index).pointer?.___is_end == true
   }
-#endif
+}
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeSet {
+extension RedBlackTreeSet {
 
-    /// Returns the position immediately before the given index.
-    ///
-    /// - Complexity: O(1)
-    @inlinable
-    public func index(before i: Index) -> Index {
-      __tree_.prev_iter(i)
-    }
+  /// Returns the distance between two indices.
+  ///
+  /// The result is negative when `end` precedes `start`.
+  ///
+  /// - Parameters:
+  ///   - start: A valid index of this set.
+  ///   - end: Another valid index of this set.
+  /// - Returns: The number of index steps from `start` to `end`.
+  /// - Precondition: Both indices are valid for this set.
+  /// - Complexity: O(log *n* + *k*)
+  @inlinable
+  public func distance(from start: Index, to end: Index)
+    -> Int
+  {
+    __tree_.distance(from: start, to: end).unsafeGet()
+  }
+}
 
-    /// Returns the position immediately after the given index.
-    ///
-    /// - Complexity: O(1)
-    @inlinable
-    public func index(after i: Index) -> Index {
-      __tree_.next_iter(i)
-    }
+extension RedBlackTreeSet {
 
-    /// Returns an index that is the specified distance from the given index.
-    ///
-    /// - Complexity: O(`distance`)
-    @inlinable
-    public func index(_ i: Index, offsetBy distance: Int) -> Index {
-      __tree_.adv_iter(i, offsetBy: distance)
-    }
+  /// Returns the index of `member` in the set.
+  ///
+  /// - Parameter member: The element to find.
+  /// - Returns: The index of `member`, or `nil` if the set doesn't contain it.
+  /// - Complexity: O(log `count`)
+  @inlinable
+  public func firstIndex(of member: Element) -> Index? {
+    ___index_or_nil(__tree_.find(member))
+  }
+}
 
-    /// Returns an index at the specified distance, unless movement would pass `limit`.
-    ///
-    /// Reaching `limit` exactly succeeds. The method returns `nil` only when the
-    /// requested movement would pass the limit in the direction of travel.
-    ///
-    /// - Complexity: O(`distance`)
-    @inlinable
-    public func index(
-      _ i: Index, offsetBy distance: Int, limitedBy limit: Index
-    )
-      -> Index?
-    {
-      __tree_.index_or_nil(i, offsetBy: distance, limitedBy: limit)
-    }
+extension RedBlackTreeSet {
+
+  /// The position of the first element in a nonempty set.
+  ///
+  /// - Complexity: O(1)
+  @inlinable
+  public var startIndex: Index { ___index(_start) }
+
+  /// The set's “past the end” position.
+  ///
+  /// - Complexity: O(1)
+  @inlinable
+  public var endIndex: Index { ___index(_end) }
+}
+
+extension RedBlackTreeSet {
+
+  /// Returns the position immediately before the given index.
+  ///
+  /// - Complexity: O(1)
+  @inlinable
+  public func index(before i: Index) -> Index {
+    __tree_.prev_iter(i)
   }
 
-  extension RedBlackTreeSet {
-
-    /// Replaces the given index with its predecessor.
-    ///
-    /// - Complexity: O(1)
-    @inlinable
-    public func formIndex(before i: inout Index) {
-      i = __tree_.prev_iter(i)
-    }
-
-    /// Replaces the given index with its successor.
-    ///
-    /// - Complexity: O(1)
-    @inlinable
-    public func formIndex(after i: inout Index) {
-      i = __tree_.next_iter(i)
-    }
-
-    /// Offsets the given index by the specified distance.
-    ///
-    /// - Complexity: O(*d*)
-    @inlinable
-    public func formIndex(_ i: inout Index, offsetBy distance: Int) {
-      i = __tree_.adv_iter(i, offsetBy: distance)
-    }
-
-    /// Offsets the given index unless movement would pass `limit`.
-    ///
-    /// Reaching `limit` exactly succeeds and returns `true`. If movement would
-    /// pass the limit, the index is moved to `limit` and the method returns `false`.
-    ///
-    /// - Complexity: O(*d*)
-    @inlinable
-    public func formIndex(
-      _ i: inout Index, offsetBy distance: Int, limitedBy limit: Index
-    ) -> Bool {
-
-      __tree_.form_index(&i, offsetBy: distance, limitedBy: limit)
-    }
+  /// Returns the position immediately after the given index.
+  ///
+  /// - Complexity: O(1)
+  @inlinable
+  public func index(after i: Index) -> Index {
+    __tree_.next_iter(i)
   }
-#endif
+
+  /// Returns an index that is the specified distance from the given index.
+  ///
+  /// - Complexity: O(`distance`)
+  @inlinable
+  public func index(_ i: Index, offsetBy distance: Int) -> Index {
+    __tree_.adv_iter(i, offsetBy: distance)
+  }
+
+  /// Returns an index at the specified distance, unless movement would pass `limit`.
+  ///
+  /// Reaching `limit` exactly succeeds. The method returns `nil` only when the
+  /// requested movement would pass the limit in the direction of travel.
+  ///
+  /// - Complexity: O(`distance`)
+  @inlinable
+  public func index(
+    _ i: Index, offsetBy distance: Int, limitedBy limit: Index
+  )
+    -> Index?
+  {
+    __tree_.index_or_nil(i, offsetBy: distance, limitedBy: limit)
+  }
+}
+
+extension RedBlackTreeSet {
+
+  /// Replaces the given index with its predecessor.
+  ///
+  /// - Complexity: O(1)
+  @inlinable
+  public func formIndex(before i: inout Index) {
+    i = __tree_.prev_iter(i)
+  }
+
+  /// Replaces the given index with its successor.
+  ///
+  /// - Complexity: O(1)
+  @inlinable
+  public func formIndex(after i: inout Index) {
+    i = __tree_.next_iter(i)
+  }
+
+  /// Offsets the given index by the specified distance.
+  ///
+  /// - Complexity: O(*d*)
+  @inlinable
+  public func formIndex(_ i: inout Index, offsetBy distance: Int) {
+    i = __tree_.adv_iter(i, offsetBy: distance)
+  }
+
+  /// Offsets the given index unless movement would pass `limit`.
+  ///
+  /// Reaching `limit` exactly succeeds and returns `true`. If movement would
+  /// pass the limit, the index is moved to `limit` and the method returns `false`.
+  ///
+  /// - Complexity: O(*d*)
+  @inlinable
+  public func formIndex(
+    _ i: inout Index, offsetBy distance: Int, limitedBy limit: Index
+  ) -> Bool {
+
+    __tree_.form_index(&i, offsetBy: distance, limitedBy: limit)
+  }
+}
 
 // MARK: -
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeSet {
+extension RedBlackTreeSet {
 
-    /// Returns the index of the first element that is not less than the given value.
-    ///
-    /// `lowerBound(_:)` returns the first position (`Index`) where the value is
-    /// greater than or equal to the specified element `member`.
-    ///
-    /// For example, given a sorted sequence `[1, 3, 5, 7, 9]`:
-    /// - `lowerBound(0)` returns the position of the first element `1` (i.e. `startIndex`).
-    /// - `lowerBound(3)` returns the position of element `3`.
-    /// - `lowerBound(4)` returns the position of element `5` (the first value ≥ `4`).
-    /// - `lowerBound(10)` returns `endIndex`.
-    ///
-    /// - Parameter member: The element to search for using binary search.
-    /// - Returns: The first `Index` whose value is greater than or equal to `member`.
-    /// - Complexity: O(log *n*), where *n* is the number of elements.
-    @inlinable
-    public func lowerBound(_ member: Element) -> Index {
-      ___index(__tree_.lower_bound(member))
-    }
-
-    /// Returns the index of the first element that is greater than the given value.
-    ///
-    /// `upperBound(_:)` returns the first position (`Index`) where the value is
-    /// strictly greater than the specified element `member`.
-    ///
-    /// For example, given a sorted sequence `[1, 3, 5, 5, 7, 9]`:
-    /// - `upperBound(3)` returns the position of element `5`
-    ///   (the first value greater than `3`).
-    /// - `upperBound(5)` returns the position of element `7`
-    ///   (elements equal to `5` are excluded, so it points just after them).
-    /// - `upperBound(9)` returns `endIndex`.
-    ///
-    /// - Parameter member: The element to search for using binary search.
-    /// - Returns: The first `Index` whose value is strictly greater than `member`.
-    /// - Complexity: O(log *n*), where *n* is the number of elements.
-    @inlinable
-    public func upperBound(_ member: Element) -> Index {
-      ___index(__tree_.upper_bound(member))
-    }
+  /// Returns the index of the first element that is not less than the given value.
+  ///
+  /// `lowerBound(_:)` returns the first position (`Index`) where the value is
+  /// greater than or equal to the specified element `member`.
+  ///
+  /// For example, given a sorted sequence `[1, 3, 5, 7, 9]`:
+  /// - `lowerBound(0)` returns the position of the first element `1` (i.e. `startIndex`).
+  /// - `lowerBound(3)` returns the position of element `3`.
+  /// - `lowerBound(4)` returns the position of element `5` (the first value ≥ `4`).
+  /// - `lowerBound(10)` returns `endIndex`.
+  ///
+  /// - Parameter member: The element to search for using binary search.
+  /// - Returns: The first `Index` whose value is greater than or equal to `member`.
+  /// - Complexity: O(log *n*), where *n* is the number of elements.
+  @inlinable
+  public func lowerBound(_ member: Element) -> Index {
+    ___index(__tree_.lower_bound(member))
   }
 
-  extension RedBlackTreeSet {
-
-    /// Returns the index of `member` in the set.
-    ///
-    /// - Parameter member: The element to find.
-    /// - Returns: The index of `member`, or `endIndex` if the set doesn't contain it.
-    /// - Complexity: O(log `count`)
-    @inlinable
-    public func find(_ member: Element) -> Index {
-      ___index(__tree_.read { $0.find(member) })
-    }
+  /// Returns the index of the first element that is greater than the given value.
+  ///
+  /// `upperBound(_:)` returns the first position (`Index`) where the value is
+  /// strictly greater than the specified element `member`.
+  ///
+  /// For example, given a sorted sequence `[1, 3, 5, 5, 7, 9]`:
+  /// - `upperBound(3)` returns the position of element `5`
+  ///   (the first value greater than `3`).
+  /// - `upperBound(5)` returns the position of element `7`
+  ///   (elements equal to `5` are excluded, so it points just after them).
+  /// - `upperBound(9)` returns `endIndex`.
+  ///
+  /// - Parameter member: The element to search for using binary search.
+  /// - Returns: The first `Index` whose value is strictly greater than `member`.
+  /// - Complexity: O(log *n*), where *n* is the number of elements.
+  @inlinable
+  public func upperBound(_ member: Element) -> Index {
+    ___index(__tree_.upper_bound(member))
   }
-#endif
+}
 
-#if !COMPATIBLE_ATCODER_2025 && ALLOW_CROSS_TREE_INDEX
+extension RedBlackTreeSet {
+
+  /// Returns the index of `member` in the set.
+  ///
+  /// - Parameter member: The element to find.
+  /// - Returns: The index of `member`, or `endIndex` if the set doesn't contain it.
+  /// - Complexity: O(log `count`)
+  @inlinable
+  public func find(_ member: Element) -> Index {
+    ___index(__tree_.read { $0.find(member) })
+  }
+}
+
+#if ALLOW_CROSS_TREE_INDEX
   extension RedBlackTreeSet {
-    
+
     // SetAlgebra都合でinsertの戻りが変えられない。
     // Linuxのスケジューラの様な使い方をするには欠かせないので、追加
     // CoW分の生木をずっともってしまうと重いので、!USE_LAZY_DETACH専用にする
@@ -314,26 +302,24 @@
   }
 #endif
 
-#if !COMPATIBLE_ATCODER_2025
 
-  extension RedBlackTreeSet {
+extension RedBlackTreeSet {
 
-    @inlinable
-    func ___index(_ p: _NodePtr) -> _LazyTiedPtrV2 {
-      #if ENABLE_EXPERIMENTAL_TSAN_SAFE
-      __tree_.index(p)
-      #else
-      __tree_.withMutableHeader { $0.index(p) }
-      #endif
-    }
-
-    @inlinable
-    func ___index_or_nil(_ p: _NodePtr) -> _LazyTiedPtrV2? {
-      #if ENABLE_EXPERIMENTAL_TSAN_SAFE
-      __tree_.index_or_nil(p)
-      #else
-      __tree_.withMutableHeader { $0.index_or_nil(p) }
-      #endif
-    }
+  @inlinable
+  func ___index(_ p: _NodePtr) -> _LazyTiedPtrV2 {
+    #if ENABLE_EXPERIMENTAL_TSAN_SAFE
+    __tree_.index(p)
+    #else
+    __tree_.withMutableHeader { $0.index(p) }
+    #endif
   }
-#endif
+
+  @inlinable
+  func ___index_or_nil(_ p: _NodePtr) -> _LazyTiedPtrV2? {
+    #if ENABLE_EXPERIMENTAL_TSAN_SAFE
+    __tree_.index_or_nil(p)
+    #else
+    __tree_.withMutableHeader { $0.index_or_nil(p) }
+    #endif
+  }
+}

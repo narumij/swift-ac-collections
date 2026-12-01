@@ -9,7 +9,7 @@
 // 元の条件のまま残し、公開結果だけで確かめられるBoundの動作は下の`RedBlackTreeSetBoundPublicBehaviorTests`で
 // Releaseでも実行する（RBT-046 X1）。
 
-#if DEBUG && !COMPATIBLE_ATCODER_2025
+#if DEBUG
 import XCTest
 import RedBlackTreeCollections
 
@@ -365,7 +365,6 @@ final class RedBlackTreeSetBoundExpressionTests: RedBlackTreeTestCase {
 }
 #endif
 
-#if !COMPATIBLE_ATCODER_2025
 import XCTest
 import RedBlackTreeCollections
 
@@ -604,9 +603,7 @@ final class RedBlackTreeSetBoundPublicBehaviorTests: RedBlackTreeTestCase {
   }
 
 }
-#endif
 
-#if !COMPATIBLE_ATCODER_2025
 import RedBlackTreeCollections
 import XCTest
 
@@ -621,71 +618,64 @@ final class RedBlackTreeSetBoundDistanceTests: RedBlackTreeTestCase {
     XCTAssertEqual(c.distance(from: lowerBound(4), to: lowerBound(4)), 0)
   }
 }
-#endif
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeSetBoundPublicBehaviorTests {
-    /// 空の木の.lastは、docどおりpast-the-endに置き換わること。
-    func testEmptyLastBoundIsEnd() {
-      let empty: RedBlackTreeSet<Int> = []
-      XCTAssertEqual(empty.distance(from: .start, to: .last), 0)
-    }
-
-    /// .start.advanced(by:)に要素数を超える距離を渡すと、終わらずにループせずnilになること。
-    func testBoundAdvancedByHugeOffsetTerminates() {
-      let set: RedBlackTreeSet<Int> = [1, 2, 3]
-      XCTAssertNil(set[.start.advanced(by: 4)])
-      XCTAssertNil(set[.start.advanced(by: Int.max)])
-    }
+extension RedBlackTreeSetBoundPublicBehaviorTests {
+  /// 空の木の.lastは、docどおりpast-the-endに置き換わること。
+  func testEmptyLastBoundIsEnd() {
+    let empty: RedBlackTreeSet<Int> = []
+    XCTAssertEqual(empty.distance(from: .start, to: .last), 0)
   }
-#endif
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeSetBoundPublicBehaviorTests {
-
-    /// `.first(k)`はkと等しい要素を指し、無い場合や空の木では解決できず`nil`になること。
-    func testFirstResolvesToTheEqualElement() throws {
-      XCTAssertEqual(a[.first(0)], 0)
-      XCTAssertEqual(a[.first(1)], 1)
-      XCTAssertEqual(a[.first(2)], 2)
-      XCTAssertNil(a[.first(-1)])
-      XCTAssertNil(a[.first(3)])
-      XCTAssertNil(RedBlackTreeSet<Int>()[.first(0)])
-    }
-
-    /// `.first(k)`は他の境界式と同じく、`before`・`after`や範囲の端に使えること。
-    func testFirstComposesWithOtherBounds() throws {
-      XCTAssertEqual(a[.first(1).before], 0)
-      XCTAssertEqual(a[.first(1).after], 2)
-      XCTAssertEqual(Array(a[.first(1)...]), [1, 2])
-      XCTAssertEqual(Array(a[.start ..< .first(2)]), [0, 1])
-      XCTAssertEqual(Array(a[.first(5)...]), [])
-      XCTAssertEqual(a[first(1)], a[.first(1)], "トップレベルの`first(_:)`も同じ位置を指すこと")
-    }
+  /// .start.advanced(by:)に要素数を超える距離を渡すと、終わらずにループせずnilになること。
+  func testBoundAdvancedByHugeOffsetTerminates() {
+    let set: RedBlackTreeSet<Int> = [1, 2, 3]
+    XCTAssertNil(set[.start.advanced(by: 4)])
+    XCTAssertNil(set[.start.advanced(by: Int.max)])
   }
-#endif
+}
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeSetBoundPublicBehaviorTests {
+extension RedBlackTreeSetBoundPublicBehaviorTests {
 
-    /// トップレベル関数の境界式は、同名のstaticメンバーと同じ位置を指すこと。
-    /// 位置は、木の先頭からその位置までの要素数で比べる（終端なら要素数全体）。
-    func testTopLevelBoundsMatchStaticMembers() throws {
-      let b = RedBlackTreeSet<Int>([0, 2, 4])
-      func position(_ bound: RedBlackTreeSet<Int>.Bound) -> Int {
-        b[.start ..< bound].count
-      }
-      XCTAssertEqual(position(start()), position(.start))
-      XCTAssertEqual(position(last()), position(.last))
-      XCTAssertEqual(position(end()), position(.end))
-      for k in -1 ... 5 {
-        XCTAssertEqual(position(lowerBound(k)), position(.lowerBound(k)), "lowerBound k=\(k)")
-        XCTAssertEqual(position(upperBound(k)), position(.upperBound(k)), "upperBound k=\(k)")
-        XCTAssertEqual(position(find(k)), position(.find(k)), "find k=\(k)")
-        XCTAssertEqual(position(first(k)), position(.first(k)), "first k=\(k)")
-      }
-      XCTAssertEqual(b[last()], 4)
-      XCTAssertNil(RedBlackTreeSet<Int>()[last()])
-    }
+  /// `.first(k)`はkと等しい要素を指し、無い場合や空の木では解決できず`nil`になること。
+  func testFirstResolvesToTheEqualElement() throws {
+    XCTAssertEqual(a[.first(0)], 0)
+    XCTAssertEqual(a[.first(1)], 1)
+    XCTAssertEqual(a[.first(2)], 2)
+    XCTAssertNil(a[.first(-1)])
+    XCTAssertNil(a[.first(3)])
+    XCTAssertNil(RedBlackTreeSet<Int>()[.first(0)])
   }
-#endif
+
+  /// `.first(k)`は他の境界式と同じく、`before`・`after`や範囲の端に使えること。
+  func testFirstComposesWithOtherBounds() throws {
+    XCTAssertEqual(a[.first(1).before], 0)
+    XCTAssertEqual(a[.first(1).after], 2)
+    XCTAssertEqual(Array(a[.first(1)...]), [1, 2])
+    XCTAssertEqual(Array(a[.start ..< .first(2)]), [0, 1])
+    XCTAssertEqual(Array(a[.first(5)...]), [])
+    XCTAssertEqual(a[first(1)], a[.first(1)], "トップレベルの`first(_:)`も同じ位置を指すこと")
+  }
+}
+
+extension RedBlackTreeSetBoundPublicBehaviorTests {
+
+  /// トップレベル関数の境界式は、同名のstaticメンバーと同じ位置を指すこと。
+  /// 位置は、木の先頭からその位置までの要素数で比べる（終端なら要素数全体）。
+  func testTopLevelBoundsMatchStaticMembers() throws {
+    let b = RedBlackTreeSet<Int>([0, 2, 4])
+    func position(_ bound: RedBlackTreeSet<Int>.Bound) -> Int {
+      b[.start ..< bound].count
+    }
+    XCTAssertEqual(position(start()), position(.start))
+    XCTAssertEqual(position(last()), position(.last))
+    XCTAssertEqual(position(end()), position(.end))
+    for k in -1 ... 5 {
+      XCTAssertEqual(position(lowerBound(k)), position(.lowerBound(k)), "lowerBound k=\(k)")
+      XCTAssertEqual(position(upperBound(k)), position(.upperBound(k)), "upperBound k=\(k)")
+      XCTAssertEqual(position(find(k)), position(.find(k)), "find k=\(k)")
+      XCTAssertEqual(position(first(k)), position(.first(k)), "first k=\(k)")
+    }
+    XCTAssertEqual(b[last()], 4)
+    XCTAssertNil(RedBlackTreeSet<Int>()[last()])
+  }
+}

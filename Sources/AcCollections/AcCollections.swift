@@ -4,7 +4,3 @@
 @_exported import OptionalElementBufferModule
 #endif
 @_exported import ElementBufferModule
-
-#if COMPATIBLE_ATCODER_2025
-@_exported import RedBlackTreeModule
-#endif

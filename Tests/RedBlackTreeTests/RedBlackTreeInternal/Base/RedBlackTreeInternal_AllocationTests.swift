@@ -148,7 +148,7 @@ final class AllocationTests: RedBlackTreeTestCase {
   #endif  // DEBUG
 }
 
-#if DEBUG && !COMPATIBLE_ATCODER_2025
+#if DEBUG
   extension AllocationTests {
     /// 範囲ビューの.values経由の変更は、一意になった後は毎回木全体をコピーしないこと。
     func testRangeViewValuesModifyDoesNotCopyEachTime() {
@@ -170,7 +170,7 @@ final class AllocationTests: RedBlackTreeTestCase {
   }
 #endif
 
-#if DEBUG && !COMPATIBLE_ATCODER_2025
+#if DEBUG
   extension AllocationTests {
     /// MultiMapでも、範囲ビューの.values経由の変更は、一意になった後は毎回木全体をコピーしないこと。
     func testRangeViewValuesModifyDoesNotCopyEachTime_multiMap() {

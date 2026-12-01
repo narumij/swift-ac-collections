@@ -5,7 +5,7 @@
 //  Created by narumij on 2026/02/14.
 //
 
-#if DEATH_TEST && !COMPATIBLE_ATCODER_2025
+#if DEATH_TEST
   import Foundation
   import RedBlackTreeCollections
   import Testing
@@ -48,20 +48,18 @@
 
   struct RedBlackTreeSetDeathTests {
 
-    #if !COMPATIBLE_ATCODER_2025
-      /// 空のSetでも、他の木の要素を指すIndex範囲のeraseは検査で停止すること
-      /// (空のときにCoWを省いても、範囲の検査は省かない)。
-      @Test
-      func erasingForeignRangeFromEmptySet_terminatesProcess() async {
-        await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
-          let source = RedBlackTreeSet(0..<8)
-          var target = RedBlackTreeSet<Int>()
-          let lower = source.index(source.startIndex, offsetBy: 2)
-          let upper = source.index(source.startIndex, offsetBy: 6)
-          target.erase(lower..<upper)
-        }
+    /// 空のSetでも、他の木の要素を指すIndex範囲のeraseは検査で停止すること
+    /// (空のときにCoWを省いても、範囲の検査は省かない)。
+    @Test
+    func erasingForeignRangeFromEmptySet_terminatesProcess() async {
+      await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
+        let source = RedBlackTreeSet(0..<8)
+        var target = RedBlackTreeSet<Int>()
+        let lower = source.index(source.startIndex, offsetBy: 2)
+        let upper = source.index(source.startIndex, offsetBy: 6)
+        target.erase(lower..<upper)
       }
-    #endif
+    }
 
     @Test
     func emptyStartIndexSubscript_terminatesProcess() async {
@@ -269,9 +267,9 @@
       expectNoInvalidMemoryAccess(result)
     }
   }
-#endif  // DEATH_TEST && !COMPATIBLE_ATCODER_2025
+#endif  // DEATH_TEST
 
-#if DEATH_TEST && !COMPATIBLE_ATCODER_2025
+#if DEATH_TEST
   import RedBlackTreeCollections
   import Testing
   #if canImport(Darwin)
@@ -331,7 +329,7 @@
   }
 #endif
 
-#if DEATH_TEST && ENABLE_OFFSET_OVERFLOW_GUARD && !COMPATIBLE_ATCODER_2025
+#if DEATH_TEST && ENABLE_OFFSET_OVERFLOW_GUARD
   extension RedBlackTreeSetDeathTests {
     // RBT-076: 確保サイズが桁あふれする容量は、確保前に停止すること。
     @Test func extremeMinimumCapacity_terminatesProcess() async {
@@ -342,14 +340,14 @@
   }
 #endif
 
-#if DEATH_TEST && !COMPATIBLE_ATCODER_2025
+#if DEATH_TEST
   /// 消したときに文字列の領域が解放されるよう、毎回新しく作る要素。
   private func freshElement(_ c: Character) -> String {
     String(repeating: c, count: 40)
   }
 #endif
 
-#if DEATH_TEST && !COMPATIBLE_ATCODER_2025
+#if DEATH_TEST
   /// 容量を保ったまま全削除したSetと、削除前に取ったIndex・IndexRange。
   private func setAfterRemoveAllKeepingCapacity()
     -> (tree: RedBlackTreeSet<String>, stale: RedBlackTreeSet<String>.Index, staleRange: RedBlackTreeIndexRange)
@@ -494,7 +492,7 @@
   }
 #endif
 
-#if DEATH_TEST && !COMPATIBLE_ATCODER_2025 && USE_COMPACT_NODE_METADATA
+#if DEATH_TEST && USE_COMPACT_NODE_METADATA
   /// 同じ場所を65536回使い回したあとに残る、最初に消した要素のIndex。
   private func indexAfterSlotReused65536Times()
     -> (set: RedBlackTreeSet<String>, stale: RedBlackTreeSet<String>.Index)

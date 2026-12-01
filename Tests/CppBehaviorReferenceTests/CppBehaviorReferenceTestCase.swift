@@ -38,9 +38,6 @@ class CppBehaviorReferenceTestCase: XCTestCase {
     }
     // The empty-singleton structure checks do not depend on the counters.
     #if DEBUG
-    #if COMPATIBLE_ATCODER_2025
-    XCTAssertNotNil(_emptyTreeStorage.header._tied)
-    #endif
     XCTAssertEqual(_emptyTreeStorage.header.freshPoolActualCapacity, 0)
     XCTAssertEqual(_emptyTreeStorage.header.freshPoolActualCount, 0)
     #endif
@@ -60,7 +57,7 @@ class CppBehaviorReferenceTestCase: XCTestCase {
       "possible memory leak (\(nodeInitializedCount))"
     )
     assert(payloadInitializedCount == payloadDeinitializedCount)
-    
+
     allocatedCount = 0
     deallocatedCount = 0
     nodeInitializedCount = 0

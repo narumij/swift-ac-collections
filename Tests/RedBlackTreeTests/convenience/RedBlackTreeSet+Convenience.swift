@@ -14,17 +14,15 @@ extension RedBlackTreeSet {
   }
 }
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeSet {
+extension RedBlackTreeSet {
 
-    @inlinable
-    public mutating func removeSubrange(_ range: Range<Element>) {
-      erase(lowerBound(range.lowerBound)..<lowerBound(range.upperBound))
-    }
-
-    @inlinable
-    public mutating func removeSubrange(_ range: ClosedRange<Element>) {
-      erase(lowerBound(range.lowerBound)..<upperBound(range.upperBound))
-    }
+  @inlinable
+  public mutating func removeSubrange(_ range: Range<Element>) {
+    erase(lowerBound(range.lowerBound)..<lowerBound(range.upperBound))
   }
-#endif
+
+  @inlinable
+  public mutating func removeSubrange(_ range: ClosedRange<Element>) {
+    erase(lowerBound(range.lowerBound)..<upperBound(range.upperBound))
+  }
+}

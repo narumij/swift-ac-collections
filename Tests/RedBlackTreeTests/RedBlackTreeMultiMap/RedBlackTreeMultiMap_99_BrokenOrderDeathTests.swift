@@ -14,7 +14,7 @@
 //   stopping before passing an end.
 // - Only memory safety is guaranteed; the correctness of results is not.
 
-#if DEATH_TEST && !COMPATIBLE_ATCODER_2025
+#if DEATH_TEST
   import RedBlackTreeCollections
   import Testing
 

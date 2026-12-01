@@ -26,22 +26,19 @@ final class ABC241DTests: ABCTestCase {
     case over(Int, Int)
   }
 
-  #if !COMPATIBLE_ATCODER_2025
-    func testABC241D(queries: [Query]) throws {
-      var multiset = RedBlackTreeMultiSet<Int>()
-      for q in queries {
-        switch q {
-        case .insert(let x):
-          multiset.insert(x)
-        case .under(let x, let k):
-          print(multiset[upperBound(x).advanced(by: -k)] ?? -1)
-        case .over(let x, let k):
-          print(multiset[lowerBound(x).advanced(by: k - 1)] ?? -1)
-        }
+  func testABC241D(queries: [Query]) throws {
+    var multiset = RedBlackTreeMultiSet<Int>()
+    for q in queries {
+      switch q {
+      case .insert(let x):
+        multiset.insert(x)
+      case .under(let x, let k):
+        print(multiset[upperBound(x).advanced(by: -k)] ?? -1)
+      case .over(let x, let k):
+        print(multiset[lowerBound(x).advanced(by: k - 1)] ?? -1)
       }
     }
-  #else
-  #endif
+  }
 
   func testExample() throws {
     try testABC241D(

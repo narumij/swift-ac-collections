@@ -92,13 +92,9 @@
         " end_ptr                :", end_ptr,
         "tag:", end_ptr.pointee.___tracking_tag)
 
-      #if COMPATIBLE_ATCODER_2025
-      #endif
-      
+
       print(" lazyDetach present     :", _lazyDetach != nil)
-      
-      #if COMPATIBLE_ATCODER_2025
-      #endif
+
 
       #if _TREE_COPY_COUNTER
         print(" copyCount              :", copyCount)
@@ -349,8 +345,6 @@
 
 // MARK: - TiedRawBuffer Dump
 
-#if DEBUG && COMPATIBLE_ATCODER_2025
-#endif
 
 // MARK: -
 

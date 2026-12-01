@@ -49,7 +49,7 @@ final class RedBlackTreeMultiSetInitializationTests: RedBlackTreeTestCase {
     XCTAssertFalse(multiset.isEmpty, "空ではないこと")
     XCTAssertEqual(multiset.count, expected.count, "要素数が期待通りであること")
   }
-  
+
   /// Rangeからの初期化が範囲通りの要素数を、プロパティが示していること
   func test_reverseRangeInitialization() {
     // 事前条件: Range [1...3]
@@ -60,9 +60,9 @@ final class RedBlackTreeMultiSetInitializationTests: RedBlackTreeTestCase {
     XCTAssertFalse(multiset.isEmpty, "空ではないこと")
     XCTAssertEqual(multiset.count, expected.count, "要素数が期待通りであること")
   }
-  
+
   // MARK: - キャパシティは別腹
-  
+
   /// reserveCapacityにより容量が指定値以上に増加し、要素数を指すプロパティが変化しないこと
   func test_reserveCapacity_shouldIncreaseCapacity() {
     var multiset = RedBlackTreeMultiSet<Int>()
@@ -82,7 +82,7 @@ final class RedBlackTreeMultiSetInitializationTests: RedBlackTreeTestCase {
     XCTAssertTrue(multiset.isEmpty, "容量予約後も空のまま変化しないこと")
     XCTAssertEqual(multiset.count, 0, "最小容量指定後も要素数0のまま変化しないこと")
   }
-  
+
   /// reserveCapacityにより容量が指定値以上に増加し、要素数を指すプロパティが変化しないこと
   func test_reserveCapacity_shouldIncreaseCapacity2() {
     var multiset = RedBlackTreeMultiSet<Int>(1...3)
@@ -103,13 +103,11 @@ final class RedBlackTreeMultiSetInitializationTests: RedBlackTreeTestCase {
   }
 }
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeMultiSetInitializationTests {
-    /// RBT-069: 負の最小容量を渡しても、確保領域の外に書き込まずに使えること（ASanで検出）。
-    func test_negativeMinimumCapacity_isUsable() {
-      var negative = RedBlackTreeMultiSet<Int>(minimumCapacity: -1)
-      for value in 0..<20 { negative.insert(value) }
-      XCTAssertEqual(Array(negative), Array(0..<20))
-    }
+extension RedBlackTreeMultiSetInitializationTests {
+  /// RBT-069: 負の最小容量を渡しても、確保領域の外に書き込まずに使えること（ASanで検出）。
+  func test_negativeMinimumCapacity_isUsable() {
+    var negative = RedBlackTreeMultiSet<Int>(minimumCapacity: -1)
+    for value in 0..<20 { negative.insert(value) }
+    XCTAssertEqual(Array(negative), Array(0..<20))
   }
-#endif
+}

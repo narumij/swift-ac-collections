@@ -128,85 +128,83 @@ final class RedBlackTreeMultiMapInsertionTests: RedBlackTreeTestCase {
     }
   }
 
-  #if !COMPATIBLE_ATCODER_2025
-    func test_insertWithHint_handlesEquivalentGoodAndBadHints() {
-      var map: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (1, "c"), (3, "x")]
+  func test_insertWithHint_handlesEquivalentGoodAndBadHints() {
+    var map: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (1, "c"), (3, "x")]
 
-      let duplicate = map.insert((1, "b"), hint: map.index(after: map.startIndex))
-      XCTAssertEqual(map[duplicate].value, "b")
+    let duplicate = map.insert((1, "b"), hint: map.index(after: map.startIndex))
+    XCTAssertEqual(map[duplicate].value, "b")
 
-      let goodHint = map.firstIndex(of: 3)!
-      let insertedWithGoodHint = map.insert((2, "good"), hint: goodHint)
-      XCTAssertEqual(map[insertedWithGoodHint].value, "good")
+    let goodHint = map.firstIndex(of: 3)!
+    let insertedWithGoodHint = map.insert((2, "good"), hint: goodHint)
+    XCTAssertEqual(map[insertedWithGoodHint].value, "good")
 
-      let insertedWithBadHint = map.insert((4, "bad"), hint: map.startIndex)
-      XCTAssertEqual(map[insertedWithBadHint].value, "bad")
-      XCTAssertEqual(map.map(\.key), [1, 1, 1, 2, 3, 4])
-    }
+    let insertedWithBadHint = map.insert((4, "bad"), hint: map.startIndex)
+    XCTAssertEqual(map[insertedWithBadHint].value, "bad")
+    XCTAssertEqual(map.map(\.key), [1, 1, 1, 2, 3, 4])
+  }
 
-    /// `insert(_:hint:)`は、std::multimapと同様にhintが示す位置そのものへ挿入する。
-    /// hintが同値キー群の途中を指す場合、新しいpairは末尾ではなくその途中へ入る
-    /// (通常の`insert(_:)`が常に同値キー群の末尾へ追加するのとは異なる)。
-    /// 2026-10-03にユーザー確認: C++の`std::multimap::insert(hint, value)`に倣う。
-    func test_insertWithHint_placesNewPairAtHintPositionWithinEquivalentKeyGroup() {
-      var map: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (1, "b"), (1, "c")]
-      let hint = map.index(after: map.startIndex)  // "b"を指す
+  /// `insert(_:hint:)`は、std::multimapと同様にhintが示す位置そのものへ挿入する。
+  /// hintが同値キー群の途中を指す場合、新しいpairは末尾ではなくその途中へ入る
+  /// (通常の`insert(_:)`が常に同値キー群の末尾へ追加するのとは異なる)。
+  /// 2026-10-03にユーザー確認: C++の`std::multimap::insert(hint, value)`に倣う。
+  func test_insertWithHint_placesNewPairAtHintPositionWithinEquivalentKeyGroup() {
+    var map: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (1, "b"), (1, "c")]
+    let hint = map.index(after: map.startIndex)  // "b"を指す
 
-      map.insert((1, "X"), hint: hint)
+    map.insert((1, "X"), hint: hint)
 
-      XCTAssertEqual(map.map(\.value), ["a", "X", "b", "c"])
-    }
+    XCTAssertEqual(map.map(\.value), ["a", "X", "b", "c"])
+  }
 
-    func test_updateValue_replacesOnlyTheSpecifiedDuplicatePosition() {
-      var map: RedBlackTreeMultiMap<Int, String> = [(1, "first"), (1, "middle"), (1, "last")]
-      let index = map.index(after: map.startIndex)
+  func test_updateValue_replacesOnlyTheSpecifiedDuplicatePosition() {
+    var map: RedBlackTreeMultiMap<Int, String> = [(1, "first"), (1, "middle"), (1, "last")]
+    let index = map.index(after: map.startIndex)
 
-      let oldValue = map.updateValue("new", at: index)
+    let oldValue = map.updateValue("new", at: index)
 
-      XCTAssertEqual(oldValue, "middle")
-      XCTAssertEqual(map.map(\.value), ["first", "new", "last"])
-    }
+    XCTAssertEqual(oldValue, "middle")
+    XCTAssertEqual(map.map(\.value), ["first", "new", "last"])
+  }
 
-    #if false
-    // RBT-048: Previous nil-returning contract; retained for API review.
-    func test_updateValue_rejectsEndIndex() {
-      var map: RedBlackTreeMultiMap<Int, String> = [(1, "value")]
+  #if false
+  // RBT-048: Previous nil-returning contract; retained for API review.
+  func test_updateValue_rejectsEndIndex() {
+    var map: RedBlackTreeMultiMap<Int, String> = [(1, "value")]
 
-      XCTAssertNil(map.updateValue("new", at: map.endIndex))
-      XCTAssertEqual(map.map(\.value), ["value"])
-    }
-    #endif
-
-    func test_updateValue_preservesValueSemanticsAfterCopy() {
-      var map: RedBlackTreeMultiMap<Int, String> = [(1, "old")]
-      let copy = map
-
-      XCTAssertEqual(map.updateValue("new", at: map.startIndex), "old")
-
-      XCTAssertEqual(map.first?.value, "new")
-      XCTAssertEqual(copy.first?.value, "old")
-    }
-
-    /// 同じkeyの群から中央を削除した後、保存していたIndexへのupdateValueはnilを返し、
-    /// 残っているkey/valueを変えないこと（RBT-045 MM1）
-    #if false
-    // RBT-048: Previous nil-returning contract; retained for API review.
-    func test_updateValue_atRemovedIndexReturnsNilAndKeepsSurvivors() {
-      var map: RedBlackTreeMultiMap<Int, String> = [(1, "first"), (1, "middle"), (1, "last"), (2, "other")]
-      let removedIndex = map.index(after: map.startIndex)
-      XCTAssertEqual(map.remove(at: removedIndex).value, "middle")
-      XCTAssertFalse(map.isElement(at: removedIndex), "削除した位置のIndexは無効になっていること")
-
-      XCTAssertNil(map.updateValue("new", at: removedIndex))
-
-      XCTAssertEqual(map.map(\.key), [1, 1, 2])
-      XCTAssertEqual(map.map(\.value), ["first", "last", "other"])
-      XCTAssertEqual(map.count(forKey: 1), 2)
-    }
-    #endif
+    XCTAssertNil(map.updateValue("new", at: map.endIndex))
+    XCTAssertEqual(map.map(\.value), ["value"])
+  }
   #endif
 
-  #if !COMPATIBLE_ATCODER_2025 && ALLOW_CROSS_TREE_INDEX
+  func test_updateValue_preservesValueSemanticsAfterCopy() {
+    var map: RedBlackTreeMultiMap<Int, String> = [(1, "old")]
+    let copy = map
+
+    XCTAssertEqual(map.updateValue("new", at: map.startIndex), "old")
+
+    XCTAssertEqual(map.first?.value, "new")
+    XCTAssertEqual(copy.first?.value, "old")
+  }
+
+  /// 同じkeyの群から中央を削除した後、保存していたIndexへのupdateValueはnilを返し、
+  /// 残っているkey/valueを変えないこと（RBT-045 MM1）
+  #if false
+  // RBT-048: Previous nil-returning contract; retained for API review.
+  func test_updateValue_atRemovedIndexReturnsNilAndKeepsSurvivors() {
+    var map: RedBlackTreeMultiMap<Int, String> = [(1, "first"), (1, "middle"), (1, "last"), (2, "other")]
+    let removedIndex = map.index(after: map.startIndex)
+    XCTAssertEqual(map.remove(at: removedIndex).value, "middle")
+    XCTAssertFalse(map.isElement(at: removedIndex), "削除した位置のIndexは無効になっていること")
+
+    XCTAssertNil(map.updateValue("new", at: removedIndex))
+
+    XCTAssertEqual(map.map(\.key), [1, 1, 2])
+    XCTAssertEqual(map.map(\.value), ["first", "last", "other"])
+    XCTAssertEqual(map.count(forKey: 1), 2)
+  }
+  #endif
+
+  #if ALLOW_CROSS_TREE_INDEX
     /// MultiMapはキー重複を許容するため、既存キーへの`index(inserting:)`も
     /// (Setのような一意挿入ではなく)常に新しいエントリとして挿入されること。
     func test_indexInserting_allowsDuplicateKeysAndErasesByIndex() {
@@ -267,25 +265,23 @@ final class RedBlackTreeMultiMapInsertionTests: RedBlackTreeTestCase {
   #endif
 }
 
-#if !COMPATIBLE_ATCODER_2025
-  import RedBlackTreeCollections
-  import XCTest
+import RedBlackTreeCollections
+import XCTest
 
-  final class RedBlackTreeMultiMapInsertContentsOfTests: RedBlackTreeTestCase {
+final class RedBlackTreeMultiMapInsertContentsOfTests: RedBlackTreeTestCase {
 
-    /// `insert(contentsOf:)`と`inserting(contentsOf:)`は、同値キーも含め全ての組を加えること。
-    func testInsertAndInsertingContentsOfMultiMap() {
-      let other = RedBlackTreeMultiMap<Int, String>(keysWithValues: [(1, "x"), (3, "c")])
-      var m = RedBlackTreeMultiMap<Int, String>(keysWithValues: [(1, "a"), (2, "b")])
-      let combined = m.inserting(contentsOf: other)
-      XCTAssertEqual(combined.map(\.key), [1, 1, 2, 3])
-      XCTAssertEqual(m.map(\.key), [1, 2], "insertingは元を変えない")
-      m.insert(contentsOf: other)
-      XCTAssertEqual(m.map(\.key), [1, 1, 2, 3])
-      XCTAssertEqual(m.map(\.value), ["a", "x", "b", "c"], "同値キーは既存の後ろに入る")
-    }
+  /// `insert(contentsOf:)`と`inserting(contentsOf:)`は、同値キーも含め全ての組を加えること。
+  func testInsertAndInsertingContentsOfMultiMap() {
+    let other = RedBlackTreeMultiMap<Int, String>(keysWithValues: [(1, "x"), (3, "c")])
+    var m = RedBlackTreeMultiMap<Int, String>(keysWithValues: [(1, "a"), (2, "b")])
+    let combined = m.inserting(contentsOf: other)
+    XCTAssertEqual(combined.map(\.key), [1, 1, 2, 3])
+    XCTAssertEqual(m.map(\.key), [1, 2], "insertingは元を変えない")
+    m.insert(contentsOf: other)
+    XCTAssertEqual(m.map(\.key), [1, 1, 2, 3])
+    XCTAssertEqual(m.map(\.value), ["a", "x", "b", "c"], "同値キーは既存の後ろに入る")
   }
-#endif
+}
 
 /// SplitMix64. 並びのテストで、再現できる乱択入力を作る
 private struct InsertionOrderRandom: RandomNumberGenerator {

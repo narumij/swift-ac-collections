@@ -71,20 +71,18 @@ extension RedBlackTreeDictionary {
   }
 }
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeDictionary {
+extension RedBlackTreeDictionary {
 
-    /// Accesses the element at the specified position.
-    ///
-    /// - Complexity: O(1) when the index directly references the current storage;
-    ///   O(b) when resolving the index by its tracking tag, where b is the number
-    ///   of internal storage buckets.
-    @inlinable
-    public subscript(position: Index) -> Element {
-      @inline(__always)
-      unsafeAddress {
-        Base.__element_ptr(__tree_._unsafeAddress(position))
-      }
+  /// Accesses the element at the specified position.
+  ///
+  /// - Complexity: O(1) when the index directly references the current storage;
+  ///   O(b) when resolving the index by its tracking tag, where b is the number
+  ///   of internal storage buckets.
+  @inlinable
+  public subscript(position: Index) -> Element {
+    @inline(__always)
+    unsafeAddress {
+      Base.__element_ptr(__tree_._unsafeAddress(position))
     }
   }
-#endif
+}

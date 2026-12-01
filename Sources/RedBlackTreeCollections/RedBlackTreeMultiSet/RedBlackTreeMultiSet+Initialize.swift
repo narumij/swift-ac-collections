@@ -33,49 +33,47 @@ extension RedBlackTreeMultiSet {
   }
 }
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeMultiSet {
+extension RedBlackTreeMultiSet {
 
-    /// Creates a new multiset containing the elements of the given sequence.
-    ///
-    /// Duplicate elements are retained and all elements are stored in sorted order.
-    ///
-    /// - Parameter sequence: A finite sequence of elements for the new multiset.
-    /// - Complexity: O(*n* log *n*), where *n* is the length of `sequence`.
-    ///   When inserting elements sequentially from an already sorted sequence,
-    ///   no search is required, and rebalancing is amortized O(1),
-    ///   so the overall construction cost becomes O(*n*).
-    @inlinable
-    public init<Source>(_ sequence: __owned Source)
-    where Element == Source.Element, Source: Sequence {
-      var tree = Tree.create()
-      tree.___insert_range_multi(sequence) { $0 }
+  /// Creates a new multiset containing the elements of the given sequence.
+  ///
+  /// Duplicate elements are retained and all elements are stored in sorted order.
+  ///
+  /// - Parameter sequence: A finite sequence of elements for the new multiset.
+  /// - Complexity: O(*n* log *n*), where *n* is the length of `sequence`.
+  ///   When inserting elements sequentially from an already sorted sequence,
+  ///   no search is required, and rebalancing is amortized O(1),
+  ///   so the overall construction cost becomes O(*n*).
+  @inlinable
+  public init<Source>(_ sequence: __owned Source)
+  where Element == Source.Element, Source: Sequence {
+    var tree = Tree.create()
+    tree.___insert_range_multi(sequence) { $0 }
+    self.init(__tree_: tree)
+  }
+
+  /// Creates a new multiset containing the elements of the given collection.
+  ///
+  /// Duplicate elements are retained. This overload reserves storage using the collection's
+  /// count before inserting its elements.
+  ///
+  /// - Parameter collection: A finite collection of elements for the new multiset.
+  /// - Complexity: O(*n* log *n*), where *n* is `collection.count`.
+  ///   When inserting elements sequentially from an already sorted sequence,
+  ///   no search is required, and rebalancing is amortized O(1),
+  ///   so the overall construction cost becomes O(*n*).
+  @inlinable
+  public init<Source>(_ collection: __owned Source)
+  where Element == Source.Element, Source: Collection {
+    if collection.isEmpty {
+      self.init()
+    } else {
+      var tree = Tree.create(minimumCapacity: collection.count)
+      tree.___insert_range_multi(collection) { $0 }
       self.init(__tree_: tree)
     }
-
-    /// Creates a new multiset containing the elements of the given collection.
-    ///
-    /// Duplicate elements are retained. This overload reserves storage using the collection's
-    /// count before inserting its elements.
-    ///
-    /// - Parameter collection: A finite collection of elements for the new multiset.
-    /// - Complexity: O(*n* log *n*), where *n* is `collection.count`.
-    ///   When inserting elements sequentially from an already sorted sequence,
-    ///   no search is required, and rebalancing is amortized O(1),
-    ///   so the overall construction cost becomes O(*n*).
-    @inlinable
-    public init<Source>(_ collection: __owned Source)
-    where Element == Source.Element, Source: Collection {
-      if collection.isEmpty {
-        self.init()
-      } else {
-        var tree = Tree.create(minimumCapacity: collection.count)
-        tree.___insert_range_multi(collection) { $0 }
-        self.init(__tree_: tree)
-      }
-    }
   }
-#endif
+}
 
 extension RedBlackTreeMultiSet {
 

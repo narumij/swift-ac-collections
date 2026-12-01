@@ -54,10 +54,7 @@ import XCTest
         tree.remove(v)
       }
       XCTAssertEqual(tree.count, 0)
-      #if !COMPATIBLE_ATCODER_2025
-        XCTAssertEqual(tree._copyCount, 1)
-      #else
-      #endif
+      XCTAssertEqual(tree._copyCount, 1)
     }
 
     func testSet4() throws {
@@ -101,10 +98,7 @@ import XCTest
         if let lo = xy[1]?.lowerBound(i * N),
           let hi = xy[1]?.upperBound(i * N + N)
         {
-          #if COMPATIBLE_ATCODER_2025
-          #else
-            xy[1]?.erase(lo..<hi)
-          #endif
+          xy[1]?.erase(lo..<hi)
         }
       }
       XCTAssertEqual(xy[1]!.count, 0)
@@ -126,10 +120,7 @@ import XCTest
       }
       for v in yx.values {
         XCTAssertEqual(v.count, 1)
-        #if COMPATIBLE_ATCODER_2025
-        #else
-          XCTAssertEqual(v._copyCount, 1)
-        #endif
+        XCTAssertEqual(v._copyCount, 1)
       }
 
       var ans = 0
@@ -137,49 +128,41 @@ import XCTest
       while it != xy[x, default: []].endIndex, xy[x, default: []][it] <= new_y {
         ans += 1
         yx[xy[x]![it]]?.remove(x)
-        #if COMPATIBLE_ATCODER_2025
-        #else
-          it = xy[x]!.erase(it)
-        #endif
+        it = xy[x]!.erase(it)
       }
 
       for v in xy.values {
         XCTAssertEqual(v._copyCount, 0, "C++の解説コードと同じ削除方法でもコピーが発生しないこと")
       }
       for v in yx.values {
-        #if COMPATIBLE_ATCODER_2025
-        #else
-          XCTAssertEqual(v._copyCount, 1, "C++の解説コードと同じ削除方法でもコピーが発生しないこと")
-        #endif
+        XCTAssertEqual(v._copyCount, 1, "C++の解説コードと同じ削除方法でもコピーが発生しないこと")
       }
     }
 
-    #if !COMPATIBLE_ATCODER_2025
-      func testEraseWhereOnRangeViewOfSharedTreeDoesNotCopy() throws {
-        var set = RedBlackTreeSet<Int>(0..<20)
+    func testEraseWhereOnRangeViewOfSharedTreeDoesNotCopy() throws {
+      var set = RedBlackTreeSet<Int>(0..<20)
 
-        set[lowerBound(10).advanced(by: 2)..<end()].erase {
-          $0 % 2 == 0
-        }
-
-        XCTAssertEqual(set + [], (0..<20).filter { $0 < 12 || $0 % 2 != 0 })
-        XCTAssertEqual(set._copyCount, 0)
+      set[lowerBound(10).advanced(by: 2)..<end()].erase {
+        $0 % 2 == 0
       }
 
-      func testEraseWhereOnStandaloneRangeViewCopiesOnceButLeavesBaseUntouched() throws {
-        let set = RedBlackTreeSet<Int>(0..<20)
-        var range = set[lowerBound(10).advanced(by: 2)..<end()]
+      XCTAssertEqual(set + [], (0..<20).filter { $0 < 12 || $0 % 2 != 0 })
+      XCTAssertEqual(set._copyCount, 0)
+    }
 
-        range.erase {
-          $0 % 2 == 0
-        }
+    func testEraseWhereOnStandaloneRangeViewCopiesOnceButLeavesBaseUntouched() throws {
+      let set = RedBlackTreeSet<Int>(0..<20)
+      var range = set[lowerBound(10).advanced(by: 2)..<end()]
 
-        // rangeが別変数として保持されているため、消去はrange側のみに反映され、setは変化しない
-        XCTAssertEqual(set + [], (0..<20) + [])
-        XCTAssertEqual(set._copyCount, 0)
-        XCTAssertEqual(range._copyCount, 1)
+      range.erase {
+        $0 % 2 == 0
       }
-    #endif
+
+      // rangeが別変数として保持されているため、消去はrange側のみに反映され、setは変化しない
+      XCTAssertEqual(set + [], (0..<20) + [])
+      XCTAssertEqual(set._copyCount, 0)
+      XCTAssertEqual(range._copyCount, 1)
+    }
 
   }
 #endif

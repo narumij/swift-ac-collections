@@ -20,7 +20,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#if !COMPATIBLE_ATCODER_2025
 @frozen
 /// A mutable view over a contiguous range of a red-black-tree dictionary or multimap.
 ///
@@ -103,7 +102,6 @@ extension RedBlackTreeKeyValueRangeView {
   func ___index(_ p: _NodePtr) -> _LazyTiedPtrV2 { __tree_.index(p) }
 }
 
-#if !COMPATIBLE_ATCODER_2025
 extension RedBlackTreeKeyValueRangeView: Sequence {}
 
 extension RedBlackTreeKeyValueRangeView {
@@ -119,7 +117,6 @@ extension RedBlackTreeKeyValueRangeView {
     return .init(start: _start, end: _end, tree: __tree_)
   }
 }
-#endif
 
 extension RedBlackTreeKeyValueRangeView {
 
@@ -146,7 +143,6 @@ extension RedBlackTreeKeyValueRangeView {
   }
 }
 
-#if !COMPATIBLE_ATCODER_2025
 // そもそもCollections適合を捨ててるので、こちらで十分だが、迷っている
 extension RedBlackTreeKeyValueRangeView {
 
@@ -194,7 +190,6 @@ extension RedBlackTreeKeyValueRangeView {
     }
   }
 }
-#endif
 
 // MARK: -
 
@@ -455,4 +450,3 @@ extension RedBlackTreeKeyValueRangeView {
     return index == end
   }
 }
-#endif

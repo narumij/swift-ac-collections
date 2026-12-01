@@ -20,7 +20,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#if !COMPATIBLE_ATCODER_2025
 @frozen
 /// A mutable view over a contiguous range of a red-black-tree set or multiset.
 ///
@@ -109,7 +108,6 @@ extension RedBlackTreeKeyOnlyRangeView {
 }
 
 
-#if !COMPATIBLE_ATCODER_2025
 extension RedBlackTreeKeyOnlyRangeView: Sequence {}
 
 extension RedBlackTreeKeyOnlyRangeView {
@@ -125,7 +123,6 @@ extension RedBlackTreeKeyOnlyRangeView {
     return .init(start: _start, end: _end, tree: __tree_)
   }
 }
-#endif
 
 extension RedBlackTreeKeyOnlyRangeView {
 
@@ -410,4 +407,3 @@ extension RedBlackTreeKeyOnlyRangeView {
     return index == end
   }
 }
-#endif

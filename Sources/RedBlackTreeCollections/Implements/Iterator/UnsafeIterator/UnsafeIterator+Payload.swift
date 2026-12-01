@@ -20,38 +20,36 @@
 //
 //===----------------------------------------------------------------------===//
 
-#if !COMPATIBLE_ATCODER_2025
-  extension UnsafeIterator {
+extension UnsafeIterator {
 
-    public struct _Payload<Base: ___TreeBase, Source>:
-      _UnsafeNodePtrType,
-      UnsafeAssosiatedIterator,
-      IteratorProtocol,
-      Sequence
-    where
-      Base: _UnsafeNodePtrType,
-      Source.Element == UnsafeMutablePointer<UnsafeNode>,
-      Source: IteratorProtocol
-    {
-      public var _source: Source
+  public struct _Payload<Base: ___TreeBase, Source>:
+    _UnsafeNodePtrType,
+    UnsafeAssosiatedIterator,
+    IteratorProtocol,
+    Sequence
+  where
+    Base: _UnsafeNodePtrType,
+    Source.Element == UnsafeMutablePointer<UnsafeNode>,
+    Source: IteratorProtocol
+  {
+    public var _source: Source
 
-      @inlinable
-      public init(source: Source) {
-        self._source = source
-      }
+    @inlinable
+    public init(source: Source) {
+      self._source = source
+    }
 
-      @inlinable
-      @inline(__always)
-      public mutating func next() -> Base._PayloadValue? {
-        switch _source.next() {
-        case .some(let p):
-          Base.__payload_ptr(p).pointee
-        case .none:
-          nil
-        }
+    @inlinable
+    @inline(__always)
+    public mutating func next() -> Base._PayloadValue? {
+      switch _source.next() {
+      case .some(let p):
+        Base.__payload_ptr(p).pointee
+      case .none:
+        nil
       }
     }
   }
-#endif
+}
 
 extension UnsafeIterator._Payload: @unchecked Sendable where Source: Sendable {}

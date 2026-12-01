@@ -172,9 +172,7 @@ extension RedBlackTreeMultiMap.Base: _PairBasePayload_KeyProtocol_ptr {}
 extension RedBlackTreeMultiMap.Base: _BaseNode_NodeCompareProtocol {}
 extension RedBlackTreeMultiMap.Base: _BaseNode_SignedDistanceProtocol {}
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeMultiMap: _RedBlackTreeKeyValuesV2 {}
-#endif
+extension RedBlackTreeMultiMap: _RedBlackTreeKeyValuesV2 {}
 //extension RedBlackTreeMultiMap: _RedBlackTreeKeyValuesBase {}
 
 // MARK: - Inspecting a MultiMap
@@ -277,7 +275,6 @@ extension RedBlackTreeMultiMap {
   }
 }
 
-#if !COMPATIBLE_ATCODER_2025
 //  extension RedBlackTreeMultiMap {
 //
 //    /// - Complexity: O(log *n*)
@@ -287,7 +284,6 @@ extension RedBlackTreeMultiMap {
 //      return __tree_.___copy_to_array(lo, hi) { Base.__mapped_value_($0) }
 //    }
 //  }
-#endif
 
 // MARK: - Insert
 
@@ -331,33 +327,30 @@ extension RedBlackTreeMultiMap {
   }
 }
 
-#if !COMPATIBLE_ATCODER_2025
-  // 結局復活してみた。でも少し変えた
-  extension RedBlackTreeMultiMap {
+// 結局復活してみた。でも少し変えた
+extension RedBlackTreeMultiMap {
 
-    /// Replaces the mapped value at `ptr` without changing its key.
-    ///
-    /// - Parameters:
-    ///   - newValue: The replacement mapped value.
-    ///   - ptr: The index of the pair to update.
-    /// - Returns: The previous mapped value.
-    /// - Precondition: `ptr` is valid for this multimap and is not `endIndex`.
-    /// - Complexity: O(log *n*)
-    @inlinable
-    @discardableResult
-    public mutating func updateValue(_ newValue: Value, at ptr: Index) -> Value {
-      __tree_.ensureUnique()
-      let unsealed = __tree_.__purified_(ptr).accessible
-      guard let p = unsealed.pointer
-      else { fatalError(.invalidIndex) }
-      let old = Base.__mapped_value_(p)
-      Base.__mapped_value_ptr(p).pointee = newValue
-      return old
-    }
+  /// Replaces the mapped value at `ptr` without changing its key.
+  ///
+  /// - Parameters:
+  ///   - newValue: The replacement mapped value.
+  ///   - ptr: The index of the pair to update.
+  /// - Returns: The previous mapped value.
+  /// - Precondition: `ptr` is valid for this multimap and is not `endIndex`.
+  /// - Complexity: O(log *n*)
+  @inlinable
+  @discardableResult
+  public mutating func updateValue(_ newValue: Value, at ptr: Index) -> Value {
+    __tree_.ensureUnique()
+    let unsealed = __tree_.__purified_(ptr).accessible
+    guard let p = unsealed.pointer
+    else { fatalError(.invalidIndex) }
+    let old = Base.__mapped_value_(p)
+    Base.__mapped_value_ptr(p).pointee = newValue
+    return old
   }
-#endif
+}
 
-#if !COMPATIBLE_ATCODER_2025
 extension RedBlackTreeMultiMap {
 
   /// Inserts another key-value pair, using `hint` as a suggested insertion position.
@@ -383,7 +376,6 @@ extension RedBlackTreeMultiMap {
     return __tree_.index(__r)
   }
 }
-#endif
 
 // MARK: - Remove（削除）
 
@@ -403,23 +395,21 @@ extension RedBlackTreeMultiMap {
   }
 }
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeMultiMap {
+extension RedBlackTreeMultiMap {
 
-    /// Removes and returns one key-value pair with the greatest key.
-    ///
-    /// Returns `nil` if the multimap is empty.
-    ///
-    /// - Returns: The removed key-value pair, or `nil` if the multimap was empty.
-    /// - Complexity: O(log `count`)
-    @inlinable
-    public mutating func popLast() -> Element? {
-      guard __tree_.count > 0 else { return nil }
-      __tree_.ensureUnique()
-      return __tree_.___remove_last().map { Base.__element_($0) }
-    }
+  /// Removes and returns one key-value pair with the greatest key.
+  ///
+  /// Returns `nil` if the multimap is empty.
+  ///
+  /// - Returns: The removed key-value pair, or `nil` if the multimap was empty.
+  /// - Complexity: O(log `count`)
+  @inlinable
+  public mutating func popLast() -> Element? {
+    guard __tree_.count > 0 else { return nil }
+    __tree_.ensureUnique()
+    return __tree_.___remove_last().map { Base.__element_($0) }
   }
-#endif
+}
 
 extension RedBlackTreeMultiMap {
 
@@ -438,24 +428,22 @@ extension RedBlackTreeMultiMap {
   }
 }
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeMultiMap {
+extension RedBlackTreeMultiMap {
 
-    /// Removes and returns one key-value pair with the greatest key.
-    ///
-    /// - Returns: The removed key-value pair.
-    /// - Precondition: The multimap isn't empty.
-    /// - Complexity: O(log *n*)
-    @inlinable
-    @discardableResult
-    public mutating func removeLast() -> Element {
-      guard let element = popLast() else {
-        preconditionFailure(.emptyLast)
-      }
-      return element
+  /// Removes and returns one key-value pair with the greatest key.
+  ///
+  /// - Returns: The removed key-value pair.
+  /// - Precondition: The multimap isn't empty.
+  /// - Complexity: O(log *n*)
+  @inlinable
+  @discardableResult
+  public mutating func removeLast() -> Element {
+    guard let element = popLast() else {
+      preconditionFailure(.emptyLast)
     }
+    return element
   }
-#endif
+}
 
 extension RedBlackTreeMultiMap {
 
@@ -498,71 +486,67 @@ extension RedBlackTreeMultiMap {
   }
 }
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeMultiMap {
+extension RedBlackTreeMultiMap {
 
-    /// Removes the key-value pair at the given position from the multimap and returns the index of the next element.
-    ///
-    /// - Parameter ptr: A valid index of the multimap. The index must refer to
-    ///   an element, not the multimap's `endIndex`.
-    /// - Returns: The index that followed `ptr` before removal, or `endIndex`
-    ///   if the removed key-value pair was last.
-    /// - Precondition: `ptr` is valid for this multimap and isn't `endIndex`.
-    /// - Complexity: Amortized O(1)
-    @discardableResult
-    @inlinable
-    public mutating func erase(_ ptr: Index) -> Index {
-      __tree_.ensureUnique()
-      return ___index(__tree_.erase(__tree_.__purified_(ptr).accessible.pointer!))
-    }
+  /// Removes the key-value pair at the given position from the multimap and returns the index of the next element.
+  ///
+  /// - Parameter ptr: A valid index of the multimap. The index must refer to
+  ///   an element, not the multimap's `endIndex`.
+  /// - Returns: The index that followed `ptr` before removal, or `endIndex`
+  ///   if the removed key-value pair was last.
+  /// - Precondition: `ptr` is valid for this multimap and isn't `endIndex`.
+  /// - Complexity: Amortized O(1)
+  @discardableResult
+  @inlinable
+  public mutating func erase(_ ptr: Index) -> Index {
+    __tree_.ensureUnique()
+    return ___index(__tree_.erase(__tree_.__purified_(ptr).accessible.pointer!))
   }
+}
 
-  extension RedBlackTreeMultiMap {
+extension RedBlackTreeMultiMap {
 
-    /// Removes all elements that satisfy the given predicate.
-    ///
-    /// - Parameter shouldBeRemoved: A closure that returns `true` for a
-    ///   key-value pair that should be removed.
-    /// - Complexity: O(n log n)
-    @inlinable
-    public mutating func erase(where shouldBeRemoved: (Element) throws -> Bool) rethrows {
-        let __first = __tree_.__begin_node_.unchecked
-        let __last = __tree_.__end_node.unchecked
-        let result = try __tree_.___erase_range_if_with_many_care(
-          __first, __last, { try shouldBeRemoved(Base.__element_($0)) })
-        assert(result.error == nil)
-    }
+  /// Removes all elements that satisfy the given predicate.
+  ///
+  /// - Parameter shouldBeRemoved: A closure that returns `true` for a
+  ///   key-value pair that should be removed.
+  /// - Complexity: O(n log n)
+  @inlinable
+  public mutating func erase(where shouldBeRemoved: (Element) throws -> Bool) rethrows {
+      let __first = __tree_.__begin_node_.unchecked
+      let __last = __tree_.__end_node.unchecked
+      let result = try __tree_.___erase_range_if_with_many_care(
+        __first, __last, { try shouldBeRemoved(Base.__element_($0)) })
+      assert(result.error == nil)
   }
-#endif
+}
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeMultiMap {
+extension RedBlackTreeMultiMap {
 
-    /// Removes a single element equivalent to the given key.
-    ///
-    /// If multiple elements with an equivalent key exist, an arbitrary one is removed.
-    ///
-    /// - Parameter key: The key of the element to remove.
-    /// - Returns: `true` if an element was removed; otherwise `false`.
-    /// - Complexity: O(log *n*)
-    @inlinable
-    @discardableResult
-    public mutating func eraseUnique(_ key: Key) -> Bool {
-      __tree_.___erase_unique_if_present(key)
-    }
+  /// Removes a single element equivalent to the given key.
+  ///
+  /// If multiple elements with an equivalent key exist, an arbitrary one is removed.
+  ///
+  /// - Parameter key: The key of the element to remove.
+  /// - Returns: `true` if an element was removed; otherwise `false`.
+  /// - Complexity: O(log *n*)
+  @inlinable
+  @discardableResult
+  public mutating func eraseUnique(_ key: Key) -> Bool {
+    __tree_.___erase_unique_if_present(key)
   }
+}
 
-  extension RedBlackTreeMultiMap {
+extension RedBlackTreeMultiMap {
 
-    /// Removes all elements equivalent to the given key.
-    ///
-    /// - Parameter key: The key of the elements to remove.
-    /// - Returns: The number of elements removed.
-    /// - Complexity: O(log `count` + `distance`), where `distance` is the number of removed elements.
-    @inlinable
-    @discardableResult
-    public mutating func eraseMulti(_ key: Key) -> Int {
-      __tree_.___erase_multi_if_present(key)
-    }
+  /// Removes all elements equivalent to the given key.
+  ///
+  /// - Parameter key: The key of the elements to remove.
+  /// - Returns: The number of elements removed.
+  /// - Complexity: O(log `count` + `distance`), where `distance` is the number of removed elements.
+  @inlinable
+  @discardableResult
+  public mutating func eraseMulti(_ key: Key) -> Int {
+    __tree_.___erase_multi_if_present(key)
   }
-#endif
+}

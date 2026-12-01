@@ -159,9 +159,7 @@ extension RedBlackTreeMultiSet.Base: _ScalarBasePayload_KeyProtocol_ptr {}
 extension RedBlackTreeMultiSet.Base: _BaseNode_NodeCompareProtocol {}
 extension RedBlackTreeMultiSet.Base: _BaseNode_SignedDistanceProtocol {}
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeMultiSet: _RedBlackTreeKeyOnlyV2 {}
-#endif
+extension RedBlackTreeMultiSet: _RedBlackTreeKeyOnlyV2 {}
 
 // MARK: - Inspecting a MultiSet
 
@@ -284,69 +282,65 @@ extension RedBlackTreeMultiSet {
   }
 }
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeMultiSet {
+extension RedBlackTreeMultiSet {
 
-    /// Replaces the element at `i` with an equal element under `==`.
-    ///
-    /// Requiring equivalence preserves the multiset's sorted order.
-    ///
-    /// - Parameters:
-    ///   - newMember: The replacement element.
-    ///   - i: The index of the element to replace.
-    /// - Returns: The replaced element.
-    /// - Precondition: `i` is valid for this multiset and is not `endIndex`.
-    ///   `newMember == self[i]` must hold; this operation does not reposition elements.
-    @inlinable
-    @discardableResult
-    public mutating func update(_ newMember: Element, at i: Index) -> Element {
-      __tree_.ensureUnique()
-      let __i = __tree_.__purified_(i)
-      guard
-        __i.accessible.error == nil,
-        let i = __i.pointer
-      else {
-        fatalError(.invalidIndex)
-      }
-
-      let oldMember = Base.__key_(i)
-      precondition(oldMember == newMember, "Replacement must be equal to the existing element")
-
-      Base.__key_ptr(i).pointee = newMember
-      return oldMember
+  /// Replaces the element at `i` with an equal element under `==`.
+  ///
+  /// Requiring equivalence preserves the multiset's sorted order.
+  ///
+  /// - Parameters:
+  ///   - newMember: The replacement element.
+  ///   - i: The index of the element to replace.
+  /// - Returns: The replaced element.
+  /// - Precondition: `i` is valid for this multiset and is not `endIndex`.
+  ///   `newMember == self[i]` must hold; this operation does not reposition elements.
+  @inlinable
+  @discardableResult
+  public mutating func update(_ newMember: Element, at i: Index) -> Element {
+    __tree_.ensureUnique()
+    let __i = __tree_.__purified_(i)
+    guard
+      __i.accessible.error == nil,
+      let i = __i.pointer
+    else {
+      fatalError(.invalidIndex)
     }
 
+    let oldMember = Base.__key_(i)
+    precondition(oldMember == newMember, "Replacement must be equal to the existing element")
+
+    Base.__key_ptr(i).pointee = newMember
+    return oldMember
   }
-#endif
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeMultiSet {
+}
 
-    /// Inserts another occurrence, using `hint` as a suggested insertion position.
-    ///
-    /// When `hint` is usable, the new occurrence is inserted at that position,
-    /// including within a group of equivalent elements. Otherwise, the hint affects
-    /// only performance.
-    /// `endIndex` is a valid hint.
-    ///
-    /// - Parameters:
-    ///   - newMember: An element to insert.
-    ///   - hint: A valid index of this multiset to use as an insertion hint.
-    /// - Returns: The index of the newly inserted occurrence.
-    /// - Precondition: `hint` is valid for this multiset.
-    @inlinable
-    @discardableResult
-    public mutating func insert(_ newMember: Element, hint: Index) -> Index {
-      __tree_.ensureUniqueAndCapacity()
-      let p = __tree_.__purified_(hint)
-      guard let __p = p.pointer else {
-        fatalError(.invalidIndex)
-      }
-      let __r = __tree_.__emplace_hint_multi(__p, newMember)
-      return __tree_.index(__r)
+extension RedBlackTreeMultiSet {
+
+  /// Inserts another occurrence, using `hint` as a suggested insertion position.
+  ///
+  /// When `hint` is usable, the new occurrence is inserted at that position,
+  /// including within a group of equivalent elements. Otherwise, the hint affects
+  /// only performance.
+  /// `endIndex` is a valid hint.
+  ///
+  /// - Parameters:
+  ///   - newMember: An element to insert.
+  ///   - hint: A valid index of this multiset to use as an insertion hint.
+  /// - Returns: The index of the newly inserted occurrence.
+  /// - Precondition: `hint` is valid for this multiset.
+  @inlinable
+  @discardableResult
+  public mutating func insert(_ newMember: Element, hint: Index) -> Index {
+    __tree_.ensureUniqueAndCapacity()
+    let p = __tree_.__purified_(hint)
+    guard let __p = p.pointer else {
+      fatalError(.invalidIndex)
     }
+    let __r = __tree_.__emplace_hint_multi(__p, newMember)
+    return __tree_.index(__r)
   }
-#endif
+}
 
 // MARK: - Remove
 
@@ -366,23 +360,21 @@ extension RedBlackTreeMultiSet {
   }
 }
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeMultiSet {
+extension RedBlackTreeMultiSet {
 
-    /// Removes and returns one greatest element of the multiset.
-    ///
-    /// Returns `nil` if the multiset is empty.
-    ///
-    /// - Returns: The removed element, or `nil` if the multiset was empty.
-    /// - Complexity: O(log `count`)
-    @inlinable
-    public mutating func popLast() -> Element? {
-      guard __tree_.count > 0 else { return nil }
-      __tree_.ensureUnique()
-      return __tree_.___remove_last()
-    }
+  /// Removes and returns one greatest element of the multiset.
+  ///
+  /// Returns `nil` if the multiset is empty.
+  ///
+  /// - Returns: The removed element, or `nil` if the multiset was empty.
+  /// - Complexity: O(log `count`)
+  @inlinable
+  public mutating func popLast() -> Element? {
+    guard __tree_.count > 0 else { return nil }
+    __tree_.ensureUnique()
+    return __tree_.___remove_last()
   }
-#endif
+}
 
 extension RedBlackTreeMultiSet {
 
@@ -401,46 +393,42 @@ extension RedBlackTreeMultiSet {
   }
 }
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeMultiSet {
+extension RedBlackTreeMultiSet {
 
-    /// Removes and returns one greatest element of the multiset.
-    ///
-    /// - Returns: The removed element.
-    /// - Precondition: The multiset isn't empty.
-    /// - Complexity: O(log *n*)
-    @inlinable
-    @discardableResult
-    public mutating func removeLast() -> Element {
-      guard let element = popLast() else {
-        preconditionFailure(.emptyLast)
-      }
-      return element
+  /// Removes and returns one greatest element of the multiset.
+  ///
+  /// - Returns: The removed element.
+  /// - Precondition: The multiset isn't empty.
+  /// - Complexity: O(log *n*)
+  @inlinable
+  @discardableResult
+  public mutating func removeLast() -> Element {
+    guard let element = popLast() else {
+      preconditionFailure(.emptyLast)
     }
+    return element
   }
-#endif
+}
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeMultiSet {
+extension RedBlackTreeMultiSet {
 
-    /// Removes the occurrence at the given index of the multiset.
-    ///
-    /// - Parameter index: A valid index of the multiset. The index must refer
-    ///   to an element, not the multiset's `endIndex`.
-    /// - Returns: The removed element.
-    /// - Precondition: `index` is valid for this multiset and isn't `endIndex`.
-    /// - Complexity: Amortized O(1)
-    @inlinable
-    @discardableResult
-    public mutating func remove(at index: Index) -> Element {
-      __tree_.ensureUnique()
-      guard let __p = __tree_.__purified_(index).accessible.pointer else {
-        fatalError(.invalidIndex)
-      }
-      return __tree_.___unchecked_remove(at: __p).payload
+  /// Removes the occurrence at the given index of the multiset.
+  ///
+  /// - Parameter index: A valid index of the multiset. The index must refer
+  ///   to an element, not the multiset's `endIndex`.
+  /// - Returns: The removed element.
+  /// - Precondition: `index` is valid for this multiset and isn't `endIndex`.
+  /// - Complexity: Amortized O(1)
+  @inlinable
+  @discardableResult
+  public mutating func remove(at index: Index) -> Element {
+    __tree_.ensureUnique()
+    guard let __p = __tree_.__purified_(index).accessible.pointer else {
+      fatalError(.invalidIndex)
     }
+    return __tree_.___unchecked_remove(at: __p).payload
   }
-#endif
+}
 
 extension RedBlackTreeMultiSet {
 
@@ -465,71 +453,67 @@ extension RedBlackTreeMultiSet {
 
 // MARK: - Transformation
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeMultiSet {
+extension RedBlackTreeMultiSet {
 
-    /// Removes the occurrence at the given position from the multiset and returns the index of the next element.
-    ///
-    /// - Parameter ptr: A valid index of the multiset. The index must refer to
-    ///   an element, not the multiset's `endIndex`.
-    /// - Returns: The index that followed `ptr` before removal, or `endIndex`
-    ///   if the removed element was last.
-    /// - Precondition: `ptr` is valid for this multiset and isn't `endIndex`.
-    /// - Complexity: Amortized O(1)
-    @discardableResult
-    @inlinable
-    public mutating func erase(_ ptr: Index) -> Index {
-      __tree_.ensureUnique()
-      return ___index(__tree_.erase(__tree_.__purified_(ptr).accessible.pointer!))
-    }
+  /// Removes the occurrence at the given position from the multiset and returns the index of the next element.
+  ///
+  /// - Parameter ptr: A valid index of the multiset. The index must refer to
+  ///   an element, not the multiset's `endIndex`.
+  /// - Returns: The index that followed `ptr` before removal, or `endIndex`
+  ///   if the removed element was last.
+  /// - Precondition: `ptr` is valid for this multiset and isn't `endIndex`.
+  /// - Complexity: Amortized O(1)
+  @discardableResult
+  @inlinable
+  public mutating func erase(_ ptr: Index) -> Index {
+    __tree_.ensureUnique()
+    return ___index(__tree_.erase(__tree_.__purified_(ptr).accessible.pointer!))
   }
+}
 
-  extension RedBlackTreeMultiSet {
+extension RedBlackTreeMultiSet {
 
-    /// Removes all elements that satisfy the given predicate.
-    ///
-    /// - Parameter shouldBeRemoved: A closure that returns `true` for an
-    ///   element that should be removed.
-    /// - Complexity: O(n log n)
-    @inlinable
-    public mutating func erase(where shouldBeRemoved: (Element) throws -> Bool) rethrows {
-        let __first = __tree_.__begin_node_.unchecked
-        let __last = __tree_.__end_node.unchecked
-        let result = try __tree_.___erase_range_if_with_many_care(
-          __first, __last, shouldBeRemoved)
-        assert(result.error == nil)
-    }
+  /// Removes all elements that satisfy the given predicate.
+  ///
+  /// - Parameter shouldBeRemoved: A closure that returns `true` for an
+  ///   element that should be removed.
+  /// - Complexity: O(n log n)
+  @inlinable
+  public mutating func erase(where shouldBeRemoved: (Element) throws -> Bool) rethrows {
+      let __first = __tree_.__begin_node_.unchecked
+      let __last = __tree_.__end_node.unchecked
+      let result = try __tree_.___erase_range_if_with_many_care(
+        __first, __last, shouldBeRemoved)
+      assert(result.error == nil)
   }
-#endif
+}
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeMultiSet {
+extension RedBlackTreeMultiSet {
 
-    /// Removes a single element equivalent to the given key.
-    ///
-    /// If multiple elements with an equivalent key exist, an arbitrary one is removed.
-    ///
-    /// - Parameter member: The element to remove.
-    /// - Returns: `true` if an element was removed; otherwise `false`.
-    /// - Complexity: O(log *n*)
-    @inlinable
-    @discardableResult
-    public mutating func eraseUnique(_ member: Element) -> Bool {
-      __tree_.___erase_unique_if_present(member)
-    }
+  /// Removes a single element equivalent to the given key.
+  ///
+  /// If multiple elements with an equivalent key exist, an arbitrary one is removed.
+  ///
+  /// - Parameter member: The element to remove.
+  /// - Returns: `true` if an element was removed; otherwise `false`.
+  /// - Complexity: O(log *n*)
+  @inlinable
+  @discardableResult
+  public mutating func eraseUnique(_ member: Element) -> Bool {
+    __tree_.___erase_unique_if_present(member)
   }
+}
 
-  extension RedBlackTreeMultiSet {
+extension RedBlackTreeMultiSet {
 
-    /// Removes all elements equivalent to the given key.
-    ///
-    /// - Parameter member: The element whose equivalent occurrences are removed.
-    /// - Returns: The number of elements removed.
-    /// - Complexity: O(log `count` + `distance`), where `distance` is the number of removed elements.
-    @inlinable
-    @discardableResult
-    public mutating func eraseMulti(_ member: Element) -> Int {
-      __tree_.___erase_multi_if_present(member)
-    }
+  /// Removes all elements equivalent to the given key.
+  ///
+  /// - Parameter member: The element whose equivalent occurrences are removed.
+  /// - Returns: The number of elements removed.
+  /// - Complexity: O(log `count` + `distance`), where `distance` is the number of removed elements.
+  @inlinable
+  @discardableResult
+  public mutating func eraseMulti(_ member: Element) -> Int {
+    __tree_.___erase_multi_if_present(member)
   }
-#endif
+}

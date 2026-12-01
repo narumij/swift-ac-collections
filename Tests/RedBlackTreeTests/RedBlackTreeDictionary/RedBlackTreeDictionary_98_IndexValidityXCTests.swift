@@ -1,4 +1,4 @@
-#if DEBUG && !COMPATIBLE_ATCODER_2025
+#if DEBUG
 @testable import RedBlackTreeCollections
 import XCTest
 
@@ -185,7 +185,7 @@ final class RedBlackTreeDictionaryIndexValidityXCTests: RedBlackTreeTestCase {
 }
 #endif
 
-#if DEBUG && !COMPATIBLE_ATCODER_2025
+#if DEBUG
 
 extension RedBlackTreeDictionaryIndexValidityXCTests {
   #if false

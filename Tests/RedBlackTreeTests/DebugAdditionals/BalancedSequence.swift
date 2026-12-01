@@ -175,7 +175,7 @@
 
 // MARK: -
 
-#if DEBUG && !COMPATIBLE_ATCODER_2025
+#if DEBUG
   extension RedBlackTreeSet: BalancedCollection {}
   extension RedBlackTreeSet: BalancedSomething {}
   extension RedBlackTreeSet: BalancedDynamic {

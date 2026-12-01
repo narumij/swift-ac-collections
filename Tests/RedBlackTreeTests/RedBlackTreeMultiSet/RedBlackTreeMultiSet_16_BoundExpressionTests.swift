@@ -9,7 +9,7 @@
 // 公開結果だけで確かめられるBoundの動作は下の`RedBlackTreeMultiSetBoundPublicBehaviorTests`で
 // Releaseでも実行する（RBT-043 M3）。
 
-#if DEBUG && !COMPATIBLE_ATCODER_2025
+#if DEBUG
 import XCTest
 import RedBlackTreeCollections
 
@@ -67,7 +67,6 @@ final class RedBlackTreeMultiSetBoundExpressionTests: RedBlackTreeTestCase {
 }
 #endif
 
-#if !COMPATIBLE_ATCODER_2025
 import XCTest
 import RedBlackTreeCollections
 
@@ -268,9 +267,7 @@ final class RedBlackTreeMultiSetBoundPublicBehaviorTests: RedBlackTreeTestCase {
     XCTAssertEqual(Array(a[upperBound(10) ..< lowerBound(-10)]), [])
   }
 }
-#endif
 
-#if !COMPATIBLE_ATCODER_2025
 import RedBlackTreeCollections
 import XCTest
 
@@ -293,74 +290,67 @@ final class RedBlackTreeMultiSetBoundDistanceTests: RedBlackTreeTestCase {
     XCTAssertEqual(c.distance(from: lowerBound(2), to: lowerBound(2)), 0)
   }
 }
-#endif
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeMultiSetBoundPublicBehaviorTests {
-    /// 空の木の.lastは、docどおりpast-the-endに置き換わること。
-    func testEmptyLastBoundIsEnd() {
-      let empty = RedBlackTreeMultiSet<Int>()
-      XCTAssertEqual(empty.distance(from: .start, to: .last), 0)
-    }
-
-    /// .start.advanced(by:)に要素数を超える距離を渡すと、終わらずにループせずnilになること。
-    func testBoundAdvancedByHugeOffsetTerminates() {
-      let c = RedBlackTreeMultiSet([1, 2, 3])
-      XCTAssertNil(c[.start.advanced(by: 4)])
-      XCTAssertNil(c[.start.advanced(by: Int.max)])
-    }
+extension RedBlackTreeMultiSetBoundPublicBehaviorTests {
+  /// 空の木の.lastは、docどおりpast-the-endに置き換わること。
+  func testEmptyLastBoundIsEnd() {
+    let empty = RedBlackTreeMultiSet<Int>()
+    XCTAssertEqual(empty.distance(from: .start, to: .last), 0)
   }
-#endif
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeMultiSetBoundPublicBehaviorTests {
-
-    /// `.first(k)`はkと等しい要素のうち走査順の先頭を指し、無い場合や空の木では`nil`になること。
-    func testFirstResolvesToTheHeadOfTheEqualRun() throws {
-      let b = RedBlackTreeMultiSet<Int>([0] + Array(repeating: 1, count: 100) + [2])
-      XCTAssertEqual(b[.first(1)], 1)
-      XCTAssertEqual(b[.first(1).before], 0, "先頭の1の直前は0であること")
-      XCTAssertEqual(b[first(1).before], 0, "トップレベルの`first(_:)`も群の先頭を指すこと")
-      XCTAssertEqual(b[.first(1) ..< upperBound(1)].count, 100)
-      XCTAssertEqual(Array(b[.first(1)...]), Array(repeating: 1, count: 100) + [2])
-      XCTAssertEqual(b[.first(0)], 0)
-      XCTAssertEqual(b[.first(2)], 2)
-      XCTAssertNil(b[.first(-1)])
-      XCTAssertNil(b[.first(3)])
-      XCTAssertNil(RedBlackTreeMultiSet<Int>()[.first(0)])
-    }
-
-    /// 重複が無い木では、`.first(k)`はkと等しい唯一の要素を指すこと。
-    func testFirstWithoutDuplicates() throws {
-      XCTAssertEqual(a[.first(1)], 1)
-      XCTAssertEqual(a[.first(1).before], 0)
-      XCTAssertEqual(a[.first(1).after], 2)
-    }
+  /// .start.advanced(by:)に要素数を超える距離を渡すと、終わらずにループせずnilになること。
+  func testBoundAdvancedByHugeOffsetTerminates() {
+    let c = RedBlackTreeMultiSet([1, 2, 3])
+    XCTAssertNil(c[.start.advanced(by: 4)])
+    XCTAssertNil(c[.start.advanced(by: Int.max)])
   }
-#endif
+}
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeMultiSetBoundPublicBehaviorTests {
+extension RedBlackTreeMultiSetBoundPublicBehaviorTests {
 
-    /// トップレベル関数の境界式は、同名のstaticメンバーと同じ位置を指すこと。
-    /// 位置は、木の先頭からその位置までの要素数で比べる（終端なら要素数全体）。
-    func testTopLevelBoundsMatchStaticMembers() throws {
-      let b = RedBlackTreeMultiSet<Int>([0, 2, 2, 2, 4])
-      func position(_ bound: RedBlackTreeMultiSet<Int>.Bound) -> Int {
-        b[.start ..< bound].count
-      }
-      XCTAssertEqual(position(start()), position(.start))
-      XCTAssertEqual(position(last()), position(.last))
-      XCTAssertEqual(position(end()), position(.end))
-      for k in -1 ... 5 {
-        XCTAssertEqual(position(lowerBound(k)), position(.lowerBound(k)), "lowerBound k=\(k)")
-        XCTAssertEqual(position(upperBound(k)), position(.upperBound(k)), "upperBound k=\(k)")
-        XCTAssertEqual(position(find(k)), position(.find(k)), "find k=\(k)")
-        XCTAssertEqual(position(first(k)), position(.first(k)), "first k=\(k)")
-      }
-      XCTAssertEqual(position(first(2)), 1, "first(2)は2の群の先頭であること")
-      XCTAssertEqual(b[last()], 4)
-      XCTAssertNil(RedBlackTreeMultiSet<Int>()[last()])
-    }
+  /// `.first(k)`はkと等しい要素のうち走査順の先頭を指し、無い場合や空の木では`nil`になること。
+  func testFirstResolvesToTheHeadOfTheEqualRun() throws {
+    let b = RedBlackTreeMultiSet<Int>([0] + Array(repeating: 1, count: 100) + [2])
+    XCTAssertEqual(b[.first(1)], 1)
+    XCTAssertEqual(b[.first(1).before], 0, "先頭の1の直前は0であること")
+    XCTAssertEqual(b[first(1).before], 0, "トップレベルの`first(_:)`も群の先頭を指すこと")
+    XCTAssertEqual(b[.first(1) ..< upperBound(1)].count, 100)
+    XCTAssertEqual(Array(b[.first(1)...]), Array(repeating: 1, count: 100) + [2])
+    XCTAssertEqual(b[.first(0)], 0)
+    XCTAssertEqual(b[.first(2)], 2)
+    XCTAssertNil(b[.first(-1)])
+    XCTAssertNil(b[.first(3)])
+    XCTAssertNil(RedBlackTreeMultiSet<Int>()[.first(0)])
   }
-#endif
+
+  /// 重複が無い木では、`.first(k)`はkと等しい唯一の要素を指すこと。
+  func testFirstWithoutDuplicates() throws {
+    XCTAssertEqual(a[.first(1)], 1)
+    XCTAssertEqual(a[.first(1).before], 0)
+    XCTAssertEqual(a[.first(1).after], 2)
+  }
+}
+
+extension RedBlackTreeMultiSetBoundPublicBehaviorTests {
+
+  /// トップレベル関数の境界式は、同名のstaticメンバーと同じ位置を指すこと。
+  /// 位置は、木の先頭からその位置までの要素数で比べる（終端なら要素数全体）。
+  func testTopLevelBoundsMatchStaticMembers() throws {
+    let b = RedBlackTreeMultiSet<Int>([0, 2, 2, 2, 4])
+    func position(_ bound: RedBlackTreeMultiSet<Int>.Bound) -> Int {
+      b[.start ..< bound].count
+    }
+    XCTAssertEqual(position(start()), position(.start))
+    XCTAssertEqual(position(last()), position(.last))
+    XCTAssertEqual(position(end()), position(.end))
+    for k in -1 ... 5 {
+      XCTAssertEqual(position(lowerBound(k)), position(.lowerBound(k)), "lowerBound k=\(k)")
+      XCTAssertEqual(position(upperBound(k)), position(.upperBound(k)), "upperBound k=\(k)")
+      XCTAssertEqual(position(find(k)), position(.find(k)), "find k=\(k)")
+      XCTAssertEqual(position(first(k)), position(.first(k)), "first k=\(k)")
+    }
+    XCTAssertEqual(position(first(2)), 1, "first(2)は2の群の先頭であること")
+    XCTAssertEqual(b[last()], 4)
+    XCTAssertNil(RedBlackTreeMultiSet<Int>()[last()])
+  }
+}

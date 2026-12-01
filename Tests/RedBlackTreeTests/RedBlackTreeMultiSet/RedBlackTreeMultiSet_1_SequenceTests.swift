@@ -41,7 +41,7 @@ final class RedBlackTreeMultiSetSequenceTests: RedBlackTreeTestCase {
     let expected = [1, 1, 2, 3, 3]
     XCTAssertEqual(mappedElements, expected, "要素がソート済みであること")
   }
-  
+
   /// AnySequenceSequenceからの初期化が重複を含め順序通りの要素を正しく保持すること
   func test_anySequenceInitialization() {
     // 事前条件: Sequence [3, 1, 2, 1, 3]
@@ -67,7 +67,7 @@ final class RedBlackTreeMultiSetSequenceTests: RedBlackTreeTestCase {
     let expected = [1, 2, 3]
     XCTAssertEqual(mappedElements, expected, "要素がソート済みであること")
   }
-  
+
   /// Rangeからの初期化が範囲通りの要素を正しく保持すること
   func test_reverseRangeInitialization() {
     // 事前条件: Range [1...3]
@@ -80,9 +80,9 @@ final class RedBlackTreeMultiSetSequenceTests: RedBlackTreeTestCase {
     let expected = [1, 2, 3]
     XCTAssertEqual(mappedElements, expected, "要素がソート済みであること")
   }
-  
+
   // MARK: - map以外の動作チェック
-  
+
   /// forでRedBlackTreeSetの要素を正しく列挙できること
   func test_empty_set_for() {
     // 事前条件: 集合に[]を用意すること
@@ -97,7 +97,7 @@ final class RedBlackTreeMultiSetSequenceTests: RedBlackTreeTestCase {
     // 事後条件:
     XCTAssertEqual(elements, [], "空配列であること")
   }
-  
+
   /// forでRedBlackTreeSetの要素を正しく列挙できること
   func test_set_for() {
     // 事前条件: 集合に[1, 2, 2, 3, 4, 5, 5]を用意すること
@@ -138,7 +138,7 @@ final class RedBlackTreeMultiSetSequenceTests: RedBlackTreeTestCase {
     // 事後条件:
     XCTAssertEqual(elements, [1, 2, 2, 3, 4, 5, 5], "初期値通りであること")
   }
-  
+
   /// filterでRedBlackTreeSetの要素を正しく絞り込めること
   func test_empty_set_filter() {
     // 事前条件: 集合に[]を用意すること
@@ -162,7 +162,7 @@ final class RedBlackTreeMultiSetSequenceTests: RedBlackTreeTestCase {
     // 事後条件:
     XCTAssertEqual(elements, [2, 2, 4], "偶数のみであること")
   }
-  
+
   /// reduceでRedBlackTreeSetの要素を正しくたたみこめること
   func test_empty_set_reduce() {
     // 事前条件: 集合に[]を用意すること
@@ -188,121 +188,115 @@ final class RedBlackTreeMultiSetSequenceTests: RedBlackTreeTestCase {
   }
 }
 
-#if !COMPATIBLE_ATCODER_2025
-  /// 全走査と範囲走査がキー比較を行わないこと。走査が要素ごとの探索(O(N log N))に
-  /// 落ちていないことを、利用者の`Comparable`から観測できる形で固定する。
-  final class RedBlackTreeMultiSetTraversalComparisonCountTests: RedBlackTreeTestCase {
+/// 全走査と範囲走査がキー比較を行わないこと。走査が要素ごとの探索(O(N log N))に
+/// 落ちていないことを、利用者の`Comparable`から観測できる形で固定する。
+final class RedBlackTreeMultiSetTraversalComparisonCountTests: RedBlackTreeTestCase {
 
-    private struct CountingKey: Comparable {
-      nonisolated(unsafe) static var count = 0
-      let value: Int
-      static func < (lhs: Self, rhs: Self) -> Bool {
-        count += 1
-        return lhs.value < rhs.value
-      }
-    }
-
-    func testFullAndRangeTraversalDoNotCompareKeys() {
-      let c = RedBlackTreeMultiSet((0..<64).map(CountingKey.init(value:)))
-      let lower = c.index(c.startIndex, offsetBy: 8)
-      let upper = c.index(c.startIndex, offsetBy: 56)
-      CountingKey.count = 0
-
-      var visited = 0
-      for _ in c { visited += 1 }
-      XCTAssertEqual(visited, 64)
-      XCTAssertEqual(CountingKey.count, 0, "全走査はキー比較を行わないはず")
-
-      var i = c.startIndex
-      while i != c.endIndex { c.formIndex(after: &i) }
-      while i != c.startIndex { c.formIndex(before: &i) }
-      XCTAssertEqual(CountingKey.count, 0, "Indexによる前後の走査はキー比較を行わないはず")
-
-      let view = c[lower..<upper]
-      let afterViewCreation = CountingKey.count
-      XCTAssertLessThanOrEqual(afterViewCreation, 1, "範囲の作成は定数回の比較に収まるはず")
-
-      visited = 0
-      for _ in view { visited += 1 }
-      XCTAssertEqual(visited, 48)
-      XCTAssertEqual(CountingKey.count, afterViewCreation, "範囲走査はキー比較を行わないはず")
+  private struct CountingKey: Comparable {
+    nonisolated(unsafe) static var count = 0
+    let value: Int
+    static func < (lhs: Self, rhs: Self) -> Bool {
+      count += 1
+      return lhs.value < rhs.value
     }
   }
-#endif
 
-#if !COMPATIBLE_ATCODER_2025
-  import RedBlackTreeCollections
-  import XCTest
+  func testFullAndRangeTraversalDoNotCompareKeys() {
+    let c = RedBlackTreeMultiSet((0..<64).map(CountingKey.init(value:)))
+    let lower = c.index(c.startIndex, offsetBy: 8)
+    let upper = c.index(c.startIndex, offsetBy: 56)
+    CountingKey.count = 0
 
-  final class RedBlackTreeMultiSetReversedTests: RedBlackTreeTestCase {
+    var visited = 0
+    for _ in c { visited += 1 }
+    XCTAssertEqual(visited, 64)
+    XCTAssertEqual(CountingKey.count, 0, "全走査はキー比較を行わないはず")
 
-    /// `reversed()`は要素を降順に並べた配列を返し、元のコレクションを変えないこと。
-    func testReversedReturnsDescendingArray() {
-      let c = RedBlackTreeMultiSet<Int>([2, 1, 2, 3])
-      let r: [Int] = c.reversed()
-      XCTAssertEqual(r, [3, 2, 2, 1])
-      XCTAssertEqual(Array(c), r.reversed())
-      XCTAssertEqual(RedBlackTreeMultiSet<Int>().reversed() as [Int], [])
-    }
+    var i = c.startIndex
+    while i != c.endIndex { c.formIndex(after: &i) }
+    while i != c.startIndex { c.formIndex(before: &i) }
+    XCTAssertEqual(CountingKey.count, 0, "Indexによる前後の走査はキー比較を行わないはず")
+
+    let view = c[lower..<upper]
+    let afterViewCreation = CountingKey.count
+    XCTAssertLessThanOrEqual(afterViewCreation, 1, "範囲の作成は定数回の比較に収まるはず")
+
+    visited = 0
+    for _ in view { visited += 1 }
+    XCTAssertEqual(visited, 48)
+    XCTAssertEqual(CountingKey.count, afterViewCreation, "範囲走査はキー比較を行わないはず")
   }
-#endif
+}
 
-#if !COMPATIBLE_ATCODER_2025
-  import RedBlackTreeCollections
-  import XCTest
+import RedBlackTreeCollections
+import XCTest
 
-  final class RedBlackTreeMultiSetFilterTests: RedBlackTreeTestCase {
+final class RedBlackTreeMultiSetReversedTests: RedBlackTreeTestCase {
 
-    /// `filter(_:)`は条件を満たす出現だけを含む新しいmultisetを返し、元を変えないこと。
-    func testFilterKeepsIncludedOccurrences() {
-      let m = RedBlackTreeMultiSet<Int>([1, 2, 2, 3, 3, 3])
-      let f: RedBlackTreeMultiSet<Int> = m.filter { $0 != 2 }
-      XCTAssertEqual(Array(f), [1, 3, 3, 3])
-      XCTAssertEqual(Array(m), [1, 2, 2, 3, 3, 3])
+  /// `reversed()`は要素を降順に並べた配列を返し、元のコレクションを変えないこと。
+  func testReversedReturnsDescendingArray() {
+    let c = RedBlackTreeMultiSet<Int>([2, 1, 2, 3])
+    let r: [Int] = c.reversed()
+    XCTAssertEqual(r, [3, 2, 2, 1])
+    XCTAssertEqual(Array(c), r.reversed())
+    XCTAssertEqual(RedBlackTreeMultiSet<Int>().reversed() as [Int], [])
+  }
+}
+
+import RedBlackTreeCollections
+import XCTest
+
+final class RedBlackTreeMultiSetFilterTests: RedBlackTreeTestCase {
+
+  /// `filter(_:)`は条件を満たす出現だけを含む新しいmultisetを返し、元を変えないこと。
+  func testFilterKeepsIncludedOccurrences() {
+    let m = RedBlackTreeMultiSet<Int>([1, 2, 2, 3, 3, 3])
+    let f: RedBlackTreeMultiSet<Int> = m.filter { $0 != 2 }
+    XCTAssertEqual(Array(f), [1, 3, 3, 3])
+    XCTAssertEqual(Array(m), [1, 2, 2, 3, 3, 3])
+  }
+
+  /// `filter(_:)`は述語のエラーをそのまま呼出元へ投げ、投げた後は述語を呼ばないこと。
+  /// 等価な別個体を含む元のmultisetは変わらず、途中まで作られた結果が要素を保持し続けないこと（RBT-043 M4）
+  func testFilterRethrowsPredicateErrorWithoutKeepingPartialResult() {
+    final class Member: Comparable {
+      let key: Int
+      init(_ key: Int) { self.key = key }
+      static func == (lhs: Member, rhs: Member) -> Bool { lhs.key == rhs.key }
+      static func < (lhs: Member, rhs: Member) -> Bool { lhs.key < rhs.key }
     }
+    struct StopError: Error, Equatable {}
+    final class WeakMember { weak var member: Member? }
 
-    /// `filter(_:)`は述語のエラーをそのまま呼出元へ投げ、投げた後は述語を呼ばないこと。
-    /// 等価な別個体を含む元のmultisetは変わらず、途中まで作られた結果が要素を保持し続けないこと（RBT-043 M4）
-    func testFilterRethrowsPredicateErrorWithoutKeepingPartialResult() {
-      final class Member: Comparable {
-        let key: Int
-        init(_ key: Int) { self.key = key }
-        static func == (lhs: Member, rhs: Member) -> Bool { lhs.key == rhs.key }
-        static func < (lhs: Member, rhs: Member) -> Bool { lhs.key < rhs.key }
+    var observers: [WeakMember] = []
+    do {
+      let members = [Member(1), Member(2), Member(2), Member(3)]
+      let m = RedBlackTreeMultiSet(members)
+      observers = members.map { member in
+        let observer = WeakMember()
+        observer.member = member
+        return observer
       }
-      struct StopError: Error, Equatable {}
-      final class WeakMember { weak var member: Member? }
+      var visited: [Member] = []
 
-      var observers: [WeakMember] = []
-      do {
-        let members = [Member(1), Member(2), Member(2), Member(3)]
-        let m = RedBlackTreeMultiSet(members)
-        observers = members.map { member in
-          let observer = WeakMember()
-          observer.member = member
-          return observer
+      // 1と最初の2を結果に含めた後、2つ目の2でエラーを投げる
+      XCTAssertThrowsError(
+        try m.filter { member in
+          visited.append(member)
+          if member === members[2] { throw StopError() }
+          return true
         }
-        var visited: [Member] = []
-
-        // 1と最初の2を結果に含めた後、2つ目の2でエラーを投げる
-        XCTAssertThrowsError(
-          try m.filter { member in
-            visited.append(member)
-            if member === members[2] { throw StopError() }
-            return true
-          }
-        ) { error in
-          XCTAssertEqual(error as? StopError, StopError())
-        }
-        XCTAssertEqual(visited.count, 3, "エラーの後は述語を呼ばないこと")
-        XCTAssertTrue(zip(visited, members).allSatisfy { $0 === $1 })
-        let preserved = Array(m)
-        XCTAssertEqual(preserved.count, 4)
-        XCTAssertTrue(zip(preserved, members).allSatisfy { $0 === $1 })
+      ) { error in
+        XCTAssertEqual(error as? StopError, StopError())
       }
-      XCTAssertTrue(
-        observers.allSatisfy { $0.member == nil },
-        "元のmultisetを破棄した後、途中まで作られた結果が要素を保持していないこと")
+      XCTAssertEqual(visited.count, 3, "エラーの後は述語を呼ばないこと")
+      XCTAssertTrue(zip(visited, members).allSatisfy { $0 === $1 })
+      let preserved = Array(m)
+      XCTAssertEqual(preserved.count, 4)
+      XCTAssertTrue(zip(preserved, members).allSatisfy { $0 === $1 })
     }
+    XCTAssertTrue(
+      observers.allSatisfy { $0.member == nil },
+      "元のmultisetを破棄した後、途中まで作られた結果が要素を保持していないこと")
   }
-#endif
+}

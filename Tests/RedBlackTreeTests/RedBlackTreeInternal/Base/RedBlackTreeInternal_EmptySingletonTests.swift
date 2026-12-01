@@ -172,31 +172,29 @@ import XCTest
 
     // MARK: - erase(where:)
 
-    #if !COMPATIBLE_ATCODER_2025
-      /// 空コレクションへの`erase(where:)`は`ensureUnique()`の前に早期returnするため、
-      /// 4型すべてでシングルトンからdetachしない(2026-10-03修正、以前はdetachしていた)。
-      func testEraseWhereOnEmptyCollectionKeepsSingleton() throws {
-        var set = RedBlackTreeSet<Int>()
-        set.erase(where: { _ in true })
-        assertIsSingleton(set.__tree_, "空集合へのerase(where:)はdetachしないはず")
+    /// 空コレクションへの`erase(where:)`は`ensureUnique()`の前に早期returnするため、
+    /// 4型すべてでシングルトンからdetachしない(2026-10-03修正、以前はdetachしていた)。
+    func testEraseWhereOnEmptyCollectionKeepsSingleton() throws {
+      var set = RedBlackTreeSet<Int>()
+      set.erase(where: { _ in true })
+      assertIsSingleton(set.__tree_, "空集合へのerase(where:)はdetachしないはず")
 
-        var multiSet = RedBlackTreeMultiSet<Int>()
-        multiSet.erase(where: { _ in true })
-        assertIsSingleton(multiSet.__tree_, "空集合へのerase(where:)はdetachしないはず")
+      var multiSet = RedBlackTreeMultiSet<Int>()
+      multiSet.erase(where: { _ in true })
+      assertIsSingleton(multiSet.__tree_, "空集合へのerase(where:)はdetachしないはず")
 
-        var dict = RedBlackTreeDictionary<Int, String>()
-        dict.erase(where: { _ in true })
-        assertIsSingleton(dict.__tree_, "空辞書へのerase(where:)はdetachしないはず")
+      var dict = RedBlackTreeDictionary<Int, String>()
+      dict.erase(where: { _ in true })
+      assertIsSingleton(dict.__tree_, "空辞書へのerase(where:)はdetachしないはず")
 
-        var multiMap = RedBlackTreeMultiMap<Int, String>()
-        multiMap.erase(where: { _ in true })
-        assertIsSingleton(multiMap.__tree_, "空多重連想配列へのerase(where:)はdetachしないはず")
-      }
-    #endif
+      var multiMap = RedBlackTreeMultiMap<Int, String>()
+      multiMap.erase(where: { _ in true })
+      assertIsSingleton(multiMap.__tree_, "空多重連想配列へのerase(where:)はdetachしないはず")
+    }
   }
 #endif  // DEBUG
 
-#if DEBUG && !COMPATIBLE_ATCODER_2025
+#if DEBUG
   extension RedBlackTreeInternal_EmptySingletonTests {
     /// 空配列をdecodeした場合、生木が共有の読み取り専用シングルトンになっていること
     /// (無駄なバッファ確保をしない。2026-10-03、Decodable非ソート・重複入力バグ修正の副次確認)

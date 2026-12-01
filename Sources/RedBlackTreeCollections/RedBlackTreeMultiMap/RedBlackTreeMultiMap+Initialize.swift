@@ -33,49 +33,47 @@ extension RedBlackTreeMultiMap {
   }
 }
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeMultiMap {
+extension RedBlackTreeMultiMap {
 
-    /// Creates a multimap containing every key-value pair in the given sequence.
-    ///
-    /// Duplicate keys are retained and the resulting multimap stores pairs in key order.
-    ///
-    /// - Parameter keysAndValues: A finite sequence of key-value pairs for the multimap.
-    /// - Complexity: O(*n* log *n*), where *n* is the length of `keysAndValues`.
-    ///   When inserting elements sequentially from an already sorted sequence,
-    ///   no search is required, and rebalancing is amortized O(1),
-    ///   so the overall construction cost becomes O(*n*).
-    @inlinable
-    public init<S>(keysWithValues keysAndValues: __owned S)
-    where S: Sequence, S.Element == (Key, Value) {
-      var tree = Tree.create()
-      tree.___insert_range_multi(keysAndValues) {
-        Base.__payload_($0)
-      }
-      self.init(__tree_: tree)
+  /// Creates a multimap containing every key-value pair in the given sequence.
+  ///
+  /// Duplicate keys are retained and the resulting multimap stores pairs in key order.
+  ///
+  /// - Parameter keysAndValues: A finite sequence of key-value pairs for the multimap.
+  /// - Complexity: O(*n* log *n*), where *n* is the length of `keysAndValues`.
+  ///   When inserting elements sequentially from an already sorted sequence,
+  ///   no search is required, and rebalancing is amortized O(1),
+  ///   so the overall construction cost becomes O(*n*).
+  @inlinable
+  public init<S>(keysWithValues keysAndValues: __owned S)
+  where S: Sequence, S.Element == (Key, Value) {
+    var tree = Tree.create()
+    tree.___insert_range_multi(keysAndValues) {
+      Base.__payload_($0)
     }
-
-    /// Creates a multimap containing every key-value pair in the given collection.
-    ///
-    /// Duplicate keys are retained. This overload reserves storage using the collection's count
-    /// before inserting its pairs.
-    ///
-    /// - Parameter keysAndValues: A finite collection of key-value pairs for the multimap.
-    /// - Complexity: O(*n* log *n*), where *n* is `keysAndValues.count`.
-    ///   When inserting elements sequentially from an already sorted sequence,
-    ///   no search is required, and rebalancing is amortized O(1),
-    ///   so the overall construction cost becomes O(*n*).
-    @inlinable
-    public init<S>(keysWithValues keysAndValues: __owned S)
-    where S: Collection, S.Element == (Key, Value) {
-      var tree = Tree.create(minimumCapacity: keysAndValues.count)
-      tree.___insert_range_multi(keysAndValues) {
-        Base.__payload_($0)
-      }
-      self.init(__tree_: tree)
-    }
+    self.init(__tree_: tree)
   }
-#endif
+
+  /// Creates a multimap containing every key-value pair in the given collection.
+  ///
+  /// Duplicate keys are retained. This overload reserves storage using the collection's count
+  /// before inserting its pairs.
+  ///
+  /// - Parameter keysAndValues: A finite collection of key-value pairs for the multimap.
+  /// - Complexity: O(*n* log *n*), where *n* is `keysAndValues.count`.
+  ///   When inserting elements sequentially from an already sorted sequence,
+  ///   no search is required, and rebalancing is amortized O(1),
+  ///   so the overall construction cost becomes O(*n*).
+  @inlinable
+  public init<S>(keysWithValues keysAndValues: __owned S)
+  where S: Collection, S.Element == (Key, Value) {
+    var tree = Tree.create(minimumCapacity: keysAndValues.count)
+    tree.___insert_range_multi(keysAndValues) {
+      Base.__payload_($0)
+    }
+    self.init(__tree_: tree)
+  }
+}
 
 extension RedBlackTreeMultiMap {
   // Dictionaryからぱくってきたが、割と様子見

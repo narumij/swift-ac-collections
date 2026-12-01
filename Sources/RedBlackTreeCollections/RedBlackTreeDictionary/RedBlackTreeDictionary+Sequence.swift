@@ -20,12 +20,10 @@
 //
 //===----------------------------------------------------------------------===//
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeDictionary {
-    /// A view over a contiguous key-value range in ascending key order.
-    public typealias SubSequence = RedBlackTreeKeyValueRangeView<Self>
-  }
-#endif
+extension RedBlackTreeDictionary {
+  /// A view over a contiguous key-value range in ascending key order.
+  public typealias SubSequence = RedBlackTreeKeyValueRangeView<Self>
+}
 
 // MARK: - Transformation
 
@@ -90,109 +88,102 @@ extension RedBlackTreeDictionary {
   /// - Complexity: O(1)
   @inlinable
   public func makeIterator() -> Tree._KeyValues {
-    #if !COMPATIBLE_ATCODER_2025
-      .init(start: _start, end: _end, tree: __tree_)
-    #else
-    #endif
+    .init(start: _start, end: _end, tree: __tree_)
   }
 }
 
-#if !COMPATIBLE_ATCODER_2025
 
-  extension RedBlackTreeDictionary {
+extension RedBlackTreeDictionary {
 
-    /// Returns the elements of the sequence, sorted.
-    ///
-    /// - Returns: An array containing every key-value pair in sorted key order.
-    /// - Complexity: O(`count`)
-    @inlinable
-    public func sorted() -> [Element] {
-      __tree_.___copy_all_to_array { Base.__element_($0) }
-    }
-
-    /// Returns an array containing the elements of this sequence in reverse order.
-    ///
-    /// - Returns: An array containing every key-value pair in descending key order.
-    /// - Complexity: O(`count`)
-    @inlinable
-    public func reversed() -> [Element] {
-      __tree_.___rev_copy_all_to_array { Base.__element_($0) }
-    }
+  /// Returns the elements of the sequence, sorted.
+  ///
+  /// - Returns: An array containing every key-value pair in sorted key order.
+  /// - Complexity: O(`count`)
+  @inlinable
+  public func sorted() -> [Element] {
+    __tree_.___copy_all_to_array { Base.__element_($0) }
   }
-#endif
+
+  /// Returns an array containing the elements of this sequence in reverse order.
+  ///
+  /// - Returns: An array containing every key-value pair in descending key order.
+  /// - Complexity: O(`count`)
+  @inlinable
+  public func reversed() -> [Element] {
+    __tree_.___rev_copy_all_to_array { Base.__element_($0) }
+  }
+}
 
 // MARK: -
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeDictionary {
+extension RedBlackTreeDictionary {
 
-    #if false
-      // 標準に倣うと、Collections適合が必要なのでこちらになる
-      public typealias Keys = [Key]
-      public typealias Values = [Value]
+  #if false
+    // 標準に倣うと、Collections適合が必要なのでこちらになる
+    public typealias Keys = [Key]
+    public typealias Values = [Value]
 
-      /// A collection containing just the keys of the dictionary.
-      ///
-      /// - Complexity: O(`count`)
-      @inlinable
-      public var keys: [Key] {
-        __tree_.___copy_all_to_array(Base.__key_)
+    /// A collection containing just the keys of the dictionary.
+    ///
+    /// - Complexity: O(`count`)
+    @inlinable
+    public var keys: [Key] {
+      __tree_.___copy_all_to_array(Base.__key_)
+    }
+
+    /// A collection containing just the values of the dictionary.
+    ///
+    /// - Complexity: O(`count`)
+    @inlinable
+    public var values: [Value] {
+      __tree_.___copy_all_to_array(Base.__mapped_value_)
+    }
+  #else
+    // そもそもCollections適合を捨ててるので、こちらで十分だが、迷っている
+    public typealias Keys = RedBlackTreeIterator.Keys<Base>
+    //      public typealias Values = RedBlackTreeIteratorV2.MappedValues<Base>
+
+    /// A lazy sequence of keys in ascending order.
+    ///
+    /// - Complexity: O(1) to create the sequence; O(`count`) to traverse it.
+    @inlinable
+    public var keys: Keys {
+      .init(start: _start, end: _end, tree: __tree_)
+    }
+
+    //      @inlinable
+    //      public var values: Values {
+    //        .init(start: _start, end: _end, tree: __tree_)
+    //      }
+
+    public typealias Values = RedBlackTreeMappedValuesView<Self>
+
+    @inlinable
+    func makeValuesView(range: _NodeRange) -> Values {
+      Values(
+        __tree_: __tree_,
+        _start: range.lowerBound.uncheckedSeal,
+        _end: range.upperBound.uncheckedSeal)
+    }
+
+    /// A view of mapped values in ascending key order.
+    ///
+    /// Mutating this property modifies the collection. Mutating a separately
+    /// stored copy of the view leaves the collection unchanged.
+    ///
+    /// - Complexity: O(1) to create the view; O(`count`) to traverse it.
+    @inlinable
+    public var values: Values {
+      @inline(__always) get {
+        return makeValuesView(range: ___node_range)
       }
 
-      /// A collection containing just the values of the dictionary.
-      ///
-      /// - Complexity: O(`count`)
-      @inlinable
-      public var values: [Value] {
-        __tree_.___copy_all_to_array(Base.__mapped_value_)
+      @inline(__always) _modify {
+        var view = makeValuesView(range: ___node_range)
+        self = Self()
+        defer { self = Self(__tree_: view.__tree_) }
+        yield &view
       }
-    #else
-      // そもそもCollections適合を捨ててるので、こちらで十分だが、迷っている
-      public typealias Keys = RedBlackTreeIterator.Keys<Base>
-      //      public typealias Values = RedBlackTreeIteratorV2.MappedValues<Base>
-
-      /// A lazy sequence of keys in ascending order.
-      ///
-      /// - Complexity: O(1) to create the sequence; O(`count`) to traverse it.
-      @inlinable
-      public var keys: Keys {
-        .init(start: _start, end: _end, tree: __tree_)
-      }
-
-      //      @inlinable
-      //      public var values: Values {
-      //        .init(start: _start, end: _end, tree: __tree_)
-      //      }
-
-      public typealias Values = RedBlackTreeMappedValuesView<Self>
-
-      @inlinable
-      func makeValuesView(range: _NodeRange) -> Values {
-        Values(
-          __tree_: __tree_,
-          _start: range.lowerBound.uncheckedSeal,
-          _end: range.upperBound.uncheckedSeal)
-      }
-
-      /// A view of mapped values in ascending key order.
-      ///
-      /// Mutating this property modifies the collection. Mutating a separately
-      /// stored copy of the view leaves the collection unchanged.
-      ///
-      /// - Complexity: O(1) to create the view; O(`count`) to traverse it.
-      @inlinable
-      public var values: Values {
-        @inline(__always) get {
-          return makeValuesView(range: ___node_range)
-        }
-
-        @inline(__always) _modify {
-          var view = makeValuesView(range: ___node_range)
-          self = Self()
-          defer { self = Self(__tree_: view.__tree_) }
-          yield &view
-        }
-      }
-    #endif
-  }
-#endif
+    }
+  #endif
+}

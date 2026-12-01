@@ -9,7 +9,7 @@
 // 公開結果だけで確かめられるBoundの動作は下の`RedBlackTreeDictionaryBoundPublicBehaviorTests`で
 // Releaseでも実行する。公開側ではkeyに加えて対応するvalueも確かめる（RBT-044 D5）。
 
-#if DEBUG && !COMPATIBLE_ATCODER_2025
+#if DEBUG
 import XCTest
 import RedBlackTreeCollections
 
@@ -67,7 +67,6 @@ final class RedBlackTreeDictionaryBoundExpressionTests: RedBlackTreeTestCase {
 }
 #endif
 
-#if !COMPATIBLE_ATCODER_2025
 import XCTest
 import RedBlackTreeCollections
 
@@ -272,9 +271,7 @@ final class RedBlackTreeDictionaryBoundPublicBehaviorTests: RedBlackTreeTestCase
     XCTAssertEqual(pairs(a[upperBound(10) ..< lowerBound(-10)]), [])
   }
 }
-#endif
 
-#if !COMPATIBLE_ATCODER_2025
 import RedBlackTreeCollections
 import XCTest
 
@@ -291,60 +288,53 @@ final class RedBlackTreeDictionaryBoundDistanceTests: RedBlackTreeTestCase {
     XCTAssertEqual(c.distance(from: lowerBound(4), to: lowerBound(4)), 0)
   }
 }
-#endif
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeDictionaryBoundPublicBehaviorTests {
-    /// 空の木の.lastは、docどおりpast-the-endに置き換わること。
-    func testEmptyLastBoundIsEnd() {
-      let empty = RedBlackTreeDictionary<Int, Int>()
-      XCTAssertEqual(empty.distance(from: .start, to: .last), 0)
-    }
-
-    /// .start.advanced(by:)に要素数を超える距離を渡すと、終わらずにループせずnilになること。
-    func testBoundAdvancedByHugeOffsetTerminates() {
-      let c = RedBlackTreeDictionary(uniqueKeysWithValues: [(1, 1), (2, 2), (3, 3)])
-      XCTAssertNil(c[.start.advanced(by: 4)])
-      XCTAssertNil(c[.start.advanced(by: Int.max)])
-    }
+extension RedBlackTreeDictionaryBoundPublicBehaviorTests {
+  /// 空の木の.lastは、docどおりpast-the-endに置き換わること。
+  func testEmptyLastBoundIsEnd() {
+    let empty = RedBlackTreeDictionary<Int, Int>()
+    XCTAssertEqual(empty.distance(from: .start, to: .last), 0)
   }
-#endif
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeDictionaryBoundPublicBehaviorTests {
-
-    /// `.first(k)`はkの要素を指し、無い場合や空の辞書では解決できず`nil`になること。
-    func testFirstResolvesToTheEqualKey() throws {
-      XCTAssertEqual(a[.first(0)]?.value, "a")
-      XCTAssertEqual(a[.first(1)]?.value, "b")
-      XCTAssertEqual(a[.first(2)]?.value, "c")
-      XCTAssertNil(a[.first(-1)])
-      XCTAssertNil(a[.first(3)])
-      XCTAssertNil(RedBlackTreeDictionary<Int, String>()[.first(0)])
-      XCTAssertEqual(a[.first(1).before]?.value, "a")
-      XCTAssertEqual(a[.first(1).after]?.value, "c")
-      XCTAssertEqual(a[first(1)]?.value, "b", "トップレベルの`first(_:)`も同じ位置を指すこと")
-    }
+  /// .start.advanced(by:)に要素数を超える距離を渡すと、終わらずにループせずnilになること。
+  func testBoundAdvancedByHugeOffsetTerminates() {
+    let c = RedBlackTreeDictionary(uniqueKeysWithValues: [(1, 1), (2, 2), (3, 3)])
+    XCTAssertNil(c[.start.advanced(by: 4)])
+    XCTAssertNil(c[.start.advanced(by: Int.max)])
   }
-#endif
+}
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeDictionaryBoundPublicBehaviorTests {
+extension RedBlackTreeDictionaryBoundPublicBehaviorTests {
 
-    /// トップレベル関数の境界式は、同名のstaticメンバーと同じ要素を指すこと。
-    func testTopLevelBoundsMatchStaticMembers() throws {
-      let b: RedBlackTreeDictionary = [0: "a", 2: "b", 4: "c"]
-      XCTAssertEqual(b[start()]?.value, b[.start]?.value)
-      XCTAssertEqual(b[last()]?.value, b[.last]?.value)
-      XCTAssertEqual(b[last()]?.value, "c")
-      XCTAssertNil(b[end()])
-      for k in -1 ... 5 {
-        XCTAssertEqual(b[lowerBound(k)]?.value, b[.lowerBound(k)]?.value, "lowerBound k=\(k)")
-        XCTAssertEqual(b[upperBound(k)]?.value, b[.upperBound(k)]?.value, "upperBound k=\(k)")
-        XCTAssertEqual(b[find(k)]?.value, b[.find(k)]?.value, "find k=\(k)")
-        XCTAssertEqual(b[first(k)]?.value, b[.first(k)]?.value, "first k=\(k)")
-      }
-      XCTAssertNil(RedBlackTreeDictionary<Int, String>()[last()])
-    }
+  /// `.first(k)`はkの要素を指し、無い場合や空の辞書では解決できず`nil`になること。
+  func testFirstResolvesToTheEqualKey() throws {
+    XCTAssertEqual(a[.first(0)]?.value, "a")
+    XCTAssertEqual(a[.first(1)]?.value, "b")
+    XCTAssertEqual(a[.first(2)]?.value, "c")
+    XCTAssertNil(a[.first(-1)])
+    XCTAssertNil(a[.first(3)])
+    XCTAssertNil(RedBlackTreeDictionary<Int, String>()[.first(0)])
+    XCTAssertEqual(a[.first(1).before]?.value, "a")
+    XCTAssertEqual(a[.first(1).after]?.value, "c")
+    XCTAssertEqual(a[first(1)]?.value, "b", "トップレベルの`first(_:)`も同じ位置を指すこと")
   }
-#endif
+}
+
+extension RedBlackTreeDictionaryBoundPublicBehaviorTests {
+
+  /// トップレベル関数の境界式は、同名のstaticメンバーと同じ要素を指すこと。
+  func testTopLevelBoundsMatchStaticMembers() throws {
+    let b: RedBlackTreeDictionary = [0: "a", 2: "b", 4: "c"]
+    XCTAssertEqual(b[start()]?.value, b[.start]?.value)
+    XCTAssertEqual(b[last()]?.value, b[.last]?.value)
+    XCTAssertEqual(b[last()]?.value, "c")
+    XCTAssertNil(b[end()])
+    for k in -1 ... 5 {
+      XCTAssertEqual(b[lowerBound(k)]?.value, b[.lowerBound(k)]?.value, "lowerBound k=\(k)")
+      XCTAssertEqual(b[upperBound(k)]?.value, b[.upperBound(k)]?.value, "upperBound k=\(k)")
+      XCTAssertEqual(b[find(k)]?.value, b[.find(k)]?.value, "find k=\(k)")
+      XCTAssertEqual(b[first(k)]?.value, b[.first(k)]?.value, "first k=\(k)")
+    }
+    XCTAssertNil(RedBlackTreeDictionary<Int, String>()[last()])
+  }
+}

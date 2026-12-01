@@ -31,10 +31,7 @@ import XCTest
       XCTAssertEqual(set._copyCount, 0)
       set.insert(0)
       XCTAssertEqual(set._copyCount, 0)
-      #if COMPATIBLE_ATCODER_2025
-      #else
-        set.eraseMulti(0)
-      #endif
+      set.eraseMulti(0)
       XCTAssertEqual(set._copyCount, 0)
       _ = set.lowerBound(0)
       _ = set.upperBound(0)
@@ -55,27 +52,17 @@ import XCTest
       var tree = RedBlackTreeMultiSet<Int>(0..<20)
       tree._copyCount = 0
       for v in tree {
-        #if COMPATIBLE_ATCODER_2025
-        #else
-          tree.eraseMulti(v)  // strong ensure unique
-        #endif
+        tree.eraseMulti(v)  // strong ensure unique
       }
       XCTAssertEqual(tree.count, 0)
-      #if COMPATIBLE_ATCODER_2025 || true
-        XCTAssertEqual(tree._copyCount, 1)  // multi setの場合、インデックスを破壊するので1とする
-      #else
-        XCTAssertEqual(tree._copyCount, 0)  // 強強度CoWの廃止により、コピー回数は増えない。
-      #endif
+      XCTAssertEqual(tree._copyCount, 1)  // multi setの場合、インデックスを破壊するので1とする
     }
 
     func testSet3_2() throws {
       var tree = RedBlackTreeMultiSet<Int>(0..<20)
       tree._copyCount = 0
       for v in tree + [] {
-        #if COMPATIBLE_ATCODER_2025
-        #else
-          tree.eraseMulti(v)  // strong ensure unique
-        #endif
+        tree.eraseMulti(v)  // strong ensure unique
       }
       XCTAssertEqual(tree.count, 0)
       XCTAssertEqual(tree._copyCount, 0)  // mapで操作が済んでいるので、インデックス破壊の心配がない
@@ -85,10 +72,7 @@ import XCTest
       var tree = RedBlackTreeMultiSet<Int>(0..<20)
       tree._copyCount = 0
       tree.forEach { v in
-        #if COMPATIBLE_ATCODER_2025
-        #else
-          tree.eraseMulti(v)
-        #endif
+        tree.eraseMulti(v)
       }
       XCTAssertEqual(tree.count, 0)
       XCTAssertEqual(tree._copyCount, 1)
@@ -98,10 +82,7 @@ import XCTest
       var tree = RedBlackTreeMultiSet<Int>(0..<20)
       tree._copyCount = 0
       for v in tree + [] {
-        #if COMPATIBLE_ATCODER_2025
-        #else
-          tree.eraseMulti(v)
-        #endif
+        tree.eraseMulti(v)
       }
       XCTAssertEqual(tree.count, 0)
       XCTAssertEqual(tree._copyCount, 0)
@@ -111,10 +92,7 @@ import XCTest
       var tree = RedBlackTreeMultiSet<Int>(0..<20)
       tree._copyCount = 0
       for v in tree.filter({ _ in true }) {
-        #if COMPATIBLE_ATCODER_2025
-        #else
-          tree.eraseMulti(v)
-        #endif
+        tree.eraseMulti(v)
       }
       XCTAssertEqual(tree.count, 0)
       XCTAssertEqual(tree._copyCount, 0)
@@ -131,10 +109,7 @@ import XCTest
         if let lo = xy[1]?.lowerBound(i * N),
           let hi = xy[1]?.upperBound(i * N + N)
         {
-          #if COMPATIBLE_ATCODER_2025
-          #else
           _ = xy[1]?.erase(lo..<hi)
-          #endif
         }
       }
       XCTAssertEqual(xy[1]!.count, 0)
@@ -145,7 +120,7 @@ import XCTest
   }
 #endif
 
-#if _TREE_COPY_COUNTER && !COMPATIBLE_ATCODER_2025
+#if _TREE_COPY_COUNTER
   extension RedBlackTreeMultiSetCopyOnWriteTests {
     /// 共有中にupdate(_:at:)が成功すると、自分の側だけ1回複製し、共有元は変わらないこと（RBT-047）。
     func test_multiSetUpdate_sharedSuccess_copiesAndKeepsOriginal() {

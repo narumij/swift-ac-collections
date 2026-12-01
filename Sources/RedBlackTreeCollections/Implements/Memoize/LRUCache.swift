@@ -20,7 +20,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-#if !COMPATIBLE_ATCODER_2025 && ENABLE_EXPERIMENTAL_LRU
+#if ENABLE_EXPERIMENTAL_LRU
 // 素朴で速いほうを選ぶので、Sendableにはしない
 // 並列対応が必要なら、Actorにでも放り込んでくれたらいい
 
@@ -45,7 +45,7 @@ where Key: Comparable {
 
   @usableFromInline
   var __tree_: Tree
-  
+
   deinit {
     linkList.deinitialize(count: 1)
     linkList.deallocate()
@@ -87,13 +87,13 @@ extension LRUCache {
       }
 
       __tree_.ensureCapacity(limit: maxCount)
-      
+
       update { __tree_, linkList in
 
         if __tree_.count == linkList.maxCount {
           _ = __tree_.erase(linkList.popRankLowest())
         }
-        
+
         let (__parent, __child) = __tree_.__find_equal(key)
 
         precondition(__child.pointee == __tree_.nullptr)

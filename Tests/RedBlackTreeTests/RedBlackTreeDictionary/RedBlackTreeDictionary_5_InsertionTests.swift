@@ -162,101 +162,99 @@ final class RedBlackTreeDictionaryInsertionTests: RedBlackTreeTestCase {
     XCTAssertEqual(dictionary[3], 10)
   }
 
-  #if !COMPATIBLE_ATCODER_2025
-    func test_insertWithHint_insertsRegardlessOfHintAccuracyAndRejectsDuplicateKey() {
-      var dictionary: RedBlackTreeDictionary<Int, String> = [1: "one", 3: "three"]
+  func test_insertWithHint_insertsRegardlessOfHintAccuracyAndRejectsDuplicateKey() {
+    var dictionary: RedBlackTreeDictionary<Int, String> = [1: "one", 3: "three"]
 
-      let goodHint = dictionary.firstIndex(of: 3)!
-      let insertedWithGoodHint = dictionary.insert((2, "two"), hint: goodHint)
-      XCTAssertTrue(insertedWithGoodHint.inserted)
-      XCTAssertEqual(dictionary[insertedWithGoodHint.indexAfterInsert].key, 2)
+    let goodHint = dictionary.firstIndex(of: 3)!
+    let insertedWithGoodHint = dictionary.insert((2, "two"), hint: goodHint)
+    XCTAssertTrue(insertedWithGoodHint.inserted)
+    XCTAssertEqual(dictionary[insertedWithGoodHint.indexAfterInsert].key, 2)
 
-      let insertedWithBadHint = dictionary.insert((4, "four"), hint: dictionary.startIndex)
-      XCTAssertTrue(insertedWithBadHint.inserted)
-      XCTAssertEqual(dictionary[insertedWithBadHint.indexAfterInsert].key, 4)
+    let insertedWithBadHint = dictionary.insert((4, "four"), hint: dictionary.startIndex)
+    XCTAssertTrue(insertedWithBadHint.inserted)
+    XCTAssertEqual(dictionary[insertedWithBadHint.indexAfterInsert].key, 4)
 
-      let duplicate = dictionary.insert((2, "replacement"), hint: dictionary.endIndex)
-      XCTAssertFalse(duplicate.inserted)
-      XCTAssertEqual(dictionary[2], "two")
-      XCTAssertEqual(dictionary.map(\.key), [1, 2, 3, 4])
-    }
+    let duplicate = dictionary.insert((2, "replacement"), hint: dictionary.endIndex)
+    XCTAssertFalse(duplicate.inserted)
+    XCTAssertEqual(dictionary[2], "two")
+    XCTAssertEqual(dictionary.map(\.key), [1, 2, 3, 4])
+  }
 
-    /// ヒント付きupdateが新規キーではnilを返し、既存キーでは旧エントリを返して値を置き換えること
-    func test_updateWithHint_returnsNilForNewKeyAndOldEntryForExistingKey() {
-      var dictionary: RedBlackTreeDictionary<Int, String> = [1: "one", 3: "three"]
+  /// ヒント付きupdateが新規キーではnilを返し、既存キーでは旧エントリを返して値を置き換えること
+  func test_updateWithHint_returnsNilForNewKeyAndOldEntryForExistingKey() {
+    var dictionary: RedBlackTreeDictionary<Int, String> = [1: "one", 3: "three"]
 
-      let insertedWithGoodHint = dictionary.update((2, "two"), hint: dictionary.firstIndex(of: 3)!)
-      XCTAssertNil(insertedWithGoodHint)
-      XCTAssertEqual(dictionary.map(\.key), [1, 2, 3])
+    let insertedWithGoodHint = dictionary.update((2, "two"), hint: dictionary.firstIndex(of: 3)!)
+    XCTAssertNil(insertedWithGoodHint)
+    XCTAssertEqual(dictionary.map(\.key), [1, 2, 3])
 
-      let insertedWithBadHint = dictionary.update((4, "four"), hint: dictionary.startIndex)
-      XCTAssertNil(insertedWithBadHint)
-      XCTAssertEqual(dictionary.map(\.key), [1, 2, 3, 4])
+    let insertedWithBadHint = dictionary.update((4, "four"), hint: dictionary.startIndex)
+    XCTAssertNil(insertedWithBadHint)
+    XCTAssertEqual(dictionary.map(\.key), [1, 2, 3, 4])
 
-      let replaced = dictionary.update((2, "replacement"), hint: dictionary.endIndex)
-      XCTAssertEqual(replaced?.key, 2)
-      XCTAssertEqual(replaced?.value, "two")
-      XCTAssertEqual(dictionary[2], "replacement")
-      XCTAssertEqual(dictionary.map(\.key), [1, 2, 3, 4])
-    }
+    let replaced = dictionary.update((2, "replacement"), hint: dictionary.endIndex)
+    XCTAssertEqual(replaced?.key, 2)
+    XCTAssertEqual(replaced?.value, "two")
+    XCTAssertEqual(dictionary[2], "replacement")
+    XCTAssertEqual(dictionary.map(\.key), [1, 2, 3, 4])
+  }
 
-    /// `insert(key:value:hint:)`が、`insert(_:hint:)`(タプル版)と同じ結果
-    /// (新規キーでの挿入成功・重複キーでの拒否)になること
-    func test_insertWithKeyValueHint_matchesTupleHintBehavior() {
-      var dictionary: RedBlackTreeDictionary<Int, String> = [1: "one", 3: "three"]
+  /// `insert(key:value:hint:)`が、`insert(_:hint:)`(タプル版)と同じ結果
+  /// (新規キーでの挿入成功・重複キーでの拒否)になること
+  func test_insertWithKeyValueHint_matchesTupleHintBehavior() {
+    var dictionary: RedBlackTreeDictionary<Int, String> = [1: "one", 3: "three"]
 
-      let insertedWithGoodHint = dictionary.insert(
-        key: 2, value: "two", hint: dictionary.firstIndex(of: 3)!)
-      XCTAssertTrue(insertedWithGoodHint.inserted)
-      XCTAssertEqual(dictionary[insertedWithGoodHint.indexAfterInsert].key, 2)
+    let insertedWithGoodHint = dictionary.insert(
+      key: 2, value: "two", hint: dictionary.firstIndex(of: 3)!)
+    XCTAssertTrue(insertedWithGoodHint.inserted)
+    XCTAssertEqual(dictionary[insertedWithGoodHint.indexAfterInsert].key, 2)
 
-      let insertedWithBadHint = dictionary.insert(
-        key: 4, value: "four", hint: dictionary.startIndex)
-      XCTAssertTrue(insertedWithBadHint.inserted)
-      XCTAssertEqual(dictionary[insertedWithBadHint.indexAfterInsert].key, 4)
+    let insertedWithBadHint = dictionary.insert(
+      key: 4, value: "four", hint: dictionary.startIndex)
+    XCTAssertTrue(insertedWithBadHint.inserted)
+    XCTAssertEqual(dictionary[insertedWithBadHint.indexAfterInsert].key, 4)
 
-      let duplicate = dictionary.insert(
-        key: 2, value: "replacement", hint: dictionary.endIndex)
-      XCTAssertFalse(duplicate.inserted)
-      XCTAssertEqual(dictionary[2], "two")
-      XCTAssertEqual(dictionary.map(\.key), [1, 2, 3, 4])
-    }
+    let duplicate = dictionary.insert(
+      key: 2, value: "replacement", hint: dictionary.endIndex)
+    XCTAssertFalse(duplicate.inserted)
+    XCTAssertEqual(dictionary[2], "two")
+    XCTAssertEqual(dictionary.map(\.key), [1, 2, 3, 4])
+  }
 
-    /// `updateValue(_:forKey:hint:)`が、新規キーでは`nil`を返し、既存キーでは
-    /// 旧値を返して値を置き換えること
-    func test_updateValueWithHint_returnsNilForNewKeyAndOldValueForExistingKey() {
-      var dictionary: RedBlackTreeDictionary<Int, String> = [1: "one", 3: "three"]
+  /// `updateValue(_:forKey:hint:)`が、新規キーでは`nil`を返し、既存キーでは
+  /// 旧値を返して値を置き換えること
+  func test_updateValueWithHint_returnsNilForNewKeyAndOldValueForExistingKey() {
+    var dictionary: RedBlackTreeDictionary<Int, String> = [1: "one", 3: "three"]
 
-      let insertedWithGoodHint = dictionary.updateValue(
-        "two", forKey: 2, hint: dictionary.firstIndex(of: 3)!)
-      XCTAssertNil(insertedWithGoodHint)
-      XCTAssertEqual(dictionary.map(\.key), [1, 2, 3])
+    let insertedWithGoodHint = dictionary.updateValue(
+      "two", forKey: 2, hint: dictionary.firstIndex(of: 3)!)
+    XCTAssertNil(insertedWithGoodHint)
+    XCTAssertEqual(dictionary.map(\.key), [1, 2, 3])
 
-      let insertedWithBadHint = dictionary.updateValue(
-        "four", forKey: 4, hint: dictionary.startIndex)
-      XCTAssertNil(insertedWithBadHint)
-      XCTAssertEqual(dictionary.map(\.key), [1, 2, 3, 4])
+    let insertedWithBadHint = dictionary.updateValue(
+      "four", forKey: 4, hint: dictionary.startIndex)
+    XCTAssertNil(insertedWithBadHint)
+    XCTAssertEqual(dictionary.map(\.key), [1, 2, 3, 4])
 
-      let replaced = dictionary.updateValue(
-        "replacement", forKey: 2, hint: dictionary.endIndex)
-      XCTAssertEqual(replaced, "two")
-      XCTAssertEqual(dictionary[2], "replacement")
-      XCTAssertEqual(dictionary.map(\.key), [1, 2, 3, 4])
-    }
+    let replaced = dictionary.updateValue(
+      "replacement", forKey: 2, hint: dictionary.endIndex)
+    XCTAssertEqual(replaced, "two")
+    XCTAssertEqual(dictionary[2], "replacement")
+    XCTAssertEqual(dictionary.map(\.key), [1, 2, 3, 4])
+  }
 
-    /// hint付きでも、既存のキーなら共有中の辞書の木をコピーしないこと（RBT-086）
-    func test_insertWithHint_existingKeyIntoSharedDictionaryDoesNotCopy() {
-      let original: RedBlackTreeDictionary<Int, String> = [1: "a", 2: "b", 3: "c"]
-      var shared = original
+  /// hint付きでも、既存のキーなら共有中の辞書の木をコピーしないこと（RBT-086）
+  func test_insertWithHint_existingKeyIntoSharedDictionaryDoesNotCopy() {
+    let original: RedBlackTreeDictionary<Int, String> = [1: "a", 2: "b", 3: "c"]
+    var shared = original
 
-      let result = shared.insert((2, "x"), hint: shared.startIndex)
+    let result = shared.insert((2, "x"), hint: shared.startIndex)
 
-      XCTAssertFalse(result.inserted)
-      XCTAssertEqual(shared[result.indexAfterInsert].value, "b")
-      XCTAssertEqual(shared.map(\.value), ["a", "b", "c"])
-      XCTAssertTrue(shared.isTriviallyIdentical(to: original), "既存キーのhint付きinsertで木がコピーされた")
-    }
-  #endif
+    XCTAssertFalse(result.inserted)
+    XCTAssertEqual(shared[result.indexAfterInsert].value, "b")
+    XCTAssertEqual(shared.map(\.value), ["a", "b", "c"])
+    XCTAssertTrue(shared.isTriviallyIdentical(to: original), "既存キーのhint付きinsertで木がコピーされた")
+  }
 
   func test_updateValue_returnsTheReplacedValue() {
     var dictionary: RedBlackTreeDictionary<Int, String> = [1: "old"]
@@ -499,7 +497,7 @@ final class RedBlackTreeDictionaryInsertionTests: RedBlackTreeTestCase {
     XCTAssertEqual(result["c"], 3)
   }
 
-  #if !COMPATIBLE_ATCODER_2025 && ALLOW_CROSS_TREE_INDEX
+  #if ALLOW_CROSS_TREE_INDEX
     /// 新しいキーへの`index(inserting:)`は挿入し、`inserted`は`true`、`index`は
     /// 挿入した要素を指すこと。
     func test_indexInserting_insertsNewKey() {
@@ -603,73 +601,67 @@ final class RedBlackTreeDictionaryInsertionTests: RedBlackTreeTestCase {
   #endif
 }
 
-#if !COMPATIBLE_ATCODER_2025
-  import RedBlackTreeCollections
-  import XCTest
+import RedBlackTreeCollections
+import XCTest
 
-  final class RedBlackTreeDictionaryMergingTests: RedBlackTreeTestCase {
+final class RedBlackTreeDictionaryMergingTests: RedBlackTreeTestCase {
 
-    /// `merging(_:uniquingKeysWith:)`は重複キーを`combine`でまとめた新しい辞書を返し、入力を変えないこと。
-    func testMergingCombinesDuplicateKeys() {
-      let a: RedBlackTreeDictionary = [1: "a", 2: "b"]
-      let b: RedBlackTreeDictionary = [2: "x", 3: "c"]
-      let merged = a.merging(b) { $0 + $1 }
-      XCTAssertEqual(merged.map(\.key), [1, 2, 3])
-      XCTAssertEqual(merged.map(\.value), ["a", "bx", "c"])
-      XCTAssertEqual(a.map(\.value), ["a", "b"])
-      XCTAssertEqual(b.map(\.value), ["x", "c"])
-    }
+  /// `merging(_:uniquingKeysWith:)`は重複キーを`combine`でまとめた新しい辞書を返し、入力を変えないこと。
+  func testMergingCombinesDuplicateKeys() {
+    let a: RedBlackTreeDictionary = [1: "a", 2: "b"]
+    let b: RedBlackTreeDictionary = [2: "x", 3: "c"]
+    let merged = a.merging(b) { $0 + $1 }
+    XCTAssertEqual(merged.map(\.key), [1, 2, 3])
+    XCTAssertEqual(merged.map(\.value), ["a", "bx", "c"])
+    XCTAssertEqual(a.map(\.value), ["a", "b"])
+    XCTAssertEqual(b.map(\.value), ["x", "c"])
   }
-#endif
+}
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeDictionaryInsertionTests {
-    // RBT-058: combineがthrowしても、countと実際に走査できる要素数は一致する。
-    func test_mergeSequence_throwingCombine_keepsCountConsistent() {
-      enum Stop: Error { case requested }
-      var dictionary: RedBlackTreeDictionary<Int, Int> = [1: 10, 5: 50]
+extension RedBlackTreeDictionaryInsertionTests {
+  // RBT-058: combineがthrowしても、countと実際に走査できる要素数は一致する。
+  func test_mergeSequence_throwingCombine_keepsCountConsistent() {
+    enum Stop: Error { case requested }
+    var dictionary: RedBlackTreeDictionary<Int, Int> = [1: 10, 5: 50]
 
-      XCTAssertThrowsError(try dictionary.merge([(1, 11), (3, 33)]) { _, _ in
-        throw Stop.requested
-      }) { error in
-        XCTAssertTrue(error is Stop)
-      }
-
-      XCTAssertEqual(dictionary.count, dictionary.reduce(0) { count, _ in count + 1 })
-      XCTAssertEqual(dictionary[1], 10)
-      XCTAssertEqual(dictionary[5], 50)
+    XCTAssertThrowsError(try dictionary.merge([(1, 11), (3, 33)]) { _, _ in
+      throw Stop.requested
+    }) { error in
+      XCTAssertTrue(error is Stop)
     }
 
-    // RBT-058: Dictionaryを渡すmergeでも同じ。
-    func test_mergeDictionary_throwingCombine_keepsCountConsistent() {
-      enum Stop: Error { case requested }
-      var dictionary: RedBlackTreeDictionary<Int, Int> = [1: 10, 5: 50]
-      let other: RedBlackTreeDictionary<Int, Int> = [1: 11, 3: 33]
-
-      XCTAssertThrowsError(try dictionary.merge(other) { _, _ in
-        throw Stop.requested
-      }) { error in
-        XCTAssertTrue(error is Stop)
-      }
-
-      XCTAssertEqual(dictionary.count, dictionary.reduce(0) { count, _ in count + 1 })
-      XCTAssertEqual(dictionary[1], 10)
-      XCTAssertEqual(dictionary[5], 50)
-    }
+    XCTAssertEqual(dictionary.count, dictionary.reduce(0) { count, _ in count + 1 })
+    XCTAssertEqual(dictionary[1], 10)
+    XCTAssertEqual(dictionary[5], 50)
   }
-#endif
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeDictionaryInsertionTests {
-    // RBT-058: merge失敗後も、走査に存在しない要素が現れず、等値比較も崩れないこと。
-    func test_mergeSequence_throwingCombine_leavesNoPhantomElement() {
-      enum Stop: Error { case requested }
-      var dictionary: RedBlackTreeDictionary<Int, Int> = [1: 1, 2: 2, 3: 3]
-      XCTAssertThrowsError(try dictionary.merge([(1, 10), (0, 0)]) { _, _ in
-        throw Stop.requested
-      })
-      XCTAssertEqual(dictionary.sorted { $0.key < $1.key }.map(\.key), [1, 2, 3])
-      XCTAssertEqual(dictionary, [1: 1, 2: 2, 3: 3])
+  // RBT-058: Dictionaryを渡すmergeでも同じ。
+  func test_mergeDictionary_throwingCombine_keepsCountConsistent() {
+    enum Stop: Error { case requested }
+    var dictionary: RedBlackTreeDictionary<Int, Int> = [1: 10, 5: 50]
+    let other: RedBlackTreeDictionary<Int, Int> = [1: 11, 3: 33]
+
+    XCTAssertThrowsError(try dictionary.merge(other) { _, _ in
+      throw Stop.requested
+    }) { error in
+      XCTAssertTrue(error is Stop)
     }
+
+    XCTAssertEqual(dictionary.count, dictionary.reduce(0) { count, _ in count + 1 })
+    XCTAssertEqual(dictionary[1], 10)
+    XCTAssertEqual(dictionary[5], 50)
   }
-#endif
+}
+
+extension RedBlackTreeDictionaryInsertionTests {
+  // RBT-058: merge失敗後も、走査に存在しない要素が現れず、等値比較も崩れないこと。
+  func test_mergeSequence_throwingCombine_leavesNoPhantomElement() {
+    enum Stop: Error { case requested }
+    var dictionary: RedBlackTreeDictionary<Int, Int> = [1: 1, 2: 2, 3: 3]
+    XCTAssertThrowsError(try dictionary.merge([(1, 10), (0, 0)]) { _, _ in
+      throw Stop.requested
+    })
+    XCTAssertEqual(dictionary.sorted { $0.key < $1.key }.map(\.key), [1, 2, 3])
+    XCTAssertEqual(dictionary, [1: 1, 2: 2, 3: 3])
+  }
+}

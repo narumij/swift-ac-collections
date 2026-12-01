@@ -20,7 +20,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-#if !COMPATIBLE_ATCODER_2025 && ENABLE_EXPERIMENTAL_LRU
+#if ENABLE_EXPERIMENTAL_LRU
 
 @usableFromInline
 package struct _LinkList<_Key: Comparable, _MappedValue>: _UnsafeNodePtrType
@@ -42,7 +42,7 @@ package struct _LinkList<_Key: Comparable, _MappedValue>: _UnsafeNodePtrType
 }
 
 extension _LinkList {
-  
+
   @inlinable
   package mutating func prepend(_ __p: _NodePtr)  {
     if _rankHighest == nullptr {
@@ -100,7 +100,7 @@ extension _LinkList {
 
     return _rankLowest
   }
-  
+
   @usableFromInline
   mutating func reset() {
     self = .init(maxCount: maxCount)

@@ -4,38 +4,36 @@
   import RedBlackTreeCollections
 #endif
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeSet {
+extension RedBlackTreeSet {
 
-    /// Compatibility helper for tests that still exercise Bound lookup behavior.
-    @inlinable
-    internal func isValid(_ bound: Bound) -> Bool {
-      self[bound] != nil
-    }
-
-    /// Compatibility helper for tests that exercise Bound range lookup behavior.
-    @inlinable
-    internal func isValid(_ bounds: BoundRangeExpression) -> Bool {
-      !self[bounds].isEmpty
-    }
-
-    /// Compatibility helpers for tests that still use the former Range spelling.
-    @inlinable
-    internal func isValid(_ bounds: UnboundedRange) -> Bool {
-      containsSubrange(bounds)
-    }
-
-    @inlinable
-    internal func isValid(_ bounds: IndexRange) -> Bool {
-      containsSubrange(bounds)
-    }
-
-    @inlinable
-    internal func isValid(_ bounds: IndexRangeExpression) -> Bool {
-      containsSubrange(bounds)
-    }
+  /// Compatibility helper for tests that still exercise Bound lookup behavior.
+  @inlinable
+  internal func isValid(_ bound: Bound) -> Bool {
+    self[bound] != nil
   }
-#endif
+
+  /// Compatibility helper for tests that exercise Bound range lookup behavior.
+  @inlinable
+  internal func isValid(_ bounds: BoundRangeExpression) -> Bool {
+    !self[bounds].isEmpty
+  }
+
+  /// Compatibility helpers for tests that still use the former Range spelling.
+  @inlinable
+  internal func isValid(_ bounds: UnboundedRange) -> Bool {
+    containsSubrange(bounds)
+  }
+
+  @inlinable
+  internal func isValid(_ bounds: IndexRange) -> Bool {
+    containsSubrange(bounds)
+  }
+
+  @inlinable
+  internal func isValid(_ bounds: IndexRangeExpression) -> Bool {
+    containsSubrange(bounds)
+  }
+}
 
 #if _TREE_COPY_COUNTER
   extension RedBlackTreeSet {
@@ -54,28 +52,26 @@
   }
 #endif
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeSet {
+extension RedBlackTreeSet {
 
-    /// Alias retained for tests shared with the AtCoder 2025 compatibility build.
-    @inlinable
-    internal func isValid(_ index: Index) -> Bool {
-      isElement(at: index)
-    }
-
-    @inlinable
-    internal func bound(before i: Bound) -> Bound {
-      //      .before(i)
-      i.before
-    }
-
-    @inlinable
-    internal func bound(after i: Bound) -> Bound {
-      //      .after(i)
-      i.after
-    }
+  /// Alias retained for tests shared with the AtCoder 2025 compatibility build.
+  @inlinable
+  internal func isValid(_ index: Index) -> Bool {
+    isElement(at: index)
   }
-#endif
+
+  @inlinable
+  internal func bound(before i: Bound) -> Bound {
+    //      .before(i)
+    i.before
+  }
+
+  @inlinable
+  internal func bound(after i: Bound) -> Bound {
+    //      .after(i)
+    i.after
+  }
+}
 
 extension RedBlackTreeSet {
 
@@ -116,7 +112,7 @@ extension RedBlackTreeSet {
   }
 #endif
 
-#if DEBUG && !COMPATIBLE_ATCODER_2025
+#if DEBUG
   extension RedBlackTreeSet {
 
     /// - Complexity: O(1)

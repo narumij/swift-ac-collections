@@ -33,27 +33,25 @@ extension RedBlackTreeSet {
   }
 }
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeSet {
+extension RedBlackTreeSet {
 
-    /// Creates a new set containing the unique elements of the given sequence.
-    ///
-    /// The set discards duplicate elements and stores the remaining elements in sorted order.
-    ///
-    /// - Parameter sequence: A finite sequence of elements for the new set.
-    /// - Complexity: O(*n* log *n*), where *n* is the length of `sequence`.
-    ///   When inserting elements sequentially from an already sorted sequence,
-    ///   no search is required, and rebalancing is amortized O(1),
-    ///   so the overall construction cost becomes O(*n*).
-    @inlinable
-    public init<Source>(_ sequence: __owned Source)
-    where Element == Source.Element, Source: Sequence {
-      var tree = Tree.create()
-      tree.___insert_range_unique(sequence)
-      self.init(__tree_: tree)
-    }
+  /// Creates a new set containing the unique elements of the given sequence.
+  ///
+  /// The set discards duplicate elements and stores the remaining elements in sorted order.
+  ///
+  /// - Parameter sequence: A finite sequence of elements for the new set.
+  /// - Complexity: O(*n* log *n*), where *n* is the length of `sequence`.
+  ///   When inserting elements sequentially from an already sorted sequence,
+  ///   no search is required, and rebalancing is amortized O(1),
+  ///   so the overall construction cost becomes O(*n*).
+  @inlinable
+  public init<Source>(_ sequence: __owned Source)
+  where Element == Source.Element, Source: Sequence {
+    var tree = Tree.create()
+    tree.___insert_range_unique(sequence)
+    self.init(__tree_: tree)
   }
-#endif
+}
 
 extension RedBlackTreeSet {
 

@@ -20,35 +20,31 @@
 //
 //===----------------------------------------------------------------------===//
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeMultiSet {
-    /// A view over a contiguous range of this multiset in ascending order.
-    ///
-    /// The view preserves every occurrence in the selected range.
-    public typealias SubSequence = RedBlackTreeKeyOnlyRangeView<Self>
-  }
-#endif
+extension RedBlackTreeMultiSet {
+  /// A view over a contiguous range of this multiset in ascending order.
+  ///
+  /// The view preserves every occurrence in the selected range.
+  public typealias SubSequence = RedBlackTreeKeyOnlyRangeView<Self>
+}
 
 // MARK: -
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeMultiSet {
+extension RedBlackTreeMultiSet {
 
-    /// Returns a new multiset containing the elements that satisfy the given predicate.
-    ///
-    /// Every included occurrence is retained, including equivalent elements.
-    ///
-    /// - Parameter isIncluded: A closure that returns `true` for an occurrence to include.
-    /// - Returns: A new multiset containing only the included occurrences.
-    /// - Complexity: O(*n*)
-    @inlinable
-    public func filter(
-      _ isIncluded: (Element) throws -> Bool
-    ) rethrows -> Self {
-      .init(__tree_: try __tree_.___filter(_start, _end, isIncluded))
-    }
+  /// Returns a new multiset containing the elements that satisfy the given predicate.
+  ///
+  /// Every included occurrence is retained, including equivalent elements.
+  ///
+  /// - Parameter isIncluded: A closure that returns `true` for an occurrence to include.
+  /// - Returns: A new multiset containing only the included occurrences.
+  /// - Complexity: O(*n*)
+  @inlinable
+  public func filter(
+    _ isIncluded: (Element) throws -> Bool
+  ) rethrows -> Self {
+    .init(__tree_: try __tree_.___filter(_start, _end, isIncluded))
   }
-#endif
+}
 
 // MARK: - Sequence Conformance
 
@@ -64,36 +60,31 @@ extension RedBlackTreeMultiSet {
   /// - Complexity: O(1)
   @inlinable
   public func makeIterator() -> Tree._PayloadValues {
-    #if !COMPATIBLE_ATCODER_2025
-      .init(start: _start, end: _end, tree: __tree_)
-    #else
-    #endif
+    .init(start: _start, end: _end, tree: __tree_)
   }
 }
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeMultiSet {
+extension RedBlackTreeMultiSet {
 
-    /// Returns the elements of the sequence, sorted.
-    ///
-    /// Equivalent elements occur in the result with their full multiplicity.
-    ///
-    /// - Returns: An array containing every occurrence in sorted order.
-    /// - Complexity: O(*n*)
-    @inlinable
-    public func sorted() -> [Element] {
-      __tree_.___copy_all_to_array()
-    }
-
-    /// Returns an array containing the elements of this sequence in reverse order.
-    ///
-    /// Equivalent elements occur in the result with their full multiplicity.
-    ///
-    /// - Returns: An array containing every occurrence in descending order.
-    /// - Complexity: O(`count`)
-    @inlinable
-    public func reversed() -> [Element] {
-      __tree_.___rev_copy_all_to_array()
-    }
+  /// Returns the elements of the sequence, sorted.
+  ///
+  /// Equivalent elements occur in the result with their full multiplicity.
+  ///
+  /// - Returns: An array containing every occurrence in sorted order.
+  /// - Complexity: O(*n*)
+  @inlinable
+  public func sorted() -> [Element] {
+    __tree_.___copy_all_to_array()
   }
-#endif
+
+  /// Returns an array containing the elements of this sequence in reverse order.
+  ///
+  /// Equivalent elements occur in the result with their full multiplicity.
+  ///
+  /// - Returns: An array containing every occurrence in descending order.
+  /// - Complexity: O(`count`)
+  @inlinable
+  public func reversed() -> [Element] {
+    __tree_.___rev_copy_all_to_array()
+  }
+}

@@ -30,7 +30,6 @@
  (swift-collectionsのissuesに対応してないと明言されていた)
 */
 
-#if !COMPATIBLE_ATCODER_2025
 extension RedBlackTreeMultiSet {
 
   /// Returns the union of two multisets.
@@ -59,7 +58,6 @@ extension RedBlackTreeMultiSet {
   public mutating func formUnion(_ other: __owned RedBlackTreeMultiSet<Element>)
   { __tree_ = __tree_.___meld_unique(other.__tree_) }
 }
-#endif
 
 extension RedBlackTreeMultiSet {
 
@@ -118,7 +116,6 @@ extension RedBlackTreeMultiSet {
   { __tree_ = __tree_.___intersection(other.__tree_) }
 }
 
-#if !COMPATIBLE_ATCODER_2025
 extension RedBlackTreeMultiSet {
 
   /// Returns the difference of two multisets.
@@ -147,4 +144,3 @@ extension RedBlackTreeMultiSet {
     _ other: __owned RedBlackTreeMultiSet<Element>
   ) { __tree_ = __tree_.___difference(other.__tree_) }
 }
-#endif

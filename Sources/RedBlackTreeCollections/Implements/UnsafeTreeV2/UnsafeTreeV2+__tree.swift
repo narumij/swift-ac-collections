@@ -51,8 +51,7 @@ extension UnsafeTreeV2 {
 
   @inlinable
   package var __end_node: _NodePtr {
-    //    origin.pointee.end_ptr
-    _buffer.withUnsafeMutablePointerToHeader { $0.pointee.end_ptr }
+    _buffer.header.end_ptr // 計算プロパティなのでこの書き方が一番素直
   }
 }
 
@@ -62,9 +61,8 @@ extension UnsafeTreeV2 {
 
   @inlinable
   package var __root: _NodePtr {
-    @inline(__always) _read {
-      yield _buffer.withUnsafeMutablePointerToHeader { $0.pointee.root_ptr }.pointee
-    }
+    @inline(__always)
+    unsafeAddress { UnsafePointer(__root_ptr()) }
   }
 
   // MARK: - RootPtrProtocol

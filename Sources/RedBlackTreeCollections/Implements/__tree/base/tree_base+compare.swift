@@ -42,12 +42,12 @@ extension _BaseNode_NodeCompareProtocol {
 
 // MARK: -
 
-public struct __UniqueHelper<Base: ~Copyable>: ~Copyable, MultiplicityHelper, _UnsafeNodePtrType
+public struct __UniqueHelper<Base: ~Copyable>: MultiplicityHelper, _UnsafeNodePtrType
 where Base: _UnsafeNodePtrType & _BaseNode_KeyInterface, Base._Key: Comparable {
 
   @inlinable
   static func ___ptr_comp_unique(_ l: _NodePtr, _ r: _NodePtr) -> Bool {
-    return Base.__get_value(l) < Base.__get_value(r)
+    return Base.__get_value(l).pointee < Base.__get_value(r).pointee
   }
 
   @inlinable
@@ -93,12 +93,12 @@ where Base: _UnsafeNodePtrType & _BaseNode_KeyInterface, Base._Key: Comparable {
   }
 }
 
-public struct __MultiHelper<Base: ~Copyable>: ~Copyable, MultiplicityHelper, _UnsafeNodePtrType
+public struct __MultiHelper<Base: ~Copyable>: MultiplicityHelper, _UnsafeNodePtrType
 where Base: _UnsafeNodePtrType & _BaseNode_KeyInterface, Base._Key: Comparable {
 
   @inlinable
   static func ___ptr_comp_unique(_ l: _NodePtr, _ r: _NodePtr) -> Bool {
-    return Base.__get_value(l) < Base.__get_value(r)
+    return Base.__get_value(l).pointee < Base.__get_value(r).pointee
   }
 
   @inlinable

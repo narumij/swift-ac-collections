@@ -75,7 +75,7 @@ extension UnsafeTreeV2 where Base: PairValueTrait {
             (__parent, __child) = __simple_retrieve(__parent, __child)
           }
           update {
-            let __h = $0.__construct_node(Base.__payload_((key, value)))
+            let __h = $0.__construct_node(Base.__payload_((key: key, value: value)))
             $0.__insert_node_at(__parent, __child, __h)
           }
         }
@@ -86,41 +86,10 @@ extension UnsafeTreeV2 where Base: PairValueTrait {
   }
 
   @inlinable
-  public subscript(key: Base._Key, default defaultValue: () -> Base._MappedValue)
-    -> Base._MappedValue
-  {
-
-    @inline(__always)
-    get { lookup(key) ?? defaultValue() }
-
-    _modify {
-
-      ensureUnique()
-
-      let (__parent, __child) = __find_equal(key)
-
-      var __node = __child.pointee
-
-      if __node == nullptr {
-        unsafeEnsureCapacity()
-        _UNSAFE_TREE_ASSERT_INTERNAL(capacity > count)
-        update {
-          __node = $0.__construct_node(Base.__payload_((key, defaultValue())))
-          $0.__insert_node_at(__parent, __child, __node)
-        }
-      }
-
-      defer { _fixLifetime(self) }
-
-      yield &Base.__mapped_value_ptr(__node).pointee
-    }
-  }
-
-  @inlinable
   mutating func mappedValuePtr(
     for key: Base._Key,
     default defaultValue: () -> Base._MappedValue
-  ) -> Base._MappedValuePtr {
+  ) -> Base._MutableMappedValuePtr {
     ensureUnique()
 
     let (__parent, __child) = __find_equal(key)
@@ -131,12 +100,10 @@ extension UnsafeTreeV2 where Base: PairValueTrait {
       unsafeEnsureCapacity()
       _UNSAFE_TREE_ASSERT_INTERNAL(capacity > count)
       update {
-        __node = $0.__construct_node(Base.__payload_((key, defaultValue())))
+        __node = $0.__construct_node(Base.__payload_((key: key, value: defaultValue())))
         $0.__insert_node_at(__parent, __child, __node)
       }
     }
-
-    //    defer { _fixLifetime(self) }
 
     return Base.__mapped_value_ptr(__node)
   }
@@ -151,14 +118,14 @@ extension UnsafeTreeV2 where Base: PairValueTrait {
     _ transform: (Base._MappedValue) throws -> Other._MappedValue
   ) rethrows -> UnsafeTreeV2<Other>
   where Other: PairValueTrait, Other._Key == Base._Key {
-    let other = UnsafeTreeV2<Other>.create(minimumCapacity: count)
+    var other = UnsafeTreeV2<Other>.create(minimumCapacity: count)
     var (__parent, __child) = other.___max_ref()
     for __p in unsafeSequence(__first, __last) {
       let __mapped_value = try transform(Base.__mapped_value_(__p))
       (__parent, __child) = other.___emplace_hint_right(
         __parent,
         __child,
-        Other.__payload_((__get_value(__p), __mapped_value))
+        Other.__payload_((key: __get_value(__p).pointee, value: __mapped_value))
       )
       _TREE_ASSERT_INTERNAL(other.__tree_invariant(other.__root))
     }
@@ -183,7 +150,7 @@ extension UnsafeTreeV2 where Base: PairValueTrait {
       (__parent, __child) = other.___emplace_hint_right(
         __parent,
         __child,
-        Other.__payload_((__get_value(__p), __mv))
+        Other.__payload_((key: __get_value(__p).pointee, value: __mv))
       )
       _TREE_ASSERT_INTERNAL(other.__tree_invariant(other.__root))
     }

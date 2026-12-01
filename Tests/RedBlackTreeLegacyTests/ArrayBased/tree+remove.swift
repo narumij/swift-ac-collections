@@ -21,17 +21,16 @@
 // This Swift implementation includes modifications and adaptations made by narumij.
 
 #if DEBUG
-  @testable import RedBlackTreeCollections
 
 import Foundation
 
 @usableFromInline
 protocol RemoveProtocol_legacy:
-  TreeNodeAccessInterface
-    & TreeAlgorithmInterface
-    & BeginNodeInterface
-    & EndNodeInterface
-    & SizeInterface
+  TreeNodeAccessInterface_legacy
+    & TreeAlgorithmInterface_legacy
+    & BeginNodeInterface_legacy
+    & EndNodeInterface_legacy
+    & SizeInterface_legacy
 {}
 
 extension RemoveProtocol_legacy {

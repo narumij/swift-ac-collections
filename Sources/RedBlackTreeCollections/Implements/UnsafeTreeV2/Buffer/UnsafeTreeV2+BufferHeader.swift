@@ -35,10 +35,7 @@ package struct UnsafeTreeV2BufferHeader {
   @inlinable
   internal init<_PayloadValue: ~Copyable>(_ t: _PayloadValue.Type, nullptr: _NodePtr, capacity: Int)
   {
-    let allocator = _BucketAllocator(valueType: _PayloadValue.self) {
-      $0.assumingMemoryBound(to: _PayloadValue.self)
-        .deinitialize(count: 1)
-    }
+    let allocator = _BucketAllocator(valueType: _PayloadValue.self)
     self.init(allocator: allocator, nullptr: nullptr, capacity: capacity)
   }
 
@@ -85,13 +82,13 @@ package struct UnsafeTreeV2BufferHeader {
   @usableFromInline var freshBucketLast: _BucketPointer?
   @usableFromInline let freshBucketAllocator: _BucketAllocator
 
-  #if COMPATIBLE_ATCODER_2025
-  // IndexやIteratorを結ぶ共有メモリオブジェクトの内部プロパティ
-  //
-  // - WARNING: 外部から変更しないこと。未定義動作や過剰開放となります。
-  @usableFromInline var _tied: _TiedRawBuffer?
+  #if !ENABLE_EXPERIMENTAL_TSAN_SAFE
+  // 直接書き込みをする操作は、Header内部とシングルトンと生成に限定する。
+  // 読み込みもUnsafeTreeV2に限定する。
+  // それ以外の経路があれば違反となる。
+  @usableFromInline var _lazyDetach: _LazyTie?
   #endif
-
+  
   #if ENABLE_EXPERIMENTAL_TSAN_SAFE
   @usableFromInline var lazyDetachPointer: UnsafeMutablePointer<_LazyTie>?
 
@@ -114,21 +111,22 @@ package struct UnsafeTreeV2BufferHeader {
       }
     }
   }
-  #else
-  // AIがうるさいので補足
-  // 直接書き込みをする操作は、Header内部とシングルトンと生成に限定する。
-  // 読み込みもUnsafeTreeV2に限定する。
-  // それ以外の経路があれば違反となる。
-  @usableFromInline var _lazyDetach: _LazyTie?
+  #endif
+
+  #if COMPATIBLE_ATCODER_2025
+  // IndexやIteratorを結ぶ共有メモリオブジェクトの内部プロパティ
+  //
+  // - WARNING: 外部から変更しないこと。未定義動作や過剰開放となります。
+  @usableFromInline var _tied: _TiedRawBuffer?
   #endif
 
   #if DEBUG
-    @usableFromInline var freshBucketCount: Int = 0
+  @usableFromInline var freshBucketCount: Int = 0
   #endif
 
   #if _TREE_COPY_COUNTER
-    // CoWの発火回数を観察するためのプロパティ
-    @usableFromInline internal var copyCount: UInt = 0
+  // CoWの発火回数を観察するためのプロパティ
+  @usableFromInline internal var copyCount: UInt = 0
   #endif
 }
 
@@ -175,14 +173,6 @@ extension UnsafeTreeV2BufferHeader {
   @inlinable
   internal func __root_ptr() -> _NodeRef { root_ptr }
 
-  #if COMPATIBLE_ATCODER_2025
-  // IndexやIteratorとのメモリ共有が発生してないことを示す
-  @usableFromInline
-  var isRawBufferUniquelyOwned: Bool {
-    _tied == nil
-  }
-  #endif
-
   @inlinable
   mutating func isLazyDetachUniquelyOwned() -> Bool {
     #if ENABLE_EXPERIMENTAL_TSAN_SAFE
@@ -190,26 +180,14 @@ extension UnsafeTreeV2BufferHeader {
     return isKnownUniquelyReferenced(&p.pointee)
     #else
     guard let _ = _lazyDetach else { return true }
-    return isKnownUniquelyReferenced(&_lazyDetach!)
+    return _isLazyDetachUniquelyOwned()
     #endif
   }
-
-  #if COMPATIBLE_ATCODER_2025
-  // IndexやIteratorを結ぶ共有メモリ
-  //
-  // ヘッダーにとっては解放責任のデタッチ先
-  //
-  // - WARNING: 触ると生成されるので不必要に触らないこと
-  @usableFromInline
-  var tiedRawBuffer: _TiedRawBuffer {
-    mutating get {
-      if _tied == nil {
-        _tied = .create(
-          bucket: freshBucketHead,
-          deallocator: freshBucketAllocator)
-      }
-      return _tied!
-    }
+  
+  #if !ENABLE_EXPERIMENTAL_TSAN_SAFE
+  @usableFromInline // コールドパス分割
+  mutating func _isLazyDetachUniquelyOwned() -> Bool {
+    return isKnownUniquelyReferenced(&_lazyDetach!)
   }
   #endif
 
@@ -404,7 +382,7 @@ extension UnsafeTreeV2BufferHeader {
       // 解放時に世代変更することで、解放チェックと世代チェックの双方を世代チェックで満たせる
       p.pointee.___recycle_count &+= 1
       
-      freshBucketAllocator.deinitialize(p.advanced(by: 1))
+      freshBucketAllocator.deinitialize(p.advanced(by: 1), -1)
       
       #if _TREE_ALLOCATION_COUNTER
         payloadDeinitializedCount += 1
@@ -488,7 +466,7 @@ extension UnsafeTreeV2BufferHeader {
       return nullptr
     }
     assert(p.pointee.___tracking_tag == .debug, "未使用ノードであること")
-    #if true
+    #if USE_TEMPLATE_INITIALIZE
       p.initialize(to: UnsafeNode.template.pointee)
       p.pointee.___tracking_tag = _TrackingTag(truncatingIfNeeded: freshPoolUsedCount)
     #else

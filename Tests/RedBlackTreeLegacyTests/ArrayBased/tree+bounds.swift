@@ -21,14 +21,13 @@
 // This Swift implementation includes modifications and adaptations made by narumij.
 
 #if DEBUG
-  @testable import RedBlackTreeCollections
 
 import Foundation
 
 @usableFromInline
-protocol BoundAlgorithmProtocol: BoundAlgorithmProtocol_common & _TreeKey_LazyThreeWayCompInterface {}
+protocol BoundAlgorithmProtocol_legacy: BoundAlgorithmProtocol_common_legacy & _TreeKey_LazyThreeWayCompInterface_legacy {}
 
-extension BoundAlgorithmProtocol {
+extension BoundAlgorithmProtocol_legacy {
 
   @inlinable
   @inline(__always)
@@ -80,9 +79,9 @@ extension BoundAlgorithmProtocol {
 }
 
 @usableFromInline
-protocol BoundAlgorithmProtocol_common: ValueInterface & RootInterface & EndNodeProtocol {}
+protocol BoundAlgorithmProtocol_common_legacy: ValueInterface_legacy & RootInterface_legacy & EndNodeProtocol_legacy {}
 
-extension BoundAlgorithmProtocol_common {
+extension BoundAlgorithmProtocol_common_legacy {
 
   @inlinable
   @inline(__always)
@@ -122,9 +121,9 @@ extension BoundAlgorithmProtocol_common {
 }
 
 @usableFromInline
-protocol BoundAlgorithmProtocol_old: BoundAlgorithmProtocol_common {}
+protocol BoundAlgorithmProtocol_old_legacy: BoundAlgorithmProtocol_common_legacy {}
 
-extension BoundAlgorithmProtocol_old {
+extension BoundAlgorithmProtocol_old_legacy {
 
   @inlinable
   @inline(__always)

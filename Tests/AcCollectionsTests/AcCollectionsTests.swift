@@ -59,24 +59,11 @@ final class AcCollectionsTests: XCTestCase {
     XCTAssertEqual(multimap.count(forKey: 1), 2)
   }
 
-  #if !COMPATIBLE_ATCODER_2025
-    #if false
-    func test_importAcCollections_exposesCurrentPermutationAPI() {
-      let sequence: NextPermutationsSequence<[Int]> = [1, 2].nextPermutations()
-      XCTAssertEqual(sequence.map { Array($0) }, [[1, 2], [2, 1]])
-    }
-    #endif
-  #else
-    func test_importAcCollections_exposesAtCoder2025PermutationAPI() {
-      let nexts: Permutations<[Int]>.Nexts = [1, 2].nextPermutations()
-      let all: Permutations<[Int]>.All = [1, 2].unsafePermutations()
-
-      XCTAssertEqual(nexts.map { Array($0) }, [[1, 2], [2, 1]])
-      XCTAssertEqual(all.map { Array($0) }, [[1, 2], [2, 1]])
-      XCTAssertEqual(
-        [1, 2].unsafeNextPermutations().map { Array($0) },
-        [[1, 2], [2, 1]])
-    }
+  #if false
+  func test_importAcCollections_exposesCurrentPermutationAPI() {
+    let sequence: NextPermutationsSequence<[Int]> = [1, 2].nextPermutations()
+    XCTAssertEqual(sequence.map { Array($0) }, [[1, 2], [2, 1]])
+  }
   #endif
 
   #if ENABLE_OPTIONAL_ELEMENT_BUFFER

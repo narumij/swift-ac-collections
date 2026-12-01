@@ -8,7 +8,6 @@
 // - イテレータのコピーは、それぞれ独立に進む
 // - 上の2点は、別のTaskへ渡した場合も成り立つ
 
-#if !COMPATIBLE_ATCODER_2025
 import NextPermutationModule
 #if false
 
@@ -101,5 +100,4 @@ final class NextPermutationsSequence_2_ValueSemanticsTests: XCTestCase {
   }
 }
 
-#endif
 #endif

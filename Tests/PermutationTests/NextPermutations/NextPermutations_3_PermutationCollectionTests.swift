@@ -11,7 +11,6 @@
 // 範囲外の添字の拒否は`NextPermutations_99_DeathTests`で扱う。
 // Viewは次の`next()`まで有効なので、各testは`next()`の後にViewを使わない。
 
-#if !COMPATIBLE_ATCODER_2025
 import NextPermutationModule
 import XCTest
 
@@ -81,5 +80,3 @@ final class NextPermutations_3_PermutationCollectionTests: XCTestCase {
     XCTAssertEqual(iterationCount, 0)
   }
 }
-
-#endif

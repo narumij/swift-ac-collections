@@ -1,6 +1,5 @@
 // Tests-only experiment for PERM-059. This adapter is not product API.
 
-#if !COMPATIBLE_ATCODER_2025
 import NextPermutationModule
 import Testing
 import XCTest
@@ -158,5 +157,4 @@ struct NextPermutationsSequenceExperimentDeathTests {
     }
   }
 }
-#endif
 #endif

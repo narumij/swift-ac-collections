@@ -12,7 +12,6 @@
 // 実行時testでは表せない。`Utilities/Maintenance/VerifyPermutationCompilerDiagnostics.sh`の
 // compile-fail fixtureで検証する。
 
-#if !COMPATIBLE_ATCODER_2025
 import NextPermutationModule
 import XCTest
 
@@ -40,5 +39,3 @@ final class NextPermutations_0_PublicSurfaceTests: XCTestCase {
     XCTAssertEqual(fromString.next().map { Array($0) }, ["b", "a"])
   }
 }
-
-#endif

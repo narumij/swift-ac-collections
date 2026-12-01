@@ -12,7 +12,6 @@
 //
 // 解放回数は、test関数ごとに作る`ReleaseCounter`で数える。グローバルな状態は持たない。
 
-#if !COMPATIBLE_ATCODER_2025
 import NextPermutationModule
 import XCTest
 
@@ -136,5 +135,3 @@ final class NextPermutations_98_OwnershipTests: XCTestCase {
     withExtendedLifetime(view) {}
   }
 }
-
-#endif

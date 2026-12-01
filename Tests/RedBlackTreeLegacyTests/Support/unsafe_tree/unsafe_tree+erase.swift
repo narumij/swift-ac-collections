@@ -21,13 +21,13 @@
 //===----------------------------------------------------------------------===//
 
 @usableFromInline
-protocol EraseProtocol: ~Copyable,
-  EraseInterface
-    & RemoveInteface
-    & DellocationInterface
+protocol EraseProtocol_legacy: ~Copyable,
+  EraseInterface_legacy
+    & RemoveInteface_legacy
+    & DellocationInterface_legacy
 {}
 
-extension EraseProtocol where Self: ~Copyable {
+extension EraseProtocol_legacy where Self: ~Copyable {
 
   // - WARNING: メモリ破壊の可能性がある。
   @inlinable
@@ -53,14 +53,14 @@ extension EraseProtocol where Self: ~Copyable {
 }
 
 @usableFromInline
-protocol EraseUniqueProtocol: ~Copyable,
-  EraseUniqueInteface
-    & FindInteface
-    & EndInterface
-    & EraseInterface
+protocol EraseUniqueProtocol_legacy: ~Copyable,
+  EraseUniqueInteface_legacy
+    & FindInteface_legacy
+    & EndInterface_legacy
+    & EraseInterface_legacy
 {}
 
-extension EraseUniqueProtocol where Self: ~Copyable {
+extension EraseUniqueProtocol_legacy where Self: ~Copyable {
 
   // メモリ破壊できない
   @inlinable
@@ -75,13 +75,13 @@ extension EraseUniqueProtocol where Self: ~Copyable {
 }
 
 @usableFromInline
-protocol EraseMultiProtocol: ~Copyable,
-  EraseMultiInteface
-    & EqualInterface
-    & EraseInterface
+protocol EraseMultiProtocol_legacy: ~Copyable,
+  EraseMultiInteface_legacy
+    & EqualInterface_legacy
+    & EraseInterface_legacy
 {}
 
-extension EraseMultiProtocol where Self: ~Copyable {
+extension EraseMultiProtocol_legacy where Self: ~Copyable {
 
   // メモリ破壊できない
   @inlinable

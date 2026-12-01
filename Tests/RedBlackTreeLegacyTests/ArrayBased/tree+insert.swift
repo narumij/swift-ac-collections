@@ -26,14 +26,14 @@ import Foundation
 
 @usableFromInline
 protocol InsertNodeAtProtocol_legacy:
-  InsertNodeAtInterface
-    & TreeNodeAccessInterface
-    & TreeNodeRefAccessInterface
-    & BeginNodeInterface
-    & EndNodeInterface
-    & SizeInterface
-    & TreeAlgorithmInterface
-    & _end_interface
+  InsertNodeAtInterface_legacy
+    & TreeNodeAccessInterface_legacy
+    & TreeNodeRefAccessInterface_legacy
+    & BeginNodeInterface_legacy
+    & EndNodeInterface_legacy
+    & SizeInterface_legacy
+    & TreeAlgorithmInterface_legacy
+    & _end_interface_legacy
 {}
 
 extension InsertNodeAtProtocol_legacy {
@@ -62,10 +62,10 @@ extension InsertNodeAtProtocol_legacy {
 
 @usableFromInline
 protocol InsertUniqueProtocol_legacy:
-  InsertUniqueInterface
-    & TreeNodeRefAccessInterface
-    & _TreePayloadValue_KeyInterface
-    & AllocationInterface
+  InsertUniqueInterface_legacy
+    & TreeNodeRefAccessInterface_legacy
+    & _TreePayloadValue_KeyInterface_legacy
+    & AllocationInterface_legacy
 {
   func __find_equal(_ __v: _Key) -> (__parent: _NodePtr, __child: _NodeRef)
 
@@ -107,18 +107,18 @@ extension InsertUniqueProtocol_legacy {
 }
 
 @usableFromInline
-protocol InsertLastProtocol:
-  InsertLastInterface
-    & TreeNodeAccessInterface
-    & TreeNodeRefAccessInterface
-    & RootInterface
-    & EndNodeInterface
-    & EndInterface
-    & InsertNodeAtInterface
-    & AllocationInterface
+protocol InsertLastProtocol_legacy:
+  InsertLastInterface_legacy
+    & TreeNodeAccessInterface_legacy
+    & TreeNodeRefAccessInterface_legacy
+    & RootInterface_legacy
+    & EndNodeInterface_legacy
+    & EndInterface_legacy
+    & InsertNodeAtInterface_legacy
+    & AllocationInterface_legacy
 {}
 
-extension InsertLastProtocol {
+extension InsertLastProtocol_legacy {
 
   @inlinable
   @inline(__always)

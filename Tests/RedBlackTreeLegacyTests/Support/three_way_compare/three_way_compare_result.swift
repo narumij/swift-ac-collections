@@ -24,7 +24,7 @@
 @usableFromInline
 package typealias __int_compare_result = Int
 
-extension Int: ThreeWayCompareResult {}
+extension Int: ThreeWayCompareResult_legacy {}
 
 extension Int {
   @inlinable
@@ -36,7 +36,7 @@ extension Int {
 // 安定して速い
 @usableFromInline
 package
-  struct __eager_compare_result: ThreeWayCompareResult
+  struct __eager_compare_result: ThreeWayCompareResult_legacy
 {
   @usableFromInline internal var __res_: Int
   @inlinable

@@ -22,10 +22,10 @@
 
 @usableFromInline
 package
-  protocol IntThreeWayComparator: ~Copyable, _TreeKey_LazyThreeWayCompInterface
+  protocol IntThreeWayComparator_legacy: ~Copyable, _TreeKey_LazyThreeWayCompInterface_legacy
 where _Key: Comparable, __compare_result == __int_compare_result {}
 
-extension IntThreeWayComparator where Self: ~Copyable {
+extension IntThreeWayComparator_legacy where Self: ~Copyable {
 
   @inlinable
   package borrowing func

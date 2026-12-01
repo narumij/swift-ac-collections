@@ -23,7 +23,7 @@
 #if DEBUG
 
 @usableFromInline
-protocol TreeAlgorithmBaseProtocol_legacy: TreeAlgorithmInterface & TreeAlgorithmBaseInterface & TreeNodeAccessInterface {}
+protocol TreeAlgorithmBaseProtocol_legacy: TreeAlgorithmInterface_legacy & TreeAlgorithmBaseInterface_legacy & TreeNodeAccessInterface_legacy {}
 
 extension TreeAlgorithmBaseProtocol_legacy {
 
@@ -218,7 +218,7 @@ extension TreeAlgorithmBaseProtocol_legacy {
 
 // 一般ノード相当の機能
 @usableFromInline
-package protocol TreeAlgorithmProtocol_legacy: TreeNodeAccessInterface {}
+package protocol TreeAlgorithmProtocol_legacy: TreeNodeAccessInterface_legacy {}
 
 extension TreeAlgorithmProtocol_legacy {
 

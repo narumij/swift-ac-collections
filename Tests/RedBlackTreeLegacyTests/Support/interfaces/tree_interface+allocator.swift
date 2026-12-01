@@ -21,13 +21,13 @@
 //===----------------------------------------------------------------------===//
 
 @usableFromInline
-protocol AllocationInterface:  ~Copyable, _NodePtrType & _PayloadValueType {
+protocol AllocationInterface_legacy:  ~Copyable, _NodePtrType_legacy & _PayloadValueType_legacy {
   // ノードを構築する
   @inlinable func __construct_node(_ k: _PayloadValue) -> _NodePtr
 }
 
 @usableFromInline
-protocol DellocationInterface:  ~Copyable, _NodePtrType {
+protocol DellocationInterface_legacy:  ~Copyable, _NodePtrType_legacy {
   // ノードを破壊する
   @inlinable func destroy(_ p: _NodePtr)
 }

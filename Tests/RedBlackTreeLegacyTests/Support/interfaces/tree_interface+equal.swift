@@ -21,7 +21,7 @@
 //===----------------------------------------------------------------------===//
 
 @usableFromInline
-protocol EqualInterface: ~Copyable, _NodePtrType & _KeyType {
+protocol EqualInterface_legacy: ~Copyable, _NodePtrType_legacy & _KeyType_legacy {
   @inlinable func __equal_range_unique(_ __k: _Key) -> (_NodePtr, _NodePtr)
   @inlinable func __equal_range_multi(_ __k: _Key) -> (_NodePtr, _NodePtr)
 }

@@ -25,7 +25,7 @@
 import Foundation
 
 @usableFromInline
-protocol DistanceProtocol_legacy: TreeNodeAccessInterface & _TreeNode_PtrCompInterface {}
+protocol DistanceProtocol_legacy: TreeNodeAccessInterface_legacy & _TreeNode_PtrCompInterface_legacy {}
 
 extension DistanceProtocol_legacy {
 

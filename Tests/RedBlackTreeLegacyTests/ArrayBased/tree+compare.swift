@@ -25,30 +25,30 @@
   import Foundation
 
   @usableFromInline
-  protocol _TreeNode_PtrCompInterface: _NodePtrType {
+  protocol _TreeNode_PtrCompInterface_legacy: _NodePtrType_legacy {
     func ___ptr_comp(_ l: _NodePtr, _ r: _NodePtr) -> Bool
   }
 
   @usableFromInline
-  protocol _TreeNode_PtrCompUniqueInterface: _NodePtrType {
+  protocol _TreeNode_PtrCompUniqueInterface_legacy: _NodePtrType_legacy {
     func ___ptr_comp_unique(_ __l: _NodePtr, _ __r: _NodePtr) -> Bool
   }
 
   // 配列インデックス方式向け
   @usableFromInline
-  protocol _TreeNode_PtrCompMultiInterface: _NodePtrType {
+  protocol _TreeNode_PtrCompMultiInterface_legacy: _NodePtrType_legacy {
     func ___ptr_comp_multi(_ __l: _NodePtr, _ __r: _NodePtr) -> Bool
   }
 
   // 配列インデックス方式向け
   @usableFromInline
-  protocol _TreeNode_PtrCompBitmapInterface: _NodePtrType {
+  protocol _TreeNode_PtrCompBitmapInterface_legacy: _NodePtrType_legacy {
     func ___ptr_comp_bitmap(_ __l: _NodePtr, _ __r: _NodePtr) -> Bool
   }
 
   @usableFromInline
-  protocol CompareBothProtocol_legacy: _TreeNode_PtrCompInterface, _TreeNode_PtrCompUniqueInterface,
-    _TreeNode_PtrCompMultiInterface, NodeBitmapProtocol_legacy
+  protocol CompareBothProtocol_legacy: _TreeNode_PtrCompInterface_legacy, _TreeNode_PtrCompUniqueInterface_legacy,
+    _TreeNode_PtrCompMultiInterface_legacy, NodeBitmapProtocol_legacy
   {
     var isMulti: Bool { get }
     func ___ptr_comp_unique(_ l: _NodePtr, _ r: _NodePtr) -> Bool
@@ -90,7 +90,7 @@
   }
 
   @usableFromInline
-  protocol CompareMultiProtocol_legacy: TreeNodeAccessInterface & RootInterface & EndInterface {}
+  protocol CompareMultiProtocol_legacy: TreeNodeAccessInterface_legacy & RootInterface_legacy & EndInterface_legacy {}
 
   extension CompareMultiProtocol_legacy {
 
@@ -152,8 +152,8 @@
   }
 
   @usableFromInline
-  protocol NodeBitmapProtocol_legacy: _TreeNode_PtrCompBitmapInterface & TreeNodeAccessInterface
-      & RootInterface & EndInterface
+  protocol NodeBitmapProtocol_legacy: _TreeNode_PtrCompBitmapInterface_legacy & TreeNodeAccessInterface_legacy
+      & RootInterface_legacy & EndInterface_legacy
   {}
 
   extension NodeBitmapProtocol_legacy {

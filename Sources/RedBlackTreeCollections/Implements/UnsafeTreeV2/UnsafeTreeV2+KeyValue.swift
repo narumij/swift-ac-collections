@@ -86,37 +86,6 @@ extension UnsafeTreeV2 where Base: PairValueTrait {
   }
 
   @inlinable
-  public subscript(key: Base._Key, default defaultValue: () -> Base._MappedValue)
-    -> Base._MappedValue
-  {
-
-    @inline(__always)
-    get { lookup(key) ?? defaultValue() }
-
-    _modify {
-
-      ensureUnique()
-
-      let (__parent, __child) = __find_equal(key)
-
-      var __node = __child.pointee
-
-      if __node == nullptr {
-        unsafeEnsureCapacity()
-        _UNSAFE_TREE_ASSERT_INTERNAL(capacity > count)
-        update {
-          __node = $0.__construct_node(Base.__payload_((key: key, value: defaultValue())))
-          $0.__insert_node_at(__parent, __child, __node)
-        }
-      }
-
-      defer { _fixLifetime(self) }
-
-      yield &Base.__mapped_value_ptr(__node).pointee
-    }
-  }
-
-  @inlinable
   mutating func mappedValuePtr(
     for key: Base._Key,
     default defaultValue: () -> Base._MappedValue
@@ -135,8 +104,6 @@ extension UnsafeTreeV2 where Base: PairValueTrait {
         $0.__insert_node_at(__parent, __child, __node)
       }
     }
-
-    //    defer { _fixLifetime(self) }
 
     return Base.__mapped_value_ptr(__node)
   }

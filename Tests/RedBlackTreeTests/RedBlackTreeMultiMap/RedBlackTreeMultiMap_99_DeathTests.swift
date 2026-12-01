@@ -5,7 +5,7 @@
 //  Created by narumij on 2026/02/14.
 //
 
-#if DEATH_TEST && !COMPATIBLE_ATCODER_2025
+#if DEATH_TEST
   import Foundation
   import RedBlackTreeCollections
   import Testing
@@ -62,21 +62,19 @@
     }
 
 
-    #if !COMPATIBLE_ATCODER_2025
-      /// 空のMultiMapでも、他の木の要素を指すIndex範囲のeraseは検査で停止すること
-      /// (空のときにCoWを省いても、範囲の検査は省かない)。
-      @Test
-      func erasingForeignRangeFromEmptyMultiMap_terminatesProcess() async {
-        await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
-          let source = RedBlackTreeMultiMap<Int, String>(
-            keysWithValues: (0..<8).map { ($0, "\($0)") })
-          var target = RedBlackTreeMultiMap<Int, String>()
-          let lower = source.index(source.startIndex, offsetBy: 2)
-          let upper = source.index(source.startIndex, offsetBy: 6)
-          target.erase(lower..<upper)
-        }
+    /// 空のMultiMapでも、他の木の要素を指すIndex範囲のeraseは検査で停止すること
+    /// (空のときにCoWを省いても、範囲の検査は省かない)。
+    @Test
+    func erasingForeignRangeFromEmptyMultiMap_terminatesProcess() async {
+      await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
+        let source = RedBlackTreeMultiMap<Int, String>(
+          keysWithValues: (0..<8).map { ($0, "\($0)") })
+        var target = RedBlackTreeMultiMap<Int, String>()
+        let lower = source.index(source.startIndex, offsetBy: 2)
+        let upper = source.index(source.startIndex, offsetBy: 6)
+        target.erase(lower..<upper)
       }
-    #endif
+    }
 
     @Test
     func emptyStartIndexSubscript_terminatesProcess() async {
@@ -384,9 +382,9 @@
       expectNoInvalidMemoryAccess(result2)
     }
   }
-#endif  // DEATH_TEST && !COMPATIBLE_ATCODER_2025
+#endif  // DEATH_TEST
 
-#if DEATH_TEST && !COMPATIBLE_ATCODER_2025
+#if DEATH_TEST
   import RedBlackTreeCollections
   import Testing
   #if canImport(Darwin)
@@ -446,7 +444,7 @@
   }
 #endif
 
-#if DEATH_TEST && ENABLE_OFFSET_OVERFLOW_GUARD && !COMPATIBLE_ATCODER_2025
+#if DEATH_TEST && ENABLE_OFFSET_OVERFLOW_GUARD
   extension RedBlackTreeMultiMapDeathTests {
     // RBT-076: 確保サイズが桁あふれする容量は、確保前に停止すること。
     @Test func extremeMinimumCapacity_terminatesProcess() async {
@@ -457,7 +455,7 @@
   }
 #endif
 
-#if DEATH_TEST && !COMPATIBLE_ATCODER_2025
+#if DEATH_TEST
   extension RedBlackTreeMultiMapDeathTests {
     // 同じキーの並びの中で前後が逆になったIndex範囲は、ビューを作らずに停止すること。
     @Test func invertedIndexRangeWithinEqualKeys_terminatesProcess() async {
@@ -471,7 +469,7 @@
   }
 #endif
 
-#if DEATH_TEST && !COMPATIBLE_ATCODER_2025
+#if DEATH_TEST
   extension RedBlackTreeMultiMapDeathTests {
     // RBT-047/048: 共有中でも、無効なIndexによる値の更新は停止すること。
     @Test
@@ -500,14 +498,14 @@
   }
 #endif
 
-#if DEATH_TEST && !COMPATIBLE_ATCODER_2025
+#if DEATH_TEST
   /// 消したときに文字列の領域が解放されるよう、毎回新しく作る要素。
   private func freshElement(_ c: Character) -> String {
     String(repeating: c, count: 40)
   }
 #endif
 
-#if DEATH_TEST && !COMPATIBLE_ATCODER_2025
+#if DEATH_TEST
   /// 容量を保ったまま全削除したMultiMapと、削除前に取ったIndex・IndexRange。
   private func multiMapAfterRemoveAllKeepingCapacity()
     -> (tree: RedBlackTreeMultiMap<String, String>, stale: RedBlackTreeMultiMap<String, String>.Index, staleRange: RedBlackTreeIndexRange)

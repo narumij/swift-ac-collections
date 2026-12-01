@@ -176,133 +176,131 @@ final class RedBlackTreeMultiSetInsertionTests: RedBlackTreeTestCase {
     }
   }
 
-  #if !COMPATIBLE_ATCODER_2025
-    func test_insertWithHint_handlesDuplicateGoodAndBadHints() {
-      var multiset = RedBlackTreeMultiSet([1, 1, 3])
+  func test_insertWithHint_handlesDuplicateGoodAndBadHints() {
+    var multiset = RedBlackTreeMultiSet([1, 1, 3])
 
-      let duplicate = multiset.insert(1, hint: multiset.index(after: multiset.startIndex))
-      XCTAssertEqual(multiset[duplicate], 1)
+    let duplicate = multiset.insert(1, hint: multiset.index(after: multiset.startIndex))
+    XCTAssertEqual(multiset[duplicate], 1)
 
-      let insertedWithGoodHint = multiset.insert(2, hint: multiset.firstIndex(of: 3)!)
-      XCTAssertEqual(multiset[insertedWithGoodHint], 2)
+    let insertedWithGoodHint = multiset.insert(2, hint: multiset.firstIndex(of: 3)!)
+    XCTAssertEqual(multiset[insertedWithGoodHint], 2)
 
-      let insertedWithBadHint = multiset.insert(4, hint: multiset.startIndex)
-      XCTAssertEqual(multiset[insertedWithBadHint], 4)
-      XCTAssertEqual(Array(multiset), [1, 1, 1, 2, 3, 4])
-    }
+    let insertedWithBadHint = multiset.insert(4, hint: multiset.startIndex)
+    XCTAssertEqual(multiset[insertedWithBadHint], 4)
+    XCTAssertEqual(Array(multiset), [1, 1, 1, 2, 3, 4])
+  }
 
-    /// `insert(_:hint:)`は、std::multisetと同様にhintが示す位置そのものへ挿入する。
-    /// hintが同値要素群の途中を指す場合、新しい要素は末尾ではなくその途中へ入る
-    /// (通常の`insert(_:)`が常に同値要素群の末尾へ追加するのとは異なる)。
-    /// 2026-10-03にユーザー確認: C++の`std::multiset::insert(hint, value)`に倣う。
-    func test_insertWithHint_placesNewMemberAtHintPositionWithinEquivalentGroup() {
-      let a = Member(key: 1, label: "a")
-      let b = Member(key: 1, label: "b")
-      let c = Member(key: 1, label: "c")
-      var multiset = RedBlackTreeMultiSet<Member>([a, b, c])
-      let hint = multiset.index(after: multiset.startIndex)  // bを指す
+  /// `insert(_:hint:)`は、std::multisetと同様にhintが示す位置そのものへ挿入する。
+  /// hintが同値要素群の途中を指す場合、新しい要素は末尾ではなくその途中へ入る
+  /// (通常の`insert(_:)`が常に同値要素群の末尾へ追加するのとは異なる)。
+  /// 2026-10-03にユーザー確認: C++の`std::multiset::insert(hint, value)`に倣う。
+  func test_insertWithHint_placesNewMemberAtHintPositionWithinEquivalentGroup() {
+    let a = Member(key: 1, label: "a")
+    let b = Member(key: 1, label: "b")
+    let c = Member(key: 1, label: "c")
+    var multiset = RedBlackTreeMultiSet<Member>([a, b, c])
+    let hint = multiset.index(after: multiset.startIndex)  // bを指す
 
-      let x = Member(key: 1, label: "X")
-      multiset.insert(x, hint: hint)
+    let x = Member(key: 1, label: "X")
+    multiset.insert(x, hint: hint)
 
-      XCTAssertEqual(multiset.map(\.label), ["a", "X", "b", "c"])
-    }
+    XCTAssertEqual(multiset.map(\.label), ["a", "X", "b", "c"])
+  }
 
-    /// `startIndex`・`endIndex`(空の場合は両者が一致)はいずれも有効なhintで、
-    /// std::multisetと同様にその位置へ挿入する。
-    func test_insertWithHint_acceptsStartAndEndIndexBoundaries() {
-      var empty = RedBlackTreeMultiSet<Int>()
-      let intoEmpty = empty.insert(10, hint: empty.endIndex)
-      XCTAssertEqual(empty[intoEmpty], 10)
-      XCTAssertEqual(Array(empty), [10])
+  /// `startIndex`・`endIndex`(空の場合は両者が一致)はいずれも有効なhintで、
+  /// std::multisetと同様にその位置へ挿入する。
+  func test_insertWithHint_acceptsStartAndEndIndexBoundaries() {
+    var empty = RedBlackTreeMultiSet<Int>()
+    let intoEmpty = empty.insert(10, hint: empty.endIndex)
+    XCTAssertEqual(empty[intoEmpty], 10)
+    XCTAssertEqual(Array(empty), [10])
 
-      var multiset = RedBlackTreeMultiSet([10, 20])
-      let atEnd = multiset.insert(30, hint: multiset.endIndex)
-      XCTAssertEqual(multiset[atEnd], 30)
-      XCTAssertEqual(multiset.index(after: atEnd), multiset.endIndex)
+    var multiset = RedBlackTreeMultiSet([10, 20])
+    let atEnd = multiset.insert(30, hint: multiset.endIndex)
+    XCTAssertEqual(multiset[atEnd], 30)
+    XCTAssertEqual(multiset.index(after: atEnd), multiset.endIndex)
 
-      let newLeast = multiset.insert(5, hint: multiset.startIndex)
-      XCTAssertEqual(newLeast, multiset.startIndex)
-      XCTAssertEqual(Array(multiset), [5, 10, 20, 30])
+    let newLeast = multiset.insert(5, hint: multiset.startIndex)
+    XCTAssertEqual(newLeast, multiset.startIndex)
+    XCTAssertEqual(Array(multiset), [5, 10, 20, 30])
 
-      let first = Member(key: 1, label: "first")
-      var members = RedBlackTreeMultiSet<Member>([first])
-      let equivalent = Member(key: 1, label: "new")
-      let atStart = members.insert(equivalent, hint: members.startIndex)
-      XCTAssertEqual(atStart, members.startIndex)
-      XCTAssertEqual(members.map(\.label), ["new", "first"])
-    }
+    let first = Member(key: 1, label: "first")
+    var members = RedBlackTreeMultiSet<Member>([first])
+    let equivalent = Member(key: 1, label: "new")
+    let atStart = members.insert(equivalent, hint: members.startIndex)
+    XCTAssertEqual(atStart, members.startIndex)
+    XCTAssertEqual(members.map(\.label), ["new", "first"])
+  }
 
-    func test_update_replacesOnlySpecifiedEquivalentMember() {
-      let members = [
-        Member(key: 1, label: "first"),
-        Member(key: 1, label: "middle"),
-        Member(key: 1, label: "last"),
-      ]
-      var multiset = RedBlackTreeMultiSet(members)
-      let index = multiset.index(after: multiset.startIndex)
-      let oldMember = multiset[index]
-      let newMember = Member(key: 1, label: "new")
+  func test_update_replacesOnlySpecifiedEquivalentMember() {
+    let members = [
+      Member(key: 1, label: "first"),
+      Member(key: 1, label: "middle"),
+      Member(key: 1, label: "last"),
+    ]
+    var multiset = RedBlackTreeMultiSet(members)
+    let index = multiset.index(after: multiset.startIndex)
+    let oldMember = multiset[index]
+    let newMember = Member(key: 1, label: "new")
 
-      let replacedMember = multiset.update(newMember, at: index)
-      let result = Array(multiset)
+    let replacedMember = multiset.update(newMember, at: index)
+    let result = Array(multiset)
 
-      XCTAssertTrue(replacedMember === oldMember)
-      XCTAssertTrue(result[0] === members[0])
-      XCTAssertTrue(result[1] === newMember)
-      XCTAssertTrue(result[2] === members[2])
-    }
+    XCTAssertTrue(replacedMember === oldMember)
+    XCTAssertTrue(result[0] === members[0])
+    XCTAssertTrue(result[1] === newMember)
+    XCTAssertTrue(result[2] === members[2])
+  }
 
-    #if false
-    // RBT-048: Previous nil-returning contract; retained for API review.
-    func test_update_rejectsEndIndexAndNonEquivalentMember() {
-      let member = Member(key: 1, label: "member")
-      var multiset = RedBlackTreeMultiSet([member])
+  #if false
+  // RBT-048: Previous nil-returning contract; retained for API review.
+  func test_update_rejectsEndIndexAndNonEquivalentMember() {
+    let member = Member(key: 1, label: "member")
+    var multiset = RedBlackTreeMultiSet([member])
 
-      XCTAssertNil(multiset.update(Member(key: 1, label: "new"), at: multiset.endIndex))
-      XCTAssertNil(multiset.update(Member(key: 2, label: "different"), at: multiset.startIndex))
-      XCTAssertTrue(multiset[multiset.startIndex] === member)
-    }
-    #endif
-
-    func test_update_preservesValueSemanticsAfterCopy() {
-      let oldMember = Member(key: 1, label: "old")
-      let newMember = Member(key: 1, label: "new")
-      var multiset = RedBlackTreeMultiSet([oldMember])
-      let copy = multiset
-
-      let replacedMember = multiset.update(newMember, at: multiset.startIndex)
-
-      XCTAssertTrue(replacedMember === oldMember)
-      XCTAssertTrue(multiset[multiset.startIndex] === newMember)
-      XCTAssertTrue(copy[copy.startIndex] === oldMember)
-    }
-
-    /// 削除済みのIndexへのupdateはnilを返し、残っている等価な要素とその個数を変えないこと（RBT-043 M1）
-    #if false
-    // RBT-048: Previous nil-returning contract; retained for API review.
-    func test_update_atRemovedIndexReturnsNilAndKeepsSurvivors() {
-      let members = [
-        Member(key: 1, label: "first"),
-        Member(key: 1, label: "middle"),
-        Member(key: 1, label: "last"),
-      ]
-      var multiset = RedBlackTreeMultiSet(members)
-      let removedIndex = multiset.index(after: multiset.startIndex)
-      XCTAssertTrue(multiset.remove(at: removedIndex) === members[1])
-      XCTAssertFalse(multiset.isElement(at: removedIndex), "削除した位置のIndexは無効になっていること")
-
-      XCTAssertNil(multiset.update(Member(key: 1, label: "new"), at: removedIndex))
-
-      let result = Array(multiset)
-      XCTAssertEqual(result.count, 2)
-      XCTAssertTrue(result[0] === members[0])
-      XCTAssertTrue(result[1] === members[2])
-    }
-    #endif
+    XCTAssertNil(multiset.update(Member(key: 1, label: "new"), at: multiset.endIndex))
+    XCTAssertNil(multiset.update(Member(key: 2, label: "different"), at: multiset.startIndex))
+    XCTAssertTrue(multiset[multiset.startIndex] === member)
+  }
   #endif
 
-  #if !COMPATIBLE_ATCODER_2025 && ALLOW_CROSS_TREE_INDEX
+  func test_update_preservesValueSemanticsAfterCopy() {
+    let oldMember = Member(key: 1, label: "old")
+    let newMember = Member(key: 1, label: "new")
+    var multiset = RedBlackTreeMultiSet([oldMember])
+    let copy = multiset
+
+    let replacedMember = multiset.update(newMember, at: multiset.startIndex)
+
+    XCTAssertTrue(replacedMember === oldMember)
+    XCTAssertTrue(multiset[multiset.startIndex] === newMember)
+    XCTAssertTrue(copy[copy.startIndex] === oldMember)
+  }
+
+  /// 削除済みのIndexへのupdateはnilを返し、残っている等価な要素とその個数を変えないこと（RBT-043 M1）
+  #if false
+  // RBT-048: Previous nil-returning contract; retained for API review.
+  func test_update_atRemovedIndexReturnsNilAndKeepsSurvivors() {
+    let members = [
+      Member(key: 1, label: "first"),
+      Member(key: 1, label: "middle"),
+      Member(key: 1, label: "last"),
+    ]
+    var multiset = RedBlackTreeMultiSet(members)
+    let removedIndex = multiset.index(after: multiset.startIndex)
+    XCTAssertTrue(multiset.remove(at: removedIndex) === members[1])
+    XCTAssertFalse(multiset.isElement(at: removedIndex), "削除した位置のIndexは無効になっていること")
+
+    XCTAssertNil(multiset.update(Member(key: 1, label: "new"), at: removedIndex))
+
+    let result = Array(multiset)
+    XCTAssertEqual(result.count, 2)
+    XCTAssertTrue(result[0] === members[0])
+    XCTAssertTrue(result[1] === members[2])
+  }
+  #endif
+
+  #if ALLOW_CROSS_TREE_INDEX
     /// MultiSetは同値要素を許容するため、`index(inserting:)`は常に新しいoccurrenceを
     /// 挿入し、`inserted`は`true`、`index`はその新しいoccurrenceを指すこと。
     func test_indexInserting_alwaysInsertsNewOccurrence() {
@@ -389,23 +387,21 @@ final class RedBlackTreeMultiSetInsertionTests: RedBlackTreeTestCase {
   #endif
 }
 
-#if !COMPATIBLE_ATCODER_2025
-  import RedBlackTreeCollections
-  import XCTest
+import RedBlackTreeCollections
+import XCTest
 
-  final class RedBlackTreeMultiSetInsertingContentsOfTests: RedBlackTreeTestCase {
+final class RedBlackTreeMultiSetInsertingContentsOfTests: RedBlackTreeTestCase {
 
-    /// `inserting(contentsOf:)`は、multisetでもsetでも全出現を加えた新しいmultisetを返し、入力を変えないこと。
-    func testInsertingContentsOfMultiSetAndSet() {
-      let m = RedBlackTreeMultiSet<Int>([1, 2])
-      let other = RedBlackTreeMultiSet<Int>([2, 3])
-      XCTAssertEqual(Array(m.inserting(contentsOf: other)), [1, 2, 2, 3])
-      XCTAssertEqual(Array(m.inserting(contentsOf: RedBlackTreeSet<Int>([2, 4]))), [1, 2, 2, 4])
-      XCTAssertEqual(Array(m), [1, 2])
-      XCTAssertEqual(Array(other), [2, 3])
-    }
+  /// `inserting(contentsOf:)`は、multisetでもsetでも全出現を加えた新しいmultisetを返し、入力を変えないこと。
+  func testInsertingContentsOfMultiSetAndSet() {
+    let m = RedBlackTreeMultiSet<Int>([1, 2])
+    let other = RedBlackTreeMultiSet<Int>([2, 3])
+    XCTAssertEqual(Array(m.inserting(contentsOf: other)), [1, 2, 2, 3])
+    XCTAssertEqual(Array(m.inserting(contentsOf: RedBlackTreeSet<Int>([2, 4]))), [1, 2, 2, 4])
+    XCTAssertEqual(Array(m), [1, 2])
+    XCTAssertEqual(Array(other), [2, 3])
   }
-#endif
+}
 
 /// SplitMix64. 並びのテストで、再現できる乱択入力を作る
 private struct InsertionOrderRandom: RandomNumberGenerator {

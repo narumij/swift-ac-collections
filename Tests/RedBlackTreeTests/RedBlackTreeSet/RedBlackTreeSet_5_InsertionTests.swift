@@ -249,7 +249,6 @@ final class RedBlackTreeSetInsertionTests: RedBlackTreeTestCase {
     XCTAssertTrue(rejected.memberAfterInsert === original)
   }
 
-  #if !COMPATIBLE_ATCODER_2025
   /// ヒント付きinsertが新規要素と重複要素を正しく扱うこと
   func test_insert_withHint() {
     var set = RedBlackTreeSet([10, 30])
@@ -340,9 +339,8 @@ final class RedBlackTreeSetInsertionTests: RedBlackTreeTestCase {
     XCTAssertEqual(Array(shared), [1, 2, 3])
     XCTAssertTrue(shared.isTriviallyIdentical(to: original), "既存要素のhint付きinsertで木がコピーされた")
   }
-  #endif
 
-  #if !COMPATIBLE_ATCODER_2025 && ALLOW_CROSS_TREE_INDEX
+  #if ALLOW_CROSS_TREE_INDEX
   /// Linuxのスケジューラ風に、run queueへのenqueue時にIndexを保存し、
   /// sleep/dequeue時はtaskを再検索せず、そのIndexから取り除く主用途の実験。
   func test_indexInserting_linuxSchedulerStyleRunQueueExperiment() {
@@ -418,7 +416,7 @@ final class RedBlackTreeSetInsertionTests: RedBlackTreeTestCase {
   }
   #endif
 
-  #if DEBUG && !COMPATIBLE_ATCODER_2025 && ALLOW_CROSS_TREE_INDEX
+  #if DEBUG && ALLOW_CROSS_TREE_INDEX
   /// CoW後もindex(inserting:)で保存したIndexから対象を削除できること
   func test_indexInserting_savedIndicesRemainUsableAfterCopyOnWrite() {
     var set = RedBlackTreeSet(0 ..< 8)

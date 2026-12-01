@@ -59,14 +59,10 @@ final class ConvenienceTests: RedBlackTreeTestCase {
 
   func testSetIndexRange0() throws {
     let set: RedBlackTreeSet<Int> = [1, 2, 3, 4, 5, 6]
-    #if COMPATIBLE_ATCODER_2025
-    #endif
     XCTAssertFalse(set.startIndex == set.endIndex)
     _ = set.startIndex..<set.endIndex
     XCTAssertNotEqual(set[set.startIndex..<set.endIndex] + [], [])
 
-    #if COMPATIBLE_ATCODER_2025
-    #endif
     XCTAssertFalse(set.lowerBound(2) == set.upperBound(4))
     _ = set.lowerBound(2)..<set.upperBound(4)
   }
@@ -122,14 +118,10 @@ final class ConvenienceTests: RedBlackTreeTestCase {
       if a > b { swap(&a, &b) }
       let lo = set.lowerBound(a)
       let hi = set.upperBound(b)
-      #if COMPATIBLE_ATCODER_2025
-      #endif
       // 数値比較で大小が逆転している場合、標準のdistance実装では迷子になってクラッシュする
       // distanceを実装することで、クラッシュせずに動く
       //      let seq: RedBlackTreeSet<Int>.___SubSequence = set[a ..< b]
       let seq = set.elements(in: a..<b)
-      #if COMPATIBLE_ATCODER_2025
-      #endif
       XCTAssertEqual(seq + [], seq.sorted())
       XCTAssertEqual((seq + []).reversed(), seq.reversed())
       XCTAssertTrue(seq.allSatisfy { $0 >= a })
@@ -148,18 +140,8 @@ final class ConvenienceTests: RedBlackTreeTestCase {
     XCTAssertEqual(set + [], [2, 10])
   }
 
-  #if !COMPATIBLE_ATCODER_2025
-  #endif
 
-  #if !COMPATIBLE_ATCODER_2025
-  #endif
 
-  #if !COMPATIBLE_ATCODER_2025
-  #endif
 
-  #if !COMPATIBLE_ATCODER_2025
-  #endif
 
-  #if !COMPATIBLE_ATCODER_2025
-  #endif
 }

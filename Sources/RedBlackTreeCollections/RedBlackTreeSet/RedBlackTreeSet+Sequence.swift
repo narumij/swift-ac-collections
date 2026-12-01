@@ -20,31 +20,27 @@
 //
 //===----------------------------------------------------------------------===//
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeSet {
-    /// A view over a contiguous range of this set in ascending order.
-    public typealias SubSequence = RedBlackTreeKeyOnlyRangeView<Self>
-  }
-#endif
+extension RedBlackTreeSet {
+  /// A view over a contiguous range of this set in ascending order.
+  public typealias SubSequence = RedBlackTreeKeyOnlyRangeView<Self>
+}
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeSet {
+extension RedBlackTreeSet {
 
-    /// Returns a new set containing the elements of the set that satisfy the given predicate.
-    ///
-    /// The returned set preserves the set's sorted order and contains no duplicates.
-    ///
-    /// - Parameter isIncluded: A closure that returns `true` for an element to include.
-    /// - Returns: A new set containing only the included elements.
-    /// - Complexity: O(*n*)
-    @inlinable
-    public func filter(
-      _ isIncluded: (Element) throws -> Bool
-    ) rethrows -> Self {
-      .init(__tree_: try __tree_.___filter(_start, _end, isIncluded))
-    }
+  /// Returns a new set containing the elements of the set that satisfy the given predicate.
+  ///
+  /// The returned set preserves the set's sorted order and contains no duplicates.
+  ///
+  /// - Parameter isIncluded: A closure that returns `true` for an element to include.
+  /// - Returns: A new set containing only the included elements.
+  /// - Complexity: O(*n*)
+  @inlinable
+  public func filter(
+    _ isIncluded: (Element) throws -> Bool
+  ) rethrows -> Self {
+    .init(__tree_: try __tree_.___filter(_start, _end, isIncluded))
   }
-#endif
+}
 
 // MARK: - Sequence Conformance
 
@@ -60,32 +56,27 @@ extension RedBlackTreeSet {
   /// - Complexity: O(1)
   @inlinable
   public func makeIterator() -> Tree._PayloadValues {
-    #if !COMPATIBLE_ATCODER_2025
-      .init(start: _start, end: _end, tree: __tree_)
-    #else
-    #endif
+    .init(start: _start, end: _end, tree: __tree_)
   }
 }
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeSet {
+extension RedBlackTreeSet {
 
-    /// Returns the elements of the sequence, sorted.
-    ///
-    /// - Returns: An array containing every element in sorted order.
-    /// - Complexity: O(*n*)
-    @inlinable
-    public func sorted() -> [Element] {
-      __tree_.___copy_all_to_array()
-    }
-
-    /// Returns an array containing the elements of this sequence in reverse order.
-    ///
-    /// - Returns: An array containing every element in descending order.
-    /// - Complexity: O(`count`)
-    @inlinable
-    public func reversed() -> [Element] {
-      __tree_.___rev_copy_all_to_array()
-    }
+  /// Returns the elements of the sequence, sorted.
+  ///
+  /// - Returns: An array containing every element in sorted order.
+  /// - Complexity: O(*n*)
+  @inlinable
+  public func sorted() -> [Element] {
+    __tree_.___copy_all_to_array()
   }
-#endif
+
+  /// Returns an array containing the elements of this sequence in reverse order.
+  ///
+  /// - Returns: An array containing every element in descending order.
+  /// - Complexity: O(`count`)
+  @inlinable
+  public func reversed() -> [Element] {
+    __tree_.___rev_copy_all_to_array()
+  }
+}

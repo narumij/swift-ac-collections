@@ -11,11 +11,9 @@ import XCTest
   @testable import RedBlackTreeCollections
 
 extension UnsafeTreeV2BufferHeader {
-  
+
   @usableFromInline
   mutating func ___deallocFreshPool_FreeingHead() {
-    #if COMPATIBLE_ATCODER_2025
-    #endif
     freshBucketAllocator.deallocate_FreeingHead(bucket: freshBucketHead)
   }
 }

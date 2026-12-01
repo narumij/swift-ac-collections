@@ -20,8 +20,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#if COMPATIBLE_ATCODER_2025
-#endif
 
 public typealias ___TreeBase = _UnsafeNodePtrType & ComparableKeyTrait
   & _Base_IsMultiInterface

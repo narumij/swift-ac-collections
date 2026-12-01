@@ -1,4 +1,4 @@
-#if DEBUG && !COMPATIBLE_ATCODER_2025
+#if DEBUG
 @testable import RedBlackTreeCollections
 import XCTest
 
@@ -176,7 +176,7 @@ final class RedBlackTreeSetIndexValidityXCTests: RedBlackTreeTestCase {
 }
 #endif
 
-#if DEBUG && !COMPATIBLE_ATCODER_2025
+#if DEBUG
 extension RedBlackTreeSetIndexValidityXCTests {
   /// removeAll(keepingCapacity: true)の前に取ったIndexは無効と判定されること
   /// （有効と判定されると解放済みの要素を読む。ASanでheap-use-after-free）。
@@ -199,7 +199,7 @@ extension RedBlackTreeSetIndexValidityXCTests {
 }
 #endif
 
-#if DEBUG && !COMPATIBLE_ATCODER_2025
+#if DEBUG
 extension RedBlackTreeSetIndexValidityXCTests {
   /// ストレージを解放すると、残っているIndexが失効扱いになること。
   func testStorageReleaseMarksOutstandingIndicesDetached() {

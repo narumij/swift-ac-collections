@@ -5,30 +5,28 @@ import RedBlackTreeCollections
 // Keep public, current behavior here; implementation and stress tests may remain elsewhere.
 final class RedBlackTreeDictionaryInitializationTests: RedBlackTreeTestCase {
 
-  #if !COMPATIBLE_ATCODER_2025
-    func testKeysWithValuesKeepsLastKeyAndValueRegardlessOfTupleLabels() {
-      struct Key: Comparable {
-        let order: Int
-        let tag: String
-        static func < (lhs: Self, rhs: Self) -> Bool { lhs.order < rhs.order }
-        static func == (lhs: Self, rhs: Self) -> Bool { lhs.order == rhs.order }
-      }
-      let pairs = [(Key(order: 2, tag: "first"), 10),
-                   (Key(order: 1, tag: "other"), 20),
-                   (Key(order: 2, tag: "last"), 30)]
-      let unlabeled = RedBlackTreeDictionary(keysWithValues: AnySequence(pairs))
-      let labeled = RedBlackTreeDictionary(
-        keysWithValues: pairs.map { (key: $0.0, value: $0.1) })
-      let combined = RedBlackTreeDictionary(pairs, uniquingKeysWith: +)
-      XCTAssertEqual(combined.map { $0.key.tag }, ["other", "first"])
-      XCTAssertEqual(combined.map { $0.value }, [20, 40])
-      for dictionary in [unlabeled, labeled] {
-        XCTAssertEqual(dictionary.map { $0.key.order }, [1, 2])
-        XCTAssertEqual(dictionary.map { $0.key.tag }, ["other", "last"])
-        XCTAssertEqual(dictionary.map { $0.value }, [20, 30])
-      }
+  func testKeysWithValuesKeepsLastKeyAndValueRegardlessOfTupleLabels() {
+    struct Key: Comparable {
+      let order: Int
+      let tag: String
+      static func < (lhs: Self, rhs: Self) -> Bool { lhs.order < rhs.order }
+      static func == (lhs: Self, rhs: Self) -> Bool { lhs.order == rhs.order }
     }
-  #endif
+    let pairs = [(Key(order: 2, tag: "first"), 10),
+                 (Key(order: 1, tag: "other"), 20),
+                 (Key(order: 2, tag: "last"), 30)]
+    let unlabeled = RedBlackTreeDictionary(keysWithValues: AnySequence(pairs))
+    let labeled = RedBlackTreeDictionary(
+      keysWithValues: pairs.map { (key: $0.0, value: $0.1) })
+    let combined = RedBlackTreeDictionary(pairs, uniquingKeysWith: +)
+    XCTAssertEqual(combined.map { $0.key.tag }, ["other", "first"])
+    XCTAssertEqual(combined.map { $0.value }, [20, 40])
+    for dictionary in [unlabeled, labeled] {
+      XCTAssertEqual(dictionary.map { $0.key.order }, [1, 2])
+      XCTAssertEqual(dictionary.map { $0.key.tag }, ["other", "last"])
+      XCTAssertEqual(dictionary.map { $0.value }, [20, 30])
+    }
+  }
 
   // MARK: - 「空なものは空である」と「空でないものは空ではない」のトートロジー
 
@@ -46,7 +44,7 @@ final class RedBlackTreeDictionaryInitializationTests: RedBlackTreeTestCase {
   /// シーケンスで初期化（配列使用）
   func testInitWithUniqueKeysFromArray() {
     let dict = RedBlackTreeDictionary<String, Int>(uniqueKeysWithValues: elements)
-    
+
     let expected = [("apple", 1), ("banana", 2), ("cherry", 3)]
 
     XCTAssertEqual(dict.count, elements.count)
@@ -57,7 +55,7 @@ final class RedBlackTreeDictionaryInitializationTests: RedBlackTreeTestCase {
   /// シーケンスで初期化（AnySequence使用）
   func testInitWithUniqueKeysFromAnySequence() {
     let dict = RedBlackTreeDictionary<String, Int>(uniqueKeysWithValues: AnySequence(elements))
-    
+
     let expected = [("apple", 1), ("banana", 2), ("cherry", 3)]
 
     XCTAssertEqual(dict.count, elements.count)
@@ -199,13 +197,11 @@ final class RedBlackTreeDictionaryInitializationTests: RedBlackTreeTestCase {
   }
 }
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeDictionaryInitializationTests {
-    /// RBT-069: 負の最小容量を渡しても、確保領域の外に書き込まずに使えること（ASanで検出）。
-    func test_negativeMinimumCapacity_isUsable() {
-      var negative = RedBlackTreeDictionary<Int, Int>(minimumCapacity: -1)
-      for value in 0..<20 { negative[value] = value }
-      XCTAssertEqual(negative.map(\.key), Array(0..<20))
-    }
+extension RedBlackTreeDictionaryInitializationTests {
+  /// RBT-069: 負の最小容量を渡しても、確保領域の外に書き込まずに使えること（ASanで検出）。
+  func test_negativeMinimumCapacity_isUsable() {
+    var negative = RedBlackTreeDictionary<Int, Int>(minimumCapacity: -1)
+    for value in 0..<20 { negative[value] = value }
+    XCTAssertEqual(negative.map(\.key), Array(0..<20))
   }
-#endif
+}

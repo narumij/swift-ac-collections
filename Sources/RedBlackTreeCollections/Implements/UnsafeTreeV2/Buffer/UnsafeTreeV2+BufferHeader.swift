@@ -51,7 +51,7 @@ package struct UnsafeTreeV2BufferHeader {
     assert(begin_ptr.pointee == head.end_ptr, "空の木の初期条件を満たしていること")
   }
 
-  #if USE_HEAD_BUCKET_PAIRING && !COMPATIBLE_ATCODER_2025
+  #if USE_HEAD_BUCKET_PAIRING
   @inlinable
   internal init(
     allocator: _BucketAllocator, nullptr: _NodePtr, capacity: Int,
@@ -72,7 +72,7 @@ package struct UnsafeTreeV2BufferHeader {
   @usableFromInline let nullptr: _NodePtr
   @usableFromInline let begin_ptr: _NodeRef
   @usableFromInline let root_ptr: _NodeRef
-  
+
   @usableFromInline var count: Int = 0
   @usableFromInline var recycleHead: _NodePtr
   @usableFromInline var freshPoolCapacity: Int = 0
@@ -88,7 +88,7 @@ package struct UnsafeTreeV2BufferHeader {
   // それ以外の経路があれば違反となる。
   @usableFromInline var _lazyDetach: _LazyTie?
   #endif
-  
+
   #if ENABLE_EXPERIMENTAL_TSAN_SAFE
   @usableFromInline var lazyDetachPointer: UnsafeMutablePointer<_LazyTie>?
 
@@ -113,8 +113,6 @@ package struct UnsafeTreeV2BufferHeader {
   }
   #endif
 
-  #if COMPATIBLE_ATCODER_2025
-  #endif
 
   #if DEBUG
   @usableFromInline var freshBucketCount: Int = 0
@@ -179,7 +177,7 @@ extension UnsafeTreeV2BufferHeader {
     return _isLazyDetachUniquelyOwned()
     #endif
   }
-  
+
   #if !ENABLE_EXPERIMENTAL_TSAN_SAFE
   @usableFromInline // コールドパス分割
   mutating func _isLazyDetachUniquelyOwned() -> Bool {
@@ -196,7 +194,7 @@ extension UnsafeTreeV2BufferHeader {
       return _lazyDetach!
     }
   }
-  
+
   @usableFromInline
   @inline(never)
   mutating func _createLazyDetachLocked() {
@@ -229,13 +227,13 @@ extension UnsafeTreeV2BufferHeader {
     assert(p != .nullptr)
     return .unchecked(p, end_ptr: end_ptr, lazyDetach: lazyDetach)
   }
-  
+
   @inlinable
   mutating func index(_ p: _NodePtr) -> _LazyTiedPtrV2 {
     assert(p != .nullptr)
     return .unchecked(p, end_ptr: end_ptr, lazyDetach: lazyDetach)
   }
-  
+
   @inlinable
   mutating func index_or_nil(_ p: _NodePtr) -> _LazyTiedPtrV2? {
     assert(p != .nullptr)
@@ -338,8 +336,6 @@ extension UnsafeTreeV2BufferHeader {
 
     @usableFromInline
     mutating func ___deallocFreshPool() {
-      #if COMPATIBLE_ATCODER_2025
-      #endif
       freshBucketAllocator.deallocate(bucket: freshBucketHead)
     }
   }
@@ -373,21 +369,21 @@ extension UnsafeTreeV2BufferHeader {
       assert(recycleHead != p, "過剰リサイクル不可")
       count &-= 1
       assert(count >= 0)
-      
+
       // 解放時に世代変更することで、解放チェックと世代チェックの双方を世代チェックで満たせる
       p.pointee.___recycle_count &+= 1
-      
+
       freshBucketAllocator.deinitialize(p.advanced(by: 1), -1)
-      
+
       #if _TREE_ALLOCATION_COUNTER
         payloadDeinitializedCount += 1
       #endif
-      
+
       #if GRAPHVIZ_DEBUG
         p.pointee.__right_ = nullptr
         p.pointee.__parent_ = nullptr
       #endif
-      
+
       p.pointee.___has_payload_content = false
       p.pointee.__left_ = recycleHead
       recycleHead = p
@@ -408,19 +404,19 @@ extension UnsafeTreeV2BufferHeader {
       assert(recycleHead != p, "過剰リサイクル不可")
       count &-= 1
       assert(count >= 0)
-      
+
       // 解放時に世代変更することで、解放チェックと世代チェックの双方を世代チェックで満たせる
       p.pointee.___recycle_count &+= 1
-      
+
       #if _TREE_ALLOCATION_COUNTER
         payloadDeinitializedCount += 1
       #endif
-      
+
       #if GRAPHVIZ_DEBUG
         p.pointee.__right_ = nullptr
         p.pointee.__parent_ = nullptr
       #endif
-      
+
       p.pointee.___has_payload_content = false
       p.pointee.__left_ = recycleHead
       recycleHead = p

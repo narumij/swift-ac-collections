@@ -92,32 +92,27 @@ extension RedBlackTreeSet: SetAlgebra {
 /*
   __algorithm/set_difference.h に準じた動作となっている。
 */
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeSet {
+extension RedBlackTreeSet {
 
-    /// Returns a new set containing the elements of this set that aren't in another set.
-    ///
-    /// - Parameter other: The set whose elements are excluded.
-    /// - Returns: A new set containing only elements unique to this set.
-    /// - Complexity: O(*n* + *m*), where *n* and *m* are the numbers of elements
-    ///   in the two sets.
-    @inlinable
-    public func difference(_ other: __owned RedBlackTreeSet<Element>)
-      -> RedBlackTreeSet<Element>
-    {
-      .init(__tree_: __tree_.___difference(other.__tree_))
-    }
-
-    /// Removes from this set every element that also occurs in another set.
-    ///
-    /// - Parameter other: The set whose elements are removed.
-    /// - Complexity: O(*n* + *m*)
-    @inlinable
-    public mutating func formDifference(_ other: __owned RedBlackTreeSet<Element>) {
-      __tree_ = __tree_.___difference(other.__tree_)
-    }
+  /// Returns a new set containing the elements of this set that aren't in another set.
+  ///
+  /// - Parameter other: The set whose elements are excluded.
+  /// - Returns: A new set containing only elements unique to this set.
+  /// - Complexity: O(*n* + *m*), where *n* and *m* are the numbers of elements
+  ///   in the two sets.
+  @inlinable
+  public func difference(_ other: __owned RedBlackTreeSet<Element>)
+    -> RedBlackTreeSet<Element>
+  {
+    .init(__tree_: __tree_.___difference(other.__tree_))
   }
-#endif
 
-#if COMPATIBLE_ATCODER_2025
-#endif
+  /// Removes from this set every element that also occurs in another set.
+  ///
+  /// - Parameter other: The set whose elements are removed.
+  /// - Complexity: O(*n* + *m*)
+  @inlinable
+  public mutating func formDifference(_ other: __owned RedBlackTreeSet<Element>) {
+    __tree_ = __tree_.___difference(other.__tree_)
+  }
+}

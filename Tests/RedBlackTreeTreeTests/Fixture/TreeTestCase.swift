@@ -39,8 +39,6 @@ class TreeTestCase: XCTestCase {
 
     // 空シングルトンの構造検査はカウンターに依存しないため、Debug全体で行う。
     #if DEBUG
-    #if COMPATIBLE_ATCODER_2025
-    #endif
     XCTAssertEqual(_emptyTreeStorage.header.freshPoolActualCapacity, 0)
     XCTAssertEqual(_emptyTreeStorage.header.freshPoolActualCount, 0)
     #endif

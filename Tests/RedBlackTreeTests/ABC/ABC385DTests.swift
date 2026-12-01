@@ -20,60 +20,57 @@ final class ABC385DTests: ABCTestCase {
     try super.tearDownWithError()
   }
 
-  #if COMPATIBLE_ATCODER_2025
-  #else
-    func testABC385D(N: Int, M: Int, x: Int, y: Int, _xy: [(Int, Int)], _dc: [(String, Int)]) throws
-    {
-      //    var (N, M, x, y) = (Int.stdin, Int.stdin, Int.stdin, Int.stdin)
-      var (x, y) = (x, y)
-      var xy: [Int: RedBlackTreeSet<Int>] = [:]
-      var yx: [Int: RedBlackTreeSet<Int>] = [:]
-      for (xx, yy) in _xy {
-        xy[xx, default: []].insert(yy)
-        yx[yy, default: []].insert(xx)
-      }
-      var ans = 0
-      for (c, d) in _dc {
-        switch c {
-        case "U":
-          let new_y = y + d
-          xy[x]?[lowerBound(y)..<upperBound(new_y)].erase { v in
-            ans += 1
-            yx[v]?.remove(x)
-            return true
-          }
-          y = new_y
-        case "D":
-          let new_y = y - d
-          xy[x]?[lowerBound(new_y)..<upperBound(y)].erase { v in
-            ans += 1
-            yx[v]?.remove(x)
-            return true
-          }
-          y = new_y
-        case "L":
-          let new_x = x - d
-          yx[y]?.erase(lowerBound(new_x)..<upperBound(x)) { v in
-            ans += 1
-            xy[v]?.remove(y)
-            return true
-          }
-          x = new_x
-        case "R":
-          let new_x = x + d
-          yx[y]?.erase(lowerBound(x)..<upperBound(new_x)) { v in
-            ans += 1
-            xy[v]?.remove(y)
-            return true
-          }
-          x = new_x
-        default:
-          break
-        }
-      }
-      print(x, y, ans)
+  func testABC385D(N: Int, M: Int, x: Int, y: Int, _xy: [(Int, Int)], _dc: [(String, Int)]) throws
+  {
+    //    var (N, M, x, y) = (Int.stdin, Int.stdin, Int.stdin, Int.stdin)
+    var (x, y) = (x, y)
+    var xy: [Int: RedBlackTreeSet<Int>] = [:]
+    var yx: [Int: RedBlackTreeSet<Int>] = [:]
+    for (xx, yy) in _xy {
+      xy[xx, default: []].insert(yy)
+      yx[yy, default: []].insert(xx)
     }
-  #endif
+    var ans = 0
+    for (c, d) in _dc {
+      switch c {
+      case "U":
+        let new_y = y + d
+        xy[x]?[lowerBound(y)..<upperBound(new_y)].erase { v in
+          ans += 1
+          yx[v]?.remove(x)
+          return true
+        }
+        y = new_y
+      case "D":
+        let new_y = y - d
+        xy[x]?[lowerBound(new_y)..<upperBound(y)].erase { v in
+          ans += 1
+          yx[v]?.remove(x)
+          return true
+        }
+        y = new_y
+      case "L":
+        let new_x = x - d
+        yx[y]?.erase(lowerBound(new_x)..<upperBound(x)) { v in
+          ans += 1
+          xy[v]?.remove(y)
+          return true
+        }
+        x = new_x
+      case "R":
+        let new_x = x + d
+        yx[y]?.erase(lowerBound(x)..<upperBound(new_x)) { v in
+          ans += 1
+          xy[v]?.remove(y)
+          return true
+        }
+        x = new_x
+      default:
+        break
+      }
+    }
+    print(x, y, ans)
+  }
 
   func testExample() throws {
     try testABC385D(

@@ -31,49 +31,47 @@ final class RedBlackTreeDictionaryValueSemanticsTests: RedBlackTreeTestCase {
   }
 }
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeDictionaryValueSemanticsTests {
-    /// dict[k]?.mutatingが値をコピーせずにその場で変更すること（コピーするとappendの繰り返しがO(n^2)になる）。
-    func test_optionalChainingModify_doesNotCopyValue() {
-      final class Ref {}
-      struct Probe {
-        var ref = Ref()
-        mutating func isUnique() -> Bool { isKnownUniquelyReferenced(&ref) }
-      }
-      var dictionary: RedBlackTreeDictionary<Int, Probe> = [0: Probe()]
-      XCTAssertEqual(dictionary[0]?.isUnique(), true)
+extension RedBlackTreeDictionaryValueSemanticsTests {
+  /// dict[k]?.mutatingが値をコピーせずにその場で変更すること（コピーするとappendの繰り返しがO(n^2)になる）。
+  func test_optionalChainingModify_doesNotCopyValue() {
+    final class Ref {}
+    struct Probe {
+      var ref = Ref()
+      mutating func isUnique() -> Bool { isKnownUniquelyReferenced(&ref) }
+    }
+    var dictionary: RedBlackTreeDictionary<Int, Probe> = [0: Probe()]
+    XCTAssertEqual(dictionary[0]?.isUnique(), true)
+  }
+
+  /// 位置添字で取り出した要素は、辞書を後から変更・削除しても壊れないこと（RBT-100）。
+  func test_positionSubscript_elementsOutliveMutation() {
+    final class Box: Equatable {
+      let id: Int
+      init(_ id: Int) { self.id = id }
+      static func == (lhs: Box, rhs: Box) -> Bool { lhs.id == rhs.id }
+    }
+    var dictionary = RedBlackTreeDictionary<String, Box>()
+    for i in 0 ..< 200 { dictionary["key\(i)"] = Box(i) }
+
+    var taken: [(key: String, value: Box)] = []
+    var i = dictionary.startIndex
+    while i != dictionary.endIndex {
+      taken.append(dictionary[i])
+      let (k, v) = dictionary[i]
+      XCTAssertEqual(dictionary[k]?.id, v.id)
+      i = dictionary.index(after: i)
     }
 
-    /// 位置添字で取り出した要素は、辞書を後から変更・削除しても壊れないこと（RBT-100）。
-    func test_positionSubscript_elementsOutliveMutation() {
-      final class Box: Equatable {
-        let id: Int
-        init(_ id: Int) { self.id = id }
-        static func == (lhs: Box, rhs: Box) -> Bool { lhs.id == rhs.id }
-      }
-      var dictionary = RedBlackTreeDictionary<String, Box>()
-      for i in 0 ..< 200 { dictionary["key\(i)"] = Box(i) }
+    dictionary.removeAll()
+    for j in 0 ..< 200 { dictionary["other\(j)"] = Box(-j) }
 
-      var taken: [(key: String, value: Box)] = []
-      var i = dictionary.startIndex
-      while i != dictionary.endIndex {
-        taken.append(dictionary[i])
-        let (k, v) = dictionary[i]
-        XCTAssertEqual(dictionary[k]?.id, v.id)
-        i = dictionary.index(after: i)
-      }
-
-      dictionary.removeAll()
-      for j in 0 ..< 200 { dictionary["other\(j)"] = Box(-j) }
-
-      XCTAssertEqual(taken.count, 200)
-      XCTAssertEqual(Set(taken.map(\.key)).count, 200)
-      for (key, value) in taken {
-        XCTAssertEqual(key, "key\(value.id)")
-      }
+    XCTAssertEqual(taken.count, 200)
+    XCTAssertEqual(Set(taken.map(\.key)).count, 200)
+    for (key, value) in taken {
+      XCTAssertEqual(key, "key\(value.id)")
     }
   }
-#endif
+}
 
 #if !_TREE_ALLOCATION_COUNTER && !_TREE_COPY_COUNTER
   // 並行CoW: 共有した値を各タスクへコピーして同時に変更しても、互いと元の値に影響しないこと。

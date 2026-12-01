@@ -19,9 +19,7 @@ final class RedBlackTreeMultiMapSearchTests: RedBlackTreeTestCase {
 
     XCTAssertEqual(map.distance(from: lower, to: upper), 2)
     XCTAssertEqual(map[lower..<upper].map(\.value).sorted(), ["b", "c"])
-    #if !COMPATIBLE_ATCODER_2025
-      XCTAssertEqual(map[map.equalRange(2)].map(\.value).sorted(), ["b", "c"])
-    #endif
+    XCTAssertEqual(map[map.equalRange(2)].map(\.value).sorted(), ["b", "c"])
   }
 
   func test_firstIndex_findsFirstEntryForKey() {
@@ -45,30 +43,26 @@ final class RedBlackTreeMultiMapSearchTests: RedBlackTreeTestCase {
     XCTAssertNil(empty.last)
   }
 
-  #if !COMPATIBLE_ATCODER_2025
-    func test_keySubscript_returnsEveryValueForKey() {
-      let map: RedBlackTreeMultiMap = [("x", 10), ("x", 20), ("y", 30)]
+  func test_keySubscript_returnsEveryValueForKey() {
+    let map: RedBlackTreeMultiMap = [("x", 10), ("x", 20), ("y", 30)]
 
-      XCTAssertEqual(map["x"].sorted(), [10, 20])
-      XCTAssertEqual(Array(map["y"]), [30])
-      XCTAssertTrue(map["z"].isEmpty)
-    }
-  #endif
+    XCTAssertEqual(map["x"].sorted(), [10, 20])
+    XCTAssertEqual(Array(map["y"]), [30])
+    XCTAssertTrue(map["z"].isEmpty)
+  }
 }
 
-#if !COMPATIBLE_ATCODER_2025
-  import RedBlackTreeCollections
-  import XCTest
+import RedBlackTreeCollections
+import XCTest
 
-  final class RedBlackTreeMultiMapFindTests: RedBlackTreeTestCase {
+final class RedBlackTreeMultiMapFindTests: RedBlackTreeTestCase {
 
-    /// `find(_:)`は同値キーのうち先頭の位置を返し、無ければ`endIndex`を返すこと。
-    func testFindReturnsFirstEquivalentKeyOrEndIndex() {
-      let m = RedBlackTreeMultiMap<Int, String>(keysWithValues: [(1, "a"), (2, "b"), (2, "c"), (3, "d")])
-      let i = m.find(2)
-      XCTAssertEqual(m[i].key, 2)
-      XCTAssertEqual(m[i].value, "b")
-      XCTAssertEqual(m.find(9), m.endIndex)
-    }
+  /// `find(_:)`は同値キーのうち先頭の位置を返し、無ければ`endIndex`を返すこと。
+  func testFindReturnsFirstEquivalentKeyOrEndIndex() {
+    let m = RedBlackTreeMultiMap<Int, String>(keysWithValues: [(1, "a"), (2, "b"), (2, "c"), (3, "d")])
+    let i = m.find(2)
+    XCTAssertEqual(m[i].key, 2)
+    XCTAssertEqual(m[i].value, "b")
+    XCTAssertEqual(m.find(9), m.endIndex)
   }
-#endif
+}

@@ -20,12 +20,10 @@
 //
 //===----------------------------------------------------------------------===//
 
-#if !COMPATIBLE_ATCODER_2025
-  @_documentation(visibility: internal)
-  public protocol UnsafeAssosiatedIterator: _UnsafeNodePtrType, IteratorProtocol
-  where Source.Element == _NodePtr {
-    associatedtype Base: ___TreeBase
-    associatedtype Source: IteratorProtocol
-    init(source: Source)
-  }
-#endif
+@_documentation(visibility: internal)
+public protocol UnsafeAssosiatedIterator: _UnsafeNodePtrType, IteratorProtocol
+where Source.Element == _NodePtr {
+  associatedtype Base: ___TreeBase
+  associatedtype Source: IteratorProtocol
+  init(source: Source)
+}

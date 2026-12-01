@@ -111,7 +111,7 @@
 
     // AtCoder 2025互換のUnsafeIndexV2は、ALLOW_CROSS_TREE_INDEXにかかわらず
     // 別の木に由来するインデックスを拒否しないため、通常モードでのみ検証する。
-    #if !COMPATIBLE_ATCODER_2025 && !ALLOW_CROSS_TREE_INDEX
+    #if !ALLOW_CROSS_TREE_INDEX
       @Test func `index from another tree cannot be subscripted`() async {
         let result = await #expect(
           processExitsWith: .failure,
@@ -194,195 +194,193 @@
       }
     #endif
 
-    #if !COMPATIBLE_ATCODER_2025
-      @Test func `文字列のインデックス範囲外の挙動と同様にする、その1`() async {
-        let result1 = await #expect(
-          processExitsWith: .failure,
-          observing: [\.standardErrorContent]
-        ) {
-          let str = "abcdef"
-          var i = str.startIndex
-          i = str.index(before: i)
-        }
-        expectNoInvalidMemoryAccess(result1)
-
-        let result2 = await #expect(
-          processExitsWith: .failure,
-          observing: [\.standardErrorContent]
-        ) {
-          let a = RedBlackTreeSet<Int>(0..<10)
-          var i = a.startIndex
-          i = a.index(before: i)
-        }
-        expectNoInvalidMemoryAccess(result2)
+    @Test func `文字列のインデックス範囲外の挙動と同様にする、その1`() async {
+      let result1 = await #expect(
+        processExitsWith: .failure,
+        observing: [\.standardErrorContent]
+      ) {
+        let str = "abcdef"
+        var i = str.startIndex
+        i = str.index(before: i)
       }
+      expectNoInvalidMemoryAccess(result1)
 
-      @Test func `文字列のインデックス範囲外の挙動と同様にする、その2`() async {
-        let result1 = await #expect(
-          processExitsWith: .failure,
-          observing: [\.standardErrorContent]
-        ) {
-          let str = "abcdef"
-          var i = str.endIndex
-          i = str.index(after: i)
-        }
-        expectNoInvalidMemoryAccess(result1)
-
-        let result2 = await #expect(
-          processExitsWith: .failure,
-          observing: [\.standardErrorContent]
-        ) {
-          let a = RedBlackTreeSet<Int>(0..<10)
-          var i = a.endIndex
-          i = a.index(after: i)
-        }
-        expectNoInvalidMemoryAccess(result2)
+      let result2 = await #expect(
+        processExitsWith: .failure,
+        observing: [\.standardErrorContent]
+      ) {
+        let a = RedBlackTreeSet<Int>(0..<10)
+        var i = a.startIndex
+        i = a.index(before: i)
       }
+      expectNoInvalidMemoryAccess(result2)
+    }
 
-      @Test func `文字列のインデックス範囲外の挙動と同様にする、その3`() async {
-        let result1 = await #expect(
-          processExitsWith: .failure,
-          observing: [\.standardErrorContent]
-        ) {
-          let str = "abcdef"
-          var i = str.startIndex
-          i = str.index(i, offsetBy: -1)
-        }
-        expectNoInvalidMemoryAccess(result1)
-
-        let result2 = await #expect(
-          processExitsWith: .failure,
-          observing: [\.standardErrorContent]
-        ) {
-          let str = "abcdef"
-          var i = str.endIndex
-          i = str.index(i, offsetBy: 1)
-        }
-        expectNoInvalidMemoryAccess(result2)
-
-        let result3 = await #expect(
-          processExitsWith: .failure,
-          observing: [\.standardErrorContent]
-        ) {
-          let a = RedBlackTreeSet<Int>(0..<10)
-          var i = a.startIndex
-          i = a.index(i, offsetBy: -1)
-        }
-        expectNoInvalidMemoryAccess(result3)
-
-        let result4 = await #expect(
-          processExitsWith: .failure,
-          observing: [\.standardErrorContent]
-        ) {
-          let a = RedBlackTreeSet<Int>(0..<10)
-          var i = a.endIndex
-          i = a.index(i, offsetBy: 1)
-        }
-        expectNoInvalidMemoryAccess(result4)
+    @Test func `文字列のインデックス範囲外の挙動と同様にする、その2`() async {
+      let result1 = await #expect(
+        processExitsWith: .failure,
+        observing: [\.standardErrorContent]
+      ) {
+        let str = "abcdef"
+        var i = str.endIndex
+        i = str.index(after: i)
       }
+      expectNoInvalidMemoryAccess(result1)
 
-      @Test func `文字列のインデックス範囲外の挙動と同様にする、その4`() async {
-        let result1 = await #expect(
+      let result2 = await #expect(
+        processExitsWith: .failure,
+        observing: [\.standardErrorContent]
+      ) {
+        let a = RedBlackTreeSet<Int>(0..<10)
+        var i = a.endIndex
+        i = a.index(after: i)
+      }
+      expectNoInvalidMemoryAccess(result2)
+    }
+
+    @Test func `文字列のインデックス範囲外の挙動と同様にする、その3`() async {
+      let result1 = await #expect(
+        processExitsWith: .failure,
+        observing: [\.standardErrorContent]
+      ) {
+        let str = "abcdef"
+        var i = str.startIndex
+        i = str.index(i, offsetBy: -1)
+      }
+      expectNoInvalidMemoryAccess(result1)
+
+      let result2 = await #expect(
+        processExitsWith: .failure,
+        observing: [\.standardErrorContent]
+      ) {
+        let str = "abcdef"
+        var i = str.endIndex
+        i = str.index(i, offsetBy: 1)
+      }
+      expectNoInvalidMemoryAccess(result2)
+
+      let result3 = await #expect(
+        processExitsWith: .failure,
+        observing: [\.standardErrorContent]
+      ) {
+        let a = RedBlackTreeSet<Int>(0..<10)
+        var i = a.startIndex
+        i = a.index(i, offsetBy: -1)
+      }
+      expectNoInvalidMemoryAccess(result3)
+
+      let result4 = await #expect(
+        processExitsWith: .failure,
+        observing: [\.standardErrorContent]
+      ) {
+        let a = RedBlackTreeSet<Int>(0..<10)
+        var i = a.endIndex
+        i = a.index(i, offsetBy: 1)
+      }
+      expectNoInvalidMemoryAccess(result4)
+    }
+
+    @Test func `文字列のインデックス範囲外の挙動と同様にする、その4`() async {
+      let result1 = await #expect(
+        processExitsWith: .failure,
+        observing: [\.standardErrorContent]
+      ) {
+        let str = "abcdef"
+        let i = str.startIndex
+        _ = str.index(i, offsetBy: -1, limitedBy: str.endIndex)
+      }
+      expectNoInvalidMemoryAccess(result1)
+
+      let result2 = await #expect(
+        processExitsWith: .failure,
+        observing: [\.standardErrorContent]
+      ) {
+        let str = "abcdef"
+        let i = str.endIndex
+        _ = str.index(i, offsetBy: 1, limitedBy: str.startIndex)
+      }
+      expectNoInvalidMemoryAccess(result2)
+
+      let result3 = await #expect(
+        processExitsWith: .failure,
+        observing: [\.standardErrorContent]
+      ) {
+        let a = RedBlackTreeSet<Int>(0..<10)
+        let i = a.startIndex
+        _ = a.index(i, offsetBy: -1, limitedBy: a.endIndex)
+      }
+      expectNoInvalidMemoryAccess(result3)
+
+      let result4 = await #expect(
+        processExitsWith: .failure,
+        observing: [\.standardErrorContent]
+      ) {
+        let a = RedBlackTreeSet<Int>(0..<10)
+        let i = a.endIndex
+        _ = a.index(i, offsetBy: 1, limitedBy: a.startIndex)
+      }
+      expectNoInvalidMemoryAccess(result4)
+    }
+
+    @Test func `文字列のインデックス範囲外の挙動と同様にする、その5`() async {
+      let result1 = await #expect(
+        processExitsWith: .failure,
+        observing: [\.standardErrorContent]
+      ) {
+        let str = "abcdef"
+        var i = str.startIndex
+        _ = str.formIndex(&i, offsetBy: -1, limitedBy: str.endIndex)
+      }
+      expectNoInvalidMemoryAccess(result1)
+
+      let result2 = await #expect(
+        processExitsWith: .failure,
+        observing: [\.standardErrorContent]
+      ) {
+        let str = "abcdef"
+        var i = str.endIndex
+        _ = str.formIndex(&i, offsetBy: 1, limitedBy: str.startIndex)
+      }
+      expectNoInvalidMemoryAccess(result2)
+
+      let result3 = await #expect(
+        processExitsWith: .failure,
+        observing: [\.standardErrorContent]
+      ) {
+        let a = RedBlackTreeSet<Int>(0..<10)
+        var i = a.startIndex
+        _ = a.formIndex(&i, offsetBy: -1, limitedBy: a.endIndex)
+      }
+      expectNoInvalidMemoryAccess(result3)
+
+      let result4 = await #expect(
+        processExitsWith: .failure,
+        observing: [\.standardErrorContent]
+      ) {
+        let a = RedBlackTreeSet<Int>(0..<10)
+        var i = a.endIndex
+        _ = a.formIndex(&i, offsetBy: 1, limitedBy: a.startIndex)
+      }
+      expectNoInvalidMemoryAccess(result4)
+    }
+
+    #if !ALLOW_CROSS_TREE_INDEX
+      @Test func `インデックス挙動の確認`() async {
+        let result = await #expect(
           processExitsWith: .failure,
           observing: [\.standardErrorContent]
         ) {
-          let str = "abcdef"
-          let i = str.startIndex
-          _ = str.index(i, offsetBy: -1, limitedBy: str.endIndex)
-        }
-        expectNoInvalidMemoryAccess(result1)
-
-        let result2 = await #expect(
-          processExitsWith: .failure,
-          observing: [\.standardErrorContent]
-        ) {
-          let str = "abcdef"
-          let i = str.endIndex
-          _ = str.index(i, offsetBy: 1, limitedBy: str.startIndex)
-        }
-        expectNoInvalidMemoryAccess(result2)
-
-        let result3 = await #expect(
-          processExitsWith: .failure,
-          observing: [\.standardErrorContent]
-        ) {
-          let a = RedBlackTreeSet<Int>(0..<10)
+          var a = RedBlackTreeSet<Int>(0..<10)
+          let b = a
           let i = a.startIndex
-          _ = a.index(i, offsetBy: -1, limitedBy: a.endIndex)
+          a.insert(10)  // CoW発生
+          _ = a[i]
+          // mutation後のstaleはContainer-Designで許容されている。
+          // トラップさえしていればよい。
+          _ = b
         }
-        expectNoInvalidMemoryAccess(result3)
-
-        let result4 = await #expect(
-          processExitsWith: .failure,
-          observing: [\.standardErrorContent]
-        ) {
-          let a = RedBlackTreeSet<Int>(0..<10)
-          let i = a.endIndex
-          _ = a.index(i, offsetBy: 1, limitedBy: a.startIndex)
-        }
-        expectNoInvalidMemoryAccess(result4)
+        expectNoInvalidMemoryAccess(result)
       }
-
-      @Test func `文字列のインデックス範囲外の挙動と同様にする、その5`() async {
-        let result1 = await #expect(
-          processExitsWith: .failure,
-          observing: [\.standardErrorContent]
-        ) {
-          let str = "abcdef"
-          var i = str.startIndex
-          _ = str.formIndex(&i, offsetBy: -1, limitedBy: str.endIndex)
-        }
-        expectNoInvalidMemoryAccess(result1)
-
-        let result2 = await #expect(
-          processExitsWith: .failure,
-          observing: [\.standardErrorContent]
-        ) {
-          let str = "abcdef"
-          var i = str.endIndex
-          _ = str.formIndex(&i, offsetBy: 1, limitedBy: str.startIndex)
-        }
-        expectNoInvalidMemoryAccess(result2)
-
-        let result3 = await #expect(
-          processExitsWith: .failure,
-          observing: [\.standardErrorContent]
-        ) {
-          let a = RedBlackTreeSet<Int>(0..<10)
-          var i = a.startIndex
-          _ = a.formIndex(&i, offsetBy: -1, limitedBy: a.endIndex)
-        }
-        expectNoInvalidMemoryAccess(result3)
-
-        let result4 = await #expect(
-          processExitsWith: .failure,
-          observing: [\.standardErrorContent]
-        ) {
-          let a = RedBlackTreeSet<Int>(0..<10)
-          var i = a.endIndex
-          _ = a.formIndex(&i, offsetBy: 1, limitedBy: a.startIndex)
-        }
-        expectNoInvalidMemoryAccess(result4)
-      }
-
-      #if !ALLOW_CROSS_TREE_INDEX
-        @Test func `インデックス挙動の確認`() async {
-          let result = await #expect(
-            processExitsWith: .failure,
-            observing: [\.standardErrorContent]
-          ) {
-            var a = RedBlackTreeSet<Int>(0..<10)
-            let b = a
-            let i = a.startIndex
-            a.insert(10)  // CoW発生
-            _ = a[i]
-            // mutation後のstaleはContainer-Designで許容されている。
-            // トラップさえしていればよい。
-            _ = b
-          }
-          expectNoInvalidMemoryAccess(result)
-        }
-      #endif
     #endif
   }
 #endif

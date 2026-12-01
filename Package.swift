@@ -26,14 +26,12 @@ var defines: [String] = [
   //  "_TREE_COPY_COUNTER",
   //  "_TREE_ALLOCATION_COUNTER",
   //  "ENABLE_PERFORMANCE_TESTING",
-  
-  "USE_HEAD_BUCKET_PAIRING",  // 互換版では無効となる
+
+  "USE_HEAD_BUCKET_PAIRING",
 ]
 
 var _settings: [SwiftSetting] =
   [
-    //         .define("COMPATIBLE_ATCODER_2025"),
-
     // コーディング時に頻繁にテストする場合の回転向上のためのマクロ定義
     // オフにすることでいろいろスキップできる
     .define("ENABLE_PERFORMANCE_TESTING", .when(configuration: .release)),
@@ -75,28 +73,28 @@ var _settings: [SwiftSetting] =
     .define("BENCHMARK", .when(traits: ["BENCHMARK"])),
     .define("GRAPHVIZ_DEBUG", .when(traits: ["GRAPHVIZ_DEBUG"])),
     .define("DEATH_TEST", .when(platforms: [.macOS])),
-    
+
     // macOS以外では明示的なtraitでDeath Testを有効化する。
     // Linux CIで#expect(processExitsWith:)の実動作を検証するために使用する。
     .define("DEATH_TEST",
             .when(traits: ["ENABLE_DEATH_TESTS"])),
     .define("ENABLE_LEGACY_TREE_LOWER_UPPER_BOUND",
             .when(traits: ["ENABLE_LEGACY_TREE_LOWER_UPPER_BOUND"])),
-    
+
     // 一応用意してあるが、あまり効果が無いどころか逆効果かもしれない
     .unsafeFlags(["-Ounchecked"],
                  .when(configuration: .release, traits: ["_O_UNCHECKED"])),
-    
+
     .define("_TREE_ALLOCATION_COUNTER",
             .when(traits: ["ENABLE_TREE_ALLOCATION_COUNTER"])),
-    
+
     // CoWの挙動チェックを可能にするマクロ定義
     // アロケーション関連のテストを走らせるために必要
     .define("_TREE_COPY_COUNTER", .when(traits: ["ENABLE_TREE_COPY_COUNTER"])),
     .define("_TREE_ASSERT_INTERNAL",.when(traits: ["ENABLE_TREE_ASSERT_INTERNAL"])),
     .define("_TREE_INVARIANT", .when(traits: ["ENABLE_TREE_INVARIANT"])),
     .define("_UNSAFE_TREE_ASSERT_INTERNAL", .when(traits: ["ENABLE_UNSAFE_TREE_ASSERT_INTERNAL"])),
-    
+
     .define("_TREE_INVARIANT", .when(traits: ["NORMAL_DEBUG_TEST"])),
     .define("_TREE_ALLOCATION_COUNTER", .when(traits: ["NORMAL_DEBUG_TEST"])),
     .define("_TREE_COPY_COUNTER", .when(traits: ["NORMAL_DEBUG_TEST"])),

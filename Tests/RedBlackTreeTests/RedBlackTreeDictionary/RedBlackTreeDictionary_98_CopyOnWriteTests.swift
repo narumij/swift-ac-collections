@@ -64,10 +64,7 @@ import XCTest
         tree.removeValue(forKey: v.key)
       }
       XCTAssertEqual(tree.count, 0)
-      #if !COMPATIBLE_ATCODER_2025
-        XCTAssertEqual(tree._copyCount, 1)
-      #else
-      #endif
+      XCTAssertEqual(tree._copyCount, 1)
     }
 
     func testDict4() throws {
@@ -110,10 +107,7 @@ import XCTest
         if let lo = xy[1]?.lowerBound(i * N),
           let hi = xy[1]?.upperBound(i * N + N)
         {
-          #if COMPATIBLE_ATCODER_2025
-          #else
-            _ = xy[1]?.erase(lo..<hi)
-          #endif
+          _ = xy[1]?.erase(lo..<hi)
         }
       }
       XCTAssertEqual(xy[1]!.count, 0)
@@ -121,32 +115,30 @@ import XCTest
       XCTAssertEqual(loopCount, count / N)
     }
 
-    #if !COMPATIBLE_ATCODER_2025
-      // Setの同名テストのKeyValue Range View版。KeyOnly / KeyValueの両Viewで同じCoW契約を確認する
-      func testEraseWhereOnRangeViewOfSharedTreeDoesNotCopy() throws {
-        var dictionary = RedBlackTreeDictionary(uniqueKeysWithValues: (0..<20).map { ($0, $0) })
+    // Setの同名テストのKeyValue Range View版。KeyOnly / KeyValueの両Viewで同じCoW契約を確認する
+    func testEraseWhereOnRangeViewOfSharedTreeDoesNotCopy() throws {
+      var dictionary = RedBlackTreeDictionary(uniqueKeysWithValues: (0..<20).map { ($0, $0) })
 
-        dictionary[lowerBound(10).advanced(by: 2)..<end()].erase {
-          $0.key % 2 == 0
-        }
-
-        XCTAssertEqual(dictionary.map(\.key), (0..<20).filter { $0 < 12 || $0 % 2 != 0 })
-        XCTAssertEqual(dictionary._copyCount, 0)
+      dictionary[lowerBound(10).advanced(by: 2)..<end()].erase {
+        $0.key % 2 == 0
       }
 
-      func testEraseWhereOnStandaloneRangeViewCopiesOnceButLeavesBaseUntouched() throws {
-        let dictionary = RedBlackTreeDictionary(uniqueKeysWithValues: (0..<20).map { ($0, $0) })
-        var range = dictionary[lowerBound(10).advanced(by: 2)..<end()]
+      XCTAssertEqual(dictionary.map(\.key), (0..<20).filter { $0 < 12 || $0 % 2 != 0 })
+      XCTAssertEqual(dictionary._copyCount, 0)
+    }
 
-        range.erase {
-          $0.key % 2 == 0
-        }
+    func testEraseWhereOnStandaloneRangeViewCopiesOnceButLeavesBaseUntouched() throws {
+      let dictionary = RedBlackTreeDictionary(uniqueKeysWithValues: (0..<20).map { ($0, $0) })
+      var range = dictionary[lowerBound(10).advanced(by: 2)..<end()]
 
-        // rangeが別変数として保持されているため、消去はrange側のみに反映され、元は変化しない
-        XCTAssertEqual(dictionary.map(\.key), Array(0..<20))
-        XCTAssertEqual(dictionary._copyCount, 0)
-        XCTAssertEqual(range._copyCount, 1)
+      range.erase {
+        $0.key % 2 == 0
       }
-    #endif
+
+      // rangeが別変数として保持されているため、消去はrange側のみに反映され、元は変化しない
+      XCTAssertEqual(dictionary.map(\.key), Array(0..<20))
+      XCTAssertEqual(dictionary._copyCount, 0)
+      XCTAssertEqual(range._copyCount, 1)
+    }
   }
 #endif

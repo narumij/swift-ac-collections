@@ -29,10 +29,7 @@ final class RedBlackTreeMultiMapIntegerKeyTests: RedBlackTreeTestCase {
   private func eraseAll<Key: FixedWidthInteger, Value>(
     _ key: Key, from map: inout RedBlackTreeMultiMap<Key, Value>
   ) -> Int {
-    #if COMPATIBLE_ATCODER_2025
-    #else
-      return map.eraseMulti(key)
-    #endif
+    return map.eraseMulti(key)
   }
 
   private func checkReadAndWrite<Key: FixedWidthInteger, Value: Equatable>(

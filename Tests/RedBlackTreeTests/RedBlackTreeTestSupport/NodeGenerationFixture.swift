@@ -1,4 +1,4 @@
-#if DEBUG && !COMPATIBLE_ATCODER_2025
+#if DEBUG
 @testable import RedBlackTreeCollections
 
 /// 一意に所有された木の生存ノードに対して、世代の境界直前を作る。

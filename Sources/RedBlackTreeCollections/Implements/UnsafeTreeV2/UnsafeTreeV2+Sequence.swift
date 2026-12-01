@@ -67,9 +67,9 @@ extension UnsafeTreeV2: Comparable where _PayloadValue: Comparable {
 
   @inlinable
   public static func < (lhs: UnsafeTreeV2<Base>, rhs: UnsafeTreeV2<Base>) -> Bool {
-    
+
     // なぜかワンライナー気味にするとコンパイルエラーとなる。めんどくさいのでバグレポはしない
-    
+
     if lhs.isIdentical(to: rhs) {
       return false
     }
@@ -201,23 +201,21 @@ extension UnsafeTreeV2 {
   }
 }
 
-#if !COMPATIBLE_ATCODER_2025
-  extension UnsafeTreeV2 {
+extension UnsafeTreeV2 {
 
-    @usableFromInline
-    internal func
-      unsafeSequence(_ __first: _NodePtr, _ __last: _NodePtr)
-      -> UnsafeIterator._Obverse4
-    {
-      .init(nullptr: nullptr, _start: __first, _end: __last)
-    }
-
-    @usableFromInline
-    internal func
-      unsafeValues(_ __first: _NodePtr, _ __last: _NodePtr)
-      -> UnsafeIterator._Payload<Base, UnsafeIterator._Obverse4>
-    {
-      .init(source: .init(nullptr: nullptr, _start: __first, _end: __last))
-    }
+  @usableFromInline
+  internal func
+    unsafeSequence(_ __first: _NodePtr, _ __last: _NodePtr)
+    -> UnsafeIterator._Obverse4
+  {
+    .init(nullptr: nullptr, _start: __first, _end: __last)
   }
-#endif
+
+  @usableFromInline
+  internal func
+    unsafeValues(_ __first: _NodePtr, _ __last: _NodePtr)
+    -> UnsafeIterator._Payload<Base, UnsafeIterator._Obverse4>
+  {
+    .init(source: .init(nullptr: nullptr, _start: __first, _end: __last))
+  }
+}

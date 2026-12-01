@@ -33,50 +33,48 @@ extension RedBlackTreeDictionary {
   }
 }
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeDictionary {
+extension RedBlackTreeDictionary {
 
-    /// Creates a dictionary from a sequence of key-value pairs with unique keys.
-    ///
-    /// The resulting dictionary stores its keys in sorted order.
-    ///
-    /// - Parameter keysAndValues: A finite sequence of key-value pairs for the dictionary.
-    /// - Precondition: Every key in `keysAndValues` is unique.
-    /// - Complexity: O(*n* log *n*), where *n* is the length of `keysAndValues`.
-    ///   When inserting elements sequentially from an already sorted sequence,
-    ///   no search is required, and rebalancing is amortized O(1),
-    ///   so the overall construction cost becomes O(*n*).
-    @inlinable
-    public init<S>(uniqueKeysWithValues keysAndValues: __owned S)
-    where S: Sequence, S.Element == (Key, Value) {
-      var tree = Tree.create()
-      tree.___insert_range_unique(keysAndValues) {
-        Base.__payload_($0)
-      }
-      self.init(__tree_: tree)
+  /// Creates a dictionary from a sequence of key-value pairs with unique keys.
+  ///
+  /// The resulting dictionary stores its keys in sorted order.
+  ///
+  /// - Parameter keysAndValues: A finite sequence of key-value pairs for the dictionary.
+  /// - Precondition: Every key in `keysAndValues` is unique.
+  /// - Complexity: O(*n* log *n*), where *n* is the length of `keysAndValues`.
+  ///   When inserting elements sequentially from an already sorted sequence,
+  ///   no search is required, and rebalancing is amortized O(1),
+  ///   so the overall construction cost becomes O(*n*).
+  @inlinable
+  public init<S>(uniqueKeysWithValues keysAndValues: __owned S)
+  where S: Sequence, S.Element == (Key, Value) {
+    var tree = Tree.create()
+    tree.___insert_range_unique(keysAndValues) {
+      Base.__payload_($0)
     }
-    
-    /// Creates a dictionary from a collection of key-value pairs with unique keys.
-    ///
-    /// This overload reserves storage using the collection's count before inserting its pairs.
-    ///
-    /// - Parameter keysAndValues: A finite collection of key-value pairs for the dictionary.
-    /// - Precondition: Every key in `keysAndValues` is unique.
-    /// - Complexity: O(*n* log *n*), where *n* is `keysAndValues.count`.
-    ///   When inserting elements sequentially from an already sorted sequence,
-    ///   no search is required, and rebalancing is amortized O(1),
-    ///   so the overall construction cost becomes O(*n*).
-    @inlinable
-    public init<S>(uniqueKeysWithValues keysAndValues: __owned S)
-    where S: Collection, S.Element == (Key, Value) {
-      var tree = Tree.create(minimumCapacity: keysAndValues.count)
-      tree.___insert_range_unique(keysAndValues) {
-        Base.__payload_($0)
-      }
-      self.init(__tree_: tree)
-    }
+    self.init(__tree_: tree)
   }
-#endif
+
+  /// Creates a dictionary from a collection of key-value pairs with unique keys.
+  ///
+  /// This overload reserves storage using the collection's count before inserting its pairs.
+  ///
+  /// - Parameter keysAndValues: A finite collection of key-value pairs for the dictionary.
+  /// - Precondition: Every key in `keysAndValues` is unique.
+  /// - Complexity: O(*n* log *n*), where *n* is `keysAndValues.count`.
+  ///   When inserting elements sequentially from an already sorted sequence,
+  ///   no search is required, and rebalancing is amortized O(1),
+  ///   so the overall construction cost becomes O(*n*).
+  @inlinable
+  public init<S>(uniqueKeysWithValues keysAndValues: __owned S)
+  where S: Collection, S.Element == (Key, Value) {
+    var tree = Tree.create(minimumCapacity: keysAndValues.count)
+    tree.___insert_range_unique(keysAndValues) {
+      Base.__payload_($0)
+    }
+    self.init(__tree_: tree)
+  }
+}
 
 extension RedBlackTreeDictionary {
 

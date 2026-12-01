@@ -9,7 +9,7 @@
 // 公開結果だけで確かめられるBoundの動作は下の`RedBlackTreeMultiMapBoundPublicBehaviorTests`で
 // Releaseでも実行する。公開側では重複keyのvalue列と個数も確かめる（RBT-045 MM4）。
 
-#if DEBUG && !COMPATIBLE_ATCODER_2025
+#if DEBUG
 import XCTest
 import RedBlackTreeCollections
 
@@ -67,7 +67,6 @@ final class RedBlackTreeMultiMapBoundExpressionTests: RedBlackTreeTestCase {
 }
 #endif
 
-#if !COMPATIBLE_ATCODER_2025
 import XCTest
 import RedBlackTreeCollections
 
@@ -303,9 +302,7 @@ final class RedBlackTreeMultiMapBoundPublicBehaviorTests: RedBlackTreeTestCase {
     XCTAssertEqual(pairs(a[upperBound(10) ..< lowerBound(-10)]), [])
   }
 }
-#endif
 
-#if !COMPATIBLE_ATCODER_2025
 import RedBlackTreeCollections
 import XCTest
 
@@ -330,78 +327,71 @@ final class RedBlackTreeMultiMapBoundDistanceTests: RedBlackTreeTestCase {
     XCTAssertEqual(c.distance(from: lowerBound(2), to: lowerBound(2)), 0)
   }
 }
-#endif
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeMultiMapBoundPublicBehaviorTests {
-    /// 空の木の.lastは、docどおりpast-the-endに置き換わること。
-    func testEmptyLastBoundIsEnd() {
-      let empty = RedBlackTreeMultiMap<Int, Int>()
-      XCTAssertEqual(empty.distance(from: .start, to: .last), 0)
-    }
-
-    /// .start.advanced(by:)に要素数を超える距離を渡すと、終わらずにループせずnilになること。
-    func testBoundAdvancedByHugeOffsetTerminates() {
-      let c = RedBlackTreeMultiMap(keysWithValues: [(1, 1), (2, 2), (3, 3)])
-      XCTAssertNil(c[.start.advanced(by: 4)])
-      XCTAssertNil(c[.start.advanced(by: Int.max)])
-    }
+extension RedBlackTreeMultiMapBoundPublicBehaviorTests {
+  /// 空の木の.lastは、docどおりpast-the-endに置き換わること。
+  func testEmptyLastBoundIsEnd() {
+    let empty = RedBlackTreeMultiMap<Int, Int>()
+    XCTAssertEqual(empty.distance(from: .start, to: .last), 0)
   }
-#endif
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeMultiMapBoundPublicBehaviorTests {
-
-    /// `.first(k)`はkの要素のうち走査順（同じkeyでは挿入順）の先頭を指すこと。
-    func testFirstResolvesToTheHeadOfTheEqualKeyRun() throws {
-      var b = RedBlackTreeMultiMap<Int, Int>()
-      b.insert((0, -1))
-      for v in 0 ..< 100 { b.insert((1, v)) }
-      b.insert((2, -2))
-      XCTAssertEqual(b[.first(1)]?.value, 0)
-      XCTAssertEqual(b[first(1)]?.value, 0, "トップレベルの`first(_:)`も群の先頭を指すこと")
-      XCTAssertEqual(b[.first(1).before]?.key, 0)
-      XCTAssertEqual(b[.first(1).after]?.value, 1)
-      XCTAssertEqual(b[.first(1) ..< upperBound(1)].count, 100)
-      XCTAssertNil(b[.first(-1)])
-      XCTAssertNil(b[.first(3)])
-      XCTAssertNil(RedBlackTreeMultiMap<Int, Int>()[.first(0)])
-    }
-
-    /// 重複keyの群でも、`.first(k)`は群の先頭（`lowerBound(k)`と同じ要素）を指すこと。
-    func testFirstOnDuplicateKeys() throws {
-      let b = duplicates()
-      XCTAssertEqual(b[.first(1)]?.value, "b")
-      XCTAssertEqual(b[.first(1)]?.value, b[lowerBound(1)]?.value)
-      XCTAssertEqual(pairs(b[.first(1) ..< upperBound(1)]), ["1:b", "1:c"])
-    }
+  /// .start.advanced(by:)に要素数を超える距離を渡すと、終わらずにループせずnilになること。
+  func testBoundAdvancedByHugeOffsetTerminates() {
+    let c = RedBlackTreeMultiMap(keysWithValues: [(1, 1), (2, 2), (3, 3)])
+    XCTAssertNil(c[.start.advanced(by: 4)])
+    XCTAssertNil(c[.start.advanced(by: Int.max)])
   }
-#endif
+}
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeMultiMapBoundPublicBehaviorTests {
+extension RedBlackTreeMultiMapBoundPublicBehaviorTests {
 
-    /// トップレベル関数の境界式は、同名のstaticメンバーと同じ要素を指すこと。
-    /// 重複keyでもvalueが異なるので、valueで位置を見分ける。
-    func testTopLevelBoundsMatchStaticMembers() throws {
-      var b = RedBlackTreeMultiMap<Int, String>()
-      b.insert((0, "a"))
-      b.insert((2, "b"))
-      b.insert((2, "c"))
-      b.insert((2, "d"))
-      b.insert((4, "e"))
-      XCTAssertEqual(b[start()]?.value, b[.start]?.value)
-      XCTAssertEqual(b[last()]?.value, b[.last]?.value)
-      XCTAssertEqual(b[last()]?.value, "e")
-      XCTAssertNil(b[end()])
-      for k in -1 ... 5 {
-        XCTAssertEqual(b[lowerBound(k)]?.value, b[.lowerBound(k)]?.value, "lowerBound k=\(k)")
-        XCTAssertEqual(b[upperBound(k)]?.value, b[.upperBound(k)]?.value, "upperBound k=\(k)")
-        XCTAssertEqual(b[find(k)]?.key, b[.find(k)]?.key, "find k=\(k)")
-        XCTAssertEqual(b[first(k)]?.value, b[.first(k)]?.value, "first k=\(k)")
-      }
-      XCTAssertEqual(b[first(2)]?.value, "b", "first(2)は2の群の先頭であること")
-      XCTAssertNil(RedBlackTreeMultiMap<Int, String>()[last()])
-    }
+  /// `.first(k)`はkの要素のうち走査順（同じkeyでは挿入順）の先頭を指すこと。
+  func testFirstResolvesToTheHeadOfTheEqualKeyRun() throws {
+    var b = RedBlackTreeMultiMap<Int, Int>()
+    b.insert((0, -1))
+    for v in 0 ..< 100 { b.insert((1, v)) }
+    b.insert((2, -2))
+    XCTAssertEqual(b[.first(1)]?.value, 0)
+    XCTAssertEqual(b[first(1)]?.value, 0, "トップレベルの`first(_:)`も群の先頭を指すこと")
+    XCTAssertEqual(b[.first(1).before]?.key, 0)
+    XCTAssertEqual(b[.first(1).after]?.value, 1)
+    XCTAssertEqual(b[.first(1) ..< upperBound(1)].count, 100)
+    XCTAssertNil(b[.first(-1)])
+    XCTAssertNil(b[.first(3)])
+    XCTAssertNil(RedBlackTreeMultiMap<Int, Int>()[.first(0)])
   }
-#endif
+
+  /// 重複keyの群でも、`.first(k)`は群の先頭（`lowerBound(k)`と同じ要素）を指すこと。
+  func testFirstOnDuplicateKeys() throws {
+    let b = duplicates()
+    XCTAssertEqual(b[.first(1)]?.value, "b")
+    XCTAssertEqual(b[.first(1)]?.value, b[lowerBound(1)]?.value)
+    XCTAssertEqual(pairs(b[.first(1) ..< upperBound(1)]), ["1:b", "1:c"])
+  }
+}
+
+extension RedBlackTreeMultiMapBoundPublicBehaviorTests {
+
+  /// トップレベル関数の境界式は、同名のstaticメンバーと同じ要素を指すこと。
+  /// 重複keyでもvalueが異なるので、valueで位置を見分ける。
+  func testTopLevelBoundsMatchStaticMembers() throws {
+    var b = RedBlackTreeMultiMap<Int, String>()
+    b.insert((0, "a"))
+    b.insert((2, "b"))
+    b.insert((2, "c"))
+    b.insert((2, "d"))
+    b.insert((4, "e"))
+    XCTAssertEqual(b[start()]?.value, b[.start]?.value)
+    XCTAssertEqual(b[last()]?.value, b[.last]?.value)
+    XCTAssertEqual(b[last()]?.value, "e")
+    XCTAssertNil(b[end()])
+    for k in -1 ... 5 {
+      XCTAssertEqual(b[lowerBound(k)]?.value, b[.lowerBound(k)]?.value, "lowerBound k=\(k)")
+      XCTAssertEqual(b[upperBound(k)]?.value, b[.upperBound(k)]?.value, "upperBound k=\(k)")
+      XCTAssertEqual(b[find(k)]?.key, b[.find(k)]?.key, "find k=\(k)")
+      XCTAssertEqual(b[first(k)]?.value, b[.first(k)]?.value, "first k=\(k)")
+    }
+    XCTAssertEqual(b[first(2)]?.value, "b", "first(2)は2の群の先頭であること")
+    XCTAssertNil(RedBlackTreeMultiMap<Int, String>()[last()])
+  }
+}

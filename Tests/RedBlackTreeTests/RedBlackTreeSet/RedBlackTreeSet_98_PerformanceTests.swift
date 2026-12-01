@@ -79,10 +79,7 @@ final class RedBlackTreeSetPerformanceTests: RedBlackTreeTestCase {
     func testPerformanceEraseFullRange() throws {
       self.measure {
         var set = RedBlackTreeSet<Int>(0..<10_000_000)
-        #if COMPATIBLE_ATCODER_2025
-        #else
-          set.erase(set.startIndex..<set.endIndex)
-        #endif
+        set.erase(set.startIndex..<set.endIndex)
       }
     }
 

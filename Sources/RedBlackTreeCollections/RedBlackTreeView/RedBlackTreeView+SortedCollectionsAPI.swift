@@ -2,7 +2,6 @@
 // Licensed under the Apache License v2.0.
 // SPDX-License-Identifier: Apache-2.0
 
-#if !COMPATIBLE_ATCODER_2025
 extension RedBlackTreeKeyOnlyRangeView {
 
   /// Removes the first `k` elements represented by this view.
@@ -92,5 +91,3 @@ extension RedBlackTreeMappedValuesView {
     where shouldBeRemoved: (Element) throws -> Bool
   ) rethrows { try erase(where: shouldBeRemoved) }
 }
-
-#endif

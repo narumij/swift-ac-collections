@@ -20,41 +20,21 @@
 //
 //===----------------------------------------------------------------------===//
 
-#if !COMPATIBLE_ATCODER_2025 && false
-  // 追加するか検討
-  extension RedBlackTreeMultiSet {
 
-    /// - Complexity: O(log *n*)
-    @inlinable
-    public subscript(element: Element) -> View {
-      @inline(__always) get {
-        let (lower, upper) = ___equal_range(element)
-        return self[unchecked: .init(lowerBound: lower.sealed, upperBound: upper.sealed)]
-      }
-      @inline(__always) _modify {
-        let (lower, upper) = ___equal_range(element)
-        yield &self[unchecked: .init(lowerBound: lower.sealed, upperBound: upper.sealed)]
-      }
-    }
+extension RedBlackTreeMultiSet {
+
+  /// Accesses the element at the specified position.
+  ///
+  /// - Parameter position: A valid element index of this multiset.
+  /// - Precondition: `position` identifies an element in this multiset and isn't `endIndex`.
+  ///
+  /// - Complexity: O(1) when the index directly references the current storage;
+  ///   O(b) when resolving the index by its tracking tag, where b is the number
+  ///   of internal storage buckets.
+  @inlinable
+  public subscript(position: Index) -> Element {
+    @inline(__always)
+    @_transparent
+    unsafeAddress { __tree_._unsafeAddress(position) }
   }
-#endif
-
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeMultiSet {
-
-    /// Accesses the element at the specified position.
-    ///
-    /// - Parameter position: A valid element index of this multiset.
-    /// - Precondition: `position` identifies an element in this multiset and isn't `endIndex`.
-    ///
-    /// - Complexity: O(1) when the index directly references the current storage;
-    ///   O(b) when resolving the index by its tracking tag, where b is the number
-    ///   of internal storage buckets.
-    @inlinable
-    public subscript(position: Index) -> Element {
-      @inline(__always)
-      @_transparent
-      unsafeAddress { __tree_._unsafeAddress(position) }
-    }
-  }
-#endif
+}

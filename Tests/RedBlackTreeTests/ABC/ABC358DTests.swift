@@ -20,21 +20,18 @@ final class ABC358DTests: ABCTestCase {
     try super.tearDownWithError()
   }
 
-  #if !COMPATIBLE_ATCODER_2025
-    func testABC358D(N: Int, M: Int, _A: [Int], B: [Int]) throws {
-      var A = RedBlackTreeMultiSet(_A)
-      var ans = 0
-      for b in B {
-        guard let i = A.erase(lowerBound(b)) else {
-          ans = -1
-          break
-        }
-        ans += i
+  func testABC358D(N: Int, M: Int, _A: [Int], B: [Int]) throws {
+    var A = RedBlackTreeMultiSet(_A)
+    var ans = 0
+    for b in B {
+      guard let i = A.erase(lowerBound(b)) else {
+        ans = -1
+        break
       }
-      print(ans)
+      ans += i
     }
-  #else
-  #endif
+    print(ans)
+  }
 
   func testExample2() throws {
     try testABC358D(
@@ -69,7 +66,7 @@ final class ABC358DTests: ABCTestCase {
     }
   }
 
-  #if ENABLE_PERFORMANCE_TESTING && ENABLE_HEAVY_PERFORMANCE_TEST && !COMPATIBLE_ATCODER_2025
+  #if ENABLE_PERFORMANCE_TESTING && ENABLE_HEAVY_PERFORMANCE_TEST
     // Linux CIの互換モードでは、XCTestのmeasure実行中にテストプロセスが異常終了した。
     // 同じ処理を通常のループで100回実行しても再現しないため、メモリ管理の不具合とは
     // 断定できず、標準出力を伴う処理とLinux版XCTestの性能計測経路との組み合わせを

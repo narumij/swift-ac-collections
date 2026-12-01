@@ -103,13 +103,11 @@ final class RedBlackTreeSetInitializationTests: RedBlackTreeTestCase {
   }
 }
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeSetInitializationTests {
-    /// RBT-069: 負の最小容量を渡しても、確保領域の外に書き込まずに使えること（ASanで検出）。
-    func test_negativeMinimumCapacity_isUsable() {
-      var negative = RedBlackTreeSet<Int>(minimumCapacity: -1)
-      for value in 0..<20 { negative.insert(value) }
-      XCTAssertEqual(Array(negative), Array(0..<20))
-    }
+extension RedBlackTreeSetInitializationTests {
+  /// RBT-069: 負の最小容量を渡しても、確保領域の外に書き込まずに使えること（ASanで検出）。
+  func test_negativeMinimumCapacity_isUsable() {
+    var negative = RedBlackTreeSet<Int>(minimumCapacity: -1)
+    for value in 0..<20 { negative.insert(value) }
+    XCTAssertEqual(Array(negative), Array(0..<20))
   }
-#endif
+}

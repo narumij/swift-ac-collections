@@ -146,9 +146,7 @@ extension RedBlackTreeSet.Base: _ScalarBasePayload_KeyProtocol_ptr {}
 extension RedBlackTreeSet.Base: _BaseNode_NodeCompareProtocol {}
 extension RedBlackTreeSet.Base: _BaseNode_SignedDistanceProtocol {}
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeSet: _RedBlackTreeKeyOnlyV2 {}
-#endif
+extension RedBlackTreeSet: _RedBlackTreeKeyOnlyV2 {}
 
 // MARK: - Inspecting a Set
 
@@ -296,90 +294,86 @@ extension RedBlackTreeSet {
   }
 }
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeSet {
+extension RedBlackTreeSet {
 
-    /// Inserts an element, using `hint` as a suggested insertion position.
-    ///
-    /// An incorrect hint doesn't change the result; it can only affect performance.
-    /// `endIndex` is a valid hint.
-    ///
-    /// - Parameters:
-    ///   - newMember: An element to insert.
-    ///   - hint: A valid index of this set to use as an insertion hint.
-    /// - Returns: Whether insertion occurred and the index of the inserted or existing element.
-    /// - Precondition: `hint` is valid for this set.
-    @inlinable
-    @discardableResult
-    public mutating func insert(_ newMember: Element, hint: Index)
-      -> (inserted: Bool, indexAfterInsert: Index)
-    {
-      guard let __p = __tree_.__purified_(hint).pointer else {
-        fatalError(.invalidIndex)
-      }
-      let (__r, __inserted) = __tree_.__emplace_hint_unique_if_not_present(newMember,__p)
-      return (__inserted, ___index(__r))
+  /// Inserts an element, using `hint` as a suggested insertion position.
+  ///
+  /// An incorrect hint doesn't change the result; it can only affect performance.
+  /// `endIndex` is a valid hint.
+  ///
+  /// - Parameters:
+  ///   - newMember: An element to insert.
+  ///   - hint: A valid index of this set to use as an insertion hint.
+  /// - Returns: Whether insertion occurred and the index of the inserted or existing element.
+  /// - Precondition: `hint` is valid for this set.
+  @inlinable
+  @discardableResult
+  public mutating func insert(_ newMember: Element, hint: Index)
+    -> (inserted: Bool, indexAfterInsert: Index)
+  {
+    guard let __p = __tree_.__purified_(hint).pointer else {
+      fatalError(.invalidIndex)
     }
-
-    /// Inserts or replaces an element, using `hint` as a suggested insertion position.
-    ///
-    /// An incorrect hint doesn't change the result; it can only affect performance.
-    /// `endIndex` is a valid hint.
-    ///
-    /// - Parameters:
-    ///   - newMember: The element to insert or use as a replacement.
-    ///   - hint: A valid index of this set to use as an insertion hint.
-    /// - Returns: The replaced element, or `nil` if `newMember` was newly inserted.
-    /// - Precondition: `hint` is valid for this set.
-    @inlinable
-    @discardableResult
-    public mutating func update(_ newMember: Element, hint: Index) -> Element? {
-      __tree_.ensureUniqueAndCapacity()
-      let p = __tree_.__purified_(hint)
-      guard let __p = p.pointer else {
-        fatalError(.invalidIndex)
-      }
-      let (__r, __inserted) = __tree_.___emplace_hint_unique_(__p, newMember, newMember)
-      guard !__inserted else { return nil }
-      let oldMember = Base.__payload_(__r)
-      Base.__payload_ptr(__r).pointee = newMember
-      return oldMember
-    }
+    let (__r, __inserted) = __tree_.__emplace_hint_unique_if_not_present(newMember,__p)
+    return (__inserted, ___index(__r))
   }
-#endif
+
+  /// Inserts or replaces an element, using `hint` as a suggested insertion position.
+  ///
+  /// An incorrect hint doesn't change the result; it can only affect performance.
+  /// `endIndex` is a valid hint.
+  ///
+  /// - Parameters:
+  ///   - newMember: The element to insert or use as a replacement.
+  ///   - hint: A valid index of this set to use as an insertion hint.
+  /// - Returns: The replaced element, or `nil` if `newMember` was newly inserted.
+  /// - Precondition: `hint` is valid for this set.
+  @inlinable
+  @discardableResult
+  public mutating func update(_ newMember: Element, hint: Index) -> Element? {
+    __tree_.ensureUniqueAndCapacity()
+    let p = __tree_.__purified_(hint)
+    guard let __p = p.pointer else {
+      fatalError(.invalidIndex)
+    }
+    let (__r, __inserted) = __tree_.___emplace_hint_unique_(__p, newMember, newMember)
+    guard !__inserted else { return nil }
+    let oldMember = Base.__payload_(__r)
+    Base.__payload_ptr(__r).pointee = newMember
+    return oldMember
+  }
+}
 
 // MARK: - Removal
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeSet {
+extension RedBlackTreeSet {
 
-    /// Removes and returns the least element of the set.
-    ///
-    /// Returns `nil` if the set is empty.
-    ///
-    /// - Returns: The removed element, or `nil` if the set was empty.
-    /// - Complexity: Amortized O(1)
-    @inlinable
-    public mutating func popFirst() -> Element? {
-      guard __tree_.count > 0 else { return nil }
-      __tree_.ensureUnique()
-      return __tree_.___remove_first()
-    }
-
-    /// Removes and returns the greatest element of the set.
-    ///
-    /// Returns `nil` if the set is empty.
-    ///
-    /// - Returns: The removed element, or `nil` if the set was empty.
-    /// - Complexity: O(log `count`)
-    @inlinable
-    public mutating func popLast() -> Element? {
-      guard __tree_.count > 0 else { return nil }
-      __tree_.ensureUnique()
-      return __tree_.___remove_last()
-    }
+  /// Removes and returns the least element of the set.
+  ///
+  /// Returns `nil` if the set is empty.
+  ///
+  /// - Returns: The removed element, or `nil` if the set was empty.
+  /// - Complexity: Amortized O(1)
+  @inlinable
+  public mutating func popFirst() -> Element? {
+    guard __tree_.count > 0 else { return nil }
+    __tree_.ensureUnique()
+    return __tree_.___remove_first()
   }
-#endif
+
+  /// Removes and returns the greatest element of the set.
+  ///
+  /// Returns `nil` if the set is empty.
+  ///
+  /// - Returns: The removed element, or `nil` if the set was empty.
+  /// - Complexity: O(log `count`)
+  @inlinable
+  public mutating func popLast() -> Element? {
+    guard __tree_.count > 0 else { return nil }
+    __tree_.ensureUnique()
+    return __tree_.___remove_last()
+  }
+}
 
 extension RedBlackTreeSet {
 
@@ -398,24 +392,22 @@ extension RedBlackTreeSet {
   }
 }
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeSet {
+extension RedBlackTreeSet {
 
-    /// Removes and returns the greatest element of the set.
-    ///
-    /// - Returns: The removed element.
-    /// - Precondition: The set isn't empty.
-    /// - Complexity: O(log *n*)
-    @inlinable
-    @discardableResult
-    public mutating func removeLast() -> Element {
-      guard let element = popLast() else {
-        preconditionFailure(.emptyLast)
-      }
-      return element
+  /// Removes and returns the greatest element of the set.
+  ///
+  /// - Returns: The removed element.
+  /// - Precondition: The set isn't empty.
+  /// - Complexity: O(log *n*)
+  @inlinable
+  @discardableResult
+  public mutating func removeLast() -> Element {
+    guard let element = popLast() else {
+      preconditionFailure(.emptyLast)
     }
+    return element
   }
-#endif
+}
 
 extension RedBlackTreeSet {
 
@@ -432,27 +424,25 @@ extension RedBlackTreeSet {
   }
 }
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeSet {
+extension RedBlackTreeSet {
 
-    /// Removes the element at the given index of the set.
-    ///
-    /// - Parameter index: A valid index of the set. The index must refer to an
-    ///   element, not the set's `endIndex`.
-    /// - Returns: The removed element.
-    /// - Precondition: `index` is valid for this set and isn't `endIndex`.
-    /// - Complexity: Amortized O(1)
-    @inlinable
-    @discardableResult
-    public mutating func remove(at index: Index) -> Element {
-      __tree_.ensureUnique()
-      guard let __p = __tree_.__purified_(index).accessible.pointer else {
-        fatalError(.invalidIndex)
-      }
-      return __tree_.___unchecked_remove(at: __p).payload
+  /// Removes the element at the given index of the set.
+  ///
+  /// - Parameter index: A valid index of the set. The index must refer to an
+  ///   element, not the set's `endIndex`.
+  /// - Returns: The removed element.
+  /// - Precondition: `index` is valid for this set and isn't `endIndex`.
+  /// - Complexity: Amortized O(1)
+  @inlinable
+  @discardableResult
+  public mutating func remove(at index: Index) -> Element {
+    __tree_.ensureUnique()
+    guard let __p = __tree_.__purified_(index).accessible.pointer else {
+      fatalError(.invalidIndex)
     }
+    return __tree_.___unchecked_remove(at: __p).payload
   }
-#endif
+}
 
 extension RedBlackTreeSet {
 
@@ -475,39 +465,37 @@ extension RedBlackTreeSet {
   }
 }
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeSet {
+extension RedBlackTreeSet {
 
-    /// Removes the element at the given position from the set and returns the index of the next element.
-    ///
-    /// - Parameter ptr: A valid index of the set. The index must refer to an
-    ///   element, not the set's `endIndex`.
-    /// - Returns: The index that followed `ptr` before removal, or `endIndex`
-    ///   if the removed element was last.
-    /// - Precondition: `ptr` is valid for this set and isn't `endIndex`.
-    /// - Complexity: Amortized O(1)
-    @discardableResult
-    @inlinable
-    public mutating func erase(_ ptr: Index) -> Index {
-      __tree_.ensureUnique()
-      return ___index(__tree_.erase(__tree_.__purified_(ptr).accessible.pointer!))
-    }
+  /// Removes the element at the given position from the set and returns the index of the next element.
+  ///
+  /// - Parameter ptr: A valid index of the set. The index must refer to an
+  ///   element, not the set's `endIndex`.
+  /// - Returns: The index that followed `ptr` before removal, or `endIndex`
+  ///   if the removed element was last.
+  /// - Precondition: `ptr` is valid for this set and isn't `endIndex`.
+  /// - Complexity: Amortized O(1)
+  @discardableResult
+  @inlinable
+  public mutating func erase(_ ptr: Index) -> Index {
+    __tree_.ensureUnique()
+    return ___index(__tree_.erase(__tree_.__purified_(ptr).accessible.pointer!))
   }
+}
 
-  extension RedBlackTreeSet {
+extension RedBlackTreeSet {
 
-    /// Removes all elements that satisfy the given predicate.
-    ///
-    /// - Parameter shouldBeRemoved: A closure that returns `true` for an
-    ///   element that should be removed.
-    /// - Complexity: O(n log n)
-    @inlinable
-    public mutating func erase(where shouldBeRemoved: (Element) throws -> Bool) rethrows {
-        let __first = __tree_.__begin_node_.unchecked
-        let __last = __tree_.__end_node.unchecked
-        let result = try __tree_.___erase_range_if_with_many_care(
-          __first, __last, shouldBeRemoved)
-        assert(result.error == nil)
-    }
+  /// Removes all elements that satisfy the given predicate.
+  ///
+  /// - Parameter shouldBeRemoved: A closure that returns `true` for an
+  ///   element that should be removed.
+  /// - Complexity: O(n log n)
+  @inlinable
+  public mutating func erase(where shouldBeRemoved: (Element) throws -> Bool) rethrows {
+      let __first = __tree_.__begin_node_.unchecked
+      let __last = __tree_.__end_node.unchecked
+      let result = try __tree_.___erase_range_if_with_many_care(
+        __first, __last, shouldBeRemoved)
+      assert(result.error == nil)
   }
-#endif
+}

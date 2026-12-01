@@ -20,22 +20,20 @@
 //
 //===----------------------------------------------------------------------===//
 
-#if !COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeSet {
+extension RedBlackTreeSet {
 
-    /// Accesses the element at the specified position.
-    ///
-    /// - Parameter position: A valid element index of this set.
-    /// - Precondition: `position` identifies an element in this set and isn't `endIndex`.
-    ///
-    /// - Complexity: O(1) when the index directly references the current storage;
-    ///   O(b) when resolving the index by its tracking tag, where b is the number
-    ///   of internal storage buckets.
-    @inlinable
-    public subscript(position: Index) -> Element {
-      @inline(__always)
-      @_transparent
-      unsafeAddress { __tree_._unsafeAddress(position) }
-    }
+  /// Accesses the element at the specified position.
+  ///
+  /// - Parameter position: A valid element index of this set.
+  /// - Precondition: `position` identifies an element in this set and isn't `endIndex`.
+  ///
+  /// - Complexity: O(1) when the index directly references the current storage;
+  ///   O(b) when resolving the index by its tracking tag, where b is the number
+  ///   of internal storage buckets.
+  @inlinable
+  public subscript(position: Index) -> Element {
+    @inline(__always)
+    @_transparent
+    unsafeAddress { __tree_._unsafeAddress(position) }
   }
-#endif
+}

@@ -139,8 +139,6 @@
     @inlinable
     @inline(__always)
     mutating func ___deallocFreshPool() {
-      #if COMPATIBLE_ATCODER_2025
-      #endif
       freshBucketAllocator.deallocate(bucket: freshBucketHead)
     }
   }

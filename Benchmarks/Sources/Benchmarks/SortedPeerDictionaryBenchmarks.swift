@@ -7,7 +7,7 @@
 // and RedBlackTreeDictionary's `Collection` overload of `init(uniqueKeysWithValues:)`.
 
 import CollectionsBenchmark
-import RedBlackTreeModule
+import RedBlackTreeCollections
 import SortedCollections
 
 extension Benchmark {

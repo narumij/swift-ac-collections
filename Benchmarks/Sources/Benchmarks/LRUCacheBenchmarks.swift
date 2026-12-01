@@ -1,5 +1,5 @@
 import CollectionsBenchmark
-import RedBlackTreeModule
+import RedBlackTreeCollections
 
 extension Benchmark {
   public mutating func addLRUCacheBenchmarks() {

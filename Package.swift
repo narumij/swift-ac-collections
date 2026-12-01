@@ -184,8 +184,8 @@ let package = Package(
     .target(
       name: "AcCollections",
       dependencies: [
-        "RedBlackTreeCollections", "RedBlackTreeModule",
-        "NextPermutationModule", "PermutationModule",
+        "RedBlackTreeCollections",
+        "NextPermutationModule",
         .target(
           name: "OptionalElementBufferModule",
           condition: .when(traits: ["ENABLE_OPTIONAL_ELEMENT_BUFFER"])
@@ -216,12 +216,6 @@ let package = Package(
       ]
     ),
     .target(
-      name: "RedBlackTreeModule",
-      dependencies: ["RedBlackTreeCollections"],
-      path: "Sources/_RedBlackTreeModule",
-      swiftSettings: [.strictMemorySafety()]
-    ),
-    .target(
       name: "RedBlackTreeFixture",
       dependencies: ["RedBlackTreeCollections"],
       path: "Tests/RedBlackTreeFixture",
@@ -245,7 +239,7 @@ let package = Package(
         "RedBlackTreeCollections", "RedBlackTreeFixture", "NextPermutationModule",
       ],
       swiftSettings: _settings
-    ), .target(name: "CppBehaviorReference", publicHeadersPath: "include"),
+    ), .target(name: "CppBehaviorReference", path: "Tests/CppBehaviorReference", publicHeadersPath: "include"),
     .testTarget(
       name: "CppBehaviorReferenceTests",
       dependencies: [
@@ -286,16 +280,10 @@ let package = Package(
 //        .strictMemorySafety(),
       ]
     ),
-    .target(
-      name: "PermutationModule",
-      dependencies: ["NextPermutationModule"],
-      path: "Sources/_PermutationModule",
-      swiftSettings: [.strictMemorySafety()]
-    ),
     .testTarget(
       name: "PermutationTests",
       dependencies: [
-        "NextPermutationModule", "PermutationModule",
+        "NextPermutationModule",
       ],
       swiftSettings: _settings + [.enableExperimentalFeature("Lifetimes")]
     ),

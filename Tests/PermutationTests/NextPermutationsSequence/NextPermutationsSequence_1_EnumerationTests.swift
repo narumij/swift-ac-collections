@@ -7,7 +7,6 @@
 // `nextPermutations()`はC++の`next_permutation`と同じく、現在の並びを最初に返し、
 // 辞書順で後続する並びだけを返す。全順列の列挙ではない。
 
-#if !COMPATIBLE_ATCODER_2025
 import NextPermutationModule
 #if false
 
@@ -96,5 +95,4 @@ final class NextPermutationsSequence_1_EnumerationTests: XCTestCase {
   }
 }
 
-#endif
 #endif

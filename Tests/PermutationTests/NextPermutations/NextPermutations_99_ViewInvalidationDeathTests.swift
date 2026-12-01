@@ -13,7 +13,7 @@
 //
 // Viewを`next()`の後まで保持するのは、直後に停止を確かめるこのfileのtestの中だけに限る。
 
-#if DEATH_TEST && !COMPATIBLE_ATCODER_2025
+#if DEATH_TEST
   import Testing
   import NextPermutationModule
   #if canImport(Darwin)

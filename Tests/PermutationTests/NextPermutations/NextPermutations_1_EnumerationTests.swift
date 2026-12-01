@@ -15,7 +15,6 @@
 // `Permutation`は次の`next()`で無効になるViewなので、各Viewを次の`next()`より前に配列へ写す。
 // View自体を保持して後で比べることはしない。
 
-#if !COMPATIBLE_ATCODER_2025
 import NextPermutationModule
 import XCTest
 
@@ -126,5 +125,3 @@ final class NextPermutations_1_EnumerationTests: XCTestCase {
     XCTAssertNil(permutations.next())
   }
 }
-
-#endif

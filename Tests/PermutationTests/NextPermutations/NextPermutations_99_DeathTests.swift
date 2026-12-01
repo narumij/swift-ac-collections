@@ -8,7 +8,7 @@
 // 停止signalはtarget共通の`expectedSwiftTrapSignal`（DarwinはSIGTRAP、LinuxはSIGILL）に完全一致させる。
 // Viewの失効による停止（G2）はこのfileでは扱わない。
 
-#if DEATH_TEST && !COMPATIBLE_ATCODER_2025
+#if DEATH_TEST
   import Testing
   import NextPermutationModule
 

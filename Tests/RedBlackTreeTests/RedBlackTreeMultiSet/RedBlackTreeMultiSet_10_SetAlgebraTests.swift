@@ -30,15 +30,22 @@ final class RedBlackTreeMultiSetSetAlgebraTests: RedBlackTreeTestCase {
     func tagged(_ pairs: [(Int, String)]) -> RedBlackTreeMultiSet<Tagged> {
       RedBlackTreeMultiSet(pairs.map { Tagged(key: $0.0, tag: $0.1) })
     }
-    let cases: [(lhs: [(Int, String)], rhs: [(Int, String)], expected: [String])] = [
-      ([(5, "a1"), (5, "a2"), (5, "a3")], [(5, "b1"), (5, "b2")], ["a1", "a2", "a3"]),
-      ([(5, "a1"), (5, "a2")], [(5, "b1"), (5, "b2"), (5, "b3")], ["a1", "a2", "b3"]),
-      (
-        [(1, "a0"), (5, "a1"), (5, "a2"), (9, "a9")],
-        [(5, "b1"), (5, "b2"), (5, "b3"), (7, "b7")],
-        ["a0", "a1", "a2", "b3", "b7", "a9"]
-      ),
-    ]
+    let cases:
+      [(lhs: [(Int, String)], rhs: [(Int, String)], expected: [String])] = [
+        (
+          [(5, "a1"), (5, "a2"), (5, "a3")], [(5, "b1"), (5, "b2")],
+          ["a1", "a2", "a3"]
+        ),
+        (
+          [(5, "a1"), (5, "a2")], [(5, "b1"), (5, "b2"), (5, "b3")],
+          ["a1", "a2", "b3"]
+        ),
+        (
+          [(1, "a0"), (5, "a1"), (5, "a2"), (9, "a9")],
+          [(5, "b1"), (5, "b2"), (5, "b3"), (7, "b7")],
+          ["a0", "a1", "a2", "b3", "b7", "a9"]
+        ),
+      ]
     for (lhs, rhs, expected) in cases {
       XCTAssertEqual(tagged(lhs).union(tagged(rhs)).map(\.tag), expected)
       var formed = tagged(lhs)
@@ -84,7 +91,8 @@ final class RedBlackTreeMultiSetSetAlgebraTests: RedBlackTreeTestCase {
     XCTAssertEqual(Array(lhs.symmetricDifference(rhs)), [1, 2, 3, 4, 4])
   }
 
-  func test_formSymmetricDifference_keepsAbsoluteMultiplicityDifferenceInPlace() {
+  func test_formSymmetricDifference_keepsAbsoluteMultiplicityDifferenceInPlace()
+  {
     var lhs = RedBlackTreeMultiSet([1, 1, 1, 2])
 
     lhs.formSymmetricDifference(RedBlackTreeMultiSet([1, 3]))
@@ -96,11 +104,19 @@ final class RedBlackTreeMultiSetSetAlgebraTests: RedBlackTreeTestCase {
   func test_formOperations_changeOnlyTheReceiver() {
     let original = RedBlackTreeMultiSet([1, 2, 2, 3])
     let other = RedBlackTreeMultiSet([2, 3, 3, 4])
-    var cases: [(name: String, operation: (inout RedBlackTreeMultiSet<Int>, RedBlackTreeMultiSet<Int>) -> Void, expected: [Int])] = [
-      ("formIntersection", { $0.formIntersection($1) }, [2, 3]),
-      ("formDifference", { $0.formDifference($1) }, [1, 2]),
-      ("formSymmetricDifference", { $0.formSymmetricDifference($1) }, [1, 2, 3, 4]),
-    ]
+    var cases:
+      [(
+        name: String,
+        operation: (inout RedBlackTreeMultiSet<Int>, RedBlackTreeMultiSet<Int>)
+          -> Void, expected: [Int]
+      )] = [
+        ("formIntersection", { $0.formIntersection($1) }, [2, 3]),
+        ("formDifference", { $0.formDifference($1) }, [1, 2]),
+        (
+          "formSymmetricDifference", { $0.formSymmetricDifference($1) },
+          [1, 2, 3, 4]
+        ),
+      ]
     cases.append(("formUnion", { $0.formUnion($1) }, [1, 2, 2, 3, 3, 4]))
 
     for (name, operation, expected) in cases {

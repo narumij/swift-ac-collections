@@ -111,8 +111,8 @@ package struct _BucketAllocator {
   static func deinitializer<_PayloadValue: ~Copyable>(_ t: _PayloadValue.Type) -> (UnsafeMutableRawPointer, Int) -> Void {
     return { p, c in
       assert(c < 0)
-        p.assumingMemoryBound(to: _PayloadValue.self)
-          .deinitialize(count: 1)
+      p.assumingMemoryBound(to: _PayloadValue.self)
+        .deinitialize(count: 1)
     }
   }
   #else
@@ -132,18 +132,18 @@ package struct _BucketAllocator {
       var (p,c) = (p.assumingMemoryBound(to: UnsafeNode.self),c)
       while c > 0 {
 
-          if p.pointee.___has_payload_content {
-            UnsafeMutableRawPointer(p.advanced(by: 1))
-              .assumingMemoryBound(to: _PayloadValue.self)
-              .deinitialize(count: 1)
-            #if _TREE_ALLOCATION_COUNTER
-              payloadDeinitializedCount += 1
-            #endif
-          }
-          p.deinitialize(count: 1)
+        if p.pointee.___has_payload_content {
+          UnsafeMutableRawPointer(p.advanced(by: 1))
+            .assumingMemoryBound(to: _PayloadValue.self)
+            .deinitialize(count: 1)
           #if _TREE_ALLOCATION_COUNTER
-            nodeDeinitializedCount += 1
+          payloadDeinitializedCount += 1
           #endif
+        }
+        p.deinitialize(count: 1)
+        #if _TREE_ALLOCATION_COUNTER
+        nodeDeinitializedCount += 1
+        #endif
 
         c &-= 1
         p = UnsafeMutableRawPointer(p)
@@ -220,52 +220,52 @@ extension _BucketAllocator {
     beginPtr.initialize(to: endNode)
     header.initialize(to: .init(capacity: capacity))
     #if _TREE_ALLOCATION_COUNTER
-      nodeInitializedCount += 1
+    nodeInitializedCount += 1
     #endif
 
     #if DEBUG
-      do {
-        var it = header._capacities(storage: header.primaryStorage(), pairLayout: pairLayout)
-        while let p = it.pop() {
-          p.pointee.___tracking_tag = .debug
-        }
+    do {
+      var it = header._capacities(storage: header.primaryStorage(), pairLayout: pairLayout)
+      while let p = it.pop() {
+        p.pointee.___tracking_tag = .debug
       }
+    }
     #endif
 
     return header
   }
 
   #if USE_HEAD_BUCKET_PAIRING
-    @usableFromInline
-    package func initializeHeadBucket(
+  @usableFromInline
+  package func initializeHeadBucket(
       storage: UnsafeMutableRawPointer, capacity: Int, nullptr: _NodePtr
-    ) -> _BucketPointer {
+  ) -> _BucketPointer {
 
       let header = storage
-        .alignedUp(toMultipleOf: pairLayout.alignment)
-        .assumingMemoryBound(to: _Bucket.self)
+      .alignedUp(toMultipleOf: pairLayout.alignment)
+      .assumingMemoryBound(to: _Bucket.self)
 
-      let endNode = header.end_ptr
-      let beginPtr = header.begin_ptr
+    let endNode = header.end_ptr
+    let beginPtr = header.begin_ptr
 
-      endNode.initialize(to: .create(tag: .end, nullptr: nullptr, ___has_payload_content: false))
-      beginPtr.initialize(to: endNode)
-      header.initialize(to: .init(capacity: capacity))
-      #if _TREE_ALLOCATION_COUNTER
-        nodeInitializedCount += 1
-      #endif
+    endNode.initialize(to: .create(tag: .end, nullptr: nullptr, ___has_payload_content: false))
+    beginPtr.initialize(to: endNode)
+    header.initialize(to: .init(capacity: capacity))
+    #if _TREE_ALLOCATION_COUNTER
+    nodeInitializedCount += 1
+    #endif
 
-      #if DEBUG
-        do {
-          var it = header._capacities(storage: header.primaryStorage(), pairLayout: pairLayout)
-          while let p = it.pop() {
-            p.pointee.___tracking_tag = .debug
-          }
-        }
-      #endif
-
-      return header
+    #if DEBUG
+    do {
+      var it = header._capacities(storage: header.primaryStorage(), pairLayout: pairLayout)
+      while let p = it.pop() {
+        p.pointee.___tracking_tag = .debug
+      }
     }
+    #endif
+
+    return header
+  }
   #endif
 
   @usableFromInline  // レジスタ圧を下げることにした
@@ -287,12 +287,12 @@ extension _BucketAllocator {
     header.initialize(to: .init(capacity: bucketCapacity))
 
     #if DEBUG
-      do {
-        var it = header._capacities(storage: header.secondaryStorage(), pairLayout: pairLayout)
-        while let p = it.pop() {
-          p.pointee.___tracking_tag = .debug
-        }
+    do {
+      var it = header._capacities(storage: header.secondaryStorage(), pairLayout: pairLayout)
+      while let p = it.pop() {
+        p.pointee.___tracking_tag = .debug
       }
+    }
     #endif
 
     return header
@@ -320,10 +320,10 @@ extension _BucketAllocator {
   }
 
   #if USE_HEAD_BUCKET_PAIRING
-    @inlinable
-    package func _pairedHeadAllocationSize(capacity: Int) -> Int {
-      _headAllocationSize(capacity: capacity) &+ (pairLayout.alignment &- 1)
-    }
+  @inlinable
+  package func _pairedHeadAllocationSize(capacity: Int) -> Int {
+    _headAllocationSize(capacity: capacity) &+ (pairLayout.alignment &- 1)
+  }
   #endif
 
   @inlinable
@@ -429,59 +429,59 @@ extension _BucketAllocator {
 extension _BucketAllocator {
 
   #if DEBUG
-    @inlinable
-    func _deallocHeadBucket(_ b: _BucketPointer) {
-      let bytes = _headAllocationSize(capacity: b.pointee.capacity)
+  @inlinable
+  func _deallocHeadBucket(_ b: _BucketPointer) {
+    let bytes = _headAllocationSize(capacity: b.pointee.capacity)
 
-      _deinitializeNodeAndValues(storage: b.primaryStorage(), b)
-      _deinitializeEndNode(b)
-      _deinitializeBeginNode(b)
-      b.deinitialize(count: 1)
+    _deinitializeNodeAndValues(storage: b.primaryStorage(), b)
+    _deinitializeEndNode(b)
+    _deinitializeBeginNode(b)
+    b.deinitialize(count: 1)
 
-      let raw = UnsafeMutableRawPointer(b)
-      _debugPoison(raw, byteCount: bytes)
-      raw._deallocate()
-    }
+    let raw = UnsafeMutableRawPointer(b)
+    _debugPoison(raw, byteCount: bytes)
+    raw._deallocate()
+  }
   #else
-    @inlinable
-    func _deallocHeadBucket(_ b: _BucketPointer) {
-      _deinitializeNodeAndValues(storage: b.primaryStorage(), b)
-      _deinitializeEndNode(b)
-      _deinitializeBeginNode(b)
-      b.deinitialize(count: 1)
-      UnsafeMutableRawPointer(b)._deallocate()
-    }
+  @inlinable
+  func _deallocHeadBucket(_ b: _BucketPointer) {
+    _deinitializeNodeAndValues(storage: b.primaryStorage(), b)
+    _deinitializeEndNode(b)
+    _deinitializeBeginNode(b)
+    b.deinitialize(count: 1)
+    UnsafeMutableRawPointer(b)._deallocate()
+  }
   #endif
 
   #if USE_HEAD_BUCKET_PAIRING
-    @inlinable
-    func _deinitializeHeadBucket(_ b: _BucketPointer) {
-      _deinitializeNodeAndValues(storage: b.primaryStorage(), b)
-      _deinitializeEndNode(b)
-      _deinitializeBeginNode(b)
-      b.deinitialize(count: 1)
-    }
+  @inlinable
+  func _deinitializeHeadBucket(_ b: _BucketPointer) {
+    _deinitializeNodeAndValues(storage: b.primaryStorage(), b)
+    _deinitializeEndNode(b)
+    _deinitializeBeginNode(b)
+    b.deinitialize(count: 1)
+  }
   #endif
 
   #if DEBUG
-    @inlinable
-    func _deallocOtherBucket(_ b: _BucketPointer) {
-      let bytes = _allocationSizeNonzero(capacity: b.pointee.capacity)
+  @inlinable
+  func _deallocOtherBucket(_ b: _BucketPointer) {
+    let bytes = _allocationSizeNonzero(capacity: b.pointee.capacity)
 
-      _deinitializeNodeAndValues(storage: b.secondaryStorage(), b)
-      b.deinitialize(count: 1)
+    _deinitializeNodeAndValues(storage: b.secondaryStorage(), b)
+    b.deinitialize(count: 1)
 
-      let raw = UnsafeMutableRawPointer(b)
-      _debugPoison(raw, byteCount: bytes)
-      raw._deallocate()
-    }
+    let raw = UnsafeMutableRawPointer(b)
+    _debugPoison(raw, byteCount: bytes)
+    raw._deallocate()
+  }
   #else
-    @inlinable
-    func _deallocOtherBucket(_ b: _BucketPointer) {
-      _deinitializeNodeAndValues(storage: b.secondaryStorage(), b)
-      b.deinitialize(count: 1)
-      UnsafeMutableRawPointer(b)._deallocate()
-    }
+  @inlinable
+  func _deallocOtherBucket(_ b: _BucketPointer) {
+    _deinitializeNodeAndValues(storage: b.secondaryStorage(), b)
+    b.deinitialize(count: 1)
+    UnsafeMutableRawPointer(b)._deallocate()
+  }
   #endif
 
   @inlinable
@@ -497,7 +497,7 @@ extension _BucketAllocator {
       .assumingMemoryBound(to: UnsafeNode.self)
       .deinitialize(count: 1)
     #if _TREE_ALLOCATION_COUNTER
-      nodeDeinitializedCount += 1
+    nodeDeinitializedCount += 1
     #endif
   }
 
@@ -510,12 +510,12 @@ extension _BucketAllocator {
       if p.pointee.___has_payload_content {
         deinitialize(p.advanced(by: 1), -1)
         #if _TREE_ALLOCATION_COUNTER
-          payloadDeinitializedCount += 1
+        payloadDeinitializedCount += 1
         #endif
       }
       p.deinitialize(count: 1)
       #if _TREE_ALLOCATION_COUNTER
-        nodeDeinitializedCount += 1
+      nodeDeinitializedCount += 1
       #endif
     }
     #else
@@ -523,12 +523,12 @@ extension _BucketAllocator {
     #endif
 
     #if DEBUG
-      do {
-        var it = b._capacities(storage: storage, pairLayout: pairLayout)
-        while let p = it.pop() {
-          p.pointee.___tracking_tag = .debug
-        }
+    do {
+      var it = b._capacities(storage: storage, pairLayout: pairLayout)
+      while let p = it.pop() {
+        p.pointee.___tracking_tag = .debug
       }
+    }
     #endif
   }
 
@@ -541,7 +541,7 @@ extension _BucketAllocator {
         deinitialize(p.advanced(by: 1), -1)
 
         #if _TREE_ALLOCATION_COUNTER
-          payloadDeinitializedCount += 1
+        payloadDeinitializedCount += 1
         #endif
       }
       p.pointee.___has_payload_content = false
@@ -551,28 +551,28 @@ extension _BucketAllocator {
       p.deinitialize(count: 1)
 
       #if _TREE_ALLOCATION_COUNTER
-        nodeDeinitializedCount += 1
+      nodeDeinitializedCount += 1
       #endif
     }
 
     #if DEBUG
-      do {
-        var it = b._capacities(storage: storage, pairLayout: pairLayout)
-        while let p = it.pop() {
-          p.pointee.___tracking_tag = .debug
-        }
+    do {
+      var it = b._capacities(storage: storage, pairLayout: pairLayout)
+      while let p = it.pop() {
+        p.pointee.___tracking_tag = .debug
       }
+    }
     #endif
   }
 
   #if DEBUG
-    @usableFromInline
-    @inline(__always)
-    func _debugPoison(
-      _ pointer: UnsafeMutableRawPointer,
-      byteCount: Int
-    ) {
-      memset(pointer, 0xDD, byteCount)
-    }
+  @usableFromInline
+  @inline(__always)
+  func _debugPoison(
+    _ pointer: UnsafeMutableRawPointer,
+    byteCount: Int
+  ) {
+    memset(pointer, 0xDD, byteCount)
+  }
   #endif
 }

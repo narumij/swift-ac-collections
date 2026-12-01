@@ -513,11 +513,11 @@ extension RedBlackTreeMultiMap {
   /// - Complexity: O(n log n)
   @inlinable
   public mutating func erase(where shouldBeRemoved: (Element) throws -> Bool) rethrows {
-      let __first = __tree_.__begin_node_.unchecked
-      let __last = __tree_.__end_node.unchecked
-      let result = try __tree_.___erase_range_if_with_many_care(
+    let __first = __tree_.__begin_node_.unchecked
+    let __last = __tree_.__end_node.unchecked
+    let result = try __tree_.___erase_range_if_with_many_care(
         __first, __last, { try shouldBeRemoved(Base.__element_($0)) })
-      assert(result.error == nil)
+    assert(result.error == nil)
   }
 }
 

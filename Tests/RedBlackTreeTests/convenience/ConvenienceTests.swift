@@ -39,9 +39,7 @@ final class ConvenienceTests: RedBlackTreeTestCase {
     var set: RedBlackTreeSet<Int> = [1, 2, 3, 4, 5, 6]
     var it = set.lowerBound(2)
     let end = set.upperBound(5)
-    while it != end {
-      it = set.erase(at: it)
-    }
+    while it != end { it = set.erase(at: it) }
     XCTAssertEqual(set, [1, 6])
   }
 
@@ -60,19 +58,25 @@ final class ConvenienceTests: RedBlackTreeTestCase {
   func testSetIndexRange0() throws {
     let set: RedBlackTreeSet<Int> = [1, 2, 3, 4, 5, 6]
     XCTAssertFalse(set.startIndex == set.endIndex)
-    _ = set.startIndex..<set.endIndex
-    XCTAssertNotEqual(set[set.startIndex..<set.endIndex] + [], [])
+    _ = set.startIndex ..< set.endIndex
+    XCTAssertNotEqual(set[set.startIndex ..< set.endIndex] + [], [])
 
     XCTAssertFalse(set.lowerBound(2) == set.upperBound(4))
-    _ = set.lowerBound(2)..<set.upperBound(4)
+    _ = set.lowerBound(2) ..< set.upperBound(4)
   }
 
   func testSetIndexRange() throws {
     let set: RedBlackTreeSet<Int> = [1, 2, 3, 4, 5, 6]
-    XCTAssertEqual(set[set.startIndex..<set.endIndex] + [], [1, 2, 3, 4, 5, 6])
-    XCTAssertEqual(set[set.lowerBound(2)..<set.upperBound(4)].map { $0 }, [2, 3, 4])
-    XCTAssertEqual(set[set.startIndex..<set.startIndex].map { $0 }, [])
-    XCTAssertEqual(set[set.endIndex..<set.endIndex].map { $0 }, [])
+    XCTAssertEqual(
+      set[set.startIndex ..< set.endIndex] + [],
+      [1, 2, 3, 4, 5, 6]
+    )
+    XCTAssertEqual(
+      set[set.lowerBound(2) ..< set.upperBound(4)].map { $0 },
+      [2, 3, 4]
+    )
+    XCTAssertEqual(set[set.startIndex ..< set.startIndex].map { $0 }, [])
+    XCTAssertEqual(set[set.endIndex ..< set.endIndex].map { $0 }, [])
     //    XCTAssertNotEqual((set[set.startIndex ..< set.endIndex] as RedBlackTreeSet<Int>.ElementSequence ).map{ $0 }, [])
 
     //    XCTAssertNotEqual((set[set.startIndex ..< set.endIndex] as RedBlackTreeSet<Int>.UnfoldElementSequence ).map{ $0 }, [])
@@ -81,10 +85,7 @@ final class ConvenienceTests: RedBlackTreeTestCase {
 
   func testEnumerate2() throws {
     var set: RedBlackTreeSet<Int> = [1, 2, 3, 4, 5, 6]
-    set
-      .forEach { v in
-        set.remove(v)
-      }
+    set.forEach { v in set.remove(v) }
     XCTAssertEqual(set, [])
   }
 
@@ -93,9 +94,7 @@ final class ConvenienceTests: RedBlackTreeTestCase {
     //    var it: IndexingIterator<RedBlackTreeSet<Int>> = set.makeIterator()
     //    var it: IndexingIterator<RedBlackTreeSet<Int>.Tree> = set.makeIterator()
     var it = set.makeIterator()
-    while let element = it.next() {
-      set.remove(element)
-    }
+    while let element = it.next() { set.remove(element) }
     XCTAssertEqual(set, [])
   }
 
@@ -112,16 +111,18 @@ final class ConvenienceTests: RedBlackTreeTestCase {
 
   func testSubSeq2() throws {
     let count = 10_000
-    let set: RedBlackTreeSet<Int> = .init((0..<count).reversed())
-    for _ in 0..<1 {
-      var (a, b) = ((0..<count).randomElement()!, (0..<count).randomElement()!)
+    let set: RedBlackTreeSet<Int> = .init((0 ..< count).reversed())
+    for _ in 0 ..< 1 {
+      var (a, b) = (
+        (0 ..< count).randomElement()!, (0 ..< count).randomElement()!
+      )
       if a > b { swap(&a, &b) }
       let lo = set.lowerBound(a)
       let hi = set.upperBound(b)
       // 数値比較で大小が逆転している場合、標準のdistance実装では迷子になってクラッシュする
       // distanceを実装することで、クラッシュせずに動く
       //      let seq: RedBlackTreeSet<Int>.___SubSequence = set[a ..< b]
-      let seq = set.elements(in: a..<b)
+      let seq = set.elements(in: a ..< b)
       XCTAssertEqual(seq + [], seq.sorted())
       XCTAssertEqual((seq + []).reversed(), seq.reversed())
       XCTAssertTrue(seq.allSatisfy { $0 >= a })
@@ -130,13 +131,13 @@ final class ConvenienceTests: RedBlackTreeTestCase {
 
   func testRemoveSubrange1() throws {
     var set: RedBlackTreeSet<Int> = [2, 4, 6, 8, 10]
-    set.removeSubrange(3..<8)
+    set.removeSubrange(3 ..< 8)
     XCTAssertEqual(set + [], [2, 8, 10])
   }
 
   func testRemoveSubrange2() throws {
     var set: RedBlackTreeSet<Int> = [2, 4, 6, 8, 10]
-    set.removeSubrange(3...8)
+    set.removeSubrange(3 ... 8)
     XCTAssertEqual(set + [], [2, 10])
   }
 

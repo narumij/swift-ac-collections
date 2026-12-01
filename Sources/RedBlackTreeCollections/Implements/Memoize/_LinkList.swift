@@ -63,7 +63,7 @@ extension _LinkList {
 
     assert(
       __p == _rankHighest || Base.__payload_ptr(__p).pointee.next != nullptr
-      || Base.__payload_ptr(__p).pointee.prev != nullptr,
+        || Base.__payload_ptr(__p).pointee.prev != nullptr,
       "did not contain \(__p) ptr.")
 
     defer {

@@ -1,9 +1,9 @@
 import XCTest
 
 #if DEBUG
-  @testable import RedBlackTreeCollections
+@testable import RedBlackTreeCollections
 #else
-  import RedBlackTreeCollections
+import RedBlackTreeCollections
 #endif
 
 /// `___ptr_comp_multi`（ノードの位置による前後判定）が、木を先頭から列挙した位置と一致すること。
@@ -13,7 +13,9 @@ final class RedBlackTreeInternalPtrCompMultiTests: RedBlackTreeTestCase {
   private typealias P = UnsafeMutablePointer<UnsafeNode>
 
   /// 列挙した位置（終端は要素数）を返す。
-  private func positions(_ set: RedBlackTreeSet<Int>) -> (nodes: [P], position: [P: Int]) {
+  private func positions(
+    _ set: RedBlackTreeSet<Int>
+  ) -> (nodes: [P], position: [P: Int]) {
     var nodes: [P] = []
     var i = set.startIndex
     while i != set.endIndex {
@@ -34,7 +36,11 @@ final class RedBlackTreeInternalPtrCompMultiTests: RedBlackTreeTestCase {
       let (nodes, position) = positions(set)
       for l in nodes {
         for r in nodes {
-          XCTAssertEqual(___ptr_comp_multi(l, r), position[l]! < position[r]!, "n=\(n)")
+          XCTAssertEqual(
+            ___ptr_comp_multi(l, r),
+            position[l]! < position[r]!,
+            "n=\(n)"
+          )
         }
       }
     }

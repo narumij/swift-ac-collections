@@ -1,16 +1,16 @@
 #if DEBUG && DEATH_TEST
-  @testable import RedBlackTreeCollections
-  import Testing
+@testable import RedBlackTreeCollections
+import Testing
 
-  struct RedBlackTreeMultiSetInternalTests {
+struct RedBlackTreeMultiSetInternalTests {
 
-    @Test
-    func boundExpressionIndexValidity() {
-      let set = RedBlackTreeMultiSet<Int>(0..<10)
+  @Test
+  func boundExpressionIndexValidity() {
+    let set = RedBlackTreeMultiSet<Int>(0 ..< 10)
 
-      #expect(set.isValid(.index(set.startIndex)))
-      #expect(!set.isValid(.index(set.endIndex)))
-      #expect(!set.isValid(.index(.nullptr)))
-    }
+    #expect(set.isValid(.index(set.startIndex)))
+    #expect(!set.isValid(.index(set.endIndex)))
+    #expect(!set.isValid(.index(.nullptr)))
   }
+}
 #endif

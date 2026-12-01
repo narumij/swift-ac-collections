@@ -2,22 +2,22 @@ import NextPermutationModule
 import XCTest
 
 #if DEBUG
-  @testable import RedBlackTreeCollections
+@testable import RedBlackTreeCollections
 #else
-  import RedBlackTreeCollections
+import RedBlackTreeCollections
 #endif
 
 #if DEBUG
-  /// Legacyテスト側にも同名protocolがあるため、原木側を完全修飾して既定実装を検証するfixture。
-  private final class TreeFoundamentalBeginFixture: RedBlackTreeCollections.BeginProtocol {
-    typealias _NodePtr = UnsafeMutablePointer<UnsafeNode>
-    typealias _NodeRef = UnsafeMutablePointer<UnsafeMutablePointer<UnsafeNode>>
-    var __begin_node_: _NodePtr
+/// Legacyテスト側にも同名protocolがあるため、原木側を完全修飾して既定実装を検証するfixture。
+private final class TreeFoundamentalBeginFixture: RedBlackTreeCollections
+    .BeginProtocol
+{
+  typealias _NodePtr = UnsafeMutablePointer<UnsafeNode>
+  typealias _NodeRef = UnsafeMutablePointer<UnsafeMutablePointer<UnsafeNode>>
+  var __begin_node_: _NodePtr
 
-    init(__begin_node_: _NodePtr) {
-      self.__begin_node_ = __begin_node_
-    }
-  }
+  init(__begin_node_: _NodePtr) { self.__begin_node_ = __begin_node_ }
+}
 #endif
 
 /// `TreeNodeOnlyFixture`を使った、現行の生木アルゴリズム(`_ptr`系プロトコル)への直接テスト。
@@ -26,9 +26,7 @@ import XCTest
 @available(macOS 26.0, iOS 26.0, tvOS 26.0, watchOS 26.0, visionOS 26.0, *)
 final class TreeFoundamentalTests: TreeTestCase, _UnsafeNodePtrType {
 
-  func makeFixture() -> TreeNodeOnlyFixture {
-    .makeEmpty()
-  }
+  func makeFixture() -> TreeNodeOnlyFixture { .makeEmpty() }
 
   /// 廃止予定の`begin()`も、現存する間は`__begin_node_`をそのまま返すこと。
   @available(*, deprecated)
@@ -168,7 +166,9 @@ final class TreeFoundamentalTests: TreeTestCase, _UnsafeNodePtrType {
   }
 
   fileprivate func find(
-    values: [_NodePtr: Int], end: _NodePtr, target: Int
+    values: [_NodePtr: Int],
+    end: _NodePtr,
+    target: Int
   ) -> _NodePtr {
     var cur = end.__left_
     while cur != .nullptr {
@@ -179,9 +179,8 @@ final class TreeFoundamentalTests: TreeTestCase, _UnsafeNodePtrType {
     fatalError("value \(target) not found")
   }
 
-  fileprivate func sortedValues(
-    values: [_NodePtr: Int], end: _NodePtr
-  ) -> [Int] {
+  fileprivate func sortedValues(values: [_NodePtr: Int], end: _NodePtr) -> [Int]
+  {
     guard end.__left_ != .nullptr else { return [] }
     var result: [Int] = []
     var p = __tree_min(end.__left_)
@@ -351,9 +350,8 @@ final class TreeFoundamentalTests: TreeTestCase, _UnsafeNodePtrType {
   /// `__tree_invariant`を満たし続けること(分岐を手で導出せず、多様な形を機械的に確認する)。
   func testBulkInsertVariousOrdersMaintainInvariant() {
     let orders: [[Int]] = [
-      Array(0..<31),
-      Array((0..<31).reversed()),
-      (0..<31).map { $0 % 2 == 0 ? $0 : 30 - $0 },  // ジグザグ
+      Array(0 ..< 31), Array((0 ..< 31).reversed()),
+      (0 ..< 31).map { $0 % 2 == 0 ? $0 : 30 - $0 },  // ジグザグ
     ]
 
     for order in orders {
@@ -363,11 +361,17 @@ final class TreeFoundamentalTests: TreeTestCase, _UnsafeNodePtrType {
 
       for (i, v) in order.enumerated() {
         insert(&fixture, values: &values, end: end, nodeIndex: i, value: v)
-        XCTAssertTrue(fixture.__tree_invariant(end.__left_), "order=\(order), i=\(i)")
+        XCTAssertTrue(
+          fixture.__tree_invariant(end.__left_),
+          "order=\(order), i=\(i)"
+        )
       }
 
       XCTAssertEqual(
-        sortedValues(values: values, end: end), Array(0..<31), "order=\(order)")
+        sortedValues(values: values, end: end),
+        Array(0 ..< 31),
+        "order=\(order)"
+      )
     }
   }
 
@@ -375,9 +379,8 @@ final class TreeFoundamentalTests: TreeTestCase, _UnsafeNodePtrType {
   /// 削除のたびに`__tree_invariant`を満たし続けること。
   func testBulkRemoveVariousOrdersMaintainInvariant() {
     let removalOrders: [[Int]] = [
-      Array(0..<31),
-      Array((0..<31).reversed()),
-      (0..<31).map { $0 % 2 == 0 ? $0 : 30 - $0 },
+      Array(0 ..< 31), Array((0 ..< 31).reversed()),
+      (0 ..< 31).map { $0 % 2 == 0 ? $0 : 30 - $0 },
     ]
 
     for removalOrder in removalOrders {
@@ -386,7 +389,7 @@ final class TreeFoundamentalTests: TreeTestCase, _UnsafeNodePtrType {
       var values: [_NodePtr: Int] = [:]
 
       // 挿入順は固定(昇順)。削除順のほうをordersごとに変えて検証する。
-      for (i, v) in (0..<31).enumerated() {
+      for (i, v) in (0 ..< 31).enumerated() {
         insert(&fixture, values: &values, end: end, nodeIndex: i, value: v)
       }
 
@@ -442,7 +445,7 @@ final class TreeFoundamentalTests: TreeTestCase, _UnsafeNodePtrType {
     let end = fixture.endPtr()
     var values: [_NodePtr: Int] = [:]
 
-    for (i, v) in (0..<15).enumerated() {
+    for (i, v) in (0 ..< 15).enumerated() {
       insert(&fixture, values: &values, end: end, nodeIndex: i, value: v)
     }
     let root = end.__left_
@@ -453,7 +456,7 @@ final class TreeFoundamentalTests: TreeTestCase, _UnsafeNodePtrType {
       forward.append(values[p]!)
       p = fixture.__tree_next_iter(p)
     }
-    XCTAssertEqual(forward, Array(0..<15))
+    XCTAssertEqual(forward, Array(0 ..< 15))
 
     var backward: [Int] = []
     p = end
@@ -461,7 +464,7 @@ final class TreeFoundamentalTests: TreeTestCase, _UnsafeNodePtrType {
       p = fixture.__tree_prev_iter(p)
       backward.append(values[p]!)
     } while p != fixture.__tree_min(root)
-    XCTAssertEqual(backward, Array((0..<15).reversed()))
+    XCTAssertEqual(backward, Array((0 ..< 15).reversed()))
 
     // __tree_next: __tree_next_iterと同じ経路(複数階層の親上りを含む)を通る
     var forwardNext: [Int] = []
@@ -471,7 +474,7 @@ final class TreeFoundamentalTests: TreeTestCase, _UnsafeNodePtrType {
       if p == fixture.__tree_max(root) { break }
       p = fixture.__tree_next(p)
     }
-    XCTAssertEqual(forwardNext, Array(0..<15))
+    XCTAssertEqual(forwardNext, Array(0 ..< 15))
 
     let leaf = fixture.__tree_leaf(root)
     XCTAssertEqual(leaf.__left_, .nullptr)
@@ -485,15 +488,13 @@ final class TreeFoundamentalTests: TreeTestCase, _UnsafeNodePtrType {
   /// `_ptr__tree_balance_after_insert`/`_ptr__tree_remove`の分岐網羅を狙う。
   func testExhaustivePermutations_insertAndRemoveMaintainInvariant() {
     let n = 6
-    let base = Array(0..<n)
+    let base = Array(0 ..< n)
 
     var permutations = base.nextPermutations()
     while let permutation = permutations.next() {
       let insertOrder = Array(permutation)
       let removalOrders: [[Int]] = [
-        Array(0..<n),
-        Array((0..<n).reversed()),
-        insertOrder,
+        Array(0 ..< n), Array((0 ..< n).reversed()), insertOrder,
         Array(insertOrder.reversed()),
       ]
 
@@ -507,7 +508,8 @@ final class TreeFoundamentalTests: TreeTestCase, _UnsafeNodePtrType {
         }
         XCTAssertTrue(
           fixture.__tree_invariant(end.__left_),
-          "insertOrder=\(insertOrder)")
+          "insertOrder=\(insertOrder)"
+        )
 
         for target in removalOrder {
           let node = find(values: values, end: end, target: target)
@@ -515,7 +517,8 @@ final class TreeFoundamentalTests: TreeTestCase, _UnsafeNodePtrType {
           values.removeValue(forKey: node)
           XCTAssertTrue(
             fixture.__tree_invariant(end.__left_),
-            "insertOrder=\(insertOrder), removalOrder=\(removalOrder), target=\(target)")
+            "insertOrder=\(insertOrder), removalOrder=\(removalOrder), target=\(target)"
+          )
         }
         XCTAssertTrue(values.isEmpty)
       }
@@ -537,7 +540,10 @@ final class TreeFoundamentalTests: TreeTestCase, _UnsafeNodePtrType {
 
     XCTAssertTrue(UnsafeNode.nullptr.___is_null)
     XCTAssertFalse(UnsafeNode.nullptr.___is_end)
-    XCTAssertFalse(UnsafeNode.nullptr.___is_root, "nullptr自身の親はnullptrなので、___is_end判定がfalseになりrootでもない")
+    XCTAssertFalse(
+      UnsafeNode.nullptr.___is_root,
+      "nullptr自身の親はnullptrなので、___is_end判定がfalseになりrootでもない"
+    )
 
     XCTAssertTrue(end.___is_end)
     XCTAssertFalse(end.___is_null)
@@ -642,7 +648,7 @@ final class TreeFoundamentalTests: TreeTestCase, _UnsafeNodePtrType {
     var fixture = makeFixture()
     let end = fixture.endPtr()
     var values: [_NodePtr: Int] = [:]
-    for (i, v) in (0..<15).enumerated() {
+    for (i, v) in (0 ..< 15).enumerated() {
       insert(&fixture, values: &values, end: end, nodeIndex: i, value: v)
     }
     let root = end.__left_
@@ -667,11 +673,15 @@ final class TreeFoundamentalTests: TreeTestCase, _UnsafeNodePtrType {
       for r in allNodes {
         let expected = position[l]! < position[r]!
         XCTAssertEqual(
-          ___ptr_comp_multi(l, r), expected,
-          "___ptr_comp_multi: l=\(values[l] ?? -1), r=\(values[r] ?? -1)")
+          ___ptr_comp_multi(l, r),
+          expected,
+          "___ptr_comp_multi: l=\(values[l] ?? -1), r=\(values[r] ?? -1)"
+        )
         XCTAssertEqual(
-          ___ptr_comp_bitmap(l, r), expected,
-          "___ptr_comp_bitmap: l=\(values[l] ?? -1), r=\(values[r] ?? -1)")
+          ___ptr_comp_bitmap(l, r),
+          expected,
+          "___ptr_comp_bitmap: l=\(values[l] ?? -1), r=\(values[r] ?? -1)"
+        )
       }
     }
   }
@@ -684,7 +694,7 @@ final class TreeFoundamentalTests: TreeTestCase, _UnsafeNodePtrType {
     var fixture = makeFixture()
     let end = fixture.endPtr()
     var values: [_NodePtr: Int] = [:]
-    for (i, v) in (0..<5).enumerated() {
+    for (i, v) in (0 ..< 5).enumerated() {
       insert(&fixture, values: &values, end: end, nodeIndex: i, value: v)
     }
     let root = end.__left_
@@ -719,7 +729,7 @@ final class TreeFoundamentalTests: TreeTestCase, _UnsafeNodePtrType {
     var fixture = makeFixture()
     let end = fixture.endPtr()
     var values: [_NodePtr: Int] = [:]
-    for (i, v) in (0..<7).enumerated() {
+    for (i, v) in (0 ..< 7).enumerated() {
       insert(&fixture, values: &values, end: end, nodeIndex: i, value: v)
     }
     let root = end.__left_
@@ -778,7 +788,7 @@ final class TreeFoundamentalTests: TreeTestCase, _UnsafeNodePtrType {
     var fixture = makeFixture()
     let end = fixture.endPtr()
     var values: [_NodePtr: Int] = [:]
-    for (i, v) in (0..<6).enumerated() {
+    for (i, v) in (0 ..< 6).enumerated() {
       insert(&fixture, values: &values, end: end, nodeIndex: i, value: v)
     }
     let root = end.__left_
@@ -809,17 +819,47 @@ final class TreeFoundamentalTests: TreeTestCase, _UnsafeNodePtrType {
     var fixture = makeFixture()
     let end = fixture.endPtr()
     var values: [_NodePtr: Int] = [:]
-    for value in 0..<6 {
-      insert(&fixture, values: &values, end: end, nodeIndex: value, value: value)
+    for value in 0 ..< 6 {
+      insert(
+        &fixture,
+        values: &values,
+        end: end,
+        nodeIndex: value,
+        value: value
+      )
     }
 
     let minNode = fixture.__tree_min(end.__left_)
     let maxNode = fixture.__tree_max(end.__left_)
 
-    XCTAssertEqual(TreeNodeOnlyFixture.SignedTrackingTagKey.___signed_distance(minNode, minNode), 0)
-    XCTAssertEqual(TreeNodeOnlyFixture.SignedTrackingTagKey.___signed_distance(minNode, maxNode), 5)
-    XCTAssertEqual(TreeNodeOnlyFixture.SignedTrackingTagKey.___signed_distance(maxNode, minNode), -5)
-    XCTAssertEqual(TreeNodeOnlyFixture.SignedTrackingTagKey.___signed_distance(minNode, end), 6)
-    XCTAssertEqual(TreeNodeOnlyFixture.SignedTrackingTagKey.___signed_distance(end, minNode), -6)
+    XCTAssertEqual(
+      TreeNodeOnlyFixture.SignedTrackingTagKey.___signed_distance(
+        minNode,
+        minNode
+      ),
+      0
+    )
+    XCTAssertEqual(
+      TreeNodeOnlyFixture.SignedTrackingTagKey.___signed_distance(
+        minNode,
+        maxNode
+      ),
+      5
+    )
+    XCTAssertEqual(
+      TreeNodeOnlyFixture.SignedTrackingTagKey.___signed_distance(
+        maxNode,
+        minNode
+      ),
+      -5
+    )
+    XCTAssertEqual(
+      TreeNodeOnlyFixture.SignedTrackingTagKey.___signed_distance(minNode, end),
+      6
+    )
+    XCTAssertEqual(
+      TreeNodeOnlyFixture.SignedTrackingTagKey.___signed_distance(end, minNode),
+      -6
+    )
   }
 }

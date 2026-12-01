@@ -30,8 +30,7 @@ final class ABC241DTests: ABCTestCase {
     var multiset = RedBlackTreeMultiSet<Int>()
     for q in queries {
       switch q {
-      case .insert(let x):
-        multiset.insert(x)
+      case .insert(let x): multiset.insert(x)
       case .under(let x, let k):
         print(multiset[upperBound(x).advanced(by: -k)] ?? -1)
       case .over(let x, let k):
@@ -41,48 +40,47 @@ final class ABC241DTests: ABCTestCase {
   }
 
   func testExample() throws {
-    try testABC241D(
-      queries: [
-        // 11
-        // 1 20
-        // [20]
-        .insert(20),
-        // 1 10
-        // [10,20]
-        .insert(10),
-        // 1 30
-        // [10,20,30]
-        .insert(30),
-        // 1 20
-        // [10,20,20,30]
-        .insert(20),
-        // 3 15 1
-        // [10,20,20,30]
-        //     ^->^
-        .under(15, 1),
-        // 3 15 2
-        // [10,20,20,30]
-        //     ^---->^
-        .under(15, 2),
-        // 3 15 3
-        // [10,20,20,30]
-        //     ^------->^
-        .under(15, 3),
-        // 3 15 4
-        // [10,20,20,30]
-        //     ^------->^
-        .under(15, 4),
-        // 2 100 5
-        //  [10,20,20,30]
-        // ^<------------^
-        .over(100, 5),
-        // 1 1
-        //  [ 1,10,20,20,30]
-        .insert(1),
-        // 2 100 5
-        //  [ 1,10,20,20,30]
-        //    ^<------------^
-        .over(100, 5),
-      ])
+    try testABC241D(queries: [
+      // 11
+      // 1 20
+      // [20]
+      .insert(20),
+      // 1 10
+      // [10,20]
+      .insert(10),
+      // 1 30
+      // [10,20,30]
+      .insert(30),
+      // 1 20
+      // [10,20,20,30]
+      .insert(20),
+      // 3 15 1
+      // [10,20,20,30]
+      //     ^->^
+      .under(15, 1),
+      // 3 15 2
+      // [10,20,20,30]
+      //     ^---->^
+      .under(15, 2),
+      // 3 15 3
+      // [10,20,20,30]
+      //     ^------->^
+      .under(15, 3),
+      // 3 15 4
+      // [10,20,20,30]
+      //     ^------->^
+      .under(15, 4),
+      // 2 100 5
+      //  [10,20,20,30]
+      // ^<------------^
+      .over(100, 5),
+      // 1 1
+      //  [ 1,10,20,20,30]
+      .insert(1),
+      // 2 100 5
+      //  [ 1,10,20,20,30]
+      //    ^<------------^
+      .over(100, 5),
+    ])
   }
 }

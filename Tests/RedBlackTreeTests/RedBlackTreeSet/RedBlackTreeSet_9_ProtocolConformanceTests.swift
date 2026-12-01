@@ -26,8 +26,10 @@ extension RedBlackTreeSetProtocolConformanceTests {
     let set: RedBlackTreeSet = [1, 2, 3]
     let description = set.description
     XCTAssertTrue(
-      description.contains("1") && description.contains("2") && description.contains("3"),
-      "descriptionが要素を含む文字列を返すこと")
+      description.contains("1") && description.contains("2")
+        && description.contains("3"),
+      "descriptionが要素を含む文字列を返すこと"
+    )
   }
 }
 
@@ -39,7 +41,8 @@ extension RedBlackTreeSetProtocolConformanceTests {
     let debugDescription = set.debugDescription
     XCTAssertTrue(
       debugDescription.contains(set.description),
-      "debugDescriptionがdescriptionを含む形式であること")
+      "debugDescriptionがdescriptionを含む形式であること"
+    )
   }
 }
 
@@ -50,7 +53,8 @@ extension RedBlackTreeSetProtocolConformanceTests {
     let set: RedBlackTreeSet = [10, 20, 30]
     XCTAssertTrue(
       set.contains(10) && set.contains(20) && set.contains(30),
-      "配列リテラル初期化が正しく要素を格納すること")
+      "配列リテラル初期化が正しく要素を格納すること"
+    )
   }
 }
 
@@ -58,20 +62,20 @@ extension RedBlackTreeSetProtocolConformanceTests {
 extension RedBlackTreeSetProtocolConformanceTests {
 
   func test_index_equatable() {
-    let set = RedBlackTreeSet<Int>(0..<10)
+    let set = RedBlackTreeSet<Int>(0 ..< 10)
     XCTAssertEqual(set.startIndex, set.startIndex)
     XCTAssertNotEqual(set.startIndex, set.endIndex)
   }
 
   #if DEBUG
-    func test_index_comparable() {
-      let set = RedBlackTreeSet<Int>(0..<10)
-      XCTAssertLessThan(set.startIndex, set.endIndex)
-    }
+  func test_index_comparable() {
+    let set = RedBlackTreeSet<Int>(0 ..< 10)
+    XCTAssertLessThan(set.startIndex, set.endIndex)
+  }
   #endif
 
   func test_index_hashable() {
-    let set = RedBlackTreeSet<Int>(0..<10)
+    let set = RedBlackTreeSet<Int>(0 ..< 10)
     var hasher = Hasher()
     set.startIndex.hash(into: &hasher)
     _ = hasher.finalize()

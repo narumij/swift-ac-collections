@@ -9,10 +9,7 @@ final class RedBlackTreeMultiMapInitializationTests: RedBlackTreeTestCase {
 
   /// 共通テストデータ
   let elements: [(String, Int)] = [
-    ("cherry", 4),
-    ("apple", 1),
-    ("banana", 2),
-    ("apple", 3),
+    ("cherry", 4), ("apple", 1), ("banana", 2), ("apple", 3),
   ]
 
   /// 空初期化テスト
@@ -39,12 +36,7 @@ final class RedBlackTreeMultiMapInitializationTests: RedBlackTreeTestCase {
   func testSequenceInitialization() {
     let multiMap = RedBlackTreeMultiMap<String, Int>(keysWithValues: elements)
 
-    let expected = [
-      ("apple", 1),
-      ("apple", 3),
-      ("banana", 2),
-      ("cherry", 4),
-    ]
+    let expected = [("apple", 1), ("apple", 3), ("banana", 2), ("cherry", 4)]
 
     XCTAssertFalse(multiMap.isEmpty, "空ではないこと")
     XCTAssertEqual(multiMap.count, expected.count, "要素数が期待通りであること")
@@ -52,14 +44,11 @@ final class RedBlackTreeMultiMapInitializationTests: RedBlackTreeTestCase {
 
   /// シーケンス初期化テスト（AnySequence使用）
   func testSequenceInitializationWithAnySequence() {
-    let multiMap = RedBlackTreeMultiMap<String, Int>(keysWithValues: AnySequence(elements))
+    let multiMap = RedBlackTreeMultiMap<String, Int>(
+      keysWithValues: AnySequence(elements)
+    )
 
-    let expected = [
-      ("apple", 1),
-      ("apple", 3),
-      ("banana", 2),
-      ("cherry", 4),
-    ]
+    let expected = [("apple", 1), ("apple", 3), ("banana", 2), ("cherry", 4)]
 
     XCTAssertFalse(multiMap.isEmpty, "空ではないこと")
     XCTAssertEqual(multiMap.count, expected.count, "要素数が期待通りであること")
@@ -67,9 +56,7 @@ final class RedBlackTreeMultiMapInitializationTests: RedBlackTreeTestCase {
 
   func test_literalInitialization_preservesEveryValueForDuplicateKeys() {
     let multiMap: RedBlackTreeMultiMap<Int, String> = [
-      1: "first",
-      1: "second",
-      2: "third",
+      1: "first", 1: "second", 2: "third",
     ]
 
     XCTAssertEqual(multiMap.map(\.key), [1, 1, 2])
@@ -86,7 +73,7 @@ final class RedBlackTreeMultiMapInitializationTests: RedBlackTreeTestCase {
   }
 
   func test_groupingInitialization_acceptsAnySequence() {
-    let numbers = AnySequence(0..<6)
+    let numbers = AnySequence(0 ..< 6)
 
     let multiMap = RedBlackTreeMultiMap(grouping: numbers, by: { $0 % 2 })
 
@@ -142,7 +129,7 @@ extension RedBlackTreeMultiMapInitializationTests {
   /// RBT-069: 負の最小容量を渡しても、確保領域の外に書き込まずに使えること（ASanで検出）。
   func test_negativeMinimumCapacity_isUsable() {
     var negative = RedBlackTreeMultiMap<Int, Int>(minimumCapacity: -1)
-    for value in 0..<20 { negative.insert(key: value, value: value) }
-    XCTAssertEqual(negative.map(\.key), Array(0..<20))
+    for value in 0 ..< 20 { negative.insert(key: value, value: value) }
+    XCTAssertEqual(negative.map(\.key), Array(0 ..< 20))
   }
 }

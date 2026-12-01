@@ -242,210 +242,210 @@ extension UnsafeTreeV2BufferHeader {
 }
 
 #if USE_FRESH_POOL_PROTOCOL
-  extension UnsafeTreeV2BufferHeader: _FreshPool {}
+extension UnsafeTreeV2BufferHeader: _FreshPool {}
 #else
-  /* ------------ _FreshPoolのインライン化はじまり  -------------  */
+/* ------------ _FreshPoolのインライン化はじまり  -------------  */
 
-  extension UnsafeTreeV2BufferHeader {
-    public typealias _BucketPointer = UnsafeMutablePointer<_Bucket>
+extension UnsafeTreeV2BufferHeader {
+  public typealias _BucketPointer = UnsafeMutablePointer<_Bucket>
+}
+
+extension UnsafeTreeV2BufferHeader {
+
+  /*
+   NOTE:
+   Normally, FreshPool may grow by adding multiple buckets.
+   However, immediately after CoW, callers MUST ensure that
+   only a single bucket exists to support index-based access.
+   */
+
+  @inlinable
+  mutating func pushFreshBucket(head: _BucketPointer) {
+    freshBucketHead = head
+    freshBucketCurrent = head.queue(pairLayout: pairLayout)
+    freshBucketLast = head
+    freshPoolCapacity &+= head.pointee.capacity
+    #if DEBUG
+    freshBucketCount += 1
+    #endif
   }
 
-  extension UnsafeTreeV2BufferHeader {
+  @inlinable
+  mutating func pushFreshBucket(additionalCapacity: Int) {
+    assert(freshBucketHead == nil || additionalCapacity != 0, "先頭のみ容量0を許容し、移行は容量0を許容しないこと")
+    let pointer = freshBucketAllocator.createBucket(bucketCapacity: additionalCapacity)
+    freshBucketLast?.pointee.next = pointer
+    freshBucketLast = pointer
+    freshPoolCapacity &+= additionalCapacity
+    #if DEBUG
+    freshBucketCount &+= 1
+    #endif
+  }
 
-    /*
-     NOTE:
-     Normally, FreshPool may grow by adding multiple buckets.
-     However, immediately after CoW, callers MUST ensure that
-     only a single bucket exists to support index-based access.
-     */
-
-    @inlinable
-    mutating func pushFreshBucket(head: _BucketPointer) {
-      freshBucketHead = head
-      freshBucketCurrent = head.queue(pairLayout: pairLayout)
-      freshBucketLast = head
-      freshPoolCapacity &+= head.pointee.capacity
-      #if DEBUG
-        freshBucketCount += 1
-      #endif
+  @inlinable
+  mutating func popFresh() -> _NodePtr? {
+    if let p = freshBucketCurrent?.pop() {
+      return p
     }
+    freshBucketCurrent = freshBucketCurrent?.next(pairLayout: pairLayout)
+    return freshBucketCurrent?.pop()
+  }
+}
 
-    @inlinable
-    mutating func pushFreshBucket(additionalCapacity: Int) {
-      assert(freshBucketHead == nil || additionalCapacity != 0, "先頭のみ容量0を許容し、移行は容量0を許容しないこと")
-      let pointer = freshBucketAllocator.createBucket(bucketCapacity: additionalCapacity)
-      freshBucketLast?.pointee.next = pointer
-      freshBucketLast = pointer
-      freshPoolCapacity &+= additionalCapacity
-      #if DEBUG
-        freshBucketCount &+= 1
-      #endif
-    }
+extension UnsafeTreeV2BufferHeader {
 
-    @inlinable
-    mutating func popFresh() -> _NodePtr? {
-      if let p = freshBucketCurrent?.pop() {
-        return p
+  /*
+   IMPORTANT:
+   After a Copy-on-Write operation, node access is performed via index-based
+   lookup. To guarantee O(1) address resolution and avoid bucket traversal,
+   the FreshPool must contain exactly ONE bucket at this point.
+
+   Invariant:
+     - During and immediately after CoW, `reserverBucketCount == 1`
+     - Index-based access relies on a single contiguous bucket
+
+   Violating this invariant may cause excessive traversal or undefined behavior.
+  */
+  @inlinable
+  subscript(___tracking_tag: _TrackingTag) -> _NodePtr {
+    assert(___tracking_tag >= 0, "特殊ノードの取得要求をされないこと")
+    assert(___tracking_tag < freshPoolUsedCount)
+    var remaining = Int(truncatingIfNeeded: ___tracking_tag)
+    var p = freshBucketHead?.accessor(pairLayout: pairLayout)
+    while let h = p {
+      let cap = h.capacity
+      if remaining < cap {
+        return h[remaining]
       }
-      freshBucketCurrent = freshBucketCurrent?.next(pairLayout: pairLayout)
-      return freshBucketCurrent?.pop()
+      remaining &-= cap
+      p = h.next(payload: pairLayout)
     }
+    return nullptr
+  }
+}
+
+extension UnsafeTreeV2BufferHeader {
+
+  // TODO: 取り急ぎの修正なので、再度吟味すること
+  @usableFromInline
+  mutating func ___flushFreshPool() {
+    freshBucketAllocator.flush(bucket: freshBucketHead)
+    freshPoolUsedCount = 0
+    freshBucketCurrent = freshBucketHead?.queue(pairLayout: pairLayout)
   }
 
-  extension UnsafeTreeV2BufferHeader {
-
-    /*
-     IMPORTANT:
-     After a Copy-on-Write operation, node access is performed via index-based
-     lookup. To guarantee O(1) address resolution and avoid bucket traversal,
-     the FreshPool must contain exactly ONE bucket at this point.
-
-     Invariant:
-       - During and immediately after CoW, `reserverBucketCount == 1`
-       - Index-based access relies on a single contiguous bucket
-
-     Violating this invariant may cause excessive traversal or undefined behavior.
-    */
-    @inlinable
-    subscript(___tracking_tag: _TrackingTag) -> _NodePtr {
-      assert(___tracking_tag >= 0, "特殊ノードの取得要求をされないこと")
-      assert(___tracking_tag < freshPoolUsedCount)
-      var remaining = Int(truncatingIfNeeded: ___tracking_tag)
-      var p = freshBucketHead?.accessor(pairLayout: pairLayout)
-      while let h = p {
-        let cap = h.capacity
-        if remaining < cap {
-          return h[remaining]
-        }
-        remaining &-= cap
-        p = h.next(payload: pairLayout)
-      }
-      return nullptr
-    }
+  @usableFromInline
+  mutating func ___deallocFreshPool() {
+    freshBucketAllocator.deallocate(bucket: freshBucketHead)
   }
+}
 
-  extension UnsafeTreeV2BufferHeader {
-
-    // TODO: 取り急ぎの修正なので、再度吟味すること
-    @usableFromInline
-    mutating func ___flushFreshPool() {
-      freshBucketAllocator.flush(bucket: freshBucketHead)
-      freshPoolUsedCount = 0
-      freshBucketCurrent = freshBucketHead?.queue(pairLayout: pairLayout)
-    }
-
-    @usableFromInline
-    mutating func ___deallocFreshPool() {
-      freshBucketAllocator.deallocate(bucket: freshBucketHead)
-    }
-  }
-
-  extension UnsafeTreeV2BufferHeader {
+extension UnsafeTreeV2BufferHeader {
 
     @usableFromInline typealias UsedIterator = _FreshPoolUsedIterator
 
-    @inlinable
-    func makeUsedNodeIterator<T>() -> _FreshPoolUsedIterator<T> {
-      return _FreshPoolUsedIterator<T>(bucket: freshBucketHead, nodeLayout: nodeLayout, pairLayout: pairLayout)
-    }
+  @inlinable
+  func makeUsedNodeIterator<T>() -> _FreshPoolUsedIterator<T> {
+    return _FreshPoolUsedIterator<T>(bucket: freshBucketHead, nodeLayout: nodeLayout, pairLayout: pairLayout)
   }
+}
 
 /* ------------ _FreshPoolのインライン化おわり  -------------  */
 
 #endif
 
 #if USE_RECYCLE_POOL_PROTOCOL
-  extension UnsafeTreeV2BufferHeader: _RecyclePool {}
+extension UnsafeTreeV2BufferHeader: _RecyclePool {}
 #else
-  /* ------------ _RecyclePoolのインライン化はじまり  -------------  */
+/* ------------ _RecyclePoolのインライン化はじまり  -------------  */
 
-  extension UnsafeTreeV2BufferHeader {
+extension UnsafeTreeV2BufferHeader {
 
-    #if true
-    @inlinable
-    mutating func ___pushRecycle(_ p: _NodePtr) {
-      assert(p.__parent_.___is_null || p.__slow_end() == end_ptr, "木が異なるのは不可")
-      assert(p.pointee.___tracking_tag > .end, "特殊ポインタのリサイクル不可")
-      assert(recycleHead != p, "過剰リサイクル不可")
-      count &-= 1
-      assert(count >= 0)
+  #if true
+  @inlinable
+  mutating func ___pushRecycle(_ p: _NodePtr) {
+    assert(p.__parent_.___is_null || p.__slow_end() == end_ptr, "木が異なるのは不可")
+    assert(p.pointee.___tracking_tag > .end, "特殊ポインタのリサイクル不可")
+    assert(recycleHead != p, "過剰リサイクル不可")
+    count &-= 1
+    assert(count >= 0)
 
-      // 解放時に世代変更することで、解放チェックと世代チェックの双方を世代チェックで満たせる
-      p.pointee.___recycle_count &+= 1
+    // 解放時に世代変更することで、解放チェックと世代チェックの双方を世代チェックで満たせる
+    p.pointee.___recycle_count &+= 1
 
-      freshBucketAllocator.deinitialize(p.advanced(by: 1), -1)
+    freshBucketAllocator.deinitialize(p.advanced(by: 1), -1)
 
-      #if _TREE_ALLOCATION_COUNTER
-        payloadDeinitializedCount += 1
-      #endif
-
-      #if GRAPHVIZ_DEBUG
-        p.pointee.__right_ = nullptr
-        p.pointee.__parent_ = nullptr
-      #endif
-
-      p.pointee.___has_payload_content = false
-      p.pointee.__left_ = recycleHead
-      recycleHead = p
-    }
-    #else
-    // TODO: 性能確認
-    @inlinable
-    mutating func ___pushRecycle(_ p: _NodePtr) {
-      freshBucketAllocator.deinitialize(p.advanced(by: 1))
-      ___raw_pushRecycle(p)
-    }
+    #if _TREE_ALLOCATION_COUNTER
+    payloadDeinitializedCount += 1
     #endif
 
-    @inlinable
-    mutating func ___raw_pushRecycle(_ p: _NodePtr) {
-      assert(p.__parent_.___is_null || p.__slow_end() == end_ptr, "木が異なるのは不可")
-      assert(p.pointee.___tracking_tag > .end, "特殊ポインタのリサイクル不可")
-      assert(recycleHead != p, "過剰リサイクル不可")
-      count &-= 1
-      assert(count >= 0)
+    #if GRAPHVIZ_DEBUG
+    p.pointee.__right_ = nullptr
+    p.pointee.__parent_ = nullptr
+    #endif
 
-      // 解放時に世代変更することで、解放チェックと世代チェックの双方を世代チェックで満たせる
-      p.pointee.___recycle_count &+= 1
+    p.pointee.___has_payload_content = false
+    p.pointee.__left_ = recycleHead
+    recycleHead = p
+  }
+  #else
+  // TODO: 性能確認
+  @inlinable
+  mutating func ___pushRecycle(_ p: _NodePtr) {
+    freshBucketAllocator.deinitialize(p.advanced(by: 1))
+    ___raw_pushRecycle(p)
+  }
+  #endif
 
-      #if _TREE_ALLOCATION_COUNTER
-        payloadDeinitializedCount += 1
-      #endif
+  @inlinable
+  mutating func ___raw_pushRecycle(_ p: _NodePtr) {
+    assert(p.__parent_.___is_null || p.__slow_end() == end_ptr, "木が異なるのは不可")
+    assert(p.pointee.___tracking_tag > .end, "特殊ポインタのリサイクル不可")
+    assert(recycleHead != p, "過剰リサイクル不可")
+    count &-= 1
+    assert(count >= 0)
 
-      #if GRAPHVIZ_DEBUG
-        p.pointee.__right_ = nullptr
-        p.pointee.__parent_ = nullptr
-      #endif
+    // 解放時に世代変更することで、解放チェックと世代チェックの双方を世代チェックで満たせる
+    p.pointee.___recycle_count &+= 1
 
-      p.pointee.___has_payload_content = false
-      p.pointee.__left_ = recycleHead
-      recycleHead = p
-    }
+    #if _TREE_ALLOCATION_COUNTER
+    payloadDeinitializedCount += 1
+    #endif
+
+    #if GRAPHVIZ_DEBUG
+    p.pointee.__right_ = nullptr
+    p.pointee.__parent_ = nullptr
+    #endif
+
+    p.pointee.___has_payload_content = false
+    p.pointee.__left_ = recycleHead
+    recycleHead = p
+  }
 
     @usableFromInline // このコールドパス化はまぐれ。再検討の価値あり
-    mutating func ___popRecycle() -> _NodePtr {
-      let p = recycleHead
-      recycleHead = p.pointee.__left_
-      count &+= 1
-      p.pointee.___has_payload_content = true
-      return p
-    }
-
-    @usableFromInline
-    mutating func ___flushRecyclePool() {
-      recycleHead = nullptr
-      count = 0  // これは不適切な気がする
-    }
+  mutating func ___popRecycle() -> _NodePtr {
+    let p = recycleHead
+    recycleHead = p.pointee.__left_
+    count &+= 1
+    p.pointee.___has_payload_content = true
+    return p
   }
+
+  @usableFromInline
+  mutating func ___flushRecyclePool() {
+    recycleHead = nullptr
+    count = 0  // これは不適切な気がする
+  }
+}
 /* ------------ _RecyclePoolのインライン化おわり  -------------  */
 #endif
 
 #if DEBUG
-  extension UnsafeTreeV2BufferHeader: _FreshPoolDebug {}
+extension UnsafeTreeV2BufferHeader: _FreshPoolDebug {}
 #endif
 
 #if DEBUG || GRAPHVIZ_DEBUG
-  extension UnsafeTreeV2BufferHeader: _RecyclePoolDebug {}
+extension UnsafeTreeV2BufferHeader: _RecyclePoolDebug {}
 #endif
 
 extension UnsafeTreeV2BufferHeader {
@@ -458,17 +458,17 @@ extension UnsafeTreeV2BufferHeader {
     }
     assert(p.pointee.___tracking_tag == .debug, "未使用ノードであること")
     #if USE_TEMPLATE_INITIALIZE
-      p.initialize(to: UnsafeNode.template.pointee)
-      p.pointee.___tracking_tag = _TrackingTag(truncatingIfNeeded: freshPoolUsedCount)
+    p.initialize(to: UnsafeNode.template.pointee)
+    p.pointee.___tracking_tag = _TrackingTag(truncatingIfNeeded: freshPoolUsedCount)
     #else
-      p.initialize(
-        to: .create(
-          tag: _TrackingTag(truncatingIfNeeded: freshPoolUsedCount),
+    p.initialize(
+      to: .create(
+        tag: _TrackingTag(truncatingIfNeeded: freshPoolUsedCount),
           nullptr: nullptr))
     #endif
     assert(p.pointee.___has_payload_content == true)
     #if _TREE_ALLOCATION_COUNTER
-      nodeInitializedCount += 1
+    nodeInitializedCount += 1
     #endif
     freshPoolUsedCount &+= 1
     count &+= 1
@@ -481,7 +481,7 @@ extension UnsafeTreeV2BufferHeader {
   @inlinable
   public mutating func __construct_raw_node() -> _NodePtr {
     #if DEBUG
-      assert(recycleCount >= 0, "リサイクル残がある場合は新規ノードを利用しないこと")
+    assert(recycleCount >= 0, "リサイクル残がある場合は新規ノードを利用しないこと")
     #endif
     let p = recycleHead == nullptr ? ___popFresh() : ___popRecycle()
     assert(p.pointee.___tracking_tag >= 0, "特殊ノードではないこと")
@@ -491,12 +491,12 @@ extension UnsafeTreeV2BufferHeader {
   @inlinable
   public mutating func __construct_node<T>(_ k: T) -> _NodePtr {
     #if DEBUG
-      assert(recycleCount >= 0, "リサイクル残がある場合は新規ノードを利用しないこと")
+    assert(recycleCount >= 0, "リサイクル残がある場合は新規ノードを利用しないこと")
     #endif
     let p = recycleHead == nullptr ? ___popFresh() : ___popRecycle()
     p.__value_().initialize(to: k)
     #if _TREE_ALLOCATION_COUNTER
-      payloadInitializedCount += 1
+    payloadInitializedCount += 1
     #endif
     assert(p.pointee.___tracking_tag >= 0, "特殊ノードではないこと")
     return p

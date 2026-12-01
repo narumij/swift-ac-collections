@@ -70,9 +70,7 @@ extension RedBlackTreeMultiMapValueSemanticsTests {
     for j in 0 ..< 200 { map.insert(key: "other\(j)", value: Box(-j)) }
 
     XCTAssertEqual(taken.count, 200)
-    for (key, value) in taken {
-      XCTAssertEqual(key, "key\(value.id / 2)")
-    }
+    for (key, value) in taken { XCTAssertEqual(key, "key\(value.id / 2)") }
   }
 
   /// 共有中のマルチマップから位置添字で読んでも共有を保ち、読んだ値は元の側の変更に影響されないこと（RBT-102）。

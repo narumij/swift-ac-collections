@@ -4,33 +4,42 @@ import XCTest
 final class RedBlackTreeMultiMapIntegerKeyTests: RedBlackTreeTestCase {
 
   func testInt32KeysSupportFullWidthValues() {
-    let int32Values: [(key: Int32, value: Int32)] = [(.min, -32), (0, 0), (.max, 32)]
+    let int32Values: [(key: Int32, value: Int32)] = [
+      (.min, -32), (0, 0), (.max, 32),
+    ]
     checkReadAndWrite(entries: int32Values, replacement: 320)
 
-    let intValues: [(key: Int32, value: Int)] = [(.min, -64), (0, 0), (.max, 64)]
+    let intValues: [(key: Int32, value: Int)] = [
+      (.min, -64), (0, 0), (.max, 64),
+    ]
     checkReadAndWrite(entries: intValues, replacement: 640)
   }
 
   @available(macOS 15.0, *)
   func testInt32KeysSupportInt128Values() {
-    let int128Values: [(key: Int32, value: Int128)] = [(.min, .min), (0, 0), (.max, .max)]
+    let int128Values: [(key: Int32, value: Int128)] = [
+      (.min, .min), (0, 0), (.max, .max),
+    ]
     checkReadAndWrite(entries: int128Values, replacement: Int128(1) << 100)
   }
 
   @available(macOS 15.0, *)
   func testInt128KeysSupportValuesBeyondInt64() {
-    let intValues: [(key: Int128, value: Int)] = [(.min, -64), (0, 0), (.max, 64)]
+    let intValues: [(key: Int128, value: Int)] = [
+      (.min, -64), (0, 0), (.max, 64),
+    ]
     checkReadAndWrite(entries: intValues, replacement: 640)
 
-    let int128Values: [(key: Int128, value: Int128)] = [(.min, .min), (0, 0), (.max, .max)]
+    let int128Values: [(key: Int128, value: Int128)] = [
+      (.min, .min), (0, 0), (.max, .max),
+    ]
     checkReadAndWrite(entries: int128Values, replacement: Int128(1) << 100)
   }
 
   private func eraseAll<Key: FixedWidthInteger, Value>(
-    _ key: Key, from map: inout RedBlackTreeMultiMap<Key, Value>
-  ) -> Int {
-    return map.eraseMulti(key)
-  }
+    _ key: Key,
+    from map: inout RedBlackTreeMultiMap<Key, Value>
+  ) -> Int { return map.eraseMulti(key) }
 
   private func checkReadAndWrite<Key: FixedWidthInteger, Value: Equatable>(
     entries: [(key: Key, value: Value)],
@@ -52,12 +61,21 @@ final class RedBlackTreeMultiMapIntegerKeyTests: RedBlackTreeTestCase {
     let middleKey = expected[1].key
     _ = eraseAll(middleKey, from: &map)
     map.insert(key: middleKey, value: replacement)
-    XCTAssertEqual(map.firstIndex(of: middleKey).map { map[$0].value }, replacement)
-    XCTAssertEqual(original.firstIndex(of: middleKey).map { original[$0].value }, expected[1].value)
+    XCTAssertEqual(
+      map.firstIndex(of: middleKey).map { map[$0].value },
+      replacement
+    )
+    XCTAssertEqual(
+      original.firstIndex(of: middleKey).map { original[$0].value },
+      expected[1].value
+    )
 
     let firstKey = expected[0].key
     XCTAssertEqual(eraseAll(firstKey, from: &map), 1)
     XCTAssertNil(map.firstIndex(of: firstKey))
-    XCTAssertEqual(original.firstIndex(of: firstKey).map { original[$0].value }, expected[0].value)
+    XCTAssertEqual(
+      original.firstIndex(of: firstKey).map { original[$0].value },
+      expected[0].value
+    )
   }
 }

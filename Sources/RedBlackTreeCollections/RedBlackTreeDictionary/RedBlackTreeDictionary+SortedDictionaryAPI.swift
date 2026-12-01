@@ -53,9 +53,9 @@ extension RedBlackTreeDictionary {
   public init<S: Sequence>(sortedKeysWithValues pairs: S) where S.Element == (Key, Value) {
     var previous: Key?
     self.init(uniqueKeysWithValues: pairs.lazy.map { pair in
-      if let previous { precondition(previous < pair.0, "Keys must be strictly ascending") }
-      previous = pair.0
-      return pair
+        if let previous { precondition(previous < pair.0, "Keys must be strictly ascending") }
+        previous = pair.0
+        return pair
     })
   }
 

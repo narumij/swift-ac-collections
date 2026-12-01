@@ -43,7 +43,7 @@ final class RedBlackTreeSetInitializationTests: RedBlackTreeTestCase {
   /// Rangeからの初期化が範囲通りの要素数を、プロパティが示していること
   func test_rangeInitialization() {
     // 事前条件: Range [1...3]
-    let set = RedBlackTreeSet<Int>(1...3)
+    let set = RedBlackTreeSet<Int>(1 ... 3)
 
     // 事後条件: ソート済み [1, 2, 3]
     let expected = [1, 2, 3]
@@ -85,7 +85,7 @@ final class RedBlackTreeSetInitializationTests: RedBlackTreeTestCase {
 
   /// reserveCapacityにより容量が指定値以上に増加し、要素数を指すプロパティが変化しないこと
   func test_reserveCapacity_shouldIncreaseCapacity() {
-    var set = RedBlackTreeSet<Int>(1...3)
+    var set = RedBlackTreeSet<Int>(1 ... 3)
     let initialCount = set.count
 
     // 事前条件:
@@ -107,7 +107,7 @@ extension RedBlackTreeSetInitializationTests {
   /// RBT-069: 負の最小容量を渡しても、確保領域の外に書き込まずに使えること（ASanで検出）。
   func test_negativeMinimumCapacity_isUsable() {
     var negative = RedBlackTreeSet<Int>(minimumCapacity: -1)
-    for value in 0..<20 { negative.insert(value) }
-    XCTAssertEqual(Array(negative), Array(0..<20))
+    for value in 0 ..< 20 { negative.insert(value) }
+    XCTAssertEqual(Array(negative), Array(0 ..< 20))
   }
 }

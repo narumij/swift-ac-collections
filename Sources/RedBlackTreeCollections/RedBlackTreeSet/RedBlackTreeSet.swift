@@ -268,9 +268,9 @@ extension RedBlackTreeSet {
   ) {
     #if false
     // 資料的にのこしてある
-      __tree_.ensureUniqueAndCapacity()
-      let (__r, __inserted) = __tree_.update { $0.__insert_unique(newMember) }
-      return (__inserted, __inserted ? newMember : Base.__payload_(__r))
+    __tree_.ensureUniqueAndCapacity()
+    let (__r, __inserted) = __tree_.update { $0.__insert_unique(newMember) }
+    return (__inserted, __inserted ? newMember : Base.__payload_(__r))
     #else
     let (__r, __inserted) = __tree_.___insert_unique_if_not_present(newMember)
     return (__inserted, Base.__payload_(__r))
@@ -492,10 +492,10 @@ extension RedBlackTreeSet {
   /// - Complexity: O(n log n)
   @inlinable
   public mutating func erase(where shouldBeRemoved: (Element) throws -> Bool) rethrows {
-      let __first = __tree_.__begin_node_.unchecked
-      let __last = __tree_.__end_node.unchecked
-      let result = try __tree_.___erase_range_if_with_many_care(
+    let __first = __tree_.__begin_node_.unchecked
+    let __last = __tree_.__end_node.unchecked
+    let result = try __tree_.___erase_range_if_with_many_care(
         __first, __last, shouldBeRemoved)
-      assert(result.error == nil)
+    assert(result.error == nil)
   }
 }

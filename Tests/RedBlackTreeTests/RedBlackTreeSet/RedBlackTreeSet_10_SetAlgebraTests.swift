@@ -247,12 +247,19 @@ final class RedBlackTreeSetDifferenceTests: RedBlackTreeTestCase {
   func testFormOperationsChangeOnlyTheReceiver() {
     let original = RedBlackTreeSet<Int>([1, 2, 3, 4])
     let other = RedBlackTreeSet<Int>([3, 4, 5])
-    let cases: [(name: String, operation: (inout RedBlackTreeSet<Int>, RedBlackTreeSet<Int>) -> Void, expected: [Int])] = [
-      ("formUnion", { $0.formUnion($1) }, [1, 2, 3, 4, 5]),
-      ("formIntersection", { $0.formIntersection($1) }, [3, 4]),
-      ("formSymmetricDifference", { $0.formSymmetricDifference($1) }, [1, 2, 5]),
-      ("formDifference", { $0.formDifference($1) }, [1, 2]),
-    ]
+    let cases:
+      [(
+        name: String,
+        operation: (inout RedBlackTreeSet<Int>, RedBlackTreeSet<Int>) -> Void,
+        expected: [Int]
+      )] = [
+        ("formUnion", { $0.formUnion($1) }, [1, 2, 3, 4, 5]),
+        ("formIntersection", { $0.formIntersection($1) }, [3, 4]),
+        (
+          "formSymmetricDifference", { $0.formSymmetricDifference($1) },
+          [1, 2, 5]
+        ), ("formDifference", { $0.formDifference($1) }, [1, 2]),
+      ]
 
     for (name, operation, expected) in cases {
       var receiver = original

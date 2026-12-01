@@ -94,7 +94,7 @@ final class RedBlackTreeSetBidirectionalCollectionTests: RedBlackTreeTestCase {
     let end = set.index(before: set.endIndex)
 
     // 実行: subscriptアクセス
-    let slice = set[start..<end]
+    let slice = set[start ..< end]
 
     // 事後条件:
     // - slice.map { $0 } == [2,3,4]
@@ -163,7 +163,9 @@ extension RedBlackTreeSetBidirectionalCollectionTests {
   func test_subSequence_forEach() {
     // 事前条件: 集合に[1,2,3,4,5]を用意すること
     let set = RedBlackTreeSet([1, 2, 3, 4, 5])
-    let sub = set[set.index(after: set.startIndex)..<set.index(before: set.endIndex)]  // [2,3,4]
+    let sub = set[
+      set.index(after: set.startIndex) ..< set.index(before: set.endIndex)
+    ]  // [2,3,4]
 
     // 実行: sub.forEachにより要素を列挙すること
     var elements: [Int] = []
@@ -178,14 +180,14 @@ extension RedBlackTreeSetBidirectionalCollectionTests {
   func test_subSequence_makeIterator() {
     // 事前条件: 集合に[10,20,30,40,50]を用意すること
     let set = RedBlackTreeSet([10, 20, 30, 40, 50])
-    let sub = set[set.index(after: set.startIndex)..<set.index(before: set.endIndex)]  // [20,30,40]
+    let sub = set[
+      set.index(after: set.startIndex) ..< set.index(before: set.endIndex)
+    ]  // [20,30,40]
 
     // 実行: makeIteratorを使用して要素を列挙すること
     var iter = sub.makeIterator()
     var collected: [Int] = []
-    while let e = iter.next() {
-      collected.append(e)
-    }
+    while let e = iter.next() { collected.append(e) }
 
     // 事後条件:
     // - 列挙結果が[20,30,40]であること
@@ -223,9 +225,11 @@ extension RedBlackTreeSetBidirectionalCollectionTests {
     }
     for values in [[], [0, 1, 2]] {
       let c = RedBlackTreeSet(values)
-      check([c.startIndex, c.endIndex],
+      check(
+        [c.startIndex, c.endIndex],
         index: c.index(_:offsetBy:limitedBy:),
-        formIndex: c.formIndex(_:offsetBy:limitedBy:))
+        formIndex: c.formIndex(_:offsetBy:limitedBy:)
+      )
     }
   }
 }
@@ -234,8 +238,12 @@ extension RedBlackTreeSetBidirectionalCollectionTests {
   /// index(_:offsetBy:limitedBy:)に巨大な距離を渡しても、範囲の外に出たところで止まってnilを返すこと。
   func testIndexOffsetByHugeDistanceTerminates() {
     let set: RedBlackTreeSet<Int> = [1, 2, 3]
-    XCTAssertNil(set.index(set.startIndex, offsetBy: Int.max, limitedBy: set.endIndex))
-    XCTAssertNil(set.index(set.endIndex, offsetBy: Int.min, limitedBy: set.startIndex))
+    XCTAssertNil(
+      set.index(set.startIndex, offsetBy: Int.max, limitedBy: set.endIndex)
+    )
+    XCTAssertNil(
+      set.index(set.endIndex, offsetBy: Int.min, limitedBy: set.startIndex)
+    )
   }
 
   /// `formIndex(_:offsetBy:limitedBy:)`が、現在の基準である`String`と同じく、
@@ -245,11 +253,15 @@ extension RedBlackTreeSetBidirectionalCollectionTests {
     let stringLimit = string.index(after: string.startIndex)
 
     var stringExact = string.startIndex
-    XCTAssertTrue(string.formIndex(&stringExact, offsetBy: 1, limitedBy: stringLimit))
+    XCTAssertTrue(
+      string.formIndex(&stringExact, offsetBy: 1, limitedBy: stringLimit)
+    )
     XCTAssertEqual(stringExact, stringLimit)
 
     var stringOver = string.startIndex
-    XCTAssertFalse(string.formIndex(&stringOver, offsetBy: 2, limitedBy: stringLimit))
+    XCTAssertFalse(
+      string.formIndex(&stringOver, offsetBy: 2, limitedBy: stringLimit)
+    )
     XCTAssertEqual(stringOver, stringLimit)
 
     let set = RedBlackTreeSet([0, 1, 2, 3])

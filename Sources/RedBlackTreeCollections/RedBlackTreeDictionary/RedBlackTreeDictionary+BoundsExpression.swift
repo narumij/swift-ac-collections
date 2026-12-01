@@ -78,13 +78,13 @@ extension RedBlackTreeDictionary {
   @inlinable
   public mutating func erase(_ bound: Bound) -> Element? {
 
-      let __e = __tree_.__end_node
-      guard var p = bound.evaluate(__tree_).accessible.pointer else { return nil }
-      __tree_.ensureUnique()
-      if __e != __tree_.__end_node {
-        p = __tree_.__simple_retrieve(p)
-      }
-      return Base.__element_(__tree_.___unchecked_remove(at: p).payload)
+    let __e = __tree_.__end_node
+    guard var p = bound.evaluate(__tree_).accessible.pointer else { return nil }
+    __tree_.ensureUnique()
+    if __e != __tree_.__end_node {
+      p = __tree_.__simple_retrieve(p)
+    }
+    return Base.__element_(__tree_.___unchecked_remove(at: p).payload)
   }
 }
 

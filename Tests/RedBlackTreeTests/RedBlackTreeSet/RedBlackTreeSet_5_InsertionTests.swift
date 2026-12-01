@@ -76,7 +76,10 @@ final class RedBlackTreeSetInsertionTests: RedBlackTreeTestCase {
     XCTAssertFalse(result.inserted)
     XCTAssertEqual(result.memberAfterInsert, 2)
     XCTAssertEqual(Array(shared), [1, 2, 3])
-    XCTAssertTrue(shared.isTriviallyIdentical(to: original), "既存要素のinsertで木がコピーされた")
+    XCTAssertTrue(
+      shared.isTriviallyIdentical(to: original),
+      "既存要素のinsertで木がコピーされた"
+    )
   }
 
   /// 複数要素をinsert(contentsOf:)で挿入した場合、全要素が含まれること
@@ -133,12 +136,18 @@ final class RedBlackTreeSetInsertionTests: RedBlackTreeTestCase {
     var fromSet = original
     fromSet.merge(RedBlackTreeSet<Int>())
     XCTAssertEqual(Array(fromSet), [1, 2, 3])
-    XCTAssertTrue(fromSet.isTriviallyIdentical(to: original), "空のSetのmergeで木がコピーされた")
+    XCTAssertTrue(
+      fromSet.isTriviallyIdentical(to: original),
+      "空のSetのmergeで木がコピーされた"
+    )
 
     var fromMultiSet = original
     fromMultiSet.merge(RedBlackTreeMultiSet<Int>())
     XCTAssertEqual(Array(fromMultiSet), [1, 2, 3])
-    XCTAssertTrue(fromMultiSet.isTriviallyIdentical(to: original), "空のMultiSetのmergeで木がコピーされた")
+    XCTAssertTrue(
+      fromMultiSet.isTriviallyIdentical(to: original),
+      "空のMultiSetのmergeで木がコピーされた"
+    )
   }
 
   /// 共有中のSetに空のSequenceをmergeしても、木をコピーしないこと（RBT-101）
@@ -149,7 +158,10 @@ final class RedBlackTreeSetInsertionTests: RedBlackTreeTestCase {
     shared.merge([Int]())
 
     XCTAssertEqual(Array(shared), [1, 2, 3])
-    XCTAssertTrue(shared.isTriviallyIdentical(to: original), "空のSequenceのmergeで木がコピーされた")
+    XCTAssertTrue(
+      shared.isTriviallyIdentical(to: original),
+      "空のSequenceのmergeで木がコピーされた"
+    )
   }
 
   /// 一度しか走査できないSequenceをmergeしても、先頭を含むすべての要素を取り込み、走査は1回だけであること（RBT-103）
@@ -337,7 +349,10 @@ final class RedBlackTreeSetInsertionTests: RedBlackTreeTestCase {
     XCTAssertFalse(result.inserted)
     XCTAssertEqual(shared[result.indexAfterInsert], 2)
     XCTAssertEqual(Array(shared), [1, 2, 3])
-    XCTAssertTrue(shared.isTriviallyIdentical(to: original), "既存要素のhint付きinsertで木がコピーされた")
+    XCTAssertTrue(
+      shared.isTriviallyIdentical(to: original),
+      "既存要素のhint付きinsertで木がコピーされた"
+    )
   }
 
   #if ALLOW_CROSS_TREE_INDEX
@@ -373,7 +388,10 @@ final class RedBlackTreeSetInsertionTests: RedBlackTreeTestCase {
 
     XCTAssertFalse(result.inserted)
     XCTAssertEqual(shared[result.index], 2)
-    XCTAssertTrue(shared.isTriviallyIdentical(to: original), "既存要素のindex(inserting:)で木がコピーされた")
+    XCTAssertTrue(
+      shared.isTriviallyIdentical(to: original),
+      "既存要素のindex(inserting:)で木がコピーされた"
+    )
   }
 
   /// 空のSetに対して`erase(exactly:)`を呼んでもトラップせず、`nil`を返すこと。
@@ -399,7 +417,10 @@ final class RedBlackTreeSetInsertionTests: RedBlackTreeTestCase {
 
     XCTAssertNil(shared.erase(exactly: shared.endIndex))
 
-    XCTAssertTrue(shared.isTriviallyIdentical(to: original), "endIndexのerase(exactly:)で木がコピーされた")
+    XCTAssertTrue(
+      shared.isTriviallyIdentical(to: original),
+      "endIndexのerase(exactly:)で木がコピーされた"
+    )
   }
 
   /// 共有中の空でない木に失効したIndexで`erase(exactly:)`しても、`nil`を返し木をコピーしないこと（RBT-081）。
@@ -412,7 +433,10 @@ final class RedBlackTreeSetInsertionTests: RedBlackTreeTestCase {
     XCTAssertNil(shared.erase(exactly: i))
 
     XCTAssertEqual(Array(shared), [2, 3])
-    XCTAssertTrue(shared.isTriviallyIdentical(to: original), "失効したIndexのerase(exactly:)で木がコピーされた")
+    XCTAssertTrue(
+      shared.isTriviallyIdentical(to: original),
+      "失効したIndexのerase(exactly:)で木がコピーされた"
+    )
   }
   #endif
 

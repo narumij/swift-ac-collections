@@ -1,16 +1,14 @@
 #if DEBUG
-  @testable import RedBlackTreeCollections
+@testable import RedBlackTreeCollections
 #else
-  import RedBlackTreeCollections
+import RedBlackTreeCollections
 #endif
 
 extension RedBlackTreeSet {
 
   /// Compatibility helper for tests that still exercise Bound lookup behavior.
   @inlinable
-  internal func isValid(_ bound: Bound) -> Bool {
-    self[bound] != nil
-  }
+  internal func isValid(_ bound: Bound) -> Bool { self[bound] != nil }
 
   /// Compatibility helper for tests that exercise Bound range lookup behavior.
   @inlinable
@@ -36,29 +34,25 @@ extension RedBlackTreeSet {
 }
 
 #if _TREE_COPY_COUNTER
-  extension RedBlackTreeSet {
-    package var _copyCount: UInt {
-      get { __tree_.copyCount }
-      set { __tree_.copyCount = newValue }
-    }
+extension RedBlackTreeSet {
+  package var _copyCount: UInt {
+    get { __tree_.copyCount }
+    set { __tree_.copyCount = newValue }
   }
+}
 #endif
 
 #if DEBUG
-  extension RedBlackTreeSet {
-    package var _isUnique: Bool {
-      mutating get { __tree_.isUnique() }
-    }
-  }
+extension RedBlackTreeSet {
+  package var _isUnique: Bool { mutating get { __tree_.isUnique() } }
+}
 #endif
 
 extension RedBlackTreeSet {
 
   /// Alias retained for tests shared with the AtCoder 2025 compatibility build.
   @inlinable
-  internal func isValid(_ index: Index) -> Bool {
-    isElement(at: index)
-  }
+  internal func isValid(_ index: Index) -> Bool { isElement(at: index) }
 
   @inlinable
   internal func bound(before i: Bound) -> Bound {
@@ -79,15 +73,16 @@ extension RedBlackTreeSet {
   @inlinable
   package func ___tree_invariant() -> Bool {
     #if _TREE_INVARIANT
-      #if SIZECHECK
-        // 並行してサイズもチェックする。その分遅い
-        __tree_.count == __tree_.___signed_distance(__tree_.__begin_node_, __tree_.end)
-          && __tree_.__tree_invariant(__tree_.__root)
-      #else
-        __tree_.__tree_invariant(__tree_.__root)
-      #endif
+    #if SIZECHECK
+    // 並行してサイズもチェックする。その分遅い
+    __tree_.count
+      == __tree_.___signed_distance(__tree_.__begin_node_, __tree_.end)
+      && __tree_.__tree_invariant(__tree_.__root)
     #else
-      true
+    __tree_.__tree_invariant(__tree_.__root)
+    #endif
+    #else
+    true
     #endif
   }
 
@@ -98,68 +93,65 @@ extension RedBlackTreeSet {
 }
 
 #if DEBUG
-  extension RedBlackTreeSet {
+extension RedBlackTreeSet {
 
-    @inlinable
-    package func ___is_garbaged(_ index: Index) -> Bool {
-      switch __tree_.__purified_(index).purified {
-      case .failure:
-        return true
-      default:
-        return false
-      }
+  @inlinable
+  package func ___is_garbaged(_ index: Index) -> Bool {
+    switch __tree_.__purified_(index).purified {
+    case .failure: return true
+    default: return false
     }
   }
+}
 #endif
 
 #if DEBUG
-  extension RedBlackTreeSet {
+extension RedBlackTreeSet {
 
-    /// - Complexity: O(1)
-    @inlinable
-    package subscript(_result position: Index) -> Result<Element, SealError> {
-      // なぜpublicにしたのか思い出せない
-      __tree_.__purified_(position)
-        .map { $0.pointer.__value_().pointee }
-    }
+  /// - Complexity: O(1)
+  @inlinable
+  package subscript(_result position: Index) -> Result<Element, SealError> {
+    // なぜpublicにしたのか思い出せない
+    __tree_.__purified_(position).map { $0.pointer.__value_().pointee }
   }
+}
 #endif
 
 #if DEBUG
-  extension RedBlackTreeSet {
+extension RedBlackTreeSet {
 
-    package func _withSealed<R>(
-      _ b: RedBlackTreeBoundExpression<Element>,
-      _ body: (_SealedPtr) throws -> R
-    ) rethrows -> R {
-      let b = b.evaluate(__tree_).uncheckedSeal
-      return try body(b)
-    }
-
-    package func _withSealed<R>(
-      _ a: RedBlackTreeBoundExpression<Element>,
-      _ b: RedBlackTreeBoundExpression<Element>,
-      _ body: (_SealedPtr, _SealedPtr) throws -> R
-    ) rethrows -> R {
-      let a = a.evaluate(__tree_).uncheckedSeal
-      let b = b.evaluate(__tree_).uncheckedSeal
-      return try body(a, b)
-    }
+  package func _withSealed<R>(
+    _ b: RedBlackTreeBoundExpression<Element>,
+    _ body: (_SealedPtr) throws -> R
+  ) rethrows -> R {
+    let b = b.evaluate(__tree_).uncheckedSeal
+    return try body(b)
   }
 
-  extension RedBlackTreeSet {
-
-    package func _isEqual(
-      _ l: RedBlackTreeBoundExpression<Element>,
-      _ r: RedBlackTreeBoundExpression<Element>
-    ) -> Bool {
-      let l = l.evaluate(__tree_).uncheckedSeal
-      let r = r.evaluate(__tree_).uncheckedSeal
-      return l == r
-    }
-
-    package func _error(_ bound: RedBlackTreeBoundExpression<Element>) -> SealError? {
-      bound.evaluate(__tree_).uncheckedSeal.error
-    }
+  package func _withSealed<R>(
+    _ a: RedBlackTreeBoundExpression<Element>,
+    _ b: RedBlackTreeBoundExpression<Element>,
+    _ body: (_SealedPtr, _SealedPtr) throws -> R
+  ) rethrows -> R {
+    let a = a.evaluate(__tree_).uncheckedSeal
+    let b = b.evaluate(__tree_).uncheckedSeal
+    return try body(a, b)
   }
+}
+
+extension RedBlackTreeSet {
+
+  package func _isEqual(
+    _ l: RedBlackTreeBoundExpression<Element>,
+    _ r: RedBlackTreeBoundExpression<Element>
+  ) -> Bool {
+    let l = l.evaluate(__tree_).uncheckedSeal
+    let r = r.evaluate(__tree_).uncheckedSeal
+    return l == r
+  }
+
+  package func _error(
+    _ bound: RedBlackTreeBoundExpression<Element>
+  ) -> SealError? { bound.evaluate(__tree_).uncheckedSeal.error }
+}
 #endif

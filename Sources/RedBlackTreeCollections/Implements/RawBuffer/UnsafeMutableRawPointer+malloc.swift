@@ -20,42 +20,6 @@
 //
 //===----------------------------------------------------------------------===//
 
-#if USE_C_MALLOC
-  // ジャッジ搭載時に再検討したいので残ってる
-  import _malloc_free
-  extension UnsafeMutableRawPointer {
-    @inlinable
-    static var MALLOC_ALIGN_MASK: Int {
-      Int.bitWidth == 64 ? 15 : 7
-    }
-    static func _unsafe_malloc(byteCount: Int, alignment: Int) -> UnsafeMutableRawPointer {
-      guard alignment <= MALLOC_ALIGN_MASK else {
-        fatalError(.alignnment)
-      }
-      guard let pointer = malloc(byteCount) else {
-        fatalError("Memory allocation failed")
-      }
-      return pointer
-    }
-    func _unsafe_free() {
-      free(self)
-    }
-    @inlinable
-    static func _allocate(byteCount: Int, alignment: Int) -> UnsafeMutableRawPointer {
-      guard alignment <= MALLOC_ALIGN_MASK else {
-        fatalError(.alignnment)
-      }
-      guard let pointer = malloc(byteCount) else {
-        fatalError("Memory allocation failed")
-      }
-      return pointer
-    }
-    @inlinable
-    func _deallocate() {
-      free(self)
-    }
-  }
-#else
   extension UnsafeMutableRawPointer {
     @inlinable
     static func _allocate(byteCount: Int, alignment: Int) -> UnsafeMutableRawPointer {
@@ -72,4 +36,3 @@
       self.deallocate()
     }
   }
-#endif

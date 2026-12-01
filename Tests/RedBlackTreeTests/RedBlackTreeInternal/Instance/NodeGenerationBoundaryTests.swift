@@ -47,7 +47,9 @@ final class NodeGenerationBoundaryTests: RedBlackTreeTestCase {
   func testDictionaryModifyRemovalWrapsAndRejectsRecycledNode() {
     // inoutで添字の_modifyを通し、payload移動後のraw回収経路を使う。
     func clear(_ value: inout String?) { value = nil }
-    var dictionary: RedBlackTreeDictionary<Int, String> = [1: "a", 2: "b", 3: "c"]
+    var dictionary: RedBlackTreeDictionary<Int, String> = [
+      1: "a", 2: "b", 3: "c",
+    ]
     let stale = dictionary.firstIndex(of: 2)!
     XCTAssertEqual(NodeGenerationFixture.generation(at: stale), 0)
     NodeGenerationFixture.set(.max, at: stale)

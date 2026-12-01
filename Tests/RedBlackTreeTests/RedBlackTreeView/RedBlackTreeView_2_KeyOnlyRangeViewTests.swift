@@ -33,20 +33,20 @@ final class RedBlackTreeKeyOnlyRangeViewTests: RedBlackTreeTestCase {
   /// (共有される空シングルトンバッファからの退避)も発生させないこと。
   func test_removalMethods_onEmptyView_doNotTriggerCopyOnWrite() {
     #if _TREE_COPY_COUNTER
-      var empty = RedBlackTreeSet<Int>()
-      XCTAssertEqual(empty._copyCount, 0)
+    var empty = RedBlackTreeSet<Int>()
+    XCTAssertEqual(empty._copyCount, 0)
 
-      XCTAssertNil(empty[...].popFirst())
-      XCTAssertEqual(empty._copyCount, 0)
+    XCTAssertNil(empty[...].popFirst())
+    XCTAssertEqual(empty._copyCount, 0)
 
-      XCTAssertNil(empty[...].popLast())
-      XCTAssertEqual(empty._copyCount, 0)
+    XCTAssertNil(empty[...].popLast())
+    XCTAssertEqual(empty._copyCount, 0)
 
-      empty[...].erase()
-      XCTAssertEqual(empty._copyCount, 0)
+    empty[...].erase()
+    XCTAssertEqual(empty._copyCount, 0)
 
-      empty[...].erase(where: { _ in true })
-      XCTAssertEqual(empty._copyCount, 0)
+    empty[...].erase(where: { _ in true })
+    XCTAssertEqual(empty._copyCount, 0)
     #endif
   }
 
@@ -61,7 +61,9 @@ final class RedBlackTreeKeyOnlyRangeViewTests: RedBlackTreeTestCase {
   /// 部分範囲のViewの`erase(where:)`は、述語のエラーをそのまま呼出元へ投げ、投げた後は述語を呼ばず、
   /// 範囲外の要素に触れないこと。共有していた元の集合は変わらないこと。変更側の途中状態は契約がないため、
   /// 範囲外の要素が残り、元の要素だけを昇順で持つことだけを確かめる（RBT-046 X2）
-  func test_eraseWhere_onPartialViewRethrowsPredicateErrorAndKeepsSharedOriginal() {
+  func
+    test_eraseWhere_onPartialViewRethrowsPredicateErrorAndKeepsSharedOriginal()
+  {
     struct StopError: Error, Equatable {}
     var set: RedBlackTreeSet = [1, 2, 3, 4, 5, 6]
     let lower = set.index(after: set.startIndex)
@@ -70,14 +72,13 @@ final class RedBlackTreeKeyOnlyRangeViewTests: RedBlackTreeTestCase {
     var visited: [Int] = []
 
     XCTAssertThrowsError(
-      try set[lower..<upper].erase(where: { element in
-        visited.append(element)
-        if element == 4 { throw StopError() }
-        return element == 2
-      })
-    ) { error in
-      XCTAssertEqual(error as? StopError, StopError())
-    }
+      try set[lower ..< upper]
+        .erase(where: { element in
+          visited.append(element)
+          if element == 4 { throw StopError() }
+          return element == 2
+        })
+    ) { error in XCTAssertEqual(error as? StopError, StopError()) }
     XCTAssertEqual(visited, [2, 3, 4], "範囲内の先頭から順に呼ばれ、エラーの後は呼ばれないこと")
     XCTAssertEqual(Array(original), [1, 2, 3, 4, 5, 6])
     XCTAssertTrue(set.contains(1), "範囲より前の要素は残ること")
@@ -98,11 +99,11 @@ final class RedBlackTreeKeyOnlyRangeViewTests: RedBlackTreeTestCase {
   }
 
   func test_isElementAndIsEnd_respectViewBounds() {
-    let set = RedBlackTreeSet(0..<5)
+    let set = RedBlackTreeSet(0 ..< 5)
     let lower = set.index(after: set.startIndex)
     let inside = set.index(after: lower)
     let upper = set.index(before: set.endIndex)
-    let view = set[lower..<upper]
+    let view = set[lower ..< upper]
 
     XCTAssertFalse(view.isElement(at: set.startIndex))
     XCTAssertTrue(view.isElement(at: lower))
@@ -132,14 +133,15 @@ final class RedBlackTreeKeyOnlyRangeViewTests: RedBlackTreeTestCase {
 
   /// popFirst/popLast/erase()/erase(where:)が、保持していた参照型要素を
   /// 正しく解放すること(二重解放やリークがないこと)
-  func test_variousRemovalMethods_releaseRetainedReferenceElementsExactlyOnce() {
+  func test_variousRemovalMethods_releaseRetainedReferenceElementsExactlyOnce()
+  {
     final class DeinitializeCounter: Comparable {
-      static func < (lhs: DeinitializeCounter, rhs: DeinitializeCounter) -> Bool {
-        lhs.num < rhs.num
-      }
-      static func == (lhs: DeinitializeCounter, rhs: DeinitializeCounter) -> Bool {
-        lhs.num == rhs.num
-      }
+      static func < (lhs: DeinitializeCounter, rhs: DeinitializeCounter) -> Bool
+      { lhs.num < rhs.num }
+      static func == (
+        lhs: DeinitializeCounter,
+        rhs: DeinitializeCounter
+      ) -> Bool { lhs.num == rhs.num }
       nonisolated(unsafe) static var count = 0
       let num: Int
       init(num: Int) {
@@ -149,7 +151,9 @@ final class RedBlackTreeKeyOnlyRangeViewTests: RedBlackTreeTestCase {
       deinit { Self.count -= 1 }
     }
 
-    var set = RedBlackTreeSet<DeinitializeCounter>((0..<4).map { DeinitializeCounter(num: $0) })
+    var set = RedBlackTreeSet<DeinitializeCounter>(
+      (0 ..< 4).map { DeinitializeCounter(num: $0) }
+    )
     XCTAssertEqual(DeinitializeCounter.count, 4)
 
     _ = set[...].popFirst()
@@ -169,14 +173,14 @@ final class RedBlackTreeKeyOnlyRangeViewTests: RedBlackTreeTestCase {
 extension RedBlackTreeKeyOnlyRangeViewTests {
   /// 範囲ビューのerase(where:)でビューの先頭要素を消しても、残りの要素はビューに残ること。
   func test_eraseWhere_removingFirstElement_keepsRest() {
-    let set = RedBlackTreeSet(0..<10)
-    var view = set[set.lowerBound(3)..<set.lowerBound(8)]
+    let set = RedBlackTreeSet(0 ..< 10)
+    var view = set[set.lowerBound(3) ..< set.lowerBound(8)]
     view.erase(where: { $0 == 3 })
     XCTAssertEqual(Array(view), [4, 5, 6, 7])
     XCTAssertEqual(view.count, 4)
 
-    let multiSet = RedBlackTreeMultiSet(0..<10)
-    var multiView = multiSet[multiSet.lowerBound(3)..<multiSet.lowerBound(8)]
+    let multiSet = RedBlackTreeMultiSet(0 ..< 10)
+    var multiView = multiSet[multiSet.lowerBound(3) ..< multiSet.lowerBound(8)]
     multiView.erase(where: { $0 == 3 })
     XCTAssertEqual(Array(multiView), [4, 5, 6, 7])
   }
@@ -189,16 +193,25 @@ extension RedBlackTreeKeyOnlyRangeViewTests {
     let hi = shared.index(lo, offsetBy: 3)
     var visited: [Int] = []
 
-    shared[lo ..< hi].erase { visited.append($0); return false }
+    shared[lo ..< hi]
+      .erase {
+        visited.append($0);
+        return false
+      }
 
     XCTAssertEqual(visited, [2, 3, 4])
     XCTAssertEqual(Array(shared), [1, 2, 3, 4, 5])
-    XCTAssertTrue(shared.isTriviallyIdentical(to: original), "何も消さないViewのerase(where:)で木がコピーされた")
+    XCTAssertTrue(
+      shared.isTriviallyIdentical(to: original),
+      "何も消さないViewのerase(where:)で木がコピーされた"
+    )
   }
 
   /// 部分範囲のViewの`erase(where:)`が最初の一致より前で投げても、エラーをそのまま呼出元へ投げ、投げた後は述語を呼ばず、範囲外の要素に触れないこと。
   /// 共有していた元の集合は変わらないこと。変更側の途中状態は契約がないため、範囲外の要素が残り、元の要素だけを昇順で持つことだけを確かめる（RBT-094）。
-  func test_eraseWhere_onPartialViewThrowsBeforeFirstMatchAndKeepsSharedOriginal() {
+  func
+    test_eraseWhere_onPartialViewThrowsBeforeFirstMatchAndKeepsSharedOriginal()
+  {
     struct StopError: Error, Equatable {}
     var set: RedBlackTreeSet = [1, 2, 3, 4, 5, 6]
     let lower = set.index(after: set.startIndex)
@@ -207,14 +220,13 @@ extension RedBlackTreeKeyOnlyRangeViewTests {
     var visited: [Int] = []
 
     XCTAssertThrowsError(
-      try set[lower..<upper].erase(where: { element in
-        visited.append(element)
-        if element == 3 { throw StopError() }
-        return false
-      })
-    ) { error in
-      XCTAssertEqual(error as? StopError, StopError())
-    }
+      try set[lower ..< upper]
+        .erase(where: { element in
+          visited.append(element)
+          if element == 3 { throw StopError() }
+          return false
+        })
+    ) { error in XCTAssertEqual(error as? StopError, StopError()) }
     XCTAssertEqual(visited, [2, 3])
     XCTAssertEqual(Array(original), [1, 2, 3, 4, 5, 6])
     XCTAssertTrue(set.contains(1))
@@ -227,10 +239,13 @@ extension RedBlackTreeKeyOnlyRangeViewTests {
   /// 述語は範囲内の各要素に1回ずつ順に呼ばれ、ビューには残りの要素が残り、元の集合は変わらないこと（RBT-094）。
   func test_eraseWhere_onStandaloneViewOfSharedTree_keepsRestAndOriginal() {
     let original: RedBlackTreeSet<Int> = [1, 2, 3, 4, 5]
-    var view = original[original.lowerBound(2)..<original.lowerBound(5)]
+    var view = original[original.lowerBound(2) ..< original.lowerBound(5)]
     var visited: [Int] = []
 
-    view.erase { visited.append($0); return $0 != 3 }
+    view.erase {
+      visited.append($0);
+      return $0 != 3
+    }
 
     XCTAssertEqual(visited, [2, 3, 4])
     XCTAssertEqual(Array(view), [3])
@@ -242,10 +257,13 @@ extension RedBlackTreeKeyOnlyRangeViewTests {
   /// ビューは空になってstartIndexとendIndexが一致し、元の集合は変わらないこと（RBT-094）。
   func test_eraseWhere_allMatchOnStandaloneViewOfSharedTree_emptiesView() {
     let original: RedBlackTreeSet<Int> = [1, 2, 3, 4, 5]
-    var view = original[original.lowerBound(2)..<original.lowerBound(5)]
+    var view = original[original.lowerBound(2) ..< original.lowerBound(5)]
     var visited: [Int] = []
 
-    view.erase { visited.append($0); return true }
+    view.erase {
+      visited.append($0);
+      return true
+    }
 
     XCTAssertEqual(visited, [2, 3, 4])
     XCTAssertTrue(view.isEmpty)
@@ -255,13 +273,13 @@ extension RedBlackTreeKeyOnlyRangeViewTests {
 
   /// erase()やpopLast()で空にした範囲ビューは、startIndexとendIndexが一致すること。
   func test_viewEmptiedByEraseOrPopLast_hasEqualBounds() {
-    let set = RedBlackTreeSet(0..<10)
-    var erased = set[set.lowerBound(3)..<set.lowerBound(8)]
+    let set = RedBlackTreeSet(0 ..< 10)
+    var erased = set[set.lowerBound(3) ..< set.lowerBound(8)]
     _ = erased.erase()
     XCTAssertTrue(erased.isEmpty)
     XCTAssertEqual(erased.startIndex, erased.endIndex)
 
-    var popped = set[set.lowerBound(3)..<set.lowerBound(4)]
+    var popped = set[set.lowerBound(3) ..< set.lowerBound(4)]
     _ = popped.popLast()
     XCTAssertTrue(popped.isEmpty)
     XCTAssertEqual(popped.startIndex, popped.endIndex)
@@ -271,12 +289,12 @@ extension RedBlackTreeKeyOnlyRangeViewTests {
 extension RedBlackTreeKeyOnlyRangeViewTests {
   /// MultiSetでも、erase()やpopLast()で空にした範囲ビューはstartIndexとendIndexが一致すること。
   func test_viewEmptiedByEraseOrPopLast_hasEqualBounds_multiSet() {
-    let multiSet = RedBlackTreeMultiSet(0..<10)
-    var erased = multiSet[multiSet.lowerBound(3)..<multiSet.lowerBound(8)]
+    let multiSet = RedBlackTreeMultiSet(0 ..< 10)
+    var erased = multiSet[multiSet.lowerBound(3) ..< multiSet.lowerBound(8)]
     _ = erased.erase()
     XCTAssertTrue(erased.isEmpty)
     XCTAssertEqual(erased.startIndex, erased.endIndex)
-    var popped = multiSet[multiSet.lowerBound(3)..<multiSet.lowerBound(4)]
+    var popped = multiSet[multiSet.lowerBound(3) ..< multiSet.lowerBound(4)]
     _ = popped.popLast()
     XCTAssertTrue(popped.isEmpty)
     XCTAssertEqual(popped.startIndex, popped.endIndex)

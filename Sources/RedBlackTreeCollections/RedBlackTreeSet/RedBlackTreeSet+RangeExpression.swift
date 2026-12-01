@@ -151,8 +151,8 @@ extension RedBlackTreeSet {
   @inlinable
   @discardableResult
   public mutating func erase(_ bounds: IndexRangeExpression) -> Index {
-      let range = __tree_.__purified_safe_(bounds).relative(to: __tree_)
-      return erase(_range: range)
+    let range = __tree_.__purified_safe_(bounds).relative(to: __tree_)
+    return erase(_range: range)
   }
 }
 

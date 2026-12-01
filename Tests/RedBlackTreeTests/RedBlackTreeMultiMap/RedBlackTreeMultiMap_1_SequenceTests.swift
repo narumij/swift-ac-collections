@@ -4,10 +4,7 @@ import RedBlackTreeCollections
 final class RedBlackTreeMultiMapSequenceTests: RedBlackTreeTestCase {
 
   let elements: [(String, Int)] = [
-    ("cherry", 4),
-    ("apple", 1),
-    ("banana", 2),
-    ("apple", 3),
+    ("cherry", 4), ("apple", 1), ("banana", 2), ("apple", 3),
   ]
 
   func testSequenceConformance() {
@@ -21,10 +18,7 @@ final class RedBlackTreeMultiMapSequenceTests: RedBlackTreeTestCase {
 
     // 含まれるキーと値の組を確認（重複あり）
     let expectedPairs: [(String, Int)] = [
-      ("apple", 1),
-      ("apple", 3),
-      ("banana", 2),
-      ("cherry", 4),
+      ("apple", 1), ("apple", 3), ("banana", 2), ("cherry", 4),
     ]
 
     XCTAssertEqual(collectedPairs.map { $0.0 }, expectedPairs.map { $0.0 })
@@ -42,10 +36,7 @@ final class RedBlackTreeMultiMapSequenceTests: RedBlackTreeTestCase {
 
     // 含まれるキーと値の組を確認（重複あり）
     let expectedPairs: [(String, Int)] = [
-      ("apple", 1),
-      ("apple", 3),
-      ("banana", 2),
-      ("cherry", 4),
+      ("apple", 1), ("apple", 3), ("banana", 2), ("cherry", 4),
     ]
 
     XCTAssertEqual(collectedPairs.map { $0.0 }, expectedPairs.map { $0.0 })
@@ -55,9 +46,7 @@ final class RedBlackTreeMultiMapSequenceTests: RedBlackTreeTestCase {
   func testEmptyMultiMap() {
     let multiMap = RedBlackTreeMultiMap<String, Int>()
     var count = 0
-    for _ in multiMap {
-      count += 1
-    }
+    for _ in multiMap { count += 1 }
     XCTAssertEqual(count, 0)
   }
 
@@ -83,7 +72,9 @@ final class RedBlackTreeMultiMapSequenceTests: RedBlackTreeTestCase {
 
 /// 全走査と範囲走査がキー比較を行わないこと。走査が要素ごとの探索(O(N log N))に
 /// 落ちていないことを、利用者の`Comparable`から観測できる形で固定する。
-final class RedBlackTreeMultiMapTraversalComparisonCountTests: RedBlackTreeTestCase {
+final class RedBlackTreeMultiMapTraversalComparisonCountTests:
+  RedBlackTreeTestCase
+{
 
   private struct CountingKey: Comparable {
     nonisolated(unsafe) static var count = 0
@@ -96,7 +87,8 @@ final class RedBlackTreeMultiMapTraversalComparisonCountTests: RedBlackTreeTestC
 
   func testFullAndRangeTraversalDoNotCompareKeys() {
     let c = RedBlackTreeMultiMap(
-      keysWithValues: (0..<64).map { (CountingKey(value: $0), $0) })
+      keysWithValues: (0 ..< 64).map { (CountingKey(value: $0), $0) }
+    )
     let lower = c.index(c.startIndex, offsetBy: 8)
     let upper = c.index(c.startIndex, offsetBy: 56)
     CountingKey.count = 0
@@ -111,7 +103,7 @@ final class RedBlackTreeMultiMapTraversalComparisonCountTests: RedBlackTreeTestC
     while i != c.startIndex { c.formIndex(before: &i) }
     XCTAssertEqual(CountingKey.count, 0, "Indexによる前後の走査はキー比較を行わないはず")
 
-    let view = c[lower..<upper]
+    let view = c[lower ..< upper]
     let afterViewCreation = CountingKey.count
     XCTAssertLessThanOrEqual(afterViewCreation, 1, "範囲の作成は定数回の比較に収まるはず")
 

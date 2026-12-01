@@ -12,13 +12,9 @@ final class RedBlackTreeMultiSetInsertionTests: RedBlackTreeTestCase {
       self.label = label
     }
 
-    static func == (lhs: Member, rhs: Member) -> Bool {
-      lhs.key == rhs.key
-    }
+    static func == (lhs: Member, rhs: Member) -> Bool { lhs.key == rhs.key }
 
-    static func < (lhs: Member, rhs: Member) -> Bool {
-      lhs.key < rhs.key
-    }
+    static func < (lhs: Member, rhs: Member) -> Bool { lhs.key < rhs.key }
   }
 
   func test_insert_alwaysAddsDuplicateMembers() {
@@ -48,7 +44,9 @@ final class RedBlackTreeMultiSetInsertionTests: RedBlackTreeTestCase {
     XCTAssertTrue(secondResult.memberAfterInsert === second)
   }
 
-  func test_insertContentsOf_fromSetAndMultiSet_preservesEachSourcesMultiplicity() {
+  func
+    test_insertContentsOf_fromSetAndMultiSet_preservesEachSourcesMultiplicity()
+  {
     var fromSet = RedBlackTreeMultiSet<Int>([1, 2, 3, 4, 5, 6])
     fromSet.insert(contentsOf: RedBlackTreeSet([4, 5, 6]))
     XCTAssertEqual(Array(fromSet), [1, 2, 3, 4, 4, 5, 5, 6, 6])
@@ -64,12 +62,18 @@ final class RedBlackTreeMultiSetInsertionTests: RedBlackTreeTestCase {
     var fromSet = original
     fromSet.insert(contentsOf: RedBlackTreeSet<Int>())
     XCTAssertEqual(Array(fromSet), [1, 2, 2, 3])
-    XCTAssertTrue(fromSet.isTriviallyIdentical(to: original), "空のSetのinsert(contentsOf:)で木がコピーされた")
+    XCTAssertTrue(
+      fromSet.isTriviallyIdentical(to: original),
+      "空のSetのinsert(contentsOf:)で木がコピーされた"
+    )
 
     var fromMultiSet = original
     fromMultiSet.insert(contentsOf: RedBlackTreeMultiSet<Int>())
     XCTAssertEqual(Array(fromMultiSet), [1, 2, 2, 3])
-    XCTAssertTrue(fromMultiSet.isTriviallyIdentical(to: original), "空のMultiSetのinsert(contentsOf:)で木がコピーされた")
+    XCTAssertTrue(
+      fromMultiSet.isTriviallyIdentical(to: original),
+      "空のMultiSetのinsert(contentsOf:)で木がコピーされた"
+    )
   }
 
   func test_insertContentsOf_emptySequenceIntoSharedMultiSetDoesNotCopy() {
@@ -79,7 +83,10 @@ final class RedBlackTreeMultiSetInsertionTests: RedBlackTreeTestCase {
     shared.insert(contentsOf: [Int]())
 
     XCTAssertEqual(Array(shared), [1, 2, 2, 3])
-    XCTAssertTrue(shared.isTriviallyIdentical(to: original), "空のSequenceのinsert(contentsOf:)で木がコピーされた")
+    XCTAssertTrue(
+      shared.isTriviallyIdentical(to: original),
+      "空のSequenceのinsert(contentsOf:)で木がコピーされた"
+    )
   }
 
   func test_insertContentsOf_singlePassSequenceConsumesEveryElementOnce() {
@@ -113,9 +120,8 @@ final class RedBlackTreeMultiSetInsertionTests: RedBlackTreeTestCase {
   func test_insert_appendsAfterExistingEquivalentMembers() {
     var multiset = RedBlackTreeMultiSet<Member>()
 
-    for member in members([(1, "a1"), (2, "x"), (1, "a2"), (0, "y"), (1, "a3")]) {
-      multiset.insert(member)
-    }
+    for member in members([(1, "a1"), (2, "x"), (1, "a2"), (0, "y"), (1, "a3")])
+    { multiset.insert(member) }
 
     XCTAssertEqual(multiset.map(\.label), ["y", "a1", "a2", "a3", "x"])
   }
@@ -126,13 +132,18 @@ final class RedBlackTreeMultiSetInsertionTests: RedBlackTreeTestCase {
     let expected = ["a1", "a2", "b1", "b2", "b3"]
 
     XCTAssertEqual(RedBlackTreeMultiSet(input).map(\.label), expected)
-    XCTAssertEqual(RedBlackTreeMultiSet(AnySequence(input)).map(\.label), expected)
+    XCTAssertEqual(
+      RedBlackTreeMultiSet(AnySequence(input)).map(\.label),
+      expected
+    )
   }
 
   /// insert(contentsOf:)・inserting(contentsOf:)は、既存の同値要素の後ろに、
   /// 入力側の同値要素を入力の順で置くこと（RBT-074）
   func test_insertContentsOf_appendsEquivalentMembersAfterExistingOnes() {
-    let multiset = RedBlackTreeMultiSet(members([(1, "a0"), (5, "a1"), (5, "a2"), (9, "a9")]))
+    let multiset = RedBlackTreeMultiSet(
+      members([(1, "a0"), (5, "a1"), (5, "a2"), (9, "a9")])
+    )
     let other = members([(5, "b1"), (5, "b2"), (5, "b3"), (7, "b7")])
     let expected = ["a0", "a1", "a2", "b1", "b2", "b3", "b7", "a9"]
 
@@ -144,11 +155,16 @@ final class RedBlackTreeMultiSetInsertionTests: RedBlackTreeTestCase {
     fromSequence.insert(contentsOf: other)
     XCTAssertEqual(fromSequence.map(\.label), expected)
 
-    XCTAssertEqual(multiset.inserting(contentsOf: RedBlackTreeMultiSet(other)).map(\.label), expected)
+    XCTAssertEqual(
+      multiset.inserting(contentsOf: RedBlackTreeMultiSet(other)).map(\.label),
+      expected
+    )
     XCTAssertEqual(multiset.inserting(contentsOf: other).map(\.label), expected)
 
     var fromSet = multiset
-    fromSet.insert(contentsOf: RedBlackTreeSet(members([(5, "s5"), (9, "s9")])))
+    fromSet.insert(
+      contentsOf: RedBlackTreeSet(members([(5, "s5"), (9, "s9")]))
+    )
     XCTAssertEqual(fromSet.map(\.label), ["a0", "a1", "a2", "s5", "a9", "s9"])
   }
 
@@ -157,11 +173,15 @@ final class RedBlackTreeMultiSetInsertionTests: RedBlackTreeTestCase {
   func test_insertContentsOf_matchesStableMergeForSeededInputs() {
     var random = InsertionOrderRandom(seed: 0x5EED_0074)
 
-    for trial in 0..<200 {
+    for trial in 0 ..< 200 {
       let lhs = members(
-        (0..<Int.random(in: 0...40, using: &random)).map { (Int.random(in: 0...5, using: &random), "a\($0)") })
+        (0 ..< Int.random(in: 0 ... 40, using: &random))
+          .map { (Int.random(in: 0 ... 5, using: &random), "a\($0)") }
+      )
       let rhs = members(
-        (0..<Int.random(in: 0...40, using: &random)).map { (Int.random(in: 0...5, using: &random), "b\($0)") })
+        (0 ..< Int.random(in: 0 ... 40, using: &random))
+          .map { (Int.random(in: 0 ... 5, using: &random), "b\($0)") }
+      )
       let expected = (lhs + rhs).enumerated()
         .sorted { ($0.element.key, $0.offset) < ($1.element.key, $1.offset) }
         .map(\.element.label)
@@ -179,10 +199,16 @@ final class RedBlackTreeMultiSetInsertionTests: RedBlackTreeTestCase {
   func test_insertWithHint_handlesDuplicateGoodAndBadHints() {
     var multiset = RedBlackTreeMultiSet([1, 1, 3])
 
-    let duplicate = multiset.insert(1, hint: multiset.index(after: multiset.startIndex))
+    let duplicate = multiset.insert(
+      1,
+      hint: multiset.index(after: multiset.startIndex)
+    )
     XCTAssertEqual(multiset[duplicate], 1)
 
-    let insertedWithGoodHint = multiset.insert(2, hint: multiset.firstIndex(of: 3)!)
+    let insertedWithGoodHint = multiset.insert(
+      2,
+      hint: multiset.firstIndex(of: 3)!
+    )
     XCTAssertEqual(multiset[insertedWithGoodHint], 2)
 
     let insertedWithBadHint = multiset.insert(4, hint: multiset.startIndex)
@@ -194,7 +220,8 @@ final class RedBlackTreeMultiSetInsertionTests: RedBlackTreeTestCase {
   /// hintが同値要素群の途中を指す場合、新しい要素は末尾ではなくその途中へ入る
   /// (通常の`insert(_:)`が常に同値要素群の末尾へ追加するのとは異なる)。
   /// 2026-10-03にユーザー確認: C++の`std::multiset::insert(hint, value)`に倣う。
-  func test_insertWithHint_placesNewMemberAtHintPositionWithinEquivalentGroup() {
+  func test_insertWithHint_placesNewMemberAtHintPositionWithinEquivalentGroup()
+  {
     let a = Member(key: 1, label: "a")
     let b = Member(key: 1, label: "b")
     let c = Member(key: 1, label: "c")
@@ -234,8 +261,7 @@ final class RedBlackTreeMultiSetInsertionTests: RedBlackTreeTestCase {
 
   func test_update_replacesOnlySpecifiedEquivalentMember() {
     let members = [
-      Member(key: 1, label: "first"),
-      Member(key: 1, label: "middle"),
+      Member(key: 1, label: "first"), Member(key: 1, label: "middle"),
       Member(key: 1, label: "last"),
     ]
     var multiset = RedBlackTreeMultiSet(members)
@@ -258,8 +284,15 @@ final class RedBlackTreeMultiSetInsertionTests: RedBlackTreeTestCase {
     let member = Member(key: 1, label: "member")
     var multiset = RedBlackTreeMultiSet([member])
 
-    XCTAssertNil(multiset.update(Member(key: 1, label: "new"), at: multiset.endIndex))
-    XCTAssertNil(multiset.update(Member(key: 2, label: "different"), at: multiset.startIndex))
+    XCTAssertNil(
+      multiset.update(Member(key: 1, label: "new"), at: multiset.endIndex)
+    )
+    XCTAssertNil(
+      multiset.update(
+        Member(key: 2, label: "different"),
+        at: multiset.startIndex
+      )
+    )
     XCTAssertTrue(multiset[multiset.startIndex] === member)
   }
   #endif
@@ -282,16 +315,20 @@ final class RedBlackTreeMultiSetInsertionTests: RedBlackTreeTestCase {
   // RBT-048: Previous nil-returning contract; retained for API review.
   func test_update_atRemovedIndexReturnsNilAndKeepsSurvivors() {
     let members = [
-      Member(key: 1, label: "first"),
-      Member(key: 1, label: "middle"),
+      Member(key: 1, label: "first"), Member(key: 1, label: "middle"),
       Member(key: 1, label: "last"),
     ]
     var multiset = RedBlackTreeMultiSet(members)
     let removedIndex = multiset.index(after: multiset.startIndex)
     XCTAssertTrue(multiset.remove(at: removedIndex) === members[1])
-    XCTAssertFalse(multiset.isElement(at: removedIndex), "削除した位置のIndexは無効になっていること")
+    XCTAssertFalse(
+      multiset.isElement(at: removedIndex),
+      "削除した位置のIndexは無効になっていること"
+    )
 
-    XCTAssertNil(multiset.update(Member(key: 1, label: "new"), at: removedIndex))
+    XCTAssertNil(
+      multiset.update(Member(key: 1, label: "new"), at: removedIndex)
+    )
 
     let result = Array(multiset)
     XCTAssertEqual(result.count, 2)
@@ -301,89 +338,95 @@ final class RedBlackTreeMultiSetInsertionTests: RedBlackTreeTestCase {
   #endif
 
   #if ALLOW_CROSS_TREE_INDEX
-    /// MultiSetは同値要素を許容するため、`index(inserting:)`は常に新しいoccurrenceを
-    /// 挿入し、`inserted`は`true`、`index`はその新しいoccurrenceを指すこと。
-    func test_indexInserting_alwaysInsertsNewOccurrence() {
-      let first = Member(key: 1, label: "first")
-      let second = Member(key: 1, label: "second")
-      var multiset = RedBlackTreeMultiSet<Member>()
+  /// MultiSetは同値要素を許容するため、`index(inserting:)`は常に新しいoccurrenceを
+  /// 挿入し、`inserted`は`true`、`index`はその新しいoccurrenceを指すこと。
+  func test_indexInserting_alwaysInsertsNewOccurrence() {
+    let first = Member(key: 1, label: "first")
+    let second = Member(key: 1, label: "second")
+    var multiset = RedBlackTreeMultiSet<Member>()
 
-      let firstResult = multiset.index(inserting: first)
-      let secondResult = multiset.index(inserting: second)
+    let firstResult = multiset.index(inserting: first)
+    let secondResult = multiset.index(inserting: second)
 
-      XCTAssertTrue(firstResult.inserted)
-      XCTAssertTrue(secondResult.inserted, "MultiSetなので同値でも挿入されるはず")
-      XCTAssertNotEqual(firstResult.index, secondResult.index)
-      XCTAssertTrue(multiset[firstResult.index] === first)
-      XCTAssertTrue(multiset[secondResult.index] === second)
-      XCTAssertEqual(multiset.count, 2)
-    }
+    XCTAssertTrue(firstResult.inserted)
+    XCTAssertTrue(secondResult.inserted, "MultiSetなので同値でも挿入されるはず")
+    XCTAssertNotEqual(firstResult.index, secondResult.index)
+    XCTAssertTrue(multiset[firstResult.index] === first)
+    XCTAssertTrue(multiset[secondResult.index] === second)
+    XCTAssertEqual(multiset.count, 2)
+  }
 
-    /// `erase(exactly:)`は、Indexが指すoccurrenceだけを削除し、後続のIndexを返すこと。
-    /// 同値の別のoccurrenceは残ること。
-    func test_eraseExactly_removesOnlyTheIndexedOccurrence() {
-      let first = Member(key: 1, label: "first")
-      let second = Member(key: 1, label: "second")
-      var multiset = RedBlackTreeMultiSet<Member>()
-      let firstIndex = multiset.index(inserting: first).index
-      let secondIndex = multiset.index(inserting: second).index
+  /// `erase(exactly:)`は、Indexが指すoccurrenceだけを削除し、後続のIndexを返すこと。
+  /// 同値の別のoccurrenceは残ること。
+  func test_eraseExactly_removesOnlyTheIndexedOccurrence() {
+    let first = Member(key: 1, label: "first")
+    let second = Member(key: 1, label: "second")
+    var multiset = RedBlackTreeMultiSet<Member>()
+    let firstIndex = multiset.index(inserting: first).index
+    let secondIndex = multiset.index(inserting: second).index
 
-      let successor = multiset.erase(exactly: firstIndex)
+    let successor = multiset.erase(exactly: firstIndex)
 
-      XCTAssertEqual(successor, secondIndex)
-      XCTAssertEqual(multiset.count, 1)
-      XCTAssertTrue(multiset[multiset.startIndex] === second)
-    }
+    XCTAssertEqual(successor, secondIndex)
+    XCTAssertEqual(multiset.count, 1)
+    XCTAssertTrue(multiset[multiset.startIndex] === second)
+  }
 
-    /// 削除済みのIndexや`endIndex`に対する`erase(exactly:)`は、何も削除せず`nil`を返すこと。
-    func test_eraseExactly_returnsNilForStaleOrEndIndex() {
-      var multiset: RedBlackTreeMultiSet = [1, 1, 2]
-      let index = multiset.index(inserting: 1).index
-      XCTAssertNotNil(multiset.erase(exactly: index))
+  /// 削除済みのIndexや`endIndex`に対する`erase(exactly:)`は、何も削除せず`nil`を返すこと。
+  func test_eraseExactly_returnsNilForStaleOrEndIndex() {
+    var multiset: RedBlackTreeMultiSet = [1, 1, 2]
+    let index = multiset.index(inserting: 1).index
+    XCTAssertNotNil(multiset.erase(exactly: index))
 
-      XCTAssertNil(multiset.erase(exactly: index))
-      XCTAssertNil(multiset.erase(exactly: multiset.endIndex))
-      XCTAssertEqual(Array(multiset), [1, 1, 2])
-    }
+    XCTAssertNil(multiset.erase(exactly: index))
+    XCTAssertNil(multiset.erase(exactly: multiset.endIndex))
+    XCTAssertEqual(Array(multiset), [1, 1, 2])
+  }
 
-    /// 空のMultiSetに対して`erase(exactly:)`を呼んでもトラップせず、`nil`を返すこと。
-    /// トラップしない以上、無駄なCoW(共有される空シングルトンバッファからの退避)も
-    /// 発生しないこと。
-    func test_eraseExactly_onEmptyMultiSetReturnsNilWithoutCopy() {
-      var multiset = RedBlackTreeMultiSet<Int>()
+  /// 空のMultiSetに対して`erase(exactly:)`を呼んでもトラップせず、`nil`を返すこと。
+  /// トラップしない以上、無駄なCoW(共有される空シングルトンバッファからの退避)も
+  /// 発生しないこと。
+  func test_eraseExactly_onEmptyMultiSetReturnsNilWithoutCopy() {
+    var multiset = RedBlackTreeMultiSet<Int>()
 
-      #if _TREE_COPY_COUNTER
-        XCTAssertEqual(multiset._copyCount, 0)
-      #endif
-      XCTAssertNil(multiset.erase(exactly: multiset.startIndex))
-      #if _TREE_COPY_COUNTER
-        XCTAssertEqual(multiset._copyCount, 0, "空の削除はnilを返すだけで、バッファのコピーを発生させないはず")
-      #endif
-      XCTAssertNil(multiset.erase(exactly: multiset.endIndex))
-    }
+    #if _TREE_COPY_COUNTER
+    XCTAssertEqual(multiset._copyCount, 0)
+    #endif
+    XCTAssertNil(multiset.erase(exactly: multiset.startIndex))
+    #if _TREE_COPY_COUNTER
+    XCTAssertEqual(multiset._copyCount, 0, "空の削除はnilを返すだけで、バッファのコピーを発生させないはず")
+    #endif
+    XCTAssertNil(multiset.erase(exactly: multiset.endIndex))
+  }
 
-    /// 共有中の空でない木に`endIndex`で`erase(exactly:)`しても、`nil`を返し木をコピーしないこと（RBT-081）。
-    func test_eraseExactly_endIndexKeepsSharedStorage() {
-      let original: RedBlackTreeMultiSet<Int> = [1, 2, 2, 3]
-      var shared = original
+  /// 共有中の空でない木に`endIndex`で`erase(exactly:)`しても、`nil`を返し木をコピーしないこと（RBT-081）。
+  func test_eraseExactly_endIndexKeepsSharedStorage() {
+    let original: RedBlackTreeMultiSet<Int> = [1, 2, 2, 3]
+    var shared = original
 
-      XCTAssertNil(shared.erase(exactly: shared.endIndex))
+    XCTAssertNil(shared.erase(exactly: shared.endIndex))
 
-      XCTAssertTrue(shared.isTriviallyIdentical(to: original), "endIndexのerase(exactly:)で木がコピーされた")
-    }
+    XCTAssertTrue(
+      shared.isTriviallyIdentical(to: original),
+      "endIndexのerase(exactly:)で木がコピーされた"
+    )
+  }
 
-    /// 共有中の空でない木に失効したIndexで`erase(exactly:)`しても、`nil`を返し木をコピーしないこと（RBT-081）。
-    func test_eraseExactly_staleIndexKeepsSharedStorage() {
-      var shared: RedBlackTreeMultiSet<Int> = [1, 2, 2, 3]
-      let i = shared.startIndex
-      XCTAssertNotNil(shared.erase(exactly: i))
-      let original = shared
+  /// 共有中の空でない木に失効したIndexで`erase(exactly:)`しても、`nil`を返し木をコピーしないこと（RBT-081）。
+  func test_eraseExactly_staleIndexKeepsSharedStorage() {
+    var shared: RedBlackTreeMultiSet<Int> = [1, 2, 2, 3]
+    let i = shared.startIndex
+    XCTAssertNotNil(shared.erase(exactly: i))
+    let original = shared
 
-      XCTAssertNil(shared.erase(exactly: i))
+    XCTAssertNil(shared.erase(exactly: i))
 
-      XCTAssertEqual(Array(shared), [2, 2, 3])
-      XCTAssertTrue(shared.isTriviallyIdentical(to: original), "失効したIndexのerase(exactly:)で木がコピーされた")
-    }
+    XCTAssertEqual(Array(shared), [2, 2, 3])
+    XCTAssertTrue(
+      shared.isTriviallyIdentical(to: original),
+      "失効したIndexのerase(exactly:)で木がコピーされた"
+    )
+  }
   #endif
 }
 
@@ -397,7 +440,10 @@ final class RedBlackTreeMultiSetInsertingContentsOfTests: RedBlackTreeTestCase {
     let m = RedBlackTreeMultiSet<Int>([1, 2])
     let other = RedBlackTreeMultiSet<Int>([2, 3])
     XCTAssertEqual(Array(m.inserting(contentsOf: other)), [1, 2, 2, 3])
-    XCTAssertEqual(Array(m.inserting(contentsOf: RedBlackTreeSet<Int>([2, 4]))), [1, 2, 2, 4])
+    XCTAssertEqual(
+      Array(m.inserting(contentsOf: RedBlackTreeSet<Int>([2, 4]))),
+      [1, 2, 2, 4]
+    )
     XCTAssertEqual(Array(m), [1, 2])
     XCTAssertEqual(Array(other), [2, 3])
   }

@@ -260,54 +260,54 @@ extension RedBlackTreeMultiSet {
 }
 
 #if ALLOW_CROSS_TREE_INDEX
-  extension RedBlackTreeMultiSet {
+extension RedBlackTreeMultiSet {
 
-    // CoW分の生木をずっともってしまうと重いので、!USE_LAZY_DETACH専用にする
+  // CoW分の生木をずっともってしまうと重いので、!USE_LAZY_DETACH専用にする
 
-    /// Inserts the given element and returns the index of the new occurrence.
-    ///
-    /// A multiset always inserts another occurrence, even when an equivalent
-    /// element is already present. Therefore `inserted` is always `true`, and
-    /// `index` refers to the newly inserted occurrence.
-    ///
-    /// - Complexity: O(log **n**), where **n** is the number of elements.
-    @inlinable
-    @discardableResult
+  /// Inserts the given element and returns the index of the new occurrence.
+  ///
+  /// A multiset always inserts another occurrence, even when an equivalent
+  /// element is already present. Therefore `inserted` is always `true`, and
+  /// `index` refers to the newly inserted occurrence.
+  ///
+  /// - Complexity: O(log **n**), where **n** is the number of elements.
+  @inlinable
+  @discardableResult
     public mutating func index(inserting newMember: Element) -> (
-      inserted: Bool, index: Index
-    ) {
-      __tree_.ensureUniqueAndCapacity()
-      let __r = __tree_.update { $0.__insert_multi(newMember) }
-      return (true, ___index(__r))
-    }
+    inserted: Bool, index: Index
+  ) {
+    __tree_.ensureUniqueAndCapacity()
+    let __r = __tree_.update { $0.__insert_multi(newMember) }
+    return (true, ___index(__r))
   }
+}
 
-  extension RedBlackTreeMultiSet {
+extension RedBlackTreeMultiSet {
 
-    // index(inserting:)で取得したIndexでもりもり消したい場合に過剰にチェックしなくて済むように追加
-    // remove(at:)では世代違いをトラップするので、isValidチェックを2回行うことになるので。
-    // ただ、オーバーフローで一周した場合への対策はなにもない
+  // index(inserting:)で取得したIndexでもりもり消したい場合に過剰にチェックしなくて済むように追加
+  // remove(at:)では世代違いをトラップするので、isValidチェックを2回行うことになるので。
+  // ただ、オーバーフローで一周した場合への対策はなにもない
 
-    /// Removes the element at the given index if the index is still valid.
-    ///
-    /// Only the occurrence that `index` refers to is removed. Other equivalent
-    /// occurrences remain.
-    ///
-    /// - Parameter index: An index that was created for this multiset.
-    /// - Returns: The index that followed `index` before removal, or `nil` if
-    ///   `index` doesn't refer to an accessible element of the multiset.
-    /// - Complexity: Amortized O(1)
-    /// - SeeAlso: `index(inserting:)`, which returns an index to pass to this method.
-    @inlinable
-    @discardableResult
-    public mutating func erase(exactly index: Index) -> Index? {
-        guard let __p = __tree_.__purified_(index).accessible.pointer else {
-          return nil
-        }
-        let __r = __tree_.___erase_with_many_care(__p)
-        return ___index(__r)
+  /// Removes the element at the given index if the index is still valid.
+  ///
+  /// Only the occurrence that `index` refers to is removed. Other equivalent
+  /// occurrences remain.
+  ///
+  /// - Parameter index: An index that was created for this multiset.
+  /// - Returns: The index that followed `index` before removal, or `nil` if
+  ///   `index` doesn't refer to an accessible element of the multiset.
+  /// - Complexity: Amortized O(1)
+  /// - SeeAlso: `index(inserting:)`, which returns an index to pass to this method.
+  @inlinable
+  @discardableResult
+  public mutating func erase(exactly index: Index) -> Index? {
+    guard let __p = __tree_.__purified_(index).accessible.pointer else {
+      return nil
     }
+    let __r = __tree_.___erase_with_many_care(__p)
+    return ___index(__r)
   }
+}
 #endif
 
 

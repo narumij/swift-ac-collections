@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Removed
+- AtCoder 2025互換モード（`COMPATIBLE_ATCODER_2025`）の赤黒木・順列APIと専用実装・テストを削除し、現行実装へ統一。通常CI・リリース候補CIの互換ジョブも削除
+- 旧モジュール名の`RedBlackTreeModule`・`PermutationModule`を削除。直接importする場合は、それぞれ`RedBlackTreeCollections`・`NextPermutationModule`を使用する。`AcCollections`経由の利用は継続可能
+- `USE_C_MALLOC` traitと専用Cターゲット`_malloc_free`を削除。メモリの確保・解放はSwiftの通常経路へ統一
+
+### Changed
+- イテレータの`next()`を、`Optional.map`による変換から明示的な分岐へ変更。キー・値・ペイロードは対応するポインタから取得
+- 木内部の件数取得プロトコルをunique用・multi用に分離し、キーを`borrowing`で受け取る形に整理。等値範囲の探索は`__comp`を直接使用
+- 終端ノードの取得をヘッダの計算プロパティへ揃え、根ノードの読み取りを`unsafeAddress`へ変更
+- テスト用の`BalancedSequence`等を製品ソースからTestsへ移動。Legacyテストのプロトコル名に`_legacy`を付け、未使用の補助実装を削除。C++挙動比較用の`CppBehaviorReference`もTests配下へ移動
+- 互換分岐の削除後に条件コンパイルとインデントを整理し、関連テストを整形。未使用の内部処理を削除
+- 辞書ベンチマークの結果・グラフと計測スクリプトを更新。旧モジュール名の削除に合わせ、ベンチマークのimportとREADME、文書ビルドCIの対象を更新
+
 ## [0.8.10] - 2026-11-27
 
 ### Added

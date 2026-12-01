@@ -5,32 +5,13 @@ import Foundation
 import PackageDescription
 
 var defines: [String] = [
-  //  "ENABLE_PERFORMANCE_TESTING",
-  //  "PERFOMANCE_CHECK",
-  //  "SIZECHECK",
   //  "USE_OLD_FIND",
-  //  "DEATH_TEST"
-  //  "BENCHMARK",
-  //  "USE_PATH_BITMAP_64",
-  //  "USE_RECYCLE_POOL_PROTOCOL",
-  //  "USE_FRESH_POOL_PROTOCOL",
-  //  "USE_COMPACT_NODE_METADATA",
-  //  "USE_PATH_BITMAP_64",
-  //  "ENABLE_LEGACY_TREE_LOWER_UPPER_BOUND"
-
-  "ALLOW_CROSS_TREE_INDEX",  //木をまたいだインデックスの利用を許可するかどうか。無効化は実質deprecated(テスト全体が通らない)
-
-  //  "_TREE_ALLOCATION_COUNTER", "_TREE_ASSERT_INTERNAL",
-  //  "_UNSAFE_TREE_ASSERT_INTERNAL",
-  //  "_TREE_COPY_COUNTER",
-  //  "_TREE_ALLOCATION_COUNTER",
-  //  "ENABLE_PERFORMANCE_TESTING",
-
-  "USE_HEAD_BUCKET_PAIRING",
 ]
 
 var _settings: [SwiftSetting] =
   [
+    .define("USE_HEAD_BUCKET_PAIRING"),
+    
     // コーディング時に頻繁にテストする場合の回転向上のためのマクロ定義
     // オフにすることでいろいろスキップできる
     .define("ENABLE_PERFORMANCE_TESTING", .when(configuration: .release)),

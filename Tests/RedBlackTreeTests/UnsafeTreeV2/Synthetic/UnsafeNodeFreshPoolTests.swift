@@ -14,7 +14,8 @@ struct FreshPoolFixture<_PayloadValue>: _FreshPool {
   var freshBucketCurrent: RedBlackTreeCollections._BucketQueue?
 
   var payloadLayout: _MemoryLayout
-  var pairLayout: _MemoryLayout { freshBucketAllocator._pair }
+  var nodeLayout: _MemoryLayout { freshBucketAllocator.nodeLayout }
+  var pairLayout: _MemoryLayout { freshBucketAllocator.pairLayout }
 
   func didUpdateFreshBucketHead() {
 

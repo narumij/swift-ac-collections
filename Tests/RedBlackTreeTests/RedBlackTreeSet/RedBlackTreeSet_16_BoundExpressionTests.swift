@@ -343,7 +343,7 @@ final class RedBlackTreeSetBoundExpressionTests: RedBlackTreeTestCase {
   }
 
   #if DEBUG
-  /// 別の木由来のindexを内包したBoundExpressionが、ALLOW_CROSS_TREE_INDEXの設定通りに解決されること
+  /// 別の木由来のindexを内包したBoundExpressionが、現在の木の位置として解決されること
   func
     testBoundExpressionFromAnotherTreeResolvesAccordingToCrossTreeIndexTrait()
     throws
@@ -354,11 +354,7 @@ final class RedBlackTreeSetBoundExpressionTests: RedBlackTreeTestCase {
       let otherBound = RedBlackTreeBoundExpression<Int>
         .index(other.index(other.startIndex, offsetBy: i))
 
-      #if ALLOW_CROSS_TREE_INDEX
       XCTAssertNotNil(a[otherBound])
-      #else
-      XCTAssertNil(a[otherBound])
-      #endif
     }
   }
   #endif

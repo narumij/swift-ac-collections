@@ -21,6 +21,7 @@
 //===----------------------------------------------------------------------===//
 
 #if USE_RECYCLE_POOL_PROTOCOL
+@testable import RedBlackTreeCollections
   @usableFromInline
   protocol _RecyclePool: _UnsafeNodePtrType {
     var recycleHead: _NodePtr { get set }
@@ -102,31 +103,3 @@
   }
 #endif
 
-#if DEBUG || GRAPHVIZ_DEBUG
-  @usableFromInline
-  protocol _RecyclePoolDebug: _UnsafeNodePtrType {
-    var recycleHead: _NodePtr { get set }
-    var count: Int { get set }
-    var freshPoolUsedCount: Int { get set }
-    var nullptr: _NodePtr { get }
-  }
-
-  extension _RecyclePoolDebug {
-
-      @usableFromInline
-      var recycleCount: Int {
-        freshPoolUsedCount - count
-      }
-
-      @usableFromInline
-      internal var ___recycleNodes: [_TrackingTag] {
-        var nodes: [_TrackingTag] = []
-        var last = recycleHead
-        while last != nullptr {
-          nodes.append(last.pointee.___tracking_tag)
-          last = last.pointee.__left_
-        }
-        return nodes
-      }
-  }
-#endif

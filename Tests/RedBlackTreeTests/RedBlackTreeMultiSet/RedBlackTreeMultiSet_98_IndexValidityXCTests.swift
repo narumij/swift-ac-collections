@@ -67,7 +67,6 @@ final class RedBlackTreeMultiSetIndexValidityXCTests: RedBlackTreeTestCase {
     XCTAssertFalse(multiset.isElement(at: stale))
   }
 
-  #if ALLOW_CROSS_TREE_INDEX
   /// `RedBlackTreeMultiSet_3`のF3仕様テストの前提: 生き残ったCoWコピーがあっても、
   /// 発行元のバッファが解放されたIndexは本当にdetachedになっていること。
   /// これが崩れると、F3/F4の仕様テストはdetachedでない経路を通って成功してしまう。
@@ -112,7 +111,6 @@ final class RedBlackTreeMultiSetIndexValidityXCTests: RedBlackTreeTestCase {
     XCTAssertEqual(copy.count, 4, "削除したslotは再利用され、copyの要素数は元と同じ")
     XCTAssertFalse(copy.isElement(at: index))
   }
-  #endif
 
   /// `RedBlackTreeKeyOnlyRangeView`(Set/MultiSet共有)でも、コピー後の片方のCoW変異が
   /// 発行元に対するIndex有効性チェックへ影響しないこと
@@ -158,11 +156,7 @@ final class RedBlackTreeMultiSetIndexValidityXCTests: RedBlackTreeTestCase {
 
     XCTAssertFalse(b0.isValid, "bでは削除しているので不適格となる")
     XCTAssertFalse(b.isValid(index: b0), "すでに解放されているインデックスなので不適格")
-    #if !ALLOW_CROSS_TREE_INDEX
-    XCTAssertFalse(a.isValid(index: b0), "すでに解放されているインデックスなので不適格")
-    #else
     XCTAssertTrue(a.isValid(index: b0), "ソース側世代チェックが省略されているため")
-    #endif
     XCTAssertEqual(b.sorted(), Array(1 ..< 19), "先頭と末尾が削除された残りとなる")
   }
 }

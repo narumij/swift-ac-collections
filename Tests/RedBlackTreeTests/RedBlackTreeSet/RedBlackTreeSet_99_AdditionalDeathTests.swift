@@ -101,22 +101,6 @@ struct RedBlackTreeSetAdditionalDeathTests {
     expectNoInvalidMemoryAccess(result)
   }
 
-  // AtCoder 2025互換のUnsafeIndexV2は、ALLOW_CROSS_TREE_INDEXにかかわらず
-  // 別の木に由来するインデックスを拒否しないため、通常モードでのみ検証する。
-  #if !ALLOW_CROSS_TREE_INDEX
-  @Test
-  func `index from another tree cannot be subscripted`() async {
-    let result = await #expect(
-      processExitsWith: .failure,
-      observing: [\.standardErrorContent]
-    ) {
-      let set: RedBlackTreeSet<Int> = [1, 2, 3]
-      let other: RedBlackTreeSet<Int> = [4, 5, 6]
-      _ = set[other.startIndex]
-    }
-    expectNoInvalidMemoryAccess(result)
-  }
-  #endif
 
   @Test
   func `インデックスによる区間不正はtrapすること、その1`() async {
@@ -366,24 +350,5 @@ struct RedBlackTreeSetAdditionalDeathTests {
     expectNoInvalidMemoryAccess(result4)
   }
 
-  #if !ALLOW_CROSS_TREE_INDEX
-  @Test
-  func `インデックス挙動の確認`() async {
-    let result = await #expect(
-      processExitsWith: .failure,
-      observing: [\.standardErrorContent]
-    ) {
-      var a = RedBlackTreeSet<Int>(0 ..< 10)
-      let b = a
-      let i = a.startIndex
-      a.insert(10)  // CoW発生
-      _ = a[i]
-      // mutation後のstaleはContainer-Designで許容されている。
-      // トラップさえしていればよい。
-      _ = b
-    }
-    expectNoInvalidMemoryAccess(result)
-  }
-  #endif
 }
 #endif

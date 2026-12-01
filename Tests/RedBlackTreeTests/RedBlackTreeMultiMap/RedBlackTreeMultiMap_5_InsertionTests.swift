@@ -232,7 +232,6 @@ final class RedBlackTreeMultiMapInsertionTests: RedBlackTreeTestCase {
   }
   #endif
 
-  #if ALLOW_CROSS_TREE_INDEX
   /// MultiMapはキー重複を許容するため、既存キーへの`index(inserting:)`も
   /// (Setのような一意挿入ではなく)常に新しいエントリとして挿入されること。
   func test_indexInserting_allowsDuplicateKeysAndErasesByIndex() {
@@ -300,7 +299,6 @@ final class RedBlackTreeMultiMapInsertionTests: RedBlackTreeTestCase {
       "失効したIndexのerase(exactly:)で木がコピーされた"
     )
   }
-  #endif
 }
 
 import RedBlackTreeCollections

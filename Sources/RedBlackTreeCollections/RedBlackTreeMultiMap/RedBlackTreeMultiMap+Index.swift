@@ -281,7 +281,6 @@ extension RedBlackTreeMultiMap {
   }
 }
 
-#if ALLOW_CROSS_TREE_INDEX
 extension RedBlackTreeMultiMap {
 
   // SetAlgebra都合でinsertの戻りが変えられない。
@@ -329,4 +328,3 @@ extension RedBlackTreeMultiMap {
     return ___index(__r)
   }
 }
-#endif

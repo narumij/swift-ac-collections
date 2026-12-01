@@ -197,9 +197,7 @@ extension UnsafeTreeV2BufferHeader {
       // ノードを初期化する
       d.initialize(to: node(s.pointee))
 
-      #if ALLOW_CROSS_TREE_INDEX
       d.pointee.___recycle_count = s.pointee.___recycle_count
-      #endif
 
       #if _TREE_ALLOCATION_COUNTER
       nodeInitializedCount += 1

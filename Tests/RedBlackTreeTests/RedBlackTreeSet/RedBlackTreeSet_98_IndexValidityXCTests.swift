@@ -77,7 +77,6 @@ final class RedBlackTreeSetIndexValidityXCTests: RedBlackTreeTestCase {
     XCTAssertFalse(receiver.isEnd(detached))
   }
 
-  #if ALLOW_CROSS_TREE_INDEX
   /// `RedBlackTreeSet_3`のF3/F4仕様テストの前提: 生き残ったCoWコピーがあっても、
   /// 発行元のバッファが解放されたIndexは本当にdetachedになっていること。
   /// これが崩れると、F3/F4の仕様テストはdetachedでない経路を通って成功してしまう。
@@ -122,7 +121,6 @@ final class RedBlackTreeSetIndexValidityXCTests: RedBlackTreeTestCase {
     XCTAssertEqual(copy.count, 3, "削除したslotは再利用され、copyは3要素を持つ")
     XCTAssertFalse(copy.isElement(at: index))
   }
-  #endif
 
   /// RangeView版でも、コピー後の片方のCoW変異が発行元に対するIndex有効性チェックへ影響しないこと
   func testRangeViewIndexValidityAgainstOriginIsUnaffectedByCopyThenMutateCoW()
@@ -166,11 +164,7 @@ final class RedBlackTreeSetIndexValidityXCTests: RedBlackTreeTestCase {
 
     XCTAssertFalse(b0.isValid, "bでは削除しているので不適格となる")
     XCTAssertFalse(b.isValid(index: b0), "すでに解放されているインデックスなので不適格")
-    #if !ALLOW_CROSS_TREE_INDEX
-    XCTAssertFalse(a.isValid(index: b0), "すでに解放されているインデックスなので不適格")
-    #else
     XCTAssertTrue(a.isValid(index: b0), "ソース側世代チェックが省略されているため")
-    #endif
     XCTAssertEqual(b.sorted(), Array(1 ..< 19), "先頭と末尾が削除された残りとなる")
   }
 }

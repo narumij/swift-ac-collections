@@ -141,18 +141,6 @@ struct RedBlackTreeSetDeathTests {
     }
   }
 
-  #if !ALLOW_CROSS_TREE_INDEX
-  @Test
-  func erasingRangeFromAnotherSet_terminatesProcess() async {
-    await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
-      let source = RedBlackTreeSet(0 ..< 8)
-      var target = RedBlackTreeSet(100 ..< 108)
-      let lower = source.index(source.startIndex, offsetBy: 2)
-      let upper = source.index(source.startIndex, offsetBy: 6)
-      target.erase(lower ..< upper)
-    }
-  }
-  #endif
 
   @Test
   func `RangeExpressionでlowerがupperより大きい場合、SIGSEGV以外の方法で停止すること`() async {

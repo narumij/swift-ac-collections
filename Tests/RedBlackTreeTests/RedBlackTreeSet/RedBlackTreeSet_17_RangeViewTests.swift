@@ -178,7 +178,6 @@ final class RedBlackTreeSetRangeViewTests: RedBlackTreeTestCase {
     XCTAssertEqual(Array(set), [0, 1, 3, 5, 7])
   }
 
-  #if ALLOW_CROSS_TREE_INDEX
   func testEraseRangeFromDifferentTreeMutatesTargetAfterCoWMatch() {
     let source = RedBlackTreeSet(0 ..< 8)
     var target = RedBlackTreeSet(100 ..< 108)
@@ -191,7 +190,6 @@ final class RedBlackTreeSetRangeViewTests: RedBlackTreeTestCase {
     XCTAssertEqual(Array(source), [0, 1, 2, 3, 4, 5, 6, 7])
     XCTAssertEqual(Array(target), [100, 101, 106, 107])
   }
-  #endif
 
   func testIndexRangeIsValid() {
     let set = RedBlackTreeSet(0 ..< 8)

@@ -576,7 +576,6 @@ final class RedBlackTreeDictionaryInsertionTests: RedBlackTreeTestCase {
     XCTAssertEqual(result["c"], 3)
   }
 
-  #if ALLOW_CROSS_TREE_INDEX
   /// 新しいキーへの`index(inserting:)`は挿入し、`inserted`は`true`、`index`は
   /// 挿入した要素を指すこと。
   func test_indexInserting_insertsNewKey() {
@@ -690,7 +689,6 @@ final class RedBlackTreeDictionaryInsertionTests: RedBlackTreeTestCase {
       "失効したIndexのerase(exactly:)で木がコピーされた"
     )
   }
-  #endif
 }
 
 import RedBlackTreeCollections

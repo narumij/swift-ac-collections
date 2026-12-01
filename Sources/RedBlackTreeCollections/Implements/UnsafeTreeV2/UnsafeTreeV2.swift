@@ -195,21 +195,12 @@ extension UnsafeTreeV2 {
 
 extension UnsafeTreeV2 {
 
-#if ALLOW_CROSS_TREE_INDEX
   @inlinable
   package func __purified_(_ arrival: _LazyTiedPtrV2) -> _SealedPtr {
     approves(arrival) && arrival.isBlessed
       ? arrival.sealed.purified
       : __retrieve_(arrival.tag).deepPurified
   }
-#else
-  @inlinable
-  package func __purified_(_ arrival: _LazyTiedPtrV2) -> _SealedPtr {
-    approves(arrival) && arrival.isBlessed
-      ? arrival.sealed.purified
-      : .failure(.crossTree)
-  }
-#endif
   
   @inlinable
   internal func __purified_safe_(_ index: _LazyTiedPtrV2) -> _SafePtr {

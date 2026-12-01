@@ -128,7 +128,6 @@ public struct _NodePtrSealing {
     #endif
   }
 
-  #if ALLOW_CROSS_TREE_INDEX
     @inlinable
     var deepPurified: _SealedPtr {
       // 基本的にここにnullは到達しない
@@ -143,7 +142,6 @@ public struct _NodePtrSealing {
         return .success(self)
       }
     }
-  #endif
 
   // 引換券
   @inlinable

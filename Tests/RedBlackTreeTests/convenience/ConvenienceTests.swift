@@ -60,16 +60,12 @@ final class ConvenienceTests: RedBlackTreeTestCase {
   func testSetIndexRange0() throws {
     let set: RedBlackTreeSet<Int> = [1, 2, 3, 4, 5, 6]
     #if COMPATIBLE_ATCODER_2025
-      XCTAssertTrue(set.startIndex < set.endIndex)
-      XCTAssertFalse(set.startIndex > set.endIndex)
     #endif
     XCTAssertFalse(set.startIndex == set.endIndex)
     _ = set.startIndex..<set.endIndex
     XCTAssertNotEqual(set[set.startIndex..<set.endIndex] + [], [])
 
     #if COMPATIBLE_ATCODER_2025
-      XCTAssertTrue(set.lowerBound(2) < set.upperBound(4))
-      XCTAssertFalse(set.lowerBound(2) > set.upperBound(4))
     #endif
     XCTAssertFalse(set.lowerBound(2) == set.upperBound(4))
     _ = set.lowerBound(2)..<set.upperBound(4)
@@ -127,14 +123,12 @@ final class ConvenienceTests: RedBlackTreeTestCase {
       let lo = set.lowerBound(a)
       let hi = set.upperBound(b)
       #if COMPATIBLE_ATCODER_2025
-        guard lo > hi, a < b else { continue }
       #endif
       // 数値比較で大小が逆転している場合、標準のdistance実装では迷子になってクラッシュする
       // distanceを実装することで、クラッシュせずに動く
       //      let seq: RedBlackTreeSet<Int>.___SubSequence = set[a ..< b]
       let seq = set.elements(in: a..<b)
       #if COMPATIBLE_ATCODER_2025
-        XCTAssertNotEqual(seq + [], [])
       #endif
       XCTAssertEqual(seq + [], seq.sorted())
       XCTAssertEqual((seq + []).reversed(), seq.reversed())

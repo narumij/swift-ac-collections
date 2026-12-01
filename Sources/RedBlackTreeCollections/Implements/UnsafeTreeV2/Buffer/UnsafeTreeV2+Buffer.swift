@@ -42,16 +42,6 @@ package final class UnsafeTreeV2Buffer:
       #if !COMPATIBLE_ATCODER_2025
       header.pointee.___deallocFreshPool()
       #else
-      if !header.pointee.isLazyDetachUniquelyOwned() {
-        header.pointee._lazyDetach?.isDetached = true
-      }
-      if !header.pointee.isRawBufferUniquelyOwned {
-        // 内部バッファがぼっちじゃないので、続行
-        header.pointee._tied!.isValueAccessAllowed = false
-      } else {
-        // 内部バッファがぼっちになるので、解散
-        header.pointee.___deallocFreshPool()
-      }
       #endif
 
       #if ENABLE_EXPERIMENTAL_TSAN_SAFE
@@ -126,7 +116,6 @@ extension UnsafeTreeV2Buffer {
       var header = UnsafeTreeV2BufferHeader(allocator: .create(), nullptr: .nullptr, capacity: 0)
 
       #if COMPATIBLE_ATCODER_2025
-      _ = header.tiedRawBuffer
       #endif
 
       header._lazyDetach = _emptyLazyDetach

@@ -34,19 +34,6 @@ final class ABC358DTests: ABCTestCase {
       print(ans)
     }
   #else
-    func testABC358D(N: Int, M: Int, _A: [Int], B: [Int]) throws {
-      var A = RedBlackTreeMultiSet(_A)
-      var ans = 0
-      for b in B {
-        let i = A.lowerBound(b)
-        guard i != A.endIndex else {
-          ans = -1
-          break
-        }
-        ans += A.remove(at: i)
-      }
-      print(ans)
-    }
   #endif
 
   func testExample2() throws {

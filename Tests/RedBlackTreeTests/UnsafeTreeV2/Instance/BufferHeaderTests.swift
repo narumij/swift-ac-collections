@@ -15,7 +15,6 @@ extension UnsafeTreeV2BufferHeader {
   @usableFromInline
   mutating func ___deallocFreshPool_FreeingHead() {
     #if COMPATIBLE_ATCODER_2025
-    assert(_tied == nil, "メモリ管理権が移行されていないこと")
     #endif
     freshBucketAllocator.deallocate_FreeingHead(bucket: freshBucketHead)
   }

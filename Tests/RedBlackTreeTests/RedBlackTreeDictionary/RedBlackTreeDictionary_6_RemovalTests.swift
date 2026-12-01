@@ -218,7 +218,6 @@ final class RedBlackTreeDictionaryRemovalTests: RedBlackTreeTestCase {
 
     _ = dictionary.removeValue(forKey: 1)
     #if COMPATIBLE_ATCODER_2025
-      XCTAssertEqual(DeinitializeCounter.count, 2)
     #else
       XCTAssertEqual(DeinitializeCounter.count, 1)
     #endif

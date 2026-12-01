@@ -10,7 +10,6 @@ final class RedBlackTreeMultiSetValueSemanticsTests: RedBlackTreeTestCase {
 
     copy.insert(99)
     #if COMPATIBLE_ATCODER_2025
-      copy.removeAll(2)
     #else
       copy.eraseMulti(2)
     #endif

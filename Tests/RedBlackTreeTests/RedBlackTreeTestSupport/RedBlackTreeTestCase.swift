@@ -43,8 +43,6 @@ class RedBlackTreeTestCase: XCTestCase {
     #if DEBUG // TODO: 調査。 これは、なんでDEBUGのままなんだ？
     // XCTAssertNil(_emptyTreeStorage.header._tied)
     #if COMPATIBLE_ATCODER_2025
-    // ホットパス改善のため最初から結束バンド済みにした
-    XCTAssertNotNil(_emptyTreeStorage.header._tied)
     #endif
     XCTAssertEqual(_emptyTreeStorage.header.freshPoolActualCapacity, 0)
     XCTAssertEqual(_emptyTreeStorage.header.freshPoolActualCount, 0)

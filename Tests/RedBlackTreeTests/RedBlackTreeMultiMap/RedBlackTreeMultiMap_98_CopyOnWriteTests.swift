@@ -46,7 +46,6 @@ import XCTest
       set.insert(key: 0, value: 0)
       XCTAssertEqual(set._copyCount, 0)
       #if COMPATIBLE_ATCODER_2025
-        set.removeAll(forKey: 0)
       #else
         set.eraseMulti(0)
       #endif
@@ -124,7 +123,6 @@ import XCTest
       tree._copyCount = 0
       for v in tree.filter({ _ in true }) {
         #if COMPATIBLE_ATCODER_2025
-          tree.removeAll(forKey: v.key)
         #else
           tree.eraseMulti(v.key)
         #endif
@@ -137,7 +135,6 @@ import XCTest
       tree._copyCount = 0
       for v in tree {
         #if COMPATIBLE_ATCODER_2025
-          tree.removeAll(forKey: v.key)
         #else
           tree.eraseMulti(v.key)
         #endif
@@ -150,7 +147,6 @@ import XCTest
       tree._copyCount = 0
       for v in tree + [] {
         #if COMPATIBLE_ATCODER_2025
-          tree.removeAll(forKey: v.key)
         #else
           tree.eraseMulti(v.key)
         #endif
@@ -163,7 +159,6 @@ import XCTest
       tree._copyCount = 0
       tree.forEach { v in
         #if COMPATIBLE_ATCODER_2025
-          tree.removeAll(forKey: v.key)
         #else
           tree.eraseMulti(v.key)
         #endif
@@ -176,7 +171,6 @@ import XCTest
       tree._copyCount = 0
       for v in tree + [] {
         #if COMPATIBLE_ATCODER_2025
-          tree.removeAll(forKey: v.key)
         #else
           tree.eraseMulti(v.key)
         #endif
@@ -189,7 +183,6 @@ import XCTest
       tree._copyCount = 0
       for v in tree.filter({ _ in true }) {
         #if COMPATIBLE_ATCODER_2025
-          tree.removeAll(forKey: v.key)
         #else
           tree.eraseMulti(v.key)
         #endif
@@ -212,7 +205,6 @@ import XCTest
           let hi = xy[1]?.upperBound(i * N + N)
         {
           #if COMPATIBLE_ATCODER_2025
-            xy[1]?.removeSubrange(lo..<hi)
           #else
             _ = xy[1]?.erase(lo..<hi)
           #endif

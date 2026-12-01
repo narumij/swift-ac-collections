@@ -80,7 +80,6 @@ final class RedBlackTreeSetPerformanceTests: RedBlackTreeTestCase {
       self.measure {
         var set = RedBlackTreeSet<Int>(0..<10_000_000)
         #if COMPATIBLE_ATCODER_2025
-          set.removeSubrange(set.startIndex..<set.endIndex)
         #else
           set.erase(set.startIndex..<set.endIndex)
         #endif

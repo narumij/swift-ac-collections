@@ -56,7 +56,7 @@ extension UnsafeTreeV2 {
 
   @inlinable
   package var end: _NodePtr {
-    _buffer.withUnsafeMutablePointerToHeader { $0.pointee.end_ptr }
+    _buffer.header.end_ptr // 計算プロパティなのでこの書き方が一番素直
   }
 
   @inlinable

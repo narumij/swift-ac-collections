@@ -34,13 +34,6 @@ memory safetyを保証しない。現行実装の常時検査は、この契約�
 
 ### 標準構成
 
-標準構成は`ALLOW_CROSS_TREE_INDEX`が有効、`USE_LAZY_DETACH`が無効である。
-`USE_LAZY_DETACH`はdeprecatedであり、この文書では扱わない。
-`ALLOW_CROSS_TREE_INDEX`を無効にした構成も、実質deprecatedとして扱う。2026-10-05のスモークテストで、
-ライブラリはビルドできるが、テスト全体はCROSS有効を前提とするテストが落ちて通らないことを確認した
-(`Maintanance/Archived/CROSS_TREE_INDEX_TEST_AUDIT.md`の4節)。表の無効列は参考として残す。
-
-`ALLOW_CROSS_TREE_INDEX`は、CoWで分岐したコレクション間でIndexを使えるようにするために用いる。
 CoWで分岐した木は、Indexの解決では「別の木」として扱われる。
 
 ### 解決の手順
@@ -49,8 +42,8 @@ CoWで分岐した木は、Indexの解決では「別の木」として扱われ
 
 1. Indexが保持するtieと、受け取り側の木のtieが同一かを比べる。
    - これは拒否の条件ではなく、経路の選択である。
-2. 同一なら、同じ木の経路に入る。Indexが保持するsealと、nodeの現在の世代を比べる。
-3. 異なれば、別の木の経路に入る。
+2. 同一で、保存したpointerが要素を持つなら、同じ木の経路に入る。Indexが保持するsealと、nodeの現在の世代を比べる。
+3. それ以外は、tagから再解決する経路に入る。
    - Indexのtagから、受け取り側の木のnodeを引き直す。
    - tagは`initializedCount`未満であることを先に確かめる。確保外のslotは引かない。
    - 引き直したnodeの世代を、Indexが保持する世代と照合する。
@@ -60,12 +53,12 @@ CoWで分岐した木は、Indexの解決では「別の木」として扱われ
 
 `o`は解決できる、`x`は拒否する、`-`は起こらないことを表す。
 
-| Indexの状態 | 同じ木 | 別の木(標準構成) | 別の木(`ALLOW_CROSS_TREE_INDEX`無効、実質deprecated) |
-| --- | :---: | :---: | :---: |
-| 健全 | o | o | x |
-| 世代違い | x | x | x |
-| detached | - | o | x |
-| detached + 世代違い | - | x | x |
+| Indexの状態 | 同じ木 | CoWで分岐した木 |
+| --- | :---: | :---: |
+| 健全 | o | o |
+| 世代違い | x | x |
+| detached | - | o |
+| detached + 世代違い | - | x |
 
 - **世代違い:** 対応するnodeが削除され、そのslotが再利用されている。
   - 別の木の経路では、受け取り側の木のnodeと照合する。CoWで分岐した相手の変更は、
@@ -80,7 +73,7 @@ CoWで分岐した木は、Indexの解決では「別の木」として扱われ
 
 - CoWで分岐した木でのIndexの利用は、標準構成で保証する。
 - 無関係なコレクションから取得したIndexの利用は事前条件違反であり、検出は保証しない。
-- 表で「別の木」が`o`でも、無関係なコレクションでの動作を保証するものではない。
+- 表で「CoWで分岐した木」が`o`でも、無関係なコレクションでの動作を保証するものではない。
   - tagと世代が偶然一致すれば、無関係な木の別の要素へ解決し得る。
   - ただし、その場合も確保外のslotは引かず、元の木のpointerも読まない。
 
@@ -270,11 +263,6 @@ deployment構成だと判明した時点で再開する。標準ライブラリ�
 
 ## 未決事項
 
-- `Design-MemorySafety.md`は、木が解放された後のIndexを「detachedとして拒否する」と書いている。
-  - これは`ALLOW_CROSS_TREE_INDEX`無効時の挙動であり、標準構成の表と食い違う。
-  - Index統合後の設計文書の更新(P10)で揃える。
-  - 解決済み(2026-10-06): `Design-MemorySafety.md`を標準構成の挙動に合わせた。detachedなIndexは
-    別の木の経路でtracking tagから再解決され、元のraw pointerはdereferenceしない。
 - `_MemoryLayout.swift`の`precondition(count <= maximumCount)`と、`unsafe_node+pointer.swift`
   の`precondition(prefix >= 0)` / `precondition(capacity >= 0)`は、確保サイズの計算に関わる。
   - 呼び出し側の契約か、内部破損の防壁かを確認する。
@@ -289,7 +277,6 @@ deployment構成だと判明した時点で再開する。標準ライブラリ�
 - 4型の`+RangeExpression.swift`は`fatalError("\(error)")`で停止する。
   - Index解決の安全性の分類に入る。
   - メッセージを他の箇所と揃えるかは別途判断する。
-- 未結線の`Message.keyMismatch` / `outOfRange`は削除待ちとして凍結中であり、この文書の対象外とする。
 
 ## 関連文書
 

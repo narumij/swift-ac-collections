@@ -37,7 +37,7 @@ RedBlackTreeSet / Dictionary / MultiSet / MultiMap
 - `ensureUniqueAndCapacity()`: 挿入など、一意性と空き容量の両方が必要な変更
 - `ensureUniqueAndCapacity(to:)`: 必要容量が事前に分かる変更
 - `unsafeEnsureCapacity()`: 呼び出し元で一意性を確保済みの内部経路
-- `_strongEnsureUnique()`: 現行の非互換モードでは `ensureUnique()` と同じ
+- `_strongEnsureUnique()`: `ensureUnique()` と同じ
 
 `isUnique()` は `ManagedBufferPointer.isUniqueReference()` を利用する。
 一意ならコピーせず、そのまま変更する。共有されていれば `copy()` または
@@ -71,7 +71,7 @@ tracking tag順に再構築する。
 - 有効ノード数
 - fresh poolの利用済み数
 - recycle poolの状態
-- `ALLOW_CROSS_TREE_INDEX` 有効時のノードごとのrecycle count
+- ノードごとのrecycle count
 - payloadを持つノードの値
 
 削除済みノードがrecycle poolに存在するとtracking tagに抜けが生じるため、
@@ -94,11 +94,9 @@ CoW後の性能を維持するため、コピー生成時の単一bucketは重�
 
 ### コピー先へ持ち越さない状態
 
-`_tied` と `_lazyDetach` はコピー先へそのまま移さない。
-これらは元ストレージに由来するIndex・Iteratorの寿命と同一性を表すため、
+`_lazyDetach` はコピー先へそのまま移さない。
+これは元ストレージに由来するIndexの同一性・解放検出に使うため、
 新しい木には新しい管理関係が必要である。
-
-コピー後のヘッダでは `_tied == nil` が期待される。
 
 ## IndexとCoW
 
@@ -120,7 +118,7 @@ CoW後の対象木でも利用するために必要となる。
 
 ### 世代のコピーと空の木
 
-`ALLOW_CROSS_TREE_INDEX` 有効時は、CoWコピーで各ノードの
+CoWコピーで各ノードの
 `___recycle_count` も引き継ぐ。異なる `_LazyTie` 間では、Indexに保存された
 tracking tagとsealをコピー先ノードのtracking tagとrecycle countへ照合する。
 このため、再利用前のstale Indexはコピー先でも `.unsealed` となる。
@@ -161,10 +159,10 @@ CoW関連の変更では、少なくとも次を確認する。
 - 共有された木の最初の変更でのみコピーが発生すること
 - コピー前後で要素、順序、count、tracking tagが対応すること
 - 要素を持つ木では、削除済みノードを含めコピー後のrecycle poolが正しいこと
-- `ALLOW_CROSS_TREE_INDEX` 有効時は、コピー前後でrecycle countが一致すること
+- コピー前後でrecycle countが一致すること
 - 空の木では、使用済みslotとrecycle poolの履歴を再構築しないこと
 - コピー直後のfresh poolが単一bucketであること
-- コピー先が元の `_tied` と `_lazyDetach` を継承しないこと
+- コピー先が元の `_lazyDetach` を継承しないこと
 - CoW由来の有効なIndexがコピー先の対応要素へ解決されること
 - 再利用前のstale IndexがCoW後の木でも `.unsealed` になること
 - 分岐した別の木の世代変更が、対象木で有効なIndexへ影響しないこと

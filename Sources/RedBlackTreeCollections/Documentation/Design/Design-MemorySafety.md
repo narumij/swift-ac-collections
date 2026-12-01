@@ -70,13 +70,11 @@ payloadを破棄したノードでは `___has_payload_content` もfalseになる
 Indexを木へ解決するとき、木の `_lazyDetach` とIndexの `lazyDetach` を
 参照同一性で比較する。
 
-- 一致する場合はsealed pointerの世代を検査する。
-- 一致せず `ALLOW_CROSS_TREE_INDEX` が無効なら `.crossTree` とする。
-- 一致せず `ALLOW_CROSS_TREE_INDEX` が有効なら、保存されたtracking tagとsealから
-  対象木の対応ノードを探す。
+- 一致し、保存したポインタが要素を持つ場合はsealed pointerの世代を検査する。
+- それ以外は、保存されたtracking tagとsealから対象木の対応ノードを探し、
+  終端・値の有無・世代を検査する。
 
-`Package.swift` の現行構成では `ALLOW_CROSS_TREE_INDEX` が有効であり、これは
-CoWで分岐したコレクション間でIndexを利用するための経路である。無関係な
+これはCoWで分岐したコレクション間でIndexを利用するための経路である。無関係な
 コレクションから取得したIndexの利用は事前条件違反であり、tracking tag等が
 偶然一致した場合を含めて検出を保証しない。
 
@@ -85,7 +83,7 @@ CoWで分岐したコレクション間でIndexを利用するための経路で
 現行構成のIndexはsealed pointerと `_LazyTie` を保持するが、bucketの所有権は
 保持しない。木のバッファが解放されると `_LazyTie.isDetached` が設定される。
 
-標準構成(`ALLOW_CROSS_TREE_INDEX` 有効)では、detachedなIndexの `_LazyTie` は、
+現行構成では、detachedなIndexの `_LazyTie` は、
 生きているどの木の `_LazyTie` とも一致しない。そのため、Index解決は別の木の経路を通る。
 Indexに保存したtracking tagとsealを使って利用先の木の対応ノードを探し、そのノードの
 世代と照合する。元のraw pointerはdereferenceしない。
@@ -93,28 +91,9 @@ CoWで分岐した木が生き残っていれば、対応ノードとして解�
 利用先の木にtagが無い場合や、世代が一致しない場合は拒否される。
 これにより、Indexのためだけに解放済みノード領域へアクセスすることを避ける。
 
-`ALLOW_CROSS_TREE_INDEX` 無効時(実質deprecated)は、別の木として `.crossTree` で
-拒否される。
-
 現行のIteratorは `UnsafeTreeV2` の値をスナップショットとして保持する。
 コレクションとIteratorは最初は同じストレージを共有し、その後コレクションを
 変更するとCoWが発生するため、Iteratorは作成時の木を走査し続けられる。
-
-## `_TiedRawBuffer` とアクセス禁止
-
-`_TiedRawBuffer` はバケット先頭とdeallocatorを保持し、deinitでバケットを解放する。
-また `isValueAccessAllowed` を持つ。
-
-これは `COMPATIBLE_ATCODER_2025` のIteratorなど、互換・旧実装の寿命管理で使う。
-現行のIndexは `_LazyTie` によるdetached検出、現行のIteratorは木のCoW共有を使うため、
-通常経路でIndexのためにbucket所有権を `_TiedRawBuffer` へ移すものではない。
-
-互換経路で木本体の寿命終了後もメモリを残す場合、元の木としての値アクセスが
-引き続き正しいとは限らない。そのため、共有済みのtied bufferにはアクセス禁止状態を
-設定できる。
-
-メモリが生存していることと、その内容を有効な木の値として利用できることは
-別の保証である。
 
 ## エラー表現
 
@@ -150,10 +129,9 @@ fatal errorへ変換される。内部で失敗理由を保持することによ
 ## CoWとの関係
 
 CoWで新しい木を作ると、ノードアドレスと `_LazyTie` は新しくなる。
-tracking tagを維持し、`ALLOW_CROSS_TREE_INDEX` の経路でコピー元Indexを
-コピー先の対応ノードへ解決する。
+tracking tagを維持し、コピー元Indexをコピー先の対応ノードへ再解決する。
 
-`ALLOW_CROSS_TREE_INDEX` 有効時のコピーは `___recycle_count` も引き継ぐ。
+コピーは `___recycle_count` も引き継ぐ。
 コピー先では、Indexが保存したsealと対応ノードのrecycle countを比較するため、
 再利用前のstale Indexは `.unsealed` として拒否される。
 
@@ -185,12 +163,11 @@ Indexに保存したtracking tagとsealにより、生き残ったCoW分岐の�
 - raw pointerを所有バッファの寿命外へ持ち出さない。
 - 外部へ渡すIndexは世代情報と `_LazyTie` を保持する。
 - recycle poolへ送る前後で世代を進める。
-- `ALLOW_CROSS_TREE_INDEX` 有効時のCoWでは、要素を持つ木のrecycle countを引き継ぐ。
+- CoWでは、要素を持つ木のrecycle countを引き継ぐ。
 - payload破棄後は `___has_payload_content == false` とする。
 - cross-tree解決はCoW由来の木を前提とし、無関係な木での成功を契約にしない。
 - 現行Indexはbucketを所有しない。元のraw pointerを検証するのは、利用先の木と
   `_LazyTie` が一致する場合だけとする。
-- 互換経路で `_TiedRawBuffer` へ所有権を移した場合、木側から直接解放しない。
 - 失敗した検証結果からpointerを強制的に取り出さない。
 - Indexの安全性を理由に、確保外メモリへ検査アクセスしない。
 

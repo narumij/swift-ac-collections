@@ -357,7 +357,7 @@ CoWは値を分離するだけでなく、それまでの段階的な容量拡�
 単一bucketレイアウトがもたらす性質である。
 
 コピーではtracking tag、リンク、色、payloadの有無、Recycle Poolの連結を
-新しいポインタで再構築する。`ALLOW_CROSS_TREE_INDEX` 有効時はrecycle countも
+新しいポインタで再構築する。recycle countも
 コピーし、コピー先でもノード世代を維持する。これにより、再利用前のstale Indexを
 CoW後の木で有効なIndexとして扱わない。
 
@@ -374,10 +374,6 @@ bucketを所有せず、headerの解放時に `_LazyTie` をdetached状態へ移
 `UnsafeTreeV2` のスナップショットを保持するため、共有中のheaderとbucketは生存し、
 元コレクションを変更するとCoWで分離される。
 
-`_TiedRawBuffer` へbucket先頭とallocatorを結び付けて解放責任を遅延する仕組みは、
-`COMPATIBLE_ATCODER_2025` のIteratorなど互換・旧経路で使う。メモリが残ることと
-payloadへのアクセス許可は別に管理される。詳細は `Design-MemorySafety.md` で扱う。
-
 ## 責務の境界
 
 | 型 | 主な責務 |
@@ -387,7 +383,6 @@ payloadへのアクセス許可は別に管理される。詳細は `Design-Memo
 | `_Bucket` | 一つの確保領域のcapacity、使用数、次bucketの保持 |
 | `_BucketQueue` | Fresh Poolとして未使用slotを順に供給 |
 | `UnsafeNode` | 木のリンク、色、tracking metadata、payload初期化状態 |
-| `_TiedRawBuffer` | 互換・旧経路でbucket chainの解放責任を遅延して引き受ける |
 
 `UnsafeNode` はpayload型、bucket、所有者を知らない。
 `_BucketAllocator` は赤黒木のリンク構造を知らない。
@@ -411,10 +406,9 @@ payloadへのアクセス許可は別に管理される。詳細は `Design-Memo
 - 通常tracking tagの非負領域と特殊tagの負領域を衝突させない。
 - 通常の容量拡張で既存ノードを移動しない。
 - 要素を持つ木のCoWコピー先は、使用歴のあるslotを少なくとも収容する。
-- `ALLOW_CROSS_TREE_INDEX` 有効時は、コピーしたslotのrecycle countを維持する。
+- コピーしたslotのrecycle countを維持する。
 - CoW直後のコピー先bucketは単一である。
 - `count <= freshPoolUsedCount <= freshPoolCapacity` を維持する。
-- 互換経路ではbucketの解放責任をheaderと `_TiedRawBuffer` の双方に持たせない。
 
 ## 変更時の確認事項
 
@@ -428,7 +422,6 @@ payloadへのアクセス許可は別に管理される。詳細は `Design-Memo
 - bucket追加方式からノード移動方式への変更
 - CoW時の単一bucket条件の変更
 - `___has_payload_content` の意味の変更
-- bucketの所有権を `_TiedRawBuffer` へ移す条件の変更
 
 変更時には、空・capacity 0・複数bucket・削除済みノードあり・CoW直後・
 Indexが木より長生きする場合・Iterator保持中の変更をそれぞれ検証する。

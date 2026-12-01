@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - AtCoder 2025互換モード（`COMPATIBLE_ATCODER_2025`）の赤黒木・順列APIと専用実装・テストを削除し、現行実装へ統一。通常CI・リリース候補CIの互換ジョブも削除
 - 旧モジュール名の`RedBlackTreeModule`・`PermutationModule`を削除。直接importする場合は、それぞれ`RedBlackTreeCollections`・`NextPermutationModule`を使用する。`AcCollections`経由の利用は継続可能
 - `USE_C_MALLOC` traitと専用Cターゲット`_malloc_free`を削除。メモリの確保・解放はSwiftの通常経路へ統一
+- `ALLOW_CROSS_TREE_INDEX`無効時の内部実装と切り替え分岐・定義を削除し、従来の有効時の経路へ統一
+- 使用していないノード初期化用テンプレートを削除
 
 ### Changed
 - イテレータの`next()`を、`Optional.map`による変換から明示的な分岐へ変更。キー・値・ペイロードは対応するポインタから取得
@@ -18,6 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 終端ノードの取得をヘッダの計算プロパティへ揃え、根ノードの読み取りを`unsafeAddress`へ変更
 - テスト用の`BalancedSequence`等を製品ソースからTestsへ移動。Legacyテストのプロトコル名に`_legacy`を付け、未使用の補助実装を削除。C++挙動比較用の`CppBehaviorReference`もTests配下へ移動
 - 互換分岐の削除後に条件コンパイルとインデントを整理し、関連テストを整形。未使用の内部処理を削除
+- `_FreshPool`・`_RecyclePool`のプロトコル実装をTestsへ移動し、製品側は直接実装へ統一。内部検証で使用するDebug用プロトコルはSourcesに分離して維持
+- `Package.swift`の未使用の設定コメントを整理し、`USE_HEAD_BUCKET_PAIRING`の定義をビルド設定へ移動
 - 辞書ベンチマークの結果・グラフと計測スクリプトを更新。旧モジュール名の削除に合わせ、ベンチマークのimportとREADME、文書ビルドCIの対象を更新
 
 ## [0.8.10] - 2026-11-27

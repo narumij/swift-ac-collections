@@ -247,59 +247,59 @@ extension RedBlackTreeSet {
 }
 
 #if ALLOW_CROSS_TREE_INDEX
-  extension RedBlackTreeSet {
+extension RedBlackTreeSet {
 
-    // SetAlgebra都合でinsertの戻りが変えられない。
-    // Linuxのスケジューラの様な使い方をするには欠かせないので、追加
-    // CoW分の生木をずっともってしまうと重いので、!USE_LAZY_DETACH専用にする
+  // SetAlgebra都合でinsertの戻りが変えられない。
+  // Linuxのスケジューラの様な使い方をするには欠かせないので、追加
+  // CoW分の生木をずっともってしまうと重いので、!USE_LAZY_DETACH専用にする
 
-    /// Returns the index of the given element, inserting it if necessary.
-    ///
-    /// If the element is inserted, `inserted` is `true` and `index` refers to
-    /// the newly inserted element. If an equivalent element is already present,
-    /// `inserted` is `false` and `index` refers to the existing element.
-    ///
-    /// - Complexity: O(log **n**), where **n** is the number of elements.
-    @inlinable
-    @discardableResult
+  /// Returns the index of the given element, inserting it if necessary.
+  ///
+  /// If the element is inserted, `inserted` is `true` and `index` refers to
+  /// the newly inserted element. If an equivalent element is already present,
+  /// `inserted` is `false` and `index` refers to the existing element.
+  ///
+  /// - Complexity: O(log **n**), where **n** is the number of elements.
+  @inlinable
+  @discardableResult
     public mutating func index(inserting newMember: Element) -> (
-      inserted: Bool, index: Index
-    ) {
-      #if false
-      // 資料的にのこしてある
-        __tree_.ensureUniqueAndCapacity()
-        let (__r, __inserted) = __tree_.update { $0.__insert_unique(newMember) }
-        return (__inserted, ___index(__r))
-      #else
-        let (__r, __inserted) = __tree_.___insert_unique_if_not_present(newMember)
-        return (__inserted, ___index(__r))
-      #endif
-    }
+    inserted: Bool, index: Index
+  ) {
+    #if false
+    // 資料的にのこしてある
+    __tree_.ensureUniqueAndCapacity()
+    let (__r, __inserted) = __tree_.update { $0.__insert_unique(newMember) }
+    return (__inserted, ___index(__r))
+    #else
+    let (__r, __inserted) = __tree_.___insert_unique_if_not_present(newMember)
+    return (__inserted, ___index(__r))
+    #endif
   }
+}
 
-  extension RedBlackTreeSet {
+extension RedBlackTreeSet {
 
-    // index(inserting:)で取得したIndexでもりもり消したい場合に過剰にチェックしなくて済むように追加
-    // remove(at:)では世代違いをトラップするので、isValidチェックを2回行うことになるので。
-    // ただ、オーバーフローで一周した場合への対策はなにもない
+  // index(inserting:)で取得したIndexでもりもり消したい場合に過剰にチェックしなくて済むように追加
+  // remove(at:)では世代違いをトラップするので、isValidチェックを2回行うことになるので。
+  // ただ、オーバーフローで一周した場合への対策はなにもない
 
-    /// Removes the element at the given index if the index is still valid.
-    ///
-    /// - Parameter index: An index that was created for this set.
-    /// - Returns: The index that followed `index` before removal, or `nil` if
-    ///   `index` doesn't refer to an accessible element of the set.
-    /// - Complexity: Amortized O(1)
-    /// - SeeAlso: `index(inserting:)`, which returns an index to pass to this method.
-    @inlinable
-    @discardableResult
-    public mutating func erase(exactly index: Index) -> Index? {
-        guard let __p = __tree_.__purified_(index).accessible.pointer else {
-          return nil
-        }
-        let __r = __tree_.___erase_with_many_care(__p)
-        return ___index(__r)
+  /// Removes the element at the given index if the index is still valid.
+  ///
+  /// - Parameter index: An index that was created for this set.
+  /// - Returns: The index that followed `index` before removal, or `nil` if
+  ///   `index` doesn't refer to an accessible element of the set.
+  /// - Complexity: Amortized O(1)
+  /// - SeeAlso: `index(inserting:)`, which returns an index to pass to this method.
+  @inlinable
+  @discardableResult
+  public mutating func erase(exactly index: Index) -> Index? {
+    guard let __p = __tree_.__purified_(index).accessible.pointer else {
+      return nil
     }
+    let __r = __tree_.___erase_with_many_care(__p)
+    return ___index(__r)
   }
+}
 #endif
 
 

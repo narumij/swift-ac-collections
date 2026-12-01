@@ -29,168 +29,170 @@
 // Sequenceではなく将来の他の何かに適合するのが妥当
 //
 #if DEBUG
-  @testable import RedBlackTreeCollections
+@testable import RedBlackTreeCollections
 
-  public protocol BalancedSequence: Sequence {
+public protocol BalancedSequence: Sequence {
 
-    var first: Element? { get }
-    var last: Element? { get }
+  var first: Element? { get }
+  var last: Element? { get }
 
-    mutating func popFirst() -> Element?
-    mutating func removeFirst() -> Element
+  mutating func popFirst() -> Element?
+  mutating func removeFirst() -> Element
 
-    mutating func popLast() -> Element?
-    mutating func removeLast() -> Element
+  mutating func popLast() -> Element?
+  mutating func removeLast() -> Element
 
-    func sorted() -> [Element]
-    func reversed() -> [Element]
+  func sorted() -> [Element]
+  func reversed() -> [Element]
+}
+
+extension BalancedSequence {
+
+  public mutating func popFirst(_ k: Int) -> [Element] {
+    var result: [Element] = []
+    while result.count < k {
+      guard let e = popFirst() else { return result }
+      result.append(e)
+    }
+    return result
   }
 
-  extension BalancedSequence {
-
-    public mutating func popFirst(_ k: Int) -> [Element] {
-      var result: [Element] = []
-      while result.count < k {
-        guard let e = popFirst() else {
-          return result
-        }
-        result.append(e)
-      }
-      return result
+  public mutating func popLast(_ k: Int) -> [Element] {
+    var result: [Element] = []
+    while result.count < k {
+      guard let e = popLast() else { return result }
+      result.append(e)
     }
-
-    public mutating func popLast(_ k: Int) -> [Element] {
-      var result: [Element] = []
-      while result.count < k {
-        guard let e = popLast() else {
-          return result
-        }
-        result.append(e)
-      }
-      return result
-    }
+    return result
   }
+}
+
+// MARK: -
+
+public protocol BalancedCollection: BalancedSequence {
+
+  associatedtype _Key
+
+  associatedtype Index: Equatable  // IndexのComparableは対応しない方針
+  associatedtype IndexRange = UnsafeIndexV3Range
+  associatedtype IndexRangeExpression = UnsafeIndexV3RangeExpression
+
+  associatedtype Bound = RedBlackTreeBoundExpression<_Key>
+  associatedtype BoundRangeExpression = RedBlackTreeBoundRangeExpression<_Key>
+
+  associatedtype View: BalancedView
+
+  var isEmpty: Bool { get }
+
+  var count: Int { get }
+
+  subscript(position: Index) -> Element { get }
+
+  var startIndex: Index { get }
+  var endIndex: Index { get }
+
+  func index(after: Index) -> Index
+  func index(before: Index) -> Index
+  func index(_: Index, offsetBy: Int) -> Index
+  func index(_: Index, offsetBy: Int, limitedBy: Index) -> Index?
+
+  func formIndex(after: inout Index)
+  func formIndex(before: inout Index)
+  func formIndex(_: inout Index, offsetBy: Int)
+  func formIndex(_: inout Index, offsetBy: Int, limitedBy: Index) -> Bool
+
+  mutating func remove(at: Index) -> Element
+
+  mutating func removeAll(keepingCapacity keepCapacity: Bool)
+
+  func distance(from: Index, to: Index) -> Int
 
   // MARK: -
 
-  public protocol BalancedCollection: BalancedSequence {
+  // 必須では無くなった（？）
+  func distance(from: Bound, to: Bound) -> Int
 
-    associatedtype _Key
+  subscript(range: IndexRange) -> View { get }
+  subscript(range: IndexRangeExpression) -> View { get }
+  subscript(position: Bound) -> Element? { get }
+  subscript(range: BoundRangeExpression) -> View { get }
 
-    associatedtype Index: Equatable // IndexのComparableは対応しない方針
-    associatedtype IndexRange = UnsafeIndexV3Range
-    associatedtype IndexRangeExpression = UnsafeIndexV3RangeExpression
+  func lowerBound(_: _Key) -> Index
+  func upperBound(_: _Key) -> Index
 
-    associatedtype Bound = RedBlackTreeBoundExpression<_Key>
-    associatedtype BoundRangeExpression = RedBlackTreeBoundRangeExpression<_Key>
+  func find(_: _Key) -> Index
 
-    associatedtype View: BalancedView
+  // removeSubrangeや標準Rangeとのミスマッチがどうしてもあれなので、用語としてeraseを採用
 
-    var isEmpty: Bool { get }
+  mutating func erase(_: Index) -> Index
+  mutating func erase(where: (Element) throws -> Bool) rethrows
 
-    var count: Int { get }
+  mutating func erase(_: IndexRange) -> Index
+  mutating func erase(_: IndexRange, where: (Element) throws -> Bool) rethrows
 
-    subscript(position: Index) -> Element { get }
+  mutating func erase(_: IndexRangeExpression) -> Index
+  mutating func erase(
+    _: IndexRangeExpression,
+    where: (Element) throws -> Bool
+  ) rethrows
 
-    var startIndex: Index { get }
-    var endIndex: Index { get }
+  mutating func erase(_: Bound) -> Element?
+  mutating func erase(_: BoundRangeExpression)
+  mutating func erase(
+    _: BoundRangeExpression,
+    where: (Element) throws -> Bool
+  ) rethrows
+}
 
-    func index(after: Index) -> Index
-    func index(before: Index) -> Index
-    func index(_: Index, offsetBy: Int) -> Index
-    func index(_: Index, offsetBy: Int, limitedBy: Index) -> Index?
+public protocol BalancedMultiCollection: BalancedCollection {
+  mutating func eraseUnique(_: _Key) -> Bool
+  mutating func eraseMulti(_: _Key) -> Int
+}
 
-    func formIndex(after: inout Index)
-    func formIndex(before: inout Index)
-    func formIndex(_: inout Index, offsetBy: Int)
-    func formIndex(_: inout Index, offsetBy: Int, limitedBy: Index) -> Bool
+// MARK: -
 
-    mutating func remove(at: Index) -> Element
+public protocol BalancedView: BalancedSequence {
 
-    mutating func removeAll(keepingCapacity keepCapacity: Bool)
+  associatedtype Index
 
-    func distance(from: Index, to: Index) -> Int
+  // removeSubrangeや標準Rangeとのミスマッチがどうしてもあれなので、用語としてeraseを採用
 
-    // MARK: -
+  mutating func erase() -> Index
+  mutating func erase(where: (Element) throws -> Bool) rethrows
+}
 
-    // 必須では無くなった（？）
-    func distance(from: Bound, to: Bound) -> Int
+public protocol BalancedDynamic {
+  init()
+  init(minimumCapacity: Int)
+  mutating func reserveCapacity(_ minimumCapacity: Int)
+  var freeCapacity: Int { get }
+}
 
-    subscript(range: IndexRange) -> View { get }
-    subscript(range: IndexRangeExpression) -> View { get }
-    subscript(position: Bound) -> Element? { get }
-    subscript(range: BoundRangeExpression) -> View { get }
-
-    func lowerBound(_: _Key) -> Index
-    func upperBound(_: _Key) -> Index
-
-    func find(_: _Key) -> Index
-
-    // removeSubrangeや標準Rangeとのミスマッチがどうしてもあれなので、用語としてeraseを採用
-
-    mutating func erase(_: Index) -> Index
-    mutating func erase(where: (Element) throws -> Bool) rethrows
-
-    mutating func erase(_: IndexRange) -> Index
-    mutating func erase(_: IndexRange, where: (Element) throws -> Bool) rethrows
-
-    mutating func erase(_: IndexRangeExpression) -> Index
-    mutating func erase(_: IndexRangeExpression, where: (Element) throws -> Bool) rethrows
-
-    mutating func erase(_: Bound) -> Element?
-    mutating func erase(_: BoundRangeExpression)
-    mutating func erase(_: BoundRangeExpression, where: (Element) throws -> Bool) rethrows
-  }
-
-  public protocol BalancedMultiCollection: BalancedCollection {
-    mutating func eraseUnique(_: _Key) -> Bool
-    mutating func eraseMulti(_: _Key) -> Int
-  }
-
-  // MARK: -
-
-  public protocol BalancedView: BalancedSequence {
-
-    associatedtype Index
-
-    // removeSubrangeや標準Rangeとのミスマッチがどうしてもあれなので、用語としてeraseを採用
-
-    mutating func erase() -> Index
-    mutating func erase(where: (Element) throws -> Bool) rethrows
-  }
-
-  public protocol BalancedDynamic {
-    init()
-    init(minimumCapacity: Int)
-    mutating func reserveCapacity(_ minimumCapacity: Int)
-    var freeCapacity: Int { get }
-  }
-
-  public protocol BalancedSomething {
-    associatedtype Index
-    func isElement(at: Index) -> Bool
-    func isEnd(_: Index) -> Bool
-  }
+public protocol BalancedSomething {
+  associatedtype Index
+  func isElement(at: Index) -> Bool
+  func isEnd(_: Index) -> Bool
+}
 #endif
 
 // MARK: -
 
 #if DEBUG
-  extension RedBlackTreeSet: BalancedCollection {}
-  extension RedBlackTreeSet: BalancedSomething {}
-  extension RedBlackTreeSet: BalancedDynamic {
-    public var freeCapacity: Int { __tree_.freeCapacity }
-  }
+extension RedBlackTreeSet: BalancedCollection {}
+extension RedBlackTreeSet: BalancedSomething {}
+extension RedBlackTreeSet: BalancedDynamic {
+  public var freeCapacity: Int { __tree_.freeCapacity }
+}
 
-  extension RedBlackTreeDictionary: BalancedCollection {}
-  extension RedBlackTreeDictionary: BalancedSomething {}
+extension RedBlackTreeDictionary: BalancedCollection {}
+extension RedBlackTreeDictionary: BalancedSomething {}
 
-  extension RedBlackTreeMultiSet: BalancedMultiCollection {}
-  extension RedBlackTreeMultiSet: BalancedSomething {}
+extension RedBlackTreeMultiSet: BalancedMultiCollection {}
+extension RedBlackTreeMultiSet: BalancedSomething {}
 
-  extension RedBlackTreeMultiMap: BalancedMultiCollection {}
-  extension RedBlackTreeMultiMap: BalancedSomething {}
+extension RedBlackTreeMultiMap: BalancedMultiCollection {}
+extension RedBlackTreeMultiMap: BalancedSomething {}
 
-  extension RedBlackTreeKeyOnlyRangeView: BalancedView {}
-  extension RedBlackTreeKeyValueRangeView: BalancedView {}
+extension RedBlackTreeKeyOnlyRangeView: BalancedView {}
+extension RedBlackTreeKeyValueRangeView: BalancedView {}
 #endif

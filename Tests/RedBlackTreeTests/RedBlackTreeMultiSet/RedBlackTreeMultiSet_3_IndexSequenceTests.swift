@@ -29,56 +29,57 @@ final class RedBlackTreeMultiSetIndexRangeTests: RedBlackTreeTestCase {
   }
 
   #if ALLOW_CROSS_TREE_INDEX
-    func testIsElementAndIsEndResolveIndicesInCopiedTree() {
-      let source: RedBlackTreeMultiSet = [0, 1, 1, 2]
-      let copy = source
+  func testIsElementAndIsEndResolveIndicesInCopiedTree() {
+    let source: RedBlackTreeMultiSet = [0, 1, 1, 2]
+    let copy = source
 
-      XCTAssertTrue(copy.isElement(at: source.firstIndex(of: 1)!))
-      XCTAssertTrue(copy.isEnd(source.endIndex))
-    }
+    XCTAssertTrue(copy.isElement(at: source.firstIndex(of: 1)!))
+    XCTAssertTrue(copy.isEnd(source.endIndex))
+  }
   #endif
 
   #if ALLOW_CROSS_TREE_INDEX
-    /// 発行元の木が解放されたIndexでも、CoWで分岐して生き残った木では対応する要素へ
-    /// 解決できること(`index_stale_check.md`のF3)。
-    func testIndexOutlivingItsOriginResolvesInSurvivingCopy() {
-      @inline(never)
-      func makeSurvivingCopyAndIndex() -> (
-        RedBlackTreeMultiSet<Int>, RedBlackTreeMultiSet<Int>.Index
-      ) {
-        let source: RedBlackTreeMultiSet = [0, 1, 1, 2]
-        var copy = source
-        copy.insert(3)  // CoWでcopyが専用のバッファを持ち、sourceは元のバッファを持つ
-        return (copy, source.firstIndex(of: 1)!)
-      }
-
-      // ここでsourceのバッファが解放され、Indexの発行元は失われる
-      let (copy, index) = makeSurvivingCopyAndIndex()
-
-      XCTAssertTrue(copy.isElement(at: index))
-      XCTAssertEqual(copy[index], 1)
+  /// 発行元の木が解放されたIndexでも、CoWで分岐して生き残った木では対応する要素へ
+  /// 解決できること(`index_stale_check.md`のF3)。
+  func testIndexOutlivingItsOriginResolvesInSurvivingCopy() {
+    @inline(never)
+    func makeSurvivingCopyAndIndex() -> (
+      RedBlackTreeMultiSet<Int>, RedBlackTreeMultiSet<Int>.Index
+    ) {
+      let source: RedBlackTreeMultiSet = [0, 1, 1, 2]
+      var copy = source
+      copy.insert(3)  // CoWでcopyが専用のバッファを持ち、sourceは元のバッファを持つ
+      return (copy, source.firstIndex(of: 1)!)
     }
 
-    /// 発行元の木が解放されたIndexは、生き残った木で対応するnodeが削除・再利用されて
-    /// いれば拒否されること(`index_stale_check.md`のF4)。
-    func testIndexOutlivingItsOriginIsRejectedAfterSurvivingCopyRecyclesItsNode() {
-      @inline(never)
-      func makeSurvivingCopyAndIndex() -> (
-        RedBlackTreeMultiSet<Int>, RedBlackTreeMultiSet<Int>.Index
-      ) {
-        let source: RedBlackTreeMultiSet = [0, 1, 1, 2]
-        var copy = source
-        copy.remove(at: copy.firstIndex(of: 1)!)  // CoWが起き、copyでnodeが削除される
-        copy.insert(1)  // 同じslotが新しい世代で再利用される
-        return (copy, source.firstIndex(of: 1)!)
-      }
+    // ここでsourceのバッファが解放され、Indexの発行元は失われる
+    let (copy, index) = makeSurvivingCopyAndIndex()
 
-      let (copy, index) = makeSurvivingCopyAndIndex()
+    XCTAssertTrue(copy.isElement(at: index))
+    XCTAssertEqual(copy[index], 1)
+  }
 
-      XCTAssertFalse(copy.isElement(at: index))
-      XCTAssertFalse(copy.isEnd(index))
-      XCTAssertEqual(copy.count(of: 1), 2, "要素自体はcopyに存在する")
+  /// 発行元の木が解放されたIndexは、生き残った木で対応するnodeが削除・再利用されて
+  /// いれば拒否されること(`index_stale_check.md`のF4)。
+  func testIndexOutlivingItsOriginIsRejectedAfterSurvivingCopyRecyclesItsNode()
+  {
+    @inline(never)
+    func makeSurvivingCopyAndIndex() -> (
+      RedBlackTreeMultiSet<Int>, RedBlackTreeMultiSet<Int>.Index
+    ) {
+      let source: RedBlackTreeMultiSet = [0, 1, 1, 2]
+      var copy = source
+      copy.remove(at: copy.firstIndex(of: 1)!)  // CoWが起き、copyでnodeが削除される
+      copy.insert(1)  // 同じslotが新しい世代で再利用される
+      return (copy, source.firstIndex(of: 1)!)
     }
+
+    let (copy, index) = makeSurvivingCopyAndIndex()
+
+    XCTAssertFalse(copy.isElement(at: index))
+    XCTAssertFalse(copy.isEnd(index))
+    XCTAssertEqual(copy.count(of: 1), 2, "要素自体はcopyに存在する")
+  }
   #endif
 }
 
@@ -100,21 +101,21 @@ final class RedBlackTreeMultiSetFormIndexLimitedTests: RedBlackTreeTestCase {
 
 // IndexのComparable準拠はDebugビルドだけにある。
 #if DEBUG
-  extension RedBlackTreeMultiSetIndexRangeTests {
-    /// 重複キーとendIndexを含む生きたIndexどうしの`<`が、並び順どおりになること。
-    func testLiveIndicesKeepTreeOrderIncludingDuplicatesAndEnd() {
-      let tree: RedBlackTreeMultiSet<Int> = [3, 1, 3, 2]
-      var indices = [tree.startIndex]
-      while indices.last! != tree.endIndex {
-        indices.append(tree.index(after: indices.last!))
-      }
-      withExtendedLifetime(tree) {
-        for i in indices.indices {
-          for j in indices.indices {
-            XCTAssertEqual(indices[i] < indices[j], i < j)
-          }
+extension RedBlackTreeMultiSetIndexRangeTests {
+  /// 重複キーとendIndexを含む生きたIndexどうしの`<`が、並び順どおりになること。
+  func testLiveIndicesKeepTreeOrderIncludingDuplicatesAndEnd() {
+    let tree: RedBlackTreeMultiSet<Int> = [3, 1, 3, 2]
+    var indices = [tree.startIndex]
+    while indices.last! != tree.endIndex {
+      indices.append(tree.index(after: indices.last!))
+    }
+    withExtendedLifetime(tree) {
+      for i in indices.indices {
+        for j in indices.indices {
+          XCTAssertEqual(indices[i] < indices[j], i < j)
         }
       }
     }
   }
+}
 #endif

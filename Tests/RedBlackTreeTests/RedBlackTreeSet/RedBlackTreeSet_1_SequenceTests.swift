@@ -58,7 +58,7 @@ final class RedBlackTreeSetSequenceTests: RedBlackTreeTestCase {
   /// 内容が重複なく昇順であること(Range)
   func test_rangeInitialization() {
     // 事前条件: Range [1...3]
-    let set = RedBlackTreeSet<Int>(1...4)
+    let set = RedBlackTreeSet<Int>(1 ... 4)
 
     // 実行: mapで全要素取得
     let mappedElements = set + []
@@ -118,9 +118,7 @@ final class RedBlackTreeSetSequenceTests: RedBlackTreeTestCase {
 
     // 実行: forで要素を列挙する
     var elements: [Int] = []
-    for element in set {
-      elements.append(element)
-    }
+    for element in set { elements.append(element) }
 
     // 事後条件:
     XCTAssertEqual(elements, [], "空配列であること")
@@ -133,9 +131,7 @@ final class RedBlackTreeSetSequenceTests: RedBlackTreeTestCase {
 
     // 実行: forで要素を列挙する
     var elements: [Int] = []
-    for element in set {
-      elements.append(element)
-    }
+    for element in set { elements.append(element) }
 
     // 事後条件:
     XCTAssertEqual(elements, [1, 2, 3, 4, 5], "初期値通りであること")
@@ -205,7 +201,9 @@ final class RedBlackTreeSetSequenceTests: RedBlackTreeTestCase {
     final class Member: Comparable {
       let value: Int
       init(_ value: Int) { self.value = value }
-      static func == (lhs: Member, rhs: Member) -> Bool { lhs.value == rhs.value }
+      static func == (lhs: Member, rhs: Member) -> Bool {
+        lhs.value == rhs.value
+      }
       static func < (lhs: Member, rhs: Member) -> Bool { lhs.value < rhs.value }
     }
     struct StopError: Error, Equatable { let value: Int }
@@ -213,7 +211,7 @@ final class RedBlackTreeSetSequenceTests: RedBlackTreeTestCase {
 
     var observers: [WeakMember] = []
     do {
-      let set = RedBlackTreeSet((1...5).map(Member.init))
+      let set = RedBlackTreeSet((1 ... 5).map(Member.init))
       observers = set.map { member in
         let observer = WeakMember()
         observer.member = member
@@ -228,15 +226,14 @@ final class RedBlackTreeSetSequenceTests: RedBlackTreeTestCase {
           if member.value == 3 { throw StopError(value: 3) }
           return true
         }
-      ) { error in
-        XCTAssertEqual(error as? StopError, StopError(value: 3))
-      }
+      ) { error in XCTAssertEqual(error as? StopError, StopError(value: 3)) }
       XCTAssertEqual(visited, [1, 2, 3])
       XCTAssertEqual(set.map(\.value), [1, 2, 3, 4, 5])
     }
     XCTAssertTrue(
       observers.allSatisfy { $0.member == nil },
-      "元の集合を破棄した後、途中まで作られた結果が要素を保持していないこと")
+      "元の集合を破棄した後、途中まで作られた結果が要素を保持していないこと"
+    )
   }
 
   /// reduceでRedBlackTreeSetの要素を正しくたたみこめること
@@ -266,8 +263,8 @@ final class RedBlackTreeSetSequenceTests: RedBlackTreeTestCase {
   /// makeIterator()で作成したイテレータは、生成後に元の集合が変更されても取得済みのスナップショットを返し続けること(CoW挙動)
   func test_iterator_retainsSnapshotAfterBaseCollectionIsMutated() {
     // 事前条件: 集合に[0, 5, 10, ..., 45]を用意し、そこからイテレータを作成すること
-    var set = RedBlackTreeSet((0..<10).map { $0 * 5 })
-    var iterator = set[set.lowerBound(5)..<set.find(45)].makeIterator()
+    var set = RedBlackTreeSet((0 ..< 10).map { $0 * 5 })
+    var iterator = set[set.lowerBound(5) ..< set.find(45)].makeIterator()
 
     // 実行: イテレータ作成後に該当範囲内の要素を削除すること
     set.remove(15)
@@ -300,7 +297,7 @@ final class RedBlackTreeSetTraversalComparisonCountTests: RedBlackTreeTestCase {
   }
 
   func testFullAndRangeTraversalDoNotCompareKeys() {
-    let c = RedBlackTreeSet((0..<64).map(CountingKey.init(value:)))
+    let c = RedBlackTreeSet((0 ..< 64).map(CountingKey.init(value:)))
     let lower = c.index(c.startIndex, offsetBy: 8)
     let upper = c.index(c.startIndex, offsetBy: 56)
     CountingKey.count = 0
@@ -315,7 +312,7 @@ final class RedBlackTreeSetTraversalComparisonCountTests: RedBlackTreeTestCase {
     while i != c.startIndex { c.formIndex(before: &i) }
     XCTAssertEqual(CountingKey.count, 0, "Indexによる前後の走査はキー比較を行わないはず")
 
-    let view = c[lower..<upper]
+    let view = c[lower ..< upper]
     let afterViewCreation = CountingKey.count
     XCTAssertLessThanOrEqual(afterViewCreation, 1, "範囲の作成は定数回の比較に収まるはず")
 

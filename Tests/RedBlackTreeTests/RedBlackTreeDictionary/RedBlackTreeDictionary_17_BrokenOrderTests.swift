@@ -18,14 +18,19 @@ import RedBlackTreeCollections
 import XCTest
 
 private typealias BE = RedBlackTreeBoundExpression
-private var reversedBounds: RedBlackTreeBoundRangeExpression<BrokenOrderElement> {
+private var reversedBounds: RedBlackTreeBoundRangeExpression<BrokenOrderElement>
+{
   BE.lowerBound(BrokenOrderElement(1)) ..< BE.upperBound(BrokenOrderElement(2))
 }
 
 /// 指定した値で、推移律を満たさない要素の木を作る。既定は{0, 1, 5}。
-private func make(_ values: [Int] = [0, 1, 5]) -> RedBlackTreeDictionary<BrokenOrderElement, String> {
+private func make(
+  _ values: [Int] = [0, 1, 5]
+) -> RedBlackTreeDictionary<BrokenOrderElement, String> {
   var t = RedBlackTreeDictionary<BrokenOrderElement, String>()
-  for v in values { t[BrokenOrderElement(v)] = String(repeating: "x", count: 40) }
+  for v in values {
+    t[BrokenOrderElement(v)] = String(repeating: "x", count: 40)
+  }
   return t
 }
 
@@ -48,7 +53,8 @@ final class RedBlackTreeDictionaryBrokenOrderTests: RedBlackTreeTestCase {
     var boundView = tree[reversedBounds]
     XCTAssertNil(boundView.popLast())
 
-    let i = tree.lowerBound(BrokenOrderElement(1)), j = tree.upperBound(BrokenOrderElement(2))
+    let i = tree.lowerBound(BrokenOrderElement(1))
+    let j = tree.upperBound(BrokenOrderElement(2))
     var indexView = tree[i ..< j]
     XCTAssertNil(indexView.popLast())
 
@@ -66,16 +72,25 @@ final class RedBlackTreeDictionaryBrokenOrderTests: RedBlackTreeTestCase {
     if let f = view.first { XCTAssertTrue(tree.contains(key: f.key)) }
     XCTAssertGreaterThanOrEqual(view.count, 0)
     _ = view.isEmpty
-    XCTAssertEqual(tree[reversedBounds].values.first, tree[reversedBounds].first?.value)
+    XCTAssertEqual(
+      tree[reversedBounds].values.first,
+      tree[reversedBounds].first?.value
+    )
     XCTAssertNil(tree[reversedBounds].values.last)
     XCTAssertGreaterThanOrEqual(tree[reversedBounds].values.count, 0)
   }
 
   /// 逆向きの範囲のViewで先頭から消し続けても、範囲外を読まずに`nil`で止まり、そのあとの`first`も`nil`になること。
   func test_reversedRange_popFirstEndsWithNil() {
-    func drain(_ v: inout RedBlackTreeDictionary<BrokenOrderElement, String>.View) -> Int? {
+    func drain(
+      _ v: inout RedBlackTreeDictionary<BrokenOrderElement, String>.View
+    ) -> Int? {
       var n = 0
-      while let x = v.popFirst() { _ = x.key.s.count + x.value.count; n += 1; if n > 3 { return nil } }
+      while let x = v.popFirst() {
+        _ = x.key.s.count + x.value.count;
+        n += 1;
+        if n > 3 { return nil }
+      }
       return v.popFirst() == nil ? n : nil
     }
 
@@ -93,14 +108,18 @@ final class RedBlackTreeDictionaryBrokenOrderTests: RedBlackTreeTestCase {
     XCTAssertNil(alternating.popFirst())
 
     tree = make()
-    let i = tree.lowerBound(BrokenOrderElement(1)), j = tree.upperBound(BrokenOrderElement(2))
+    let i = tree.lowerBound(BrokenOrderElement(1))
+    let j = tree.upperBound(BrokenOrderElement(2))
     var indexView = tree[i ..< j]
     XCTAssertNotNil(drain(&indexView))
 
     tree = make()
     var valuesView = tree[reversedBounds]
     var popped = 0
-    while valuesView.values.popFirst() != nil { popped += 1; if popped > 3 { break } }
+    while valuesView.values.popFirst() != nil {
+      popped += 1;
+      if popped > 3 { break }
+    }
     XCTAssertLessThanOrEqual(popped, 3)
     XCTAssertNil(valuesView.values.popFirst())
 
@@ -146,14 +165,21 @@ final class RedBlackTreeDictionaryBrokenOrderTests: RedBlackTreeTestCase {
   /// 逆向きのIndex範囲でも、`containsSubrange`は止まらずに返ること。
   func test_reversedIndexRange_containsSubrangeReturns() {
     let tree = make()
-    _ = tree.containsSubrange(tree.lowerBound(BrokenOrderElement(1)) ..< tree.upperBound(BrokenOrderElement(2)))
+    _ = tree.containsSubrange(
+      tree.lowerBound(BrokenOrderElement(1))
+        ..< tree.upperBound(BrokenOrderElement(2))
+    )
   }
 
   /// 順序が壊れていても、検索系（`find`・`lowerBound`・`upperBound`・`firstIndex`・`equalRange`・`count`と、
   /// 境界式の`.find`・`.lowerBound`・`.upperBound`）は止まらずに返り、返す位置は木の要素か終端であること（スモークテスト）。
   func test_lookups_returnPositionsInTree() {
     let tree = make(seededValues(60, seed: 9))
-    func check(_ i: RedBlackTreeDictionary<BrokenOrderElement, String>.Index?, file: StaticString = #filePath, line: UInt = #line) {
+    func check(
+      _ i: RedBlackTreeDictionary<BrokenOrderElement, String>.Index?,
+      file: StaticString = #filePath,
+      line: UInt = #line
+    ) {
       guard let i, i != tree.endIndex else { return }
       XCTAssertTrue(tree.isElement(at: i), file: file, line: line)
       _ = tree[i].key.s.count
@@ -166,9 +192,9 @@ final class RedBlackTreeDictionaryBrokenOrderTests: RedBlackTreeTestCase {
       check(tree.firstIndex(of: k))
       for x in tree[tree.equalRange(k)] { _ = x }
       XCTAssertGreaterThanOrEqual(tree.count(forKey: k), 0)
-      for b in [RedBlackTreeBoundExpression.find(k), .lowerBound(k), .upperBound(k)] {
-        if let e = tree[b] { _ = e.key.s.count }
-      }
+      for b in [
+        RedBlackTreeBoundExpression.find(k), .lowerBound(k), .upperBound(k),
+      ] { if let e = tree[b] { _ = e.key.s.count } }
     }
   }
 
@@ -176,30 +202,63 @@ final class RedBlackTreeDictionaryBrokenOrderTests: RedBlackTreeTestCase {
   /// 逆向きの範囲（`lowerBound(1)`が`upperBound(2)`より後ろ）でも停止せず、符号付きで返す。
   func test_distance_isDifferenceOfEnumeratedPositions() {
     for tree in [make(), make(seededValues(40, seed: 11))] {
-      var indices: [RedBlackTreeDictionary<BrokenOrderElement, String>.Index] = []
+      var indices: [RedBlackTreeDictionary<BrokenOrderElement, String>.Index] =
+        []
       var i = tree.startIndex
-      while i != tree.endIndex { indices.append(i); i = tree.index(after: i) }
+      while i != tree.endIndex {
+        indices.append(i);
+        i = tree.index(after: i)
+      }
       indices.append(tree.endIndex)
-      func position(_ x: RedBlackTreeDictionary<BrokenOrderElement, String>.Index) -> Int { indices.firstIndex(of: x)! }
+      func position(
+        _ x: RedBlackTreeDictionary<BrokenOrderElement, String>.Index
+      ) -> Int { indices.firstIndex(of: x)! }
 
       for a in indices {
         for b in indices {
-          XCTAssertEqual(tree.distance(from: a, to: b), position(b) - position(a))
+          XCTAssertEqual(
+            tree.distance(from: a, to: b),
+            position(b) - position(a)
+          )
         }
       }
 
-      let lower = tree.lowerBound(BrokenOrderElement(1)), upper = tree.upperBound(BrokenOrderElement(2))
-      XCTAssertEqual(tree.distance(from: lower, to: upper), position(upper) - position(lower))
-      XCTAssertEqual(tree.distance(from: upper, to: lower), position(lower) - position(upper))
+      let lower = tree.lowerBound(BrokenOrderElement(1))
+      let upper = tree.upperBound(BrokenOrderElement(2))
+      XCTAssertEqual(
+        tree.distance(from: lower, to: upper),
+        position(upper) - position(lower)
+      )
+      XCTAssertEqual(
+        tree.distance(from: upper, to: lower),
+        position(lower) - position(upper)
+      )
 
-      var bounds: [(RedBlackTreeBoundExpression<BrokenOrderElement>, RedBlackTreeDictionary<BrokenOrderElement, String>.Index)] = [(.start, tree.startIndex), (.end, tree.endIndex)]
+      var bounds:
+        [(
+          RedBlackTreeBoundExpression<BrokenOrderElement>,
+          RedBlackTreeDictionary<BrokenOrderElement, String>.Index
+        )] = [(.start, tree.startIndex), (.end, tree.endIndex)]
       for v in [0, 1, 2, 5, 7, 100, 199] {
-        bounds.append((.lowerBound(BrokenOrderElement(v)), tree.lowerBound(BrokenOrderElement(v))))
-        bounds.append((.upperBound(BrokenOrderElement(v)), tree.upperBound(BrokenOrderElement(v))))
+        bounds.append(
+          (
+            .lowerBound(BrokenOrderElement(v)),
+            tree.lowerBound(BrokenOrderElement(v))
+          )
+        )
+        bounds.append(
+          (
+            .upperBound(BrokenOrderElement(v)),
+            tree.upperBound(BrokenOrderElement(v))
+          )
+        )
       }
       for (ba, ia) in bounds {
         for (bb, ib) in bounds {
-          XCTAssertEqual(tree.distance(from: ba, to: bb), position(ib) - position(ia))
+          XCTAssertEqual(
+            tree.distance(from: ba, to: bb),
+            position(ib) - position(ia)
+          )
         }
       }
     }
@@ -211,7 +270,8 @@ final class RedBlackTreeDictionaryBrokenOrderTests: RedBlackTreeTestCase {
     var g = SplitMix64(seed: 12)
     let base = make(seededValues(60, seed: 13))
     for round in 0 ..< 300 {
-      let a = BrokenOrderElement(Int.random(in: 0 ... 200, using: &g)), b = BrokenOrderElement(Int.random(in: 0 ... 200, using: &g))
+      let a = BrokenOrderElement(Int.random(in: 0 ... 200, using: &g))
+      let b = BrokenOrderElement(Int.random(in: 0 ... 200, using: &g))
       let rangeList: [RedBlackTreeBoundRangeExpression<BrokenOrderElement>] = [
         BE.lowerBound(a) ..< BE.upperBound(b),
         BE.lowerBound(a) ... BE.lowerBound(b),
@@ -220,8 +280,14 @@ final class RedBlackTreeDictionaryBrokenOrderTests: RedBlackTreeTestCase {
       for bounds in rangeList {
         var tree = base
         let view = tree[bounds]
-        if let e = view.first { XCTAssertTrue(tree.contains(key: e.key)); _ = e.key.s.count + e.value.count }
-        if let e = view.last { XCTAssertTrue(tree.contains(key: e.key)); _ = e.key.s.count + e.value.count }
+        if let e = view.first {
+          XCTAssertTrue(tree.contains(key: e.key));
+          _ = e.key.s.count + e.value.count
+        }
+        if let e = view.last {
+          XCTAssertTrue(tree.contains(key: e.key));
+          _ = e.key.s.count + e.value.count
+        }
         XCTAssertGreaterThanOrEqual(view.count, 0)
         _ = view.isEmpty
 
@@ -231,19 +297,35 @@ final class RedBlackTreeDictionaryBrokenOrderTests: RedBlackTreeTestCase {
 
         var valuesPopping = tree[bounds]
         var valuesPopped = 0
-        while let v = valuesPopping.values.popFirst() { _ = v.count; valuesPopped += 1; if valuesPopped > tree.count { break } }
+        while let v = valuesPopping.values.popFirst() {
+          _ = v.count;
+          valuesPopped += 1;
+          if valuesPopped > tree.count { break }
+        }
         XCTAssertLessThanOrEqual(valuesPopped, tree.count)
         valuesPopped = 0
-        while let v = valuesPopping.values.popLast() { _ = v.count; valuesPopped += 1; if valuesPopped > tree.count { break } }
+        while let v = valuesPopping.values.popLast() {
+          _ = v.count;
+          valuesPopped += 1;
+          if valuesPopped > tree.count { break }
+        }
         XCTAssertLessThanOrEqual(valuesPopped, tree.count)
 
         var popping = tree[bounds]
         var n = 0
-        while let e = popping.popFirst() { _ = e.key.s.count + e.value.count; n += 1; if n > tree.count { break } }
+        while let e = popping.popFirst() {
+          _ = e.key.s.count + e.value.count;
+          n += 1;
+          if n > tree.count { break }
+        }
         XCTAssertLessThanOrEqual(n, tree.count)
         popping = tree[bounds]
         n = 0
-        while let e = popping.popLast() { _ = e.key.s.count + e.value.count; n += 1; if n > tree.count { break } }
+        while let e = popping.popLast() {
+          _ = e.key.s.count + e.value.count;
+          n += 1;
+          if n > tree.count { break }
+        }
         XCTAssertLessThanOrEqual(n, tree.count)
 
         var erasing = tree[bounds]
@@ -268,8 +350,14 @@ final class RedBlackTreeDictionaryBrokenOrderTests: RedBlackTreeTestCase {
     for v in seededValues(300, seed: 17) {
       let h = tree.lowerBound(BrokenOrderElement((v * 7) % 201))
       _ = tree.insert((key: BrokenOrderElement(v), value: "h"), hint: h)
-      _ = tree.insert((key: BrokenOrderElement(v), value: "e"), hint: tree.endIndex)
-      _ = tree.insert((key: BrokenOrderElement(v), value: "s"), hint: tree.startIndex)
+      _ = tree.insert(
+        (key: BrokenOrderElement(v), value: "e"),
+        hint: tree.endIndex
+      )
+      _ = tree.insert(
+        (key: BrokenOrderElement(v), value: "s"),
+        hint: tree.startIndex
+      )
       let k = tree.upperBound(BrokenOrderElement((v * 11) % 201))
       _ = tree.insert(key: BrokenOrderElement(v + 1), value: "k", hint: k)
       let u = tree.lowerBound(BrokenOrderElement((v * 13) % 201))
@@ -287,7 +375,8 @@ final class RedBlackTreeDictionaryBrokenOrderTests: RedBlackTreeTestCase {
     let original = make(seededValues(40, seed: 19))
     let snapshot = original.map { $0.key.v }
     for _ in 0 ..< 100 {
-      let a = BrokenOrderElement(Int.random(in: 0 ... 200, using: &g)), b = BrokenOrderElement(Int.random(in: 0 ... 200, using: &g))
+      let a = BrokenOrderElement(Int.random(in: 0 ... 200, using: &g))
+      let b = BrokenOrderElement(Int.random(in: 0 ... 200, using: &g))
       let bounds = BE.lowerBound(a) ..< BE.upperBound(b)
       var tree = original
 
@@ -311,10 +400,19 @@ final class RedBlackTreeDictionaryBrokenOrderTests: RedBlackTreeTestCase {
 
   /// 範囲を使わない木全体の操作は、順序が壊れていても止まらず、走査した要素の数が`count`と一致すること。
   func test_wholeTreeOperations_keepCountConsistent() {
-    func check(_ t: RedBlackTreeDictionary<BrokenOrderElement, String>, file: StaticString = #filePath, line: UInt = #line) {
+    func check(
+      _ t: RedBlackTreeDictionary<BrokenOrderElement, String>,
+      file: StaticString = #filePath,
+      line: UInt = #line
+    ) {
       XCTAssertEqual(Array(t).count, t.count, file: file, line: line)
       XCTAssertEqual(t.reversed().count, t.count, file: file, line: line)
-      XCTAssertTrue(t.___tree_invariant_for_fuzz(), "赤黒木の不変条件", file: file, line: line)
+      XCTAssertTrue(
+        t.___tree_invariant_for_fuzz(),
+        "赤黒木の不変条件",
+        file: file,
+        line: line
+      )
       _ = t.description
     }
 
@@ -322,7 +420,8 @@ final class RedBlackTreeDictionaryBrokenOrderTests: RedBlackTreeTestCase {
     for (k, v) in seededValues(3000, seed: 1).enumerated() {
       switch k % 4 {
       case 0: t[BrokenOrderElement(v)] = "v"
-      case 1: if let i = t.firstIndex(of: BrokenOrderElement(v)) { t.remove(at: i) }
+      case 1:
+        if let i = t.firstIndex(of: BrokenOrderElement(v)) { t.remove(at: i) }
       case 2: _ = t.popFirst()
       default: _ = t.popLast()
       }
@@ -337,8 +436,12 @@ final class RedBlackTreeDictionaryBrokenOrderTests: RedBlackTreeTestCase {
 
     t = make(seededValues(60, seed: 2))
     for v in 0 ... 200 {
-      _ = t.contains(key: BrokenOrderElement(v)); _ = t.lowerBound(BrokenOrderElement(v)); _ = t.upperBound(BrokenOrderElement(v))
-      for x in t[t.equalRange(BrokenOrderElement(v))] { _ = x.key.s.count + x.value.count }
+      _ = t.contains(key: BrokenOrderElement(v));
+      _ = t.lowerBound(BrokenOrderElement(v));
+      _ = t.upperBound(BrokenOrderElement(v))
+      for x in t[t.equalRange(BrokenOrderElement(v))] {
+        _ = x.key.s.count + x.value.count
+      }
     }
     check(t)
 
@@ -362,12 +465,18 @@ final class RedBlackTreeDictionaryBrokenOrderTests: RedBlackTreeTestCase {
     let view = tree[i0 ..< i2]
 
     var visited = 0
-    for x in view { _ = x.key.s.count + x.value.count; visited += 1 }
+    for x in view {
+      _ = x.key.s.count + x.value.count;
+      visited += 1
+    }
     XCTAssertEqual(visited, 2)
     XCTAssertEqual(Array(view).count, 2)
     XCTAssertEqual(view.map { x in x.key.s.count + x.value.count }.count, 2)
     XCTAssertEqual(view.reduce(0) { r, _ in r + 1 }, 2)
-    XCTAssertEqual(Array(view.lazy.map { x in x.key.s.count + x.value.count }).count, 2)
+    XCTAssertEqual(
+      Array(view.lazy.map { x in x.key.s.count + x.value.count }).count,
+      2
+    )
     XCTAssertTrue(view.elementsEqual(Array(view)) { $0.key == $1.key })
     XCTAssertEqual(view.sorted().count, 2)
     XCTAssertEqual(view.reversed().count, 2)
@@ -376,7 +485,10 @@ final class RedBlackTreeDictionaryBrokenOrderTests: RedBlackTreeTestCase {
     XCTAssertEqual(view.count, 2)
     XCTAssertFalse(view.isEmpty)
     XCTAssertEqual(Array(tree[...]).count, 3)
-    XCTAssertEqual(Array(tree[tree.startIndex ..< tree.index(after: tree.startIndex)]).count, 1)
+    XCTAssertEqual(
+      Array(tree[tree.startIndex ..< tree.index(after: tree.startIndex)]).count,
+      1
+    )
 
     XCTAssertEqual(Array(view.keys).count, 2)
     XCTAssertEqual(Array(view.values).count, 2)
@@ -433,10 +545,16 @@ final class RedBlackTreeDictionaryBrokenOrderTests: RedBlackTreeTestCase {
     XCTAssertEqual(tree.distance(from: BE.start, to: BE.end), 3)
 
     var erasingTree = make()
-    _ = erasingTree.erase(erasingTree.startIndex ..< erasingTree.index(after: erasingTree.startIndex))
+    _ = erasingTree.erase(
+      erasingTree.startIndex
+        ..< erasingTree.index(after: erasingTree.startIndex)
+    )
     XCTAssertEqual(erasingTree.count, 2)
     erasingTree = make()
-    erasingTree.erase(erasingTree.startIndex ..< erasingTree.endIndex, where: { _ in true })
+    erasingTree.erase(
+      erasingTree.startIndex ..< erasingTree.endIndex,
+      where: { _ in true }
+    )
     XCTAssertEqual(erasingTree.count, 0)
   }
 }

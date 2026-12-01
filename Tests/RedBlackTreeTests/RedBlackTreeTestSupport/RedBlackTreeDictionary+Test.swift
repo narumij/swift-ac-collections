@@ -1,16 +1,14 @@
 #if DEBUG
-  @testable import RedBlackTreeCollections
+@testable import RedBlackTreeCollections
 #else
-  import RedBlackTreeCollections
+import RedBlackTreeCollections
 #endif
 
 extension RedBlackTreeDictionary {
 
   /// Compatibility helper for tests that still exercise Bound lookup behavior.
   @inlinable
-  internal func isValid(_ bound: Bound) -> Bool {
-    self[bound] != nil
-  }
+  internal func isValid(_ bound: Bound) -> Bool { self[bound] != nil }
 
   /// Compatibility helper for tests that exercise Bound range lookup behavior.
   @inlinable
@@ -41,15 +39,16 @@ extension RedBlackTreeDictionary {
   @inlinable
   package func ___tree_invariant() -> Bool {
     #if _TREE_INVARIANT
-      #if SIZECHECK
-        // 並行してサイズもチェックする。その分遅い
-        __tree_.count == __tree_.___signed_distance(__tree_.__begin_node_, __tree_.end)
-          && __tree_.__tree_invariant(__tree_.__root)
-      #else
-        __tree_.__tree_invariant(__tree_.__root)
-      #endif
+    #if SIZECHECK
+    // 並行してサイズもチェックする。その分遅い
+    __tree_.count
+      == __tree_.___signed_distance(__tree_.__begin_node_, __tree_.end)
+      && __tree_.__tree_invariant(__tree_.__root)
     #else
-      true
+    __tree_.__tree_invariant(__tree_.__root)
+    #endif
+    #else
+    true
     #endif
   }
 
@@ -60,40 +59,35 @@ extension RedBlackTreeDictionary {
 }
 
 #if _TREE_COPY_COUNTER
-  extension RedBlackTreeDictionary {
+extension RedBlackTreeDictionary {
 
-    package var _copyCount: UInt {
-      get { __tree_.copyCount }
-      set { __tree_.copyCount = newValue }
-    }
+  package var _copyCount: UInt {
+    get { __tree_.copyCount }
+    set { __tree_.copyCount = newValue }
   }
+}
 #endif
 
 #if DEBUG
-  extension RedBlackTreeDictionary {
-    package var _isUnique: Bool {
-      mutating get { __tree_.isUnique() }
-    }
-  }
+extension RedBlackTreeDictionary {
+  package var _isUnique: Bool { mutating get { __tree_.isUnique() } }
+}
 #endif
 
 extension RedBlackTreeDictionary {
 
   /// Alias retained for tests shared with the AtCoder 2025 compatibility build.
   @inlinable
-  internal func isValid(_ index: Index) -> Bool {
-    isElement(at: index)
-  }
+  internal func isValid(_ index: Index) -> Bool { isElement(at: index) }
 }
 
 #if DEBUG
-  extension RedBlackTreeDictionary {
+extension RedBlackTreeDictionary {
 
-    /// - Complexity: O(1)
-    @inlinable
-    public subscript(_result position: Index) -> Result<Element, SealError> {
-      __tree_.__purified_(position)
-        .map { $0.pointer.__value_().pointee }
-    }
+  /// - Complexity: O(1)
+  @inlinable
+  public subscript(_result position: Index) -> Result<Element, SealError> {
+    __tree_.__purified_(position).map { $0.pointer.__value_().pointee }
   }
+}
 #endif

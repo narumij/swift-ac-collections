@@ -28,8 +28,8 @@ final class RedBlackTreeMultiSetSearchTests: RedBlackTreeTestCase {
     let range = multiset.equalRange(2)
 
     #if DEBUG
-      XCTAssertEqual(multiset.distance(from: range.lower, to: range.upper), 3)
-      XCTAssertEqual(multiset[range.lower], 2)
+    XCTAssertEqual(multiset.distance(from: range.lower, to: range.upper), 3)
+    XCTAssertEqual(multiset[range.lower], 2)
     #endif
   }
 
@@ -67,6 +67,9 @@ final class RedBlackTreeMultiSetFindTests: RedBlackTreeTestCase {
     XCTAssertEqual(m[i], 2)
     XCTAssertEqual(i, m.lowerBound(2))
     XCTAssertEqual(m.find(9), m.endIndex)
-    XCTAssertEqual(RedBlackTreeMultiSet<Int>().find(0), RedBlackTreeMultiSet<Int>().endIndex)
+    XCTAssertEqual(
+      RedBlackTreeMultiSet<Int>().find(0),
+      RedBlackTreeMultiSet<Int>().endIndex
+    )
   }
 }

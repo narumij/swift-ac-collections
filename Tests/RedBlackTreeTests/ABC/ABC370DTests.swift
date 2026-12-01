@@ -21,10 +21,16 @@ final class ABC370DTests: ABCTestCase {
   }
 
   func ABC370D(H: Int, W: Int, Q: [(Int, Int)]) throws {
-    let _g1 = RedBlackTreeSet<Int>(0..<W)
-    let _g2 = RedBlackTreeSet<Int>(0..<H)
-    nonisolated(unsafe) var g1: [RedBlackTreeSet<Int>] = .init(repeating: _g1, count: H)
-    nonisolated(unsafe) var g2: [RedBlackTreeSet<Int>] = .init(repeating: _g2, count: W)
+    let _g1 = RedBlackTreeSet<Int>(0 ..< W)
+    let _g2 = RedBlackTreeSet<Int>(0 ..< H)
+    nonisolated(unsafe) var g1: [RedBlackTreeSet<Int>] = .init(
+      repeating: _g1,
+      count: H
+    )
+    nonisolated(unsafe) var g2: [RedBlackTreeSet<Int>] = .init(
+      repeating: _g2,
+      count: W
+    )
 
     func erase(_ i: Int, _ j: Int) {
       _ = g1[i].remove(j)
@@ -38,48 +44,41 @@ final class ABC370DTests: ABCTestCase {
         continue
       }
 
-      if let r = g2[C][lowerBound(R).before] {
-        erase(r, C)
-      }
+      if let r = g2[C][lowerBound(R).before] { erase(r, C) }
 
-      if let r = g2[C][lowerBound(R)] {
-        erase(r, C)
-      }
+      if let r = g2[C][lowerBound(R)] { erase(r, C) }
 
-      if let c = g1[R][lowerBound(C).before] {
-        erase(R, c)
-      }
+      if let c = g1[R][lowerBound(C).before] { erase(R, c) }
 
-      if let c = g1[R][lowerBound(C)] {
-        erase(R, c)
-      }
+      if let c = g1[R][lowerBound(C)] { erase(R, c) }
     }
 
     var ans = 0
-    for i in 0..<H {
-      ans += g1[i].count
-    }
+    for i in 0 ..< H { ans += g1[i].count }
 
     print(ans)
   }
 
   func testExample3() throws {
-    try ABC370D(H: 2, W: 4, Q: [(1, 2), (1, 2), (1, 3)].map { ($0 - 1, $1 - 1) })
-    try ABC370D(H: 5, W: 5, Q: [(3, 3), (3, 3), (3, 2), (2, 2), (1, 2)].map { ($0 - 1, $1 - 1) })
     try ABC370D(
-      H: 4, W: 3,
+      H: 2,
+      W: 4,
+      Q: [(1, 2), (1, 2), (1, 3)].map { ($0 - 1, $1 - 1) }
+    )
+    try ABC370D(
+      H: 5,
+      W: 5,
+      Q: [(3, 3), (3, 3), (3, 2), (2, 2), (1, 2)].map { ($0 - 1, $1 - 1) }
+    )
+    try ABC370D(
+      H: 4,
+      W: 3,
       Q: [
-        (2, 2),
-        (4, 1),
-        (1, 1),
+        (2, 2), (4, 1), (1, 1), (4, 2), (2, 1), (3, 1), (1, 3), (1, 2), (4, 3),
         (4, 2),
-        (2, 1),
-        (3, 1),
-        (1, 3),
-        (1, 2),
-        (4, 3),
-        (4, 2),
-      ].map { ($0 - 1, $1 - 1) })
+      ]
+      .map { ($0 - 1, $1 - 1) }
+    )
   }
 
   #if ENABLE_PERFORMANCE_TESTING && ENABLE_HEAVY_PERFORMANCE_TEST

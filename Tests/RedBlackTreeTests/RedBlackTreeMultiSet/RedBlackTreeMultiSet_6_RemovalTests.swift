@@ -19,25 +19,33 @@ final class RedBlackTreeMultiSetRemovalTests: RedBlackTreeTestCase {
   /// バッファからの退避)も発生させないこと。
   func test_popFirstAndPopLast_onEmptyMultiSet_doNotTriggerCopyOnWrite() {
     #if _TREE_COPY_COUNTER
-      var empty = RedBlackTreeMultiSet<Int>()
-      XCTAssertEqual(empty._copyCount, 0)
+    var empty = RedBlackTreeMultiSet<Int>()
+    XCTAssertEqual(empty._copyCount, 0)
 
-      XCTAssertNil(empty.popFirst())
-      XCTAssertEqual(empty._copyCount, 0)
+    XCTAssertNil(empty.popFirst())
+    XCTAssertEqual(empty._copyCount, 0)
 
-      XCTAssertNil(empty.popLast())
-      XCTAssertEqual(empty._copyCount, 0)
+    XCTAssertNil(empty.popLast())
+    XCTAssertEqual(empty._copyCount, 0)
 
-      empty.removeAll(keepingCapacity: true)
-      XCTAssertEqual(empty._copyCount, 0, "空集合へのremoveAll(keepingCapacity: true)は退避コピーを発生させないはず")
+    empty.removeAll(keepingCapacity: true)
+    XCTAssertEqual(
+      empty._copyCount,
+      0,
+      "空集合へのremoveAll(keepingCapacity: true)は退避コピーを発生させないはず"
+    )
 
-      var predicateCalled = false
-      empty.erase(where: { _ in
-        predicateCalled = true
-        return true
-      })
-      XCTAssertFalse(predicateCalled, "空のMultiSetへのerase(where:)は述語を呼ばないはず")
-      XCTAssertEqual(empty._copyCount, 0, "空のMultiSetへのerase(where:)は退避コピーを発生させないはず")
+    var predicateCalled = false
+    empty.erase(where: { _ in
+      predicateCalled = true
+      return true
+    })
+    XCTAssertFalse(predicateCalled, "空のMultiSetへのerase(where:)は述語を呼ばないはず")
+    XCTAssertEqual(
+      empty._copyCount,
+      0,
+      "空のMultiSetへのerase(where:)は退避コピーを発生させないはず"
+    )
     #endif
   }
 
@@ -102,7 +110,9 @@ final class RedBlackTreeMultiSetRemovalTests: RedBlackTreeTestCase {
     let last = Member(2)
 
     var removing = RedBlackTreeMultiSet([first, middle, last])
-    let removed = removing.remove(at: removing.index(after: removing.startIndex))
+    let removed = removing.remove(
+      at: removing.index(after: removing.startIndex)
+    )
     XCTAssertTrue(removed === middle)
     let afterRemove = Array(removing)
     XCTAssertEqual(afterRemove.count, 2)
@@ -140,17 +150,20 @@ final class RedBlackTreeMultiSetRemovalTests: RedBlackTreeTestCase {
         if member === members[2] { throw StopError() }
         return member.key == 2
       }
-    ) { error in
-      XCTAssertEqual(error as? StopError, StopError())
-    }
+    ) { error in XCTAssertEqual(error as? StopError, StopError()) }
     XCTAssertEqual(visited.count, 3, "エラーの後は述語を呼ばないこと")
     XCTAssertTrue(zip(visited, members).allSatisfy { $0 === $1 })
     let preserved = Array(original)
     XCTAssertEqual(preserved.count, 4)
-    XCTAssertTrue(zip(preserved, members).allSatisfy { $0 === $1 }, "共有元は同じ個体を同じ順序で保持すること")
+    XCTAssertTrue(
+      zip(preserved, members).allSatisfy { $0 === $1 },
+      "共有元は同じ個体を同じ順序で保持すること"
+    )
     let remaining = Array(multiset)
     XCTAssertEqual(remaining.map(\.key), remaining.map(\.key).sorted())
-    XCTAssertTrue(remaining.allSatisfy { member in members.contains { $0 === member } })
+    XCTAssertTrue(
+      remaining.allSatisfy { member in members.contains { $0 === member } }
+    )
   }
 
   func test_eraseUnique_removesOneMatchingMember() {
@@ -192,34 +205,35 @@ final class RedBlackTreeMultiSetRemovalTests: RedBlackTreeTestCase {
     let lower = multiset.lowerBound(2)
     let upper = multiset.upperBound(2)
 
-    _ = multiset.erase(lower..<upper)
+    _ = multiset.erase(lower ..< upper)
 
     XCTAssertEqual(Array(multiset), [0, 1, 3, 4])
   }
 
   func test_removeAll_clearsElementsAndHonorsCapacityChoice() {
-    var keepingCapacity = RedBlackTreeMultiSet(0..<10)
+    var keepingCapacity = RedBlackTreeMultiSet(0 ..< 10)
     let originalCapacity = keepingCapacity.capacity
     keepingCapacity.removeAll(keepingCapacity: true)
 
     XCTAssertTrue(keepingCapacity.isEmpty)
     XCTAssertEqual(keepingCapacity.capacity, originalCapacity)
 
-    var releasingCapacity = RedBlackTreeMultiSet(0..<10)
+    var releasingCapacity = RedBlackTreeMultiSet(0 ..< 10)
     releasingCapacity.removeAll()
     XCTAssertTrue(releasingCapacity.isEmpty)
   }
 
   /// popFirst/popLast/eraseMulti/removeAllが、保持していた参照型要素(重複を含む)を
   /// 正しく解放すること(二重解放やリークがないこと)
-  func test_variousRemovalMethods_releaseRetainedReferenceElementsExactlyOnce() {
+  func test_variousRemovalMethods_releaseRetainedReferenceElementsExactlyOnce()
+  {
     final class DeinitializeCounter: Comparable {
-      static func < (lhs: DeinitializeCounter, rhs: DeinitializeCounter) -> Bool {
-        lhs.num < rhs.num
-      }
-      static func == (lhs: DeinitializeCounter, rhs: DeinitializeCounter) -> Bool {
-        lhs.num == rhs.num
-      }
+      static func < (lhs: DeinitializeCounter, rhs: DeinitializeCounter) -> Bool
+      { lhs.num < rhs.num }
+      static func == (
+        lhs: DeinitializeCounter,
+        rhs: DeinitializeCounter
+      ) -> Bool { lhs.num == rhs.num }
       nonisolated(unsafe) static var count = 0
       let num: Int
       init(num: Int) {
@@ -230,7 +244,8 @@ final class RedBlackTreeMultiSetRemovalTests: RedBlackTreeTestCase {
     }
 
     var multiset = RedBlackTreeMultiSet<DeinitializeCounter>(
-      [1, 1, 2, 3, 3].map { DeinitializeCounter(num: $0) })
+      [1, 1, 2, 3, 3].map { DeinitializeCounter(num: $0) }
+    )
     XCTAssertEqual(DeinitializeCounter.count, 5)
 
     _ = multiset.popFirst()
@@ -241,7 +256,11 @@ final class RedBlackTreeMultiSetRemovalTests: RedBlackTreeTestCase {
 
     let erasedCount = multiset.eraseMulti(DeinitializeCounter(num: 3))
     XCTAssertEqual(erasedCount, 1)
-    XCTAssertEqual(DeinitializeCounter.count, 2, "検索キー・削除された重複要素とも解放されること(残りは1,2の2個)")
+    XCTAssertEqual(
+      DeinitializeCounter.count,
+      2,
+      "検索キー・削除された重複要素とも解放されること(残りは1,2の2個)"
+    )
 
     multiset.removeAll()
     XCTAssertEqual(DeinitializeCounter.count, 0)
@@ -251,7 +270,7 @@ final class RedBlackTreeMultiSetRemovalTests: RedBlackTreeTestCase {
 extension RedBlackTreeMultiSetRemovalTests {
   /// 何も消さない削除や空での削除は、共有中のストレージをコピーしないこと（Swift.Setと同じ）。
   func test_noOpRemoval_keepsSharedStorage() {
-    let multiSet = RedBlackTreeMultiSet(0..<100)
+    let multiSet = RedBlackTreeMultiSet(0 ..< 100)
     var multiCopy = multiSet
     _ = multiCopy.eraseUnique(-1)
     _ = multiCopy.eraseMulti(-1)
@@ -273,7 +292,10 @@ extension RedBlackTreeMultiSetRemovalTests {
     shared.erase(i ..< i)
 
     XCTAssertEqual(Array(shared), [1, 2, 2, 3])
-    XCTAssertTrue(shared.isTriviallyIdentical(to: original), "空のIndex範囲のeraseで木がコピーされた")
+    XCTAssertTrue(
+      shared.isTriviallyIdentical(to: original),
+      "空のIndex範囲のeraseで木がコピーされた"
+    )
   }
 
   /// 共有中の空でない木に、何も消さない述語で`erase(where:)`しても、木をコピーしないこと。述語は各要素に1回ずつ順に呼ばれること（RBT-081/RBT-088）。
@@ -282,11 +304,17 @@ extension RedBlackTreeMultiSetRemovalTests {
     var shared = original
     var visited: [Int] = []
 
-    shared.erase { visited.append($0); return false }
+    shared.erase {
+      visited.append($0);
+      return false
+    }
 
     XCTAssertEqual(visited, [1, 2, 2, 3])
     XCTAssertEqual(Array(shared), [1, 2, 2, 3])
-    XCTAssertTrue(shared.isTriviallyIdentical(to: original), "何も消さないerase(where:)で木がコピーされた")
+    XCTAssertTrue(
+      shared.isTriviallyIdentical(to: original),
+      "何も消さないerase(where:)で木がコピーされた"
+    )
   }
 
   /// 共有中の木で`erase(where:)`が要素を消すときも、述語は各要素に1回ずつ順に呼ばれ、共有元は変わらないこと（RBT-088）。
@@ -295,7 +323,10 @@ extension RedBlackTreeMultiSetRemovalTests {
     var shared = original
     var visited: [Int] = []
 
-    shared.erase { visited.append($0); return $0 % 2 == 0 }
+    shared.erase {
+      visited.append($0);
+      return $0 % 2 == 0
+    }
 
     XCTAssertEqual(visited, [1, 2, 2, 3, 4])
     XCTAssertEqual(Array(shared), [1, 3])
@@ -310,11 +341,17 @@ extension RedBlackTreeMultiSetRemovalTests {
     let hi = shared.index(lo, offsetBy: 3)
     var visited: [Int] = []
 
-    shared.erase(lo ..< hi) { visited.append($0); return false }
+    shared.erase(lo ..< hi) {
+      visited.append($0);
+      return false
+    }
 
     XCTAssertEqual(visited, [2, 2, 3])
     XCTAssertEqual(Array(shared), [1, 2, 2, 3, 4])
-    XCTAssertTrue(shared.isTriviallyIdentical(to: original), "何も消さないerase(_:where:)で木がコピーされた")
+    XCTAssertTrue(
+      shared.isTriviallyIdentical(to: original),
+      "何も消さないerase(_:where:)で木がコピーされた"
+    )
   }
 
   /// 共有中の空でない木で、範囲内に何も一致しない述語の`erase(_:where:)`（IndexRangeExpression）をしても、木をコピーしないこと。述語は範囲内の各要素に1回ずつ順に呼ばれること（RBT-081）。
@@ -324,11 +361,17 @@ extension RedBlackTreeMultiSetRemovalTests {
     let lo = shared.index(after: shared.startIndex)
     var visited: [Int] = []
 
-    shared.erase(lo...) { visited.append($0); return false }
+    shared.erase(lo...) {
+      visited.append($0);
+      return false
+    }
 
     XCTAssertEqual(visited, [2, 2, 3, 4])
     XCTAssertEqual(Array(shared), [1, 2, 2, 3, 4])
-    XCTAssertTrue(shared.isTriviallyIdentical(to: original), "何も消さないerase(_:where:)で木がコピーされた")
+    XCTAssertTrue(
+      shared.isTriviallyIdentical(to: original),
+      "何も消さないerase(_:where:)で木がコピーされた"
+    )
   }
 
   /// `erase(where:)`が最初の一致より前で投げても、エラーをそのまま呼出元へ投げ、投げた後は述語を呼ばないこと。
@@ -345,9 +388,7 @@ extension RedBlackTreeMultiSetRemovalTests {
         if element == 2 { throw StopError() }
         return false
       }
-    ) { error in
-      XCTAssertEqual(error as? StopError, StopError())
-    }
+    ) { error in XCTAssertEqual(error as? StopError, StopError()) }
     XCTAssertEqual(visited, [1, 2])
     XCTAssertEqual(Array(original), [1, 2, 2, 3])
     XCTAssertEqual(Array(multiset), Array(multiset).sorted())
@@ -361,7 +402,10 @@ extension RedBlackTreeMultiSetRemovalTests {
     var multiset = original
     var visited: [Int] = []
 
-    multiset.erase { visited.append($0); return true }
+    multiset.erase {
+      visited.append($0);
+      return true
+    }
 
     XCTAssertEqual(visited, [1, 2, 2, 3])
     XCTAssertTrue(multiset.isEmpty)
@@ -371,7 +415,8 @@ extension RedBlackTreeMultiSetRemovalTests {
 
   /// `erase(_:where:)`（IndexRange）は述語のエラーをそのまま呼出元へ投げ、投げた後は述語を呼ばず、範囲外の要素に触れないこと。
   /// 共有していた元のMultiSetは変わらないこと。変更側の途中状態は契約がないため、範囲外の要素が残り、元の要素だけを昇順で持つことだけを確かめる（RBT-094）。
-  func test_eraseIndexRangeWhere_rethrowsPredicateErrorAndKeepsSharedOriginal() {
+  func test_eraseIndexRangeWhere_rethrowsPredicateErrorAndKeepsSharedOriginal()
+  {
     struct StopError: Error, Equatable {}
     let original: RedBlackTreeMultiSet<Int> = [1, 2, 2, 3, 4, 5]
     var multiset = original
@@ -385,9 +430,7 @@ extension RedBlackTreeMultiSetRemovalTests {
         if element == 3 { throw StopError() }
         return element == 2
       }
-    ) { error in
-      XCTAssertEqual(error as? StopError, StopError())
-    }
+    ) { error in XCTAssertEqual(error as? StopError, StopError()) }
     XCTAssertEqual(visited, [2, 2, 3])
     XCTAssertEqual(Array(original), [1, 2, 2, 3, 4, 5])
     XCTAssertTrue(multiset.contains(1))
@@ -404,7 +447,10 @@ extension RedBlackTreeMultiSetRemovalTests {
     let hi = multiset.index(lo, offsetBy: 3)
     var visited: [Int] = []
 
-    multiset.erase(lo ..< hi) { visited.append($0); return true }
+    multiset.erase(lo ..< hi) {
+      visited.append($0);
+      return true
+    }
 
     XCTAssertEqual(visited, [2, 2, 3])
     XCTAssertEqual(Array(multiset), [1, 4])
@@ -413,7 +459,9 @@ extension RedBlackTreeMultiSetRemovalTests {
 
   /// `erase(_:where:)`（IndexRangeExpression）は述語のエラーをそのまま呼出元へ投げ、投げた後は述語を呼ばず、範囲外の要素に触れないこと。
   /// 共有していた元のMultiSetは変わらないこと。変更側の途中状態は契約がないため、範囲外の要素が残り、元の要素だけを昇順で持つことだけを確かめる（RBT-094）。
-  func test_eraseIndexRangeExpressionWhere_rethrowsPredicateErrorAndKeepsSharedOriginal() {
+  func
+    test_eraseIndexRangeExpressionWhere_rethrowsPredicateErrorAndKeepsSharedOriginal()
+  {
     struct StopError: Error, Equatable {}
     let original: RedBlackTreeMultiSet<Int> = [1, 2, 2, 3, 4]
     var multiset = original
@@ -426,9 +474,7 @@ extension RedBlackTreeMultiSetRemovalTests {
         if element == 3 { throw StopError() }
         return element == 2
       }
-    ) { error in
-      XCTAssertEqual(error as? StopError, StopError())
-    }
+    ) { error in XCTAssertEqual(error as? StopError, StopError()) }
     XCTAssertEqual(visited, [2, 2, 3])
     XCTAssertEqual(Array(original), [1, 2, 2, 3, 4])
     XCTAssertTrue(multiset.contains(1))
@@ -443,7 +489,10 @@ extension RedBlackTreeMultiSetRemovalTests {
     let lo = multiset.index(after: multiset.startIndex)
     var visited: [Int] = []
 
-    multiset.erase(lo...) { visited.append($0); return true }
+    multiset.erase(lo...) {
+      visited.append($0);
+      return true
+    }
 
     XCTAssertEqual(visited, [2, 2, 3, 4])
     XCTAssertEqual(Array(multiset), [1])
@@ -451,38 +500,53 @@ extension RedBlackTreeMultiSetRemovalTests {
   }
 
   #if _TREE_COPY_COUNTER
-    /// 共有中の空でない木に`removeAll(keepingCapacity: true)`しても、木を全コピーせず、容量を保って空になり、共有元は変わらないこと（RBT-081 B2）。
-    func test_removeAllKeepingCapacity_fromSharedTree_doesNotCopy() {
-      let original: RedBlackTreeMultiSet<Int> = [1, 2, 2, 3, 4]
-      var shared = original
+  /// 共有中の空でない木に`removeAll(keepingCapacity: true)`しても、木を全コピーせず、容量を保って空になり、共有元は変わらないこと（RBT-081 B2）。
+  func test_removeAllKeepingCapacity_fromSharedTree_doesNotCopy() {
+    let original: RedBlackTreeMultiSet<Int> = [1, 2, 2, 3, 4]
+    var shared = original
 
-      shared.removeAll(keepingCapacity: true)
+    shared.removeAll(keepingCapacity: true)
 
-      XCTAssertTrue(shared.isEmpty)
-      XCTAssertGreaterThanOrEqual(shared.capacity, original.count)
-      XCTAssertEqual(Array(original), [1, 2, 2, 3, 4])
-      XCTAssertEqual(shared._copyCount, 0, "removeAll(keepingCapacity: true)で木が全コピーされた")
-    }
+    XCTAssertTrue(shared.isEmpty)
+    XCTAssertGreaterThanOrEqual(shared.capacity, original.count)
+    XCTAssertEqual(Array(original), [1, 2, 2, 3, 4])
+    XCTAssertEqual(
+      shared._copyCount,
+      0,
+      "removeAll(keepingCapacity: true)で木が全コピーされた"
+    )
+  }
   #endif
 
   /// 容量の確認に使う木の形。予約した木・挿入で育った木・削除で疎になった木を、呼ぶたびに新しく作る。
-  private func removeAllKeepingCapacityShapes() -> [(String, () -> RedBlackTreeMultiSet<Int>)] {
+  private func removeAllKeepingCapacityShapes() -> [(
+    String, () -> RedBlackTreeMultiSet<Int>
+  )] {
     [
-      ("reserved", {
-        var multiset = RedBlackTreeMultiSet<Int>(minimumCapacity: 100)
-        for i in 0 ..< 5 { multiset.insert(i) }
-        return multiset
-      }),
-      ("grown", {
-        var multiset = RedBlackTreeMultiSet<Int>()
-        for i in 0 ..< 1000 { multiset.insert(i / 2) }
-        return multiset
-      }),
-      ("sparse", {
-        var multiset = RedBlackTreeMultiSet<Int>(0 ..< 1000)
-        multiset.erase { $0 % 10 != 0 }
-        return multiset
-      }),
+      (
+        "reserved",
+        {
+          var multiset = RedBlackTreeMultiSet<Int>(minimumCapacity: 100)
+          for i in 0 ..< 5 { multiset.insert(i) }
+          return multiset
+        }
+      ),
+      (
+        "grown",
+        {
+          var multiset = RedBlackTreeMultiSet<Int>()
+          for i in 0 ..< 1000 { multiset.insert(i / 2) }
+          return multiset
+        }
+      ),
+      (
+        "sparse",
+        {
+          var multiset = RedBlackTreeMultiSet<Int>(0 ..< 1000)
+          multiset.erase { $0 % 10 != 0 }
+          return multiset
+        }
+      ),
     ]
   }
 
@@ -495,7 +559,7 @@ extension RedBlackTreeMultiSetRemovalTests {
       let capacity = original.capacity
       var shared = original
       #if DEBUG
-        XCTAssertFalse(shared._isUnique, "前提: \(name)は共有中")
+      XCTAssertFalse(shared._isUnique, "前提: \(name)は共有中")
       #endif
 
       shared.removeAll(keepingCapacity: true)
@@ -513,7 +577,7 @@ extension RedBlackTreeMultiSetRemovalTests {
     for (name, make) in removeAllKeepingCapacityShapes() {
       var unique = make()
       #if DEBUG
-        XCTAssertTrue(unique._isUnique, "前提: \(name)は一意")
+      XCTAssertTrue(unique._isUnique, "前提: \(name)は一意")
       #endif
       let capacity = unique.capacity
 

@@ -16,9 +16,9 @@ final class RedBlackTreeDictionaryRangeViewTests: RedBlackTreeTestCase {
     let dictionary: RedBlackTreeDictionary = [3: "c", 1: "a", 2: "b", 4: "d"]
     let lower = dictionary.index(after: dictionary.startIndex)
     let upper = dictionary.index(before: dictionary.endIndex)
-    let view = dictionary[lower..<upper]
+    let view = dictionary[lower ..< upper]
 
-    XCTAssertTrue(dictionary.containsSubrange(lower..<upper))
+    XCTAssertTrue(dictionary.containsSubrange(lower ..< upper))
     XCTAssertEqual(view.map(\.key), [2, 3])
     XCTAssertTrue(view.isElement(at: lower))
     XCTAssertFalse(view.isElement(at: dictionary.startIndex))
@@ -28,7 +28,7 @@ final class RedBlackTreeDictionaryRangeViewTests: RedBlackTreeTestCase {
   func test_emptyRangeView_recognizesItsOwnEnd() {
     let dictionary: RedBlackTreeDictionary = [1: "a", 2: "b"]
     let index = dictionary.index(after: dictionary.startIndex)
-    let view = dictionary[index..<index]
+    let view = dictionary[index ..< index]
 
     XCTAssertTrue(view.isEmpty)
     XCTAssertFalse(view.isElement(at: index))
@@ -41,7 +41,7 @@ final class RedBlackTreeDictionaryRangeViewTests: RedBlackTreeTestCase {
     let lower = dictionary.index(after: dictionary.startIndex)
     let upper = dictionary.index(lower, offsetBy: 1)
 
-    XCTAssertEqual(dictionary[lower...upper].map(\.key), [2, 3])
+    XCTAssertEqual(dictionary[lower ... upper].map(\.key), [2, 3])
     XCTAssertEqual(dictionary[..<upper].map(\.key), [1, 2])
     XCTAssertEqual(dictionary[...upper].map(\.key), [1, 2, 3])
     XCTAssertEqual(dictionary[upper...].map(\.key), [3, 4])
@@ -52,16 +52,18 @@ final class RedBlackTreeDictionaryRangeViewTests: RedBlackTreeTestCase {
     let lower = dictionary.index(after: dictionary.startIndex)
     let upper = dictionary.index(before: dictionary.endIndex)
 
-    XCTAssertEqual(dictionary[lower..<upper].popFirst()?.key, 2)
+    XCTAssertEqual(dictionary[lower ..< upper].popFirst()?.key, 2)
     XCTAssertEqual(dictionary.map(\.key), [1, 3, 4])
   }
 
   func test_eraseRangeAndPredicate_modifyOnlySelectedEntries() {
-    var dictionary: RedBlackTreeDictionary = [1: "a", 2: "b", 3: "c", 4: "d", 5: "e"]
+    var dictionary: RedBlackTreeDictionary = [
+      1: "a", 2: "b", 3: "c", 4: "d", 5: "e",
+    ]
     let lower = dictionary.index(after: dictionary.startIndex)
     let upper = dictionary.index(before: dictionary.endIndex)
 
-    dictionary.erase(lower..<upper) { $0.key.isMultiple(of: 2) }
+    dictionary.erase(lower ..< upper) { $0.key.isMultiple(of: 2) }
 
     XCTAssertEqual(dictionary.map(\.key), [1, 3, 5])
     dictionary[dictionary.equalRange(3)].erase()
@@ -92,10 +94,14 @@ final class RedBlackTreeDictionaryRangeViewTests: RedBlackTreeTestCase {
     XCTAssertEqual(dictionary.map(\.key), [1, 3])
   }
 
-  func test_eraseEqualRangeIndexRangeWithPredicate_removesOnlyWhenPredicateMatches() {
+  func
+    test_eraseEqualRangeIndexRangeWithPredicate_removesOnlyWhenPredicateMatches()
+  {
     var dictionary: RedBlackTreeDictionary = [1: "a", 2: "b", 3: "c"]
 
-    dictionary.erase(dictionary.equalRange(2)) { $0.key.isMultiple(of: 2) == false }
+    dictionary.erase(dictionary.equalRange(2)) {
+      $0.key.isMultiple(of: 2) == false
+    }
     XCTAssertEqual(dictionary.map(\.key), [1, 2, 3], "predicateが偽なので削除されない")
 
     dictionary.erase(dictionary.equalRange(2)) { $0.key.isMultiple(of: 2) }

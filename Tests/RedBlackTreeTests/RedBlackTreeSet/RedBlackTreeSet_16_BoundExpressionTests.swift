@@ -392,7 +392,7 @@ final class RedBlackTreeSetBoundPublicBehaviorTests: RedBlackTreeTestCase {
   }
 
   func testBoundCopiesAcrossInlineAndArrayStorage() {
-    let tree = RedBlackTreeSet<Int>(0..<8)
+    let tree = RedBlackTreeSet<Int>(0 ..< 8)
     let first = RedBlackTreeBoundExpression<Int>.lowerBound(3)
     let second = first.before
     let third = second.after
@@ -448,7 +448,10 @@ final class RedBlackTreeSetBoundPublicBehaviorTests: RedBlackTreeTestCase {
     XCTAssertNil(shared.erase(lowerBound(10)))
 
     XCTAssertEqual(Array(shared), [1, 2, 3])
-    XCTAssertTrue(shared.isTriviallyIdentical(to: original), "削除対象のないerase(Bound)で木がコピーされた")
+    XCTAssertTrue(
+      shared.isTriviallyIdentical(to: original),
+      "削除対象のないerase(Bound)で木がコピーされた"
+    )
   }
 
   /// 共有中の空でない木から空のBound範囲をeraseしても、木をコピーしないこと（RBT-081）
@@ -460,7 +463,10 @@ final class RedBlackTreeSetBoundPublicBehaviorTests: RedBlackTreeTestCase {
     shared.erase(lowerBound(10) ..< upperBound(20))
 
     XCTAssertEqual(Array(shared), [1, 2, 3])
-    XCTAssertTrue(shared.isTriviallyIdentical(to: original), "空のBound範囲のeraseで木がコピーされた")
+    XCTAssertTrue(
+      shared.isTriviallyIdentical(to: original),
+      "空のBound範囲のeraseで木がコピーされた"
+    )
   }
 
   /// 共有中の空でない木で、範囲内に何も一致しない述語の`erase(_:where:)`（BoundRangeExpression）をしても、木をコピーしないこと。述語は範囲内の各要素に1回ずつ順に呼ばれること（RBT-081）。
@@ -469,20 +475,31 @@ final class RedBlackTreeSetBoundPublicBehaviorTests: RedBlackTreeTestCase {
     var shared = original
     var visited: [Int] = []
 
-    shared.erase(lowerBound(2) ..< upperBound(4)) { visited.append($0); return false }
+    shared.erase(lowerBound(2) ..< upperBound(4)) {
+      visited.append($0);
+      return false
+    }
 
     XCTAssertEqual(visited, [2, 3, 4])
     XCTAssertEqual(Array(shared), [1, 2, 3, 4, 5])
-    XCTAssertTrue(shared.isTriviallyIdentical(to: original), "何も消さないerase(_:where:)で木がコピーされた")
+    XCTAssertTrue(
+      shared.isTriviallyIdentical(to: original),
+      "何も消さないerase(_:where:)で木がコピーされた"
+    )
   }
 
   /// 共有中の木で`erase(_:where:)`（BoundRangeExpression）が要素を消すときも、述語は範囲内の各要素に1回ずつ順に呼ばれ、共有元は変わらないこと（RBT-081）。
-  func testEraseBoundRangeWhereSomeMatchFromSharedSetCallsPredicateOncePerElement() {
+  func
+    testEraseBoundRangeWhereSomeMatchFromSharedSetCallsPredicateOncePerElement()
+  {
     let original: RedBlackTreeSet<Int> = [1, 2, 3, 4, 5]
     var shared = original
     var visited: [Int] = []
 
-    shared.erase(lowerBound(2) ..< upperBound(4)) { visited.append($0); return $0 % 2 == 0 }
+    shared.erase(lowerBound(2) ..< upperBound(4)) {
+      visited.append($0);
+      return $0 % 2 == 0
+    }
 
     XCTAssertEqual(visited, [2, 3, 4])
     XCTAssertEqual(Array(shared), [1, 3, 5])
@@ -503,9 +520,7 @@ final class RedBlackTreeSetBoundPublicBehaviorTests: RedBlackTreeTestCase {
         if element == 4 { throw StopError() }
         return element == 2
       }
-    ) { error in
-      XCTAssertEqual(error as? StopError, StopError())
-    }
+    ) { error in XCTAssertEqual(error as? StopError, StopError()) }
     XCTAssertEqual(visited, [2, 3, 4])
     XCTAssertEqual(Array(original), [1, 2, 3, 4, 5, 6])
     XCTAssertTrue(set.contains(1))
@@ -520,7 +535,10 @@ final class RedBlackTreeSetBoundPublicBehaviorTests: RedBlackTreeTestCase {
     var set = original
     var visited: [Int] = []
 
-    set.erase(lowerBound(2) ..< upperBound(4)) { visited.append($0); return true }
+    set.erase(lowerBound(2) ..< upperBound(4)) {
+      visited.append($0);
+      return true
+    }
 
     XCTAssertEqual(visited, [2, 3, 4])
     XCTAssertEqual(Array(set), [1, 5])
@@ -670,8 +688,16 @@ extension RedBlackTreeSetBoundPublicBehaviorTests {
     XCTAssertEqual(position(last()), position(.last))
     XCTAssertEqual(position(end()), position(.end))
     for k in -1 ... 5 {
-      XCTAssertEqual(position(lowerBound(k)), position(.lowerBound(k)), "lowerBound k=\(k)")
-      XCTAssertEqual(position(upperBound(k)), position(.upperBound(k)), "upperBound k=\(k)")
+      XCTAssertEqual(
+        position(lowerBound(k)),
+        position(.lowerBound(k)),
+        "lowerBound k=\(k)"
+      )
+      XCTAssertEqual(
+        position(upperBound(k)),
+        position(.upperBound(k)),
+        "upperBound k=\(k)"
+      )
       XCTAssertEqual(position(find(k)), position(.find(k)), "find k=\(k)")
       XCTAssertEqual(position(first(k)), position(.first(k)), "first k=\(k)")
     }

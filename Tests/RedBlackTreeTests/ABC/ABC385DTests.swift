@@ -20,8 +20,14 @@ final class ABC385DTests: ABCTestCase {
     try super.tearDownWithError()
   }
 
-  func testABC385D(N: Int, M: Int, x: Int, y: Int, _xy: [(Int, Int)], _dc: [(String, Int)]) throws
-  {
+  func testABC385D(
+    N: Int,
+    M: Int,
+    x: Int,
+    y: Int,
+    _xy: [(Int, Int)],
+    _dc: [(String, Int)]
+  ) throws {
     //    var (N, M, x, y) = (Int.stdin, Int.stdin, Int.stdin, Int.stdin)
     var (x, y) = (x, y)
     var xy: [Int: RedBlackTreeSet<Int>] = [:]
@@ -35,38 +41,41 @@ final class ABC385DTests: ABCTestCase {
       switch c {
       case "U":
         let new_y = y + d
-        xy[x]?[lowerBound(y)..<upperBound(new_y)].erase { v in
-          ans += 1
-          yx[v]?.remove(x)
-          return true
-        }
+        xy[x]?[lowerBound(y) ..< upperBound(new_y)]
+          .erase { v in
+            ans += 1
+            yx[v]?.remove(x)
+            return true
+          }
         y = new_y
       case "D":
         let new_y = y - d
-        xy[x]?[lowerBound(new_y)..<upperBound(y)].erase { v in
-          ans += 1
-          yx[v]?.remove(x)
-          return true
-        }
+        xy[x]?[lowerBound(new_y) ..< upperBound(y)]
+          .erase { v in
+            ans += 1
+            yx[v]?.remove(x)
+            return true
+          }
         y = new_y
       case "L":
         let new_x = x - d
-        yx[y]?.erase(lowerBound(new_x)..<upperBound(x)) { v in
-          ans += 1
-          xy[v]?.remove(y)
-          return true
-        }
+        yx[y]?
+          .erase(lowerBound(new_x) ..< upperBound(x)) { v in
+            ans += 1
+            xy[v]?.remove(y)
+            return true
+          }
         x = new_x
       case "R":
         let new_x = x + d
-        yx[y]?.erase(lowerBound(x)..<upperBound(new_x)) { v in
-          ans += 1
-          xy[v]?.remove(y)
-          return true
-        }
+        yx[y]?
+          .erase(lowerBound(x) ..< upperBound(new_x)) { v in
+            ans += 1
+            xy[v]?.remove(y)
+            return true
+          }
         x = new_x
-      default:
-        break
+      default: break
       }
     }
     print(x, y, ans)
@@ -74,27 +83,21 @@ final class ABC385DTests: ABCTestCase {
 
   func testExample() throws {
     try testABC385D(
-      N: 3, M: 4, x: 3, y: 2,
-      _xy: [
-        (2, 2),
-        (3, 3),
-        (2, 1),
-      ],
-      _dc: [
-        ("L", 2),
-        ("D", 1),
-        ("R", 2),
-      ])
+      N: 3,
+      M: 4,
+      x: 3,
+      y: 2,
+      _xy: [(2, 2), (3, 3), (2, 1)],
+      _dc: [("L", 2), ("D", 1), ("R", 2)]
+    )
     try testABC385D(
-      N: 1, M: 3, x: 0, y: 0,
-      _xy: [
-        (1, 1)
-      ],
-      _dc: [
-        ("R", 1_000_000_000),
-        ("R", 1_000_000_000),
-        ("R", 1_000_000_000),
-      ])
+      N: 1,
+      M: 3,
+      x: 0,
+      y: 0,
+      _xy: [(1, 1)],
+      _dc: [("R", 1_000_000_000), ("R", 1_000_000_000), ("R", 1_000_000_000)]
+    )
   }
 
   #if ENABLE_PERFORMANCE_TESTING && ENABLE_HEAVY_PERFORMANCE_TEST

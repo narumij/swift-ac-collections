@@ -18,7 +18,7 @@ final class RedBlackTreeMultiMapSearchTests: RedBlackTreeTestCase {
     let upper = map.upperBound(2)
 
     XCTAssertEqual(map.distance(from: lower, to: upper), 2)
-    XCTAssertEqual(map[lower..<upper].map(\.value).sorted(), ["b", "c"])
+    XCTAssertEqual(map[lower ..< upper].map(\.value).sorted(), ["b", "c"])
     XCTAssertEqual(map[map.equalRange(2)].map(\.value).sorted(), ["b", "c"])
   }
 
@@ -59,7 +59,9 @@ final class RedBlackTreeMultiMapFindTests: RedBlackTreeTestCase {
 
   /// `find(_:)`は同値キーのうち先頭の位置を返し、無ければ`endIndex`を返すこと。
   func testFindReturnsFirstEquivalentKeyOrEndIndex() {
-    let m = RedBlackTreeMultiMap<Int, String>(keysWithValues: [(1, "a"), (2, "b"), (2, "c"), (3, "d")])
+    let m = RedBlackTreeMultiMap<Int, String>(keysWithValues: [
+      (1, "a"), (2, "b"), (2, "c"), (3, "d"),
+    ])
     let i = m.find(2)
     XCTAssertEqual(m[i].key, 2)
     XCTAssertEqual(m[i].value, "b")

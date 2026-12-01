@@ -7,9 +7,7 @@ final class RedBlackTreeMultiSetIntegerElementTests: RedBlackTreeTestCase {
     let values: [Int32] = [.max, 1, 0, -1, .min, 0]
     var set = RedBlackTreeMultiSet<Int32>()
 
-    for value in values {
-      set.insert(value)
-    }
+    for value in values { set.insert(value) }
 
     let original = set
     XCTAssertEqual(set.eraseMulti(0), 2)

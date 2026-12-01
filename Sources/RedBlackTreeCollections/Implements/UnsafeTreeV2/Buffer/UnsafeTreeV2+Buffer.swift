@@ -42,10 +42,10 @@ package final class UnsafeTreeV2Buffer:
       header.pointee.___deallocFreshPool()
 
       #if ENABLE_EXPERIMENTAL_TSAN_SAFE
-        if let p = header.pointee.lazyDetachPointer {
-          p.deinitialize(count: 1)
-          p.deallocate()
-        }
+      if let p = header.pointee.lazyDetachPointer {
+        p.deinitialize(count: 1)
+        p.deallocate()
+      }
       #endif
     }
   }
@@ -78,7 +78,7 @@ extension UnsafeTreeV2Buffer {
   ) -> UnsafeTreeV2Buffer {
 
     #if ENABLE_OFFSET_OVERFLOW_GUARD
-      allocator.pairLayout._preconditionOffsetDoesNotOverflow(forCount: nodeCapacity)
+    allocator.pairLayout._preconditionOffsetDoesNotOverflow(forCount: nodeCapacity)
     #endif
 
     #if USE_HEAD_BUCKET_PAIRING

@@ -25,24 +25,34 @@ final class RedBlackTreeMultiMapInsertionTests: RedBlackTreeTestCase {
   }
 
   func test_insertContentsOf_emptyMultiMapIntoSharedMultiMapDoesNotCopy() {
-    let original: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (2, "b"), (2, "c")]
+    let original: RedBlackTreeMultiMap<Int, String> = [
+      (1, "a"), (2, "b"), (2, "c"),
+    ]
     var shared = original
 
     shared.insert(contentsOf: RedBlackTreeMultiMap<Int, String>())
 
     XCTAssertEqual(shared.map(\.key), [1, 2, 2])
     XCTAssertEqual(shared.map(\.value), ["a", "b", "c"])
-    XCTAssertTrue(shared.isTriviallyIdentical(to: original), "空のMultiMapのinsert(contentsOf:)で木がコピーされた")
+    XCTAssertTrue(
+      shared.isTriviallyIdentical(to: original),
+      "空のMultiMapのinsert(contentsOf:)で木がコピーされた"
+    )
   }
 
   func test_insertContentsOf_emptySequenceIntoSharedMultiMapDoesNotCopy() {
-    let original: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (2, "b"), (2, "c")]
+    let original: RedBlackTreeMultiMap<Int, String> = [
+      (1, "a"), (2, "b"), (2, "c"),
+    ]
     var shared = original
 
     shared.insert(contentsOf: [(Int, String)]())
 
     XCTAssertEqual(shared.map(\.key), [1, 2, 2])
-    XCTAssertTrue(shared.isTriviallyIdentical(to: original), "空のSequenceのinsert(contentsOf:)で木がコピーされた")
+    XCTAssertTrue(
+      shared.isTriviallyIdentical(to: original),
+      "空のSequenceのinsert(contentsOf:)で木がコピーされた"
+    )
   }
 
   func test_insertContentsOf_singlePassSequenceConsumesEveryElementOnce() {
@@ -75,21 +85,30 @@ final class RedBlackTreeMultiMapInsertionTests: RedBlackTreeTestCase {
     let pairs = [(2, "b1"), (1, "a1"), (2, "b2"), (1, "a2"), (2, "b3")]
     let expected = ["a1", "a2", "b1", "b2", "b3"]
 
-    XCTAssertEqual(RedBlackTreeMultiMap<Int, String>(keysWithValues: pairs).map(\.value), expected)
     XCTAssertEqual(
-      RedBlackTreeMultiMap<Int, String>(keysWithValues: AnySequence(pairs)).map(\.value), expected)
+      RedBlackTreeMultiMap<Int, String>(keysWithValues: pairs).map(\.value),
+      expected
+    )
+    XCTAssertEqual(
+      RedBlackTreeMultiMap<Int, String>(keysWithValues: AnySequence(pairs))
+        .map(\.value),
+      expected
+    )
   }
 
   /// insert(contentsOf:)・inserting(contentsOf:)は、既存の同値キーの後ろに、
   /// 入力側の同値キーの値を入力の順で置くこと（RBT-074）
   func test_insertContentsOf_appendsEquivalentKeyPairsAfterExistingOnes() {
-    let map = RedBlackTreeMultiMap<Int, String>(
-      keysWithValues: [(1, "a0"), (5, "a1"), (5, "a2"), (9, "a9")])
+    let map = RedBlackTreeMultiMap<Int, String>(keysWithValues: [
+      (1, "a0"), (5, "a1"), (5, "a2"), (9, "a9"),
+    ])
     let other = [(5, "b1"), (5, "b2"), (5, "b3"), (7, "b7")]
     let expected = ["a0", "a1", "a2", "b1", "b2", "b3", "b7", "a9"]
 
     var fromMultiMap = map
-    fromMultiMap.insert(contentsOf: RedBlackTreeMultiMap<Int, String>(keysWithValues: other))
+    fromMultiMap.insert(
+      contentsOf: RedBlackTreeMultiMap<Int, String>(keysWithValues: other)
+    )
     XCTAssertEqual(fromMultiMap.map(\.value), expected)
 
     var fromSequence = map
@@ -97,8 +116,12 @@ final class RedBlackTreeMultiMapInsertionTests: RedBlackTreeTestCase {
     XCTAssertEqual(fromSequence.map(\.value), expected)
 
     XCTAssertEqual(
-      map.inserting(contentsOf: RedBlackTreeMultiMap<Int, String>(keysWithValues: other)).map(\.value),
-      expected)
+      map.inserting(
+        contentsOf: RedBlackTreeMultiMap<Int, String>(keysWithValues: other)
+      )
+      .map(\.value),
+      expected
+    )
     XCTAssertEqual(map.inserting(contentsOf: other).map(\.value), expected)
   }
 
@@ -107,19 +130,19 @@ final class RedBlackTreeMultiMapInsertionTests: RedBlackTreeTestCase {
   func test_insertContentsOf_matchesStableMergeForSeededInputs() {
     var random = InsertionOrderRandom(seed: 0x5EED_0074)
 
-    for trial in 0..<200 {
-      let lhs = (0..<Int.random(in: 0...40, using: &random)).map {
-        (Int.random(in: 0...5, using: &random), "a\($0)")
-      }
-      let rhs = (0..<Int.random(in: 0...40, using: &random)).map {
-        (Int.random(in: 0...5, using: &random), "b\($0)")
-      }
+    for trial in 0 ..< 200 {
+      let lhs = (0 ..< Int.random(in: 0 ... 40, using: &random))
+        .map { (Int.random(in: 0 ... 5, using: &random), "a\($0)") }
+      let rhs = (0 ..< Int.random(in: 0 ... 40, using: &random))
+        .map { (Int.random(in: 0 ... 5, using: &random), "b\($0)") }
       let expected = (lhs + rhs).enumerated()
         .sorted { ($0.element.0, $0.offset) < ($1.element.0, $1.offset) }
         .map(\.element.1)
 
       var fromMultiMap = RedBlackTreeMultiMap<Int, String>(keysWithValues: lhs)
-      fromMultiMap.insert(contentsOf: RedBlackTreeMultiMap<Int, String>(keysWithValues: rhs))
+      fromMultiMap.insert(
+        contentsOf: RedBlackTreeMultiMap<Int, String>(keysWithValues: rhs)
+      )
       XCTAssertEqual(fromMultiMap.map(\.value), expected, "trial \(trial)")
 
       var fromSequence = RedBlackTreeMultiMap<Int, String>(keysWithValues: lhs)
@@ -147,7 +170,8 @@ final class RedBlackTreeMultiMapInsertionTests: RedBlackTreeTestCase {
   /// hintが同値キー群の途中を指す場合、新しいpairは末尾ではなくその途中へ入る
   /// (通常の`insert(_:)`が常に同値キー群の末尾へ追加するのとは異なる)。
   /// 2026-10-03にユーザー確認: C++の`std::multimap::insert(hint, value)`に倣う。
-  func test_insertWithHint_placesNewPairAtHintPositionWithinEquivalentKeyGroup() {
+  func test_insertWithHint_placesNewPairAtHintPositionWithinEquivalentKeyGroup()
+  {
     var map: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (1, "b"), (1, "c")]
     let hint = map.index(after: map.startIndex)  // "b"を指す
 
@@ -157,7 +181,9 @@ final class RedBlackTreeMultiMapInsertionTests: RedBlackTreeTestCase {
   }
 
   func test_updateValue_replacesOnlyTheSpecifiedDuplicatePosition() {
-    var map: RedBlackTreeMultiMap<Int, String> = [(1, "first"), (1, "middle"), (1, "last")]
+    var map: RedBlackTreeMultiMap<Int, String> = [
+      (1, "first"), (1, "middle"), (1, "last"),
+    ]
     let index = map.index(after: map.startIndex)
 
     let oldValue = map.updateValue("new", at: index)
@@ -191,7 +217,9 @@ final class RedBlackTreeMultiMapInsertionTests: RedBlackTreeTestCase {
   #if false
   // RBT-048: Previous nil-returning contract; retained for API review.
   func test_updateValue_atRemovedIndexReturnsNilAndKeepsSurvivors() {
-    var map: RedBlackTreeMultiMap<Int, String> = [(1, "first"), (1, "middle"), (1, "last"), (2, "other")]
+    var map: RedBlackTreeMultiMap<Int, String> = [
+      (1, "first"), (1, "middle"), (1, "last"), (2, "other"),
+    ]
     let removedIndex = map.index(after: map.startIndex)
     XCTAssertEqual(map.remove(at: removedIndex).value, "middle")
     XCTAssertFalse(map.isElement(at: removedIndex), "削除した位置のIndexは無効になっていること")
@@ -205,63 +233,73 @@ final class RedBlackTreeMultiMapInsertionTests: RedBlackTreeTestCase {
   #endif
 
   #if ALLOW_CROSS_TREE_INDEX
-    /// MultiMapはキー重複を許容するため、既存キーへの`index(inserting:)`も
-    /// (Setのような一意挿入ではなく)常に新しいエントリとして挿入されること。
-    func test_indexInserting_allowsDuplicateKeysAndErasesByIndex() {
-      var map = RedBlackTreeMultiMap<Int, String>()
+  /// MultiMapはキー重複を許容するため、既存キーへの`index(inserting:)`も
+  /// (Setのような一意挿入ではなく)常に新しいエントリとして挿入されること。
+  func test_indexInserting_allowsDuplicateKeysAndErasesByIndex() {
+    var map = RedBlackTreeMultiMap<Int, String>()
 
-      let first = map.index(inserting: (1, "a"))
-      XCTAssertTrue(first.inserted)
+    let first = map.index(inserting: (1, "a"))
+    XCTAssertTrue(first.inserted)
 
-      let second = map.index(inserting: (1, "b"))
-      XCTAssertTrue(second.inserted, "MultiMapなので同じキーでも挿入されるはず")
-      XCTAssertNotEqual(first.index, second.index)
+    let second = map.index(inserting: (1, "b"))
+    XCTAssertTrue(second.inserted, "MultiMapなので同じキーでも挿入されるはず")
+    XCTAssertNotEqual(first.index, second.index)
 
-      XCTAssertEqual(map.map(\.key), [1, 1])
-      XCTAssertEqual(map.map(\.value), ["a", "b"])
+    XCTAssertEqual(map.map(\.key), [1, 1])
+    XCTAssertEqual(map.map(\.value), ["a", "b"])
 
-      XCTAssertNotNil(map.erase(exactly: first.index))
-      XCTAssertEqual(map.map(\.value), ["b"])
-    }
+    XCTAssertNotNil(map.erase(exactly: first.index))
+    XCTAssertEqual(map.map(\.value), ["b"])
+  }
 
-    /// 空のMultiMapに対して`erase(exactly:)`を呼んでもトラップせず、`nil`を返すこと。
-    /// トラップしない以上、無駄なCoW(共有される空シングルトンバッファからの退避)も
-    /// 発生しないこと。
-    func test_eraseExactly_onEmptyMapReturnsNilWithoutTrapping() {
-      var map = RedBlackTreeMultiMap<Int, String>()
+  /// 空のMultiMapに対して`erase(exactly:)`を呼んでもトラップせず、`nil`を返すこと。
+  /// トラップしない以上、無駄なCoW(共有される空シングルトンバッファからの退避)も
+  /// 発生しないこと。
+  func test_eraseExactly_onEmptyMapReturnsNilWithoutTrapping() {
+    var map = RedBlackTreeMultiMap<Int, String>()
 
-      #if _TREE_COPY_COUNTER
-        XCTAssertEqual(map._copyCount, 0)
-      #endif
-      XCTAssertNil(map.erase(exactly: map.startIndex))
-      #if _TREE_COPY_COUNTER
-        XCTAssertEqual(map._copyCount, 0, "空の削除はnilを返すだけで、バッファのコピーを発生させないはず")
-      #endif
-      XCTAssertNil(map.erase(exactly: map.endIndex))
-    }
+    #if _TREE_COPY_COUNTER
+    XCTAssertEqual(map._copyCount, 0)
+    #endif
+    XCTAssertNil(map.erase(exactly: map.startIndex))
+    #if _TREE_COPY_COUNTER
+    XCTAssertEqual(map._copyCount, 0, "空の削除はnilを返すだけで、バッファのコピーを発生させないはず")
+    #endif
+    XCTAssertNil(map.erase(exactly: map.endIndex))
+  }
 
-    /// 共有中の空でない木に`endIndex`で`erase(exactly:)`しても、`nil`を返し木をコピーしないこと（RBT-081）。
-    func test_eraseExactly_endIndexKeepsSharedStorage() {
-      let original: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (2, "b"), (2, "c")]
-      var shared = original
+  /// 共有中の空でない木に`endIndex`で`erase(exactly:)`しても、`nil`を返し木をコピーしないこと（RBT-081）。
+  func test_eraseExactly_endIndexKeepsSharedStorage() {
+    let original: RedBlackTreeMultiMap<Int, String> = [
+      (1, "a"), (2, "b"), (2, "c"),
+    ]
+    var shared = original
 
-      XCTAssertNil(shared.erase(exactly: shared.endIndex))
+    XCTAssertNil(shared.erase(exactly: shared.endIndex))
 
-      XCTAssertTrue(shared.isTriviallyIdentical(to: original), "endIndexのerase(exactly:)で木がコピーされた")
-    }
+    XCTAssertTrue(
+      shared.isTriviallyIdentical(to: original),
+      "endIndexのerase(exactly:)で木がコピーされた"
+    )
+  }
 
-    /// 共有中の空でない木に失効したIndexで`erase(exactly:)`しても、`nil`を返し木をコピーしないこと（RBT-081）。
-    func test_eraseExactly_staleIndexKeepsSharedStorage() {
-      var shared: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (2, "b"), (2, "c")]
-      let i = shared.startIndex
-      XCTAssertNotNil(shared.erase(exactly: i))
-      let original = shared
+  /// 共有中の空でない木に失効したIndexで`erase(exactly:)`しても、`nil`を返し木をコピーしないこと（RBT-081）。
+  func test_eraseExactly_staleIndexKeepsSharedStorage() {
+    var shared: RedBlackTreeMultiMap<Int, String> = [
+      (1, "a"), (2, "b"), (2, "c"),
+    ]
+    let i = shared.startIndex
+    XCTAssertNotNil(shared.erase(exactly: i))
+    let original = shared
 
-      XCTAssertNil(shared.erase(exactly: i))
+    XCTAssertNil(shared.erase(exactly: i))
 
-      XCTAssertEqual(shared.map(\.value), ["b", "c"])
-      XCTAssertTrue(shared.isTriviallyIdentical(to: original), "失効したIndexのerase(exactly:)で木がコピーされた")
-    }
+    XCTAssertEqual(shared.map(\.value), ["b", "c"])
+    XCTAssertTrue(
+      shared.isTriviallyIdentical(to: original),
+      "失効したIndexのerase(exactly:)で木がコピーされた"
+    )
+  }
   #endif
 }
 
@@ -272,8 +310,12 @@ final class RedBlackTreeMultiMapInsertContentsOfTests: RedBlackTreeTestCase {
 
   /// `insert(contentsOf:)`と`inserting(contentsOf:)`は、同値キーも含め全ての組を加えること。
   func testInsertAndInsertingContentsOfMultiMap() {
-    let other = RedBlackTreeMultiMap<Int, String>(keysWithValues: [(1, "x"), (3, "c")])
-    var m = RedBlackTreeMultiMap<Int, String>(keysWithValues: [(1, "a"), (2, "b")])
+    let other = RedBlackTreeMultiMap<Int, String>(keysWithValues: [
+      (1, "x"), (3, "c"),
+    ])
+    var m = RedBlackTreeMultiMap<Int, String>(keysWithValues: [
+      (1, "a"), (2, "b"),
+    ])
     let combined = m.inserting(contentsOf: other)
     XCTAssertEqual(combined.map(\.key), [1, 1, 2, 3])
     XCTAssertEqual(m.map(\.key), [1, 2], "insertingは元を変えない")

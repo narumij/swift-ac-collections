@@ -21,89 +21,96 @@
 //===----------------------------------------------------------------------===//
 
 #if DEBUG
-  @testable import RedBlackTreeCollections
-  import Foundation
+@testable import RedBlackTreeCollections
+import Foundation
 
-  extension UnsafeTreeV2 {
+extension UnsafeTreeV2 {
 
-    func dump(label: String = "") {
-      let title = "==== UnsafeTreeV2 Dump \(label) ===="
-      print(title)
-      defer { print(String(repeating: "=", count: title.count)) }
+  func dump(label: String = "") {
+    let title = "==== UnsafeTreeV2 Dump \(label) ===="
+    print(title)
+    defer { print(String(repeating: "=", count: title.count)) }
 
-      print(" valueType :", _PayloadValue.self)
-      print(" count     :", count)
-      print(" capacity  :", capacity)
+    print(" valueType :", _PayloadValue.self)
+    print(" count     :", count)
+    print(" capacity  :", capacity)
 
-      let layout = MemoryLayout<_PayloadValue>._pairLayout
+    let layout = MemoryLayout<_PayloadValue>._pairLayout
 
-      _buffer.header.dumpHeader(label: "Header")
-      _buffer.header.dumpFreshPool(label: "FreshPool", payload: layout)
-      _buffer.header.dumpRecyclePool(label: "RecyclePool")
-    }
+    _buffer.header.dumpHeader(label: "Header")
+    _buffer.header.dumpFreshPool(label: "FreshPool", payload: layout)
+    _buffer.header.dumpRecyclePool(label: "RecyclePool")
   }
+}
 #endif
 
 // MARK: - Header Dump
 
 #if DEBUG
 
-  extension UnsafeTreeV2BufferHeader {
+extension UnsafeTreeV2BufferHeader {
 
-    func dumpHeader(label: String = "") {
-      let title = "==== UnsafeTreeV2 Header Dump \(label) ===="
-      print(title)
-      defer { print(String(repeating: "-", count: title.count)) }
+  func dumpHeader(label: String = "") {
+    let title = "==== UnsafeTreeV2 Header Dump \(label) ===="
+    print(title)
+    defer { print(String(repeating: "-", count: title.count)) }
 
-      print(" count                  :", count)
+    print(" count                  :", count)
 
-      print(" freshPoolCapacity      :", freshPoolCapacity)
-      print(" freshPoolUsedCount     :", freshPoolUsedCount)
-      print(" freshPoolActualCapacity:", freshPoolActualCapacity)
-      print(" freshPoolActualCount   :", freshPoolActualCount)
+    print(" freshPoolCapacity      :", freshPoolCapacity)
+    print(" freshPoolUsedCount     :", freshPoolUsedCount)
+    print(" freshPoolActualCapacity:", freshPoolActualCapacity)
+    print(" freshPoolActualCount   :", freshPoolActualCount)
 
-      #if DEBUG
-        print(" freshBucketCount       :", freshBucketCount)
-      #endif
+    #if DEBUG
+    print(" freshBucketCount       :", freshBucketCount)
+    #endif
 
-      let recycleDesc =
-        (recycleHead == nullptr)
-        ? "nullptr"
-        : String(format: "%p", recycleHead)
+    let recycleDesc =
+      (recycleHead == nullptr) ? "nullptr" : String(format: "%p", recycleHead)
 
-      print(" recycleHead            :", recycleDesc)
-      print(" recycleCount           :", recycleCount)
+    print(" recycleHead            :", recycleDesc)
+    print(" recycleCount           :", recycleCount)
 
-      print(" nullptr                :", String(format: "%p", nullptr))
+    print(" nullptr                :", String(format: "%p", nullptr))
 
-      if begin_ptr.pointee != nullptr {
-        print(
-          " begin_ptr              :", begin_ptr.pointee,
-          "tag:", begin_ptr.pointee.pointee.___tracking_tag)
-      } else {
-        print(" begin_ptr              : nullptr")
-      }
-
+    if begin_ptr.pointee != nullptr {
       print(
-        " root_ptr               :", __root,
-        "tag:", __root.pointee.___tracking_tag)
-
-      print(
-        " end_ptr                :", end_ptr,
-        "tag:", end_ptr.pointee.___tracking_tag)
-
-
-      print(" lazyDetach present     :", _lazyDetach != nil)
-
-
-      #if _TREE_COPY_COUNTER
-        print(" copyCount              :", copyCount)
-      #endif
-
-      print(" valueStride            :", payloadLayout.stride)
-      print(" valueAlignment         :", payloadLayout.alignment)
+        " begin_ptr              :",
+        begin_ptr.pointee,
+        "tag:",
+        begin_ptr.pointee.pointee.___tracking_tag
+      )
+    } else {
+      print(" begin_ptr              : nullptr")
     }
+
+    print(
+      " root_ptr               :",
+      __root,
+      "tag:",
+      __root.pointee.___tracking_tag
+    )
+
+    print(
+      " end_ptr                :",
+      end_ptr,
+      "tag:",
+      end_ptr.pointee.___tracking_tag
+    )
+
+
+    print(" lazyDetach present     :", _lazyDetach != nil)
+
+
+    #if _TREE_COPY_COUNTER
+    print(" copyCount              :", copyCount)
+    #endif
+
+    print(" valueStride            :", payloadLayout.stride)
+    print(" valueAlignment         :", payloadLayout.alignment)
   }
+}
 
 #endif
 
@@ -111,164 +118,79 @@
 
 #if DEBUG
 
-  extension _FreshPoolDebug {
+extension _FreshPoolDebug {
 
-    func dumpFreshPool<_PayloadValue>(
-      _ t: _PayloadValue.Type,
-      label: String = ""
-    ) {
-      dumpFreshPool(
-        label: label,
-        payload: MemoryLayout<_PayloadValue>._pairLayout
-      )
-    }
-
-    func dumpFreshPool(
-      label: String = "",
-      payload: _MemoryLayout
-    ) {
-      let title = "==== FreshPool Dump \(label) ===="
-      print(title)
-      defer { print(String(repeating: "-", count: title.count)) }
-
-      print(" bucketCount (debug):", freshBucketCount)
-      print(" tracked capacity    :", freshPoolCapacity)
-      print(" tracked usedCount   :", freshPoolUsedCount)
-      print(" actual capacity     :", freshPoolActualCapacity)
-      print(" actual usedCount    :", freshPoolActualCount)
-
-      print(" nodeCount (tree)    :", count)
-      print(" valueStride         :", payload.stride)
-      print(" valueAlignment      :", payload.alignment)
-
-      var bucketIndex = 0
-      var p = freshBucketHead
-      var isHead = true
-
-      while let bucket = p {
-
-        print(" ---- bucket[\(bucketIndex)] ----")
-        print("  isHead   :", isHead)
-        print("  capacity :", bucket.pointee.capacity)
-        print("  count    :", bucket.pointee.count)
-        print("  header   :", bucket)
-
-        let nextDesc =
-          bucket.pointee.next == nil
-          ? "nullptr"
-          : "\(bucket.pointee.next!)"
-        print("  next     :", nextDesc)
-
-        let start = bucket.start(
-          storage: bucket.storage(isPrimary: isHead),
-          payloadOrPairAlignment: payload.alignment
-        )
-        let stride = payload.stride
-
-        print("  start ptr:", start)
-        print("  stride   :", stride)
-
-        if isHead {
-          let endNode = bucket.end_ptr
-          print("  end node :", endNode, "tag:", endNode.pointee.___tracking_tag)
-        }
-
-        print("  ---- entries ----")
-
-        var it = bucket._capacities(
-          storage: bucket.storage(isPrimary: isHead),
-          pairLayout: payload
-        )
-
-        var i = 0
-        while let node = it.pop() {
-
-          let used = i < bucket.pointee.count
-          let marker =
-            (i == bucket.pointee.count)
-            ? "<- current"
-            : used ? "[used]" : "[free]"
-
-          print(
-            String(
-              format: "   [%03d] node=%p tag=%lld %@",
-              i,
-              node,
-              node.pointee.___tracking_tag,
-              marker
-            )
-          )
-
-          i &+= 1
-        }
-
-        bucketIndex &+= 1
-        isHead = false
-        p = bucket.pointee.next
-      }
-    }
+  func dumpFreshPool<_PayloadValue>(_ t: _PayloadValue.Type, label: String = "")
+  {
+    dumpFreshPool(
+      label: label,
+      payload: MemoryLayout<_PayloadValue>._pairLayout
+    )
   }
 
-#endif
+  func dumpFreshPool(label: String = "", payload: _MemoryLayout) {
+    let title = "==== FreshPool Dump \(label) ===="
+    print(title)
+    defer { print(String(repeating: "-", count: title.count)) }
 
-// MARK: - Bucket Dump
+    print(" bucketCount (debug):", freshBucketCount)
+    print(" tracked capacity    :", freshPoolCapacity)
+    print(" tracked usedCount   :", freshPoolUsedCount)
+    print(" actual capacity     :", freshPoolActualCapacity)
+    print(" actual usedCount    :", freshPoolActualCount)
 
-#if DEBUG
+    print(" nodeCount (tree)    :", count)
+    print(" valueStride         :", payload.stride)
+    print(" valueAlignment      :", payload.alignment)
 
-  extension UnsafeMutablePointer where Pointee == _Bucket {
+    var bucketIndex = 0
+    var p = freshBucketHead
+    var isHead = true
 
-    func dump<_PayloadValue>(
-      _ t: _PayloadValue.Type,
-      label: String = "",
-      isHead: Bool = true
-    ) {
-      dump(
-        label: label,
-        payload: MemoryLayout<_PayloadValue>._pairLayout,
-        isHead: isHead
+    while let bucket = p {
+
+      print(" ---- bucket[\(bucketIndex)] ----")
+      print("  isHead   :", isHead)
+      print("  capacity :", bucket.pointee.capacity)
+      print("  count    :", bucket.pointee.count)
+      print("  header   :", bucket)
+
+      let nextDesc =
+        bucket.pointee.next == nil ? "nullptr" : "\(bucket.pointee.next!)"
+      print("  next     :", nextDesc)
+
+      let start = bucket.start(
+        storage: bucket.storage(isPrimary: isHead),
+        payloadOrPairAlignment: payload.alignment
       )
-    }
-
-    func dump(
-      label: String = "",
-      payload: _MemoryLayout,
-      isHead: Bool = true
-    ) {
-      print("---- Bucket Dump \(label) ----")
-      print(" isHead     :", isHead)
-      print(" capacity   :", pointee.capacity)
-      print(" count      :", pointee.count)
-      print(" alignment  :", payload.alignment)
-      print(" valueStride:", payload.stride)
-
-      let start = start(storage: storage(isPrimary: isHead), payloadOrPairAlignment: payload.alignment)
       let stride = payload.stride
 
-      print(" header ptr :", self)
-      print(" start ptr  :", start)
-      print(" stride     :", stride)
+      print("  start ptr:", start)
+      print("  stride   :", stride)
 
       if isHead {
-        let endNode = end_ptr
-        print(" end node   :", endNode, "tag:", endNode.pointee.___tracking_tag)
+        let endNode = bucket.end_ptr
+        print("  end node :", endNode, "tag:", endNode.pointee.___tracking_tag)
       }
 
-      print(" ---- entries ----")
+      print("  ---- entries ----")
 
-      var it = _capacities(storage: storage(isPrimary: isHead), pairLayout: payload)
+      var it = bucket._capacities(
+        storage: bucket.storage(isPrimary: isHead),
+        pairLayout: payload
+      )
+
       var i = 0
-
       while let node = it.pop() {
 
-        let used = i < pointee.count
+        let used = i < bucket.pointee.count
         let marker =
-          (i == pointee.count)
-          ? "<- current"
-          : used ? "[used]" : "[free]"
+          (i == bucket.pointee.count)
+          ? "<- current" : used ? "[used]" : "[free]"
 
         print(
           String(
-            format: " [%03d] node=%p tag=%lld %@",
+            format: "   [%03d] node=%p tag=%lld %@",
             i,
             node,
             node.pointee.___tracking_tag,
@@ -279,9 +201,86 @@
         i &+= 1
       }
 
-      print("------------------------------")
+      bucketIndex &+= 1
+      isHead = false
+      p = bucket.pointee.next
     }
   }
+}
+
+#endif
+
+// MARK: - Bucket Dump
+
+#if DEBUG
+
+extension UnsafeMutablePointer where Pointee == _Bucket {
+
+  func dump<_PayloadValue>(
+    _ t: _PayloadValue.Type,
+    label: String = "",
+    isHead: Bool = true
+  ) {
+    dump(
+      label: label,
+      payload: MemoryLayout<_PayloadValue>._pairLayout,
+      isHead: isHead
+    )
+  }
+
+  func dump(label: String = "", payload: _MemoryLayout, isHead: Bool = true) {
+    print("---- Bucket Dump \(label) ----")
+    print(" isHead     :", isHead)
+    print(" capacity   :", pointee.capacity)
+    print(" count      :", pointee.count)
+    print(" alignment  :", payload.alignment)
+    print(" valueStride:", payload.stride)
+
+    let start = start(
+      storage: storage(isPrimary: isHead),
+      payloadOrPairAlignment: payload.alignment
+    )
+    let stride = payload.stride
+
+    print(" header ptr :", self)
+    print(" start ptr  :", start)
+    print(" stride     :", stride)
+
+    if isHead {
+      let endNode = end_ptr
+      print(" end node   :", endNode, "tag:", endNode.pointee.___tracking_tag)
+    }
+
+    print(" ---- entries ----")
+
+    var it = _capacities(
+      storage: storage(isPrimary: isHead),
+      pairLayout: payload
+    )
+    var i = 0
+
+    while let node = it.pop() {
+
+      let used = i < pointee.count
+      let marker =
+        (i == pointee.count) ? "<- current" : used ? "[used]" : "[free]"
+
+      print(
+        String(
+          format: " [%03d] node=%p tag=%lld %@",
+          i,
+          node,
+          node.pointee.___tracking_tag,
+          marker
+        )
+      )
+
+      i &+= 1
+    }
+
+    print("------------------------------")
+  }
+}
 
 #endif
 
@@ -289,58 +288,56 @@
 
 #if DEBUG
 
-  extension _RecyclePoolDebug {
+extension _RecyclePoolDebug {
 
-    func dumpRecyclePool(label: String = "") {
-      let title = "---- RecyclePool Dump \(label) ----"
-      print(title)
-      defer { print(String(repeating: "-", count: title.count)) }
+  func dumpRecyclePool(label: String = "") {
+    let title = "---- RecyclePool Dump \(label) ----"
+    print(title)
+    defer { print(String(repeating: "-", count: title.count)) }
 
-      let headDesc =
-        (recycleHead == nullptr)
-        ? "nullptr"
-        : String(format: "%p", recycleHead)
+    let headDesc =
+      (recycleHead == nullptr) ? "nullptr" : String(format: "%p", recycleHead)
 
-      print(" count (tree)        :", count)
-      print(" freshPoolUsedCount  :", freshPoolUsedCount)
-      print(" recycleCount        :", recycleCount)
-      print(" recycleHead         :", headDesc)
+    print(" count (tree)        :", count)
+    print(" freshPoolUsedCount  :", freshPoolUsedCount)
+    print(" recycleCount        :", recycleCount)
+    print(" recycleHead         :", headDesc)
 
-      print(" ---- recycle chain ----")
+    print(" ---- recycle chain ----")
 
-      var i = 0
-      var p = recycleHead
+    var i = 0
+    var p = recycleHead
 
-      while p != nullptr {
-        let node = p.pointee
+    while p != nullptr {
+      let node = p.pointee
 
-        let nextDesc =
-          (node.__left_ == nullptr)
-          ? "nullptr"
-          : String(format: "%p", node.__left_)
+      let nextDesc =
+        (node.__left_ == nullptr)
+        ? "nullptr" : String(format: "%p", node.__left_)
 
-        print(
-          String(
-            format: " [%03d] node=%p id=%lld recycle_count=%lld needs_deinit=%@ next=%@",
-            i,
-            p,
-            node.___tracking_tag,
-            node.___recycle_count,
-            node.___has_payload_content ? "true" : "false",
-            nextDesc
-          )
+      print(
+        String(
+          format:
+            " [%03d] node=%p id=%lld recycle_count=%lld needs_deinit=%@ next=%@",
+          i,
+          p,
+          node.___tracking_tag,
+          node.___recycle_count,
+          node.___has_payload_content ? "true" : "false",
+          nextDesc
         )
+      )
 
-        p = node.__left_
-        i &+= 1
+      p = node.__left_
+      i &+= 1
 
-        if i > 1_000_000 {
-          print(" ⚠️ possible recycle chain loop detected")
-          break
-        }
+      if i > 1_000_000 {
+        print(" ⚠️ possible recycle chain loop detected")
+        break
       }
     }
   }
+}
 #endif
 
 // MARK: - TiedRawBuffer Dump
@@ -349,23 +346,19 @@
 // MARK: -
 
 #if DEBUG
-  extension UnsafeTreeV2 {
+extension UnsafeTreeV2 {
 
-    func dumpTree(label: String = "") {
-      print("==== UnsafeTree \(label) ====")
-      print(" count:", count)
-      print(" freshPool:", _buffer.header.freshPoolActualCount, "/", capacity)
-      print(" destroyCount:", _buffer.header.recycleCount)
-      print(" root:", __root.pointee.___tracking_tag as Any)
-      print(" begin:", __begin_node_.pointee.___tracking_tag as Any)
+  func dumpTree(label: String = "") {
+    print("==== UnsafeTree \(label) ====")
+    print(" count:", count)
+    print(" freshPool:", _buffer.header.freshPoolActualCount, "/", capacity)
+    print(" destroyCount:", _buffer.header.recycleCount)
+    print(" root:", __root.pointee.___tracking_tag as Any)
+    print(" begin:", __begin_node_.pointee.___tracking_tag as Any)
 
-      var it = makeUsedNodeIterator()
-      while let p = it.next() {
-        print(
-          p.pointee.dumpNode()
-        )
-      }
-      print("============================")
-    }
+    var it = makeUsedNodeIterator()
+    while let p = it.next() { print(p.pointee.dumpNode()) }
+    print("============================")
   }
+}
 #endif

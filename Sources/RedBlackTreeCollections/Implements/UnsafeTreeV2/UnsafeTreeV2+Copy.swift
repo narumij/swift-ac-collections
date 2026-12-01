@@ -38,11 +38,11 @@ extension UnsafeTreeV2 {
   @inlinable
   internal func copy(minimumCapacity: Int) -> UnsafeTreeV2 {
     assert(__check(self), "一括チェックに合格すること")
-      let tree = _buffer.withUnsafeMutablePointerToHeader { header in
-        UnsafeTreeV2._create(
-          unsafeBufferObject:
+    let tree = _buffer.withUnsafeMutablePointerToHeader { header in
+      UnsafeTreeV2._create(
+        unsafeBufferObject:
             header.pointee.copyBuffer(Base._PayloadValue.self, minimumCapacity: minimumCapacity))
-      }
+    }
     _UNSAFE_TREE_ASSERT_INTERNAL(count == 0 || initializedCount == tree.initializedCount, "コピー前後で初期化済み数が一致すること")
     _UNSAFE_TREE_ASSERT_INTERNAL(count == 0 || __equiv(self, tree), "コピー前後で等価であること")
     _UNSAFE_TREE_ASSERT_INTERNAL(__check(tree), "一括チェックに合格すること")
@@ -53,11 +53,11 @@ extension UnsafeTreeV2 {
   @inline(never)  // 呼び出し元ホットパスのレジスタ圧低下を狙っている
   internal func copy() -> UnsafeTreeV2 {
     _UNSAFE_TREE_ASSERT_INTERNAL(__check(self), "一括チェックに合格すること")
-      let tree = _buffer.withUnsafeMutablePointerToHeader { header in
-        UnsafeTreeV2._create(
-          unsafeBufferObject:
+    let tree = _buffer.withUnsafeMutablePointerToHeader { header in
+      UnsafeTreeV2._create(
+        unsafeBufferObject:
             header.pointee.copyBuffer(Base._PayloadValue.self, minimumCapacity: capacity))
-      }
+    }
     _UNSAFE_TREE_ASSERT_INTERNAL(count == 0 || initializedCount == tree.initializedCount, "コピー前後で初期化済み数が一致すること")
     _UNSAFE_TREE_ASSERT_INTERNAL(count == 0 || __equiv(self, tree), "コピー前後で等価であること")
     _UNSAFE_TREE_ASSERT_INTERNAL(__check(tree), "一括チェックに合格すること")
@@ -78,7 +78,7 @@ extension UnsafeTreeV2BufferHeader {
   @inlinable
   internal func copy<Base>(minimumCapacity: Int? = nil) -> UnsafeTreeV2<Base> {
     UnsafeTreeV2<Base>._create(
-      unsafeBufferObject:
+        unsafeBufferObject:
         copyBuffer(Base._PayloadValue.self, minimumCapacity: minimumCapacity))
   }
 
@@ -99,7 +99,7 @@ extension UnsafeTreeV2BufferHeader {
     let newCapacity = max(minimumCapacity ?? 0, freshPoolUsedCount)
 
     #if ENABLE_OFFSET_OVERFLOW_GUARD
-      pairLayout._preconditionOffsetDoesNotOverflow(
+    pairLayout._preconditionOffsetDoesNotOverflow(
         forCount: newCapacity)
     #endif
 
@@ -123,7 +123,7 @@ extension UnsafeTreeV2BufferHeader {
     _newBuffer.withUnsafeMutablePointerToHeader { newHeader in
 
       #if _TREE_COPY_COUNTER
-        newHeader.pointee.copyCount += 1
+      newHeader.pointee.copyCount += 1
       #endif
 
       // 空の場合、そのまま返す
@@ -153,12 +153,12 @@ extension UnsafeTreeV2BufferHeader {
   ) {
 
     #if USE_COMPACT_NODE_METADATA
-      guard other.freshPoolCapacity < _TrackingTag.max else {
-        fatalError(
-          "Cannot copy tree: node count exceeds compact metadata limit. "
-            + "Build without USE_COMPACT_NODE_METADATA to support larger trees."
-        )
-      }
+    guard other.freshPoolCapacity < _TrackingTag.max else {
+      fatalError(
+        "Cannot copy tree: node count exceeds compact metadata limit. "
+          + "Build without USE_COMPACT_NODE_METADATA to support larger trees."
+      )
+    }
     #endif
 
     // プール経由だとループがあるので、それをキャンセルするために先頭のバケットを直接取り出す
@@ -198,17 +198,17 @@ extension UnsafeTreeV2BufferHeader {
       d.initialize(to: node(s.pointee))
 
       #if ALLOW_CROSS_TREE_INDEX
-        d.pointee.___recycle_count = s.pointee.___recycle_count
+      d.pointee.___recycle_count = s.pointee.___recycle_count
       #endif
 
       #if _TREE_ALLOCATION_COUNTER
-        nodeInitializedCount += 1
+      nodeInitializedCount += 1
       #endif
       // 必要な場合、値を初期化する
       if s.pointee.___has_payload_content {
         d.__value_().initialize(to: s.__value_().pointee as _PayloadValue)
         #if _TREE_ALLOCATION_COUNTER
-          payloadInitializedCount += 1
+        payloadInitializedCount += 1
         #endif
       }
     }

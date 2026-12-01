@@ -58,7 +58,7 @@ final class RedBlackTreeMultiSetSequenceTests: RedBlackTreeTestCase {
   /// Rangeからの初期化が範囲通りの要素を正しく保持すること
   func test_rangeInitialization() {
     // 事前条件: Range [1...3]
-    let multiset = RedBlackTreeMultiSet<Int>(1...3)
+    let multiset = RedBlackTreeMultiSet<Int>(1 ... 3)
 
     // 実行: mapで全要素取得
     let mappedElements = multiset + []
@@ -71,7 +71,9 @@ final class RedBlackTreeMultiSetSequenceTests: RedBlackTreeTestCase {
   /// Rangeからの初期化が範囲通りの要素を正しく保持すること
   func test_reverseRangeInitialization() {
     // 事前条件: Range [1...3]
-    let multiset = RedBlackTreeMultiSet<Int>(stride(from: 3, through: 1, by: -1))
+    let multiset = RedBlackTreeMultiSet<Int>(
+      stride(from: 3, through: 1, by: -1)
+    )
 
     // 実行: mapで全要素取得
     let mappedElements = multiset + []
@@ -90,9 +92,7 @@ final class RedBlackTreeMultiSetSequenceTests: RedBlackTreeTestCase {
 
     // 実行: forで要素を列挙する
     var elements: [Int] = []
-    for element in set {
-      elements.append(element)
-    }
+    for element in set { elements.append(element) }
 
     // 事後条件:
     XCTAssertEqual(elements, [], "空配列であること")
@@ -105,9 +105,7 @@ final class RedBlackTreeMultiSetSequenceTests: RedBlackTreeTestCase {
 
     // 実行: forで要素を列挙する
     var elements: [Int] = []
-    for element in set {
-      elements.append(element)
-    }
+    for element in set { elements.append(element) }
 
     // 事後条件:
     XCTAssertEqual(elements, [1, 2, 2, 3, 4, 5, 5], "初期値通りであること")
@@ -145,7 +143,7 @@ final class RedBlackTreeMultiSetSequenceTests: RedBlackTreeTestCase {
     let set = RedBlackTreeMultiSet<Int>()
 
     // 実行: filterで要素を偶数に絞り込む
-    let elements: [Int] = set.filter{ $0 % 2 == 0 }
+    let elements: [Int] = set.filter { $0 % 2 == 0 }
 
     // 事後条件:
     XCTAssertEqual(elements, [], "空配列であること")
@@ -157,7 +155,7 @@ final class RedBlackTreeMultiSetSequenceTests: RedBlackTreeTestCase {
     let set = RedBlackTreeMultiSet<Int>([1, 2, 2, 3, 4, 5, 5])
 
     // 実行: filterで要素を偶数に絞り込む
-    let elements: [Int] = set.filter{ $0 % 2 == 0 }
+    let elements: [Int] = set.filter { $0 % 2 == 0 }
 
     // 事後条件:
     XCTAssertEqual(elements, [2, 2, 4], "偶数のみであること")
@@ -190,7 +188,9 @@ final class RedBlackTreeMultiSetSequenceTests: RedBlackTreeTestCase {
 
 /// 全走査と範囲走査がキー比較を行わないこと。走査が要素ごとの探索(O(N log N))に
 /// 落ちていないことを、利用者の`Comparable`から観測できる形で固定する。
-final class RedBlackTreeMultiSetTraversalComparisonCountTests: RedBlackTreeTestCase {
+final class RedBlackTreeMultiSetTraversalComparisonCountTests:
+  RedBlackTreeTestCase
+{
 
   private struct CountingKey: Comparable {
     nonisolated(unsafe) static var count = 0
@@ -202,7 +202,7 @@ final class RedBlackTreeMultiSetTraversalComparisonCountTests: RedBlackTreeTestC
   }
 
   func testFullAndRangeTraversalDoNotCompareKeys() {
-    let c = RedBlackTreeMultiSet((0..<64).map(CountingKey.init(value:)))
+    let c = RedBlackTreeMultiSet((0 ..< 64).map(CountingKey.init(value:)))
     let lower = c.index(c.startIndex, offsetBy: 8)
     let upper = c.index(c.startIndex, offsetBy: 56)
     CountingKey.count = 0
@@ -217,7 +217,7 @@ final class RedBlackTreeMultiSetTraversalComparisonCountTests: RedBlackTreeTestC
     while i != c.startIndex { c.formIndex(before: &i) }
     XCTAssertEqual(CountingKey.count, 0, "Indexによる前後の走査はキー比較を行わないはず")
 
-    let view = c[lower..<upper]
+    let view = c[lower ..< upper]
     let afterViewCreation = CountingKey.count
     XCTAssertLessThanOrEqual(afterViewCreation, 1, "範囲の作成は定数回の比較に収まるはず")
 
@@ -286,9 +286,7 @@ final class RedBlackTreeMultiSetFilterTests: RedBlackTreeTestCase {
           if member === members[2] { throw StopError() }
           return true
         }
-      ) { error in
-        XCTAssertEqual(error as? StopError, StopError())
-      }
+      ) { error in XCTAssertEqual(error as? StopError, StopError()) }
       XCTAssertEqual(visited.count, 3, "エラーの後は述語を呼ばないこと")
       XCTAssertTrue(zip(visited, members).allSatisfy { $0 === $1 })
       let preserved = Array(m)
@@ -297,6 +295,7 @@ final class RedBlackTreeMultiSetFilterTests: RedBlackTreeTestCase {
     }
     XCTAssertTrue(
       observers.allSatisfy { $0.member == nil },
-      "元のmultisetを破棄した後、途中まで作られた結果が要素を保持していないこと")
+      "元のmultisetを破棄した後、途中まで作られた結果が要素を保持していないこと"
+    )
   }
 }

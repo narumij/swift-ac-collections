@@ -19,7 +19,7 @@ final class RedBlackTreeMultiSetUtilityTests: RedBlackTreeTestCase {
     let lower = multiset.lowerBound(2)
     let upper = multiset.upperBound(4)
 
-    XCTAssertEqual(Array(multiset[lower..<upper]), [2, 2, 3, 4, 4])
+    XCTAssertEqual(Array(multiset[lower ..< upper]), [2, 2, 3, 4, 4])
     XCTAssertEqual(Array(multiset[..<lower]), [1])
     XCTAssertEqual(Array(multiset[upper...]), [5])
   }

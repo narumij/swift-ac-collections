@@ -6,13 +6,13 @@ final class RedBlackTreeDictionarySequenceTests: RedBlackTreeTestCase {
   let elements = [("apple", 1), ("cherry", 3), ("banana", 2)]
 
   func testSequenceConformance() {
-    let dict = RedBlackTreeDictionary<String, Int>(uniqueKeysWithValues: elements)
+    let dict = RedBlackTreeDictionary<String, Int>(
+      uniqueKeysWithValues: elements
+    )
 
     var collectedPairs = [(String, Int)]()
 
-    for element in dict {
-      collectedPairs.append((element.key, element.value))
-    }
+    for element in dict { collectedPairs.append((element.key, element.value)) }
 
     let expected = [("apple", 1), ("banana", 2), ("cherry", 3)]
 
@@ -22,7 +22,9 @@ final class RedBlackTreeDictionarySequenceTests: RedBlackTreeTestCase {
   }
 
   func testSequenceConformance2() {
-    let dict = RedBlackTreeDictionary<String, Int>(uniqueKeysWithValues: elements)
+    let dict = RedBlackTreeDictionary<String, Int>(
+      uniqueKeysWithValues: elements
+    )
 
     var collectedPairs = [(String, Int)]()
 
@@ -40,16 +42,16 @@ final class RedBlackTreeDictionarySequenceTests: RedBlackTreeTestCase {
   func testEmptyDictionary() {
     let dict = RedBlackTreeDictionary<String, Int>()
     var count = 0
-    for _ in dict {
-      count += 1
-    }
+    for _ in dict { count += 1 }
     XCTAssertEqual(count, 0)
   }
 }
 
 /// 全走査と範囲走査がキー比較を行わないこと。走査が要素ごとの探索(O(N log N))に
 /// 落ちていないことを、利用者の`Comparable`から観測できる形で固定する。
-final class RedBlackTreeDictionaryTraversalComparisonCountTests: RedBlackTreeTestCase {
+final class RedBlackTreeDictionaryTraversalComparisonCountTests:
+  RedBlackTreeTestCase
+{
 
   private struct CountingKey: Comparable {
     nonisolated(unsafe) static var count = 0
@@ -62,7 +64,8 @@ final class RedBlackTreeDictionaryTraversalComparisonCountTests: RedBlackTreeTes
 
   func testFullAndRangeTraversalDoNotCompareKeys() {
     let c = RedBlackTreeDictionary(
-      uniqueKeysWithValues: (0..<64).map { (CountingKey(value: $0), $0) })
+      uniqueKeysWithValues: (0 ..< 64).map { (CountingKey(value: $0), $0) }
+    )
     let lower = c.index(c.startIndex, offsetBy: 8)
     let upper = c.index(c.startIndex, offsetBy: 56)
     CountingKey.count = 0
@@ -77,7 +80,7 @@ final class RedBlackTreeDictionaryTraversalComparisonCountTests: RedBlackTreeTes
     while i != c.startIndex { c.formIndex(before: &i) }
     XCTAssertEqual(CountingKey.count, 0, "Indexによる前後の走査はキー比較を行わないはず")
 
-    let view = c[lower..<upper]
+    let view = c[lower ..< upper]
     let afterViewCreation = CountingKey.count
     XCTAssertLessThanOrEqual(afterViewCreation, 1, "範囲の作成は定数回の比較に収まるはず")
 

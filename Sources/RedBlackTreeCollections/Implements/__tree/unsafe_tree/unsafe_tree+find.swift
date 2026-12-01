@@ -369,9 +369,9 @@ extension FindProtocol_lower_bound_ptr where Self: ~Copyable {
 }
 
 #if ENABLE_LEGACY_TREE_LOWER_UPPER_BOUND
-  typealias FindProtocol_ptr = FindProtocol_lower_bound_ptr
+typealias FindProtocol_ptr = FindProtocol_lower_bound_ptr
 #else
-  typealias FindProtocol_ptr = FindProtocol_find_equal_ptr
+typealias FindProtocol_ptr = FindProtocol_find_equal_ptr
 #endif
 
 // よくよく考えてmulti系のfirstIndexの挙動が変わってしまっているので、修正が必要だった

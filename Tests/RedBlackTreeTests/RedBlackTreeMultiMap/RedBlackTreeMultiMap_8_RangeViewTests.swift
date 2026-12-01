@@ -13,11 +13,13 @@ final class RedBlackTreeMultiMapRangeViewTests: RedBlackTreeTestCase {
   }
 
   func test_boundedRangeView_distinguishesEqualKeysByPosition() {
-    let map: RedBlackTreeMultiMap = [(0, "z"), (1, "a"), (1, "b"), (1, "c"), (2, "x")]
+    let map: RedBlackTreeMultiMap = [
+      (0, "z"), (1, "a"), (1, "b"), (1, "c"), (2, "x"),
+    ]
     let before = map.index(after: map.startIndex)
     let lower = map.index(after: before)
     let upper = map.index(map.startIndex, offsetBy: 4)
-    let view = map[lower..<upper]
+    let view = map[lower ..< upper]
 
     XCTAssertEqual(view.map(\.value), ["b", "c"])
     XCTAssertFalse(view.isElement(at: before))
@@ -28,7 +30,7 @@ final class RedBlackTreeMultiMapRangeViewTests: RedBlackTreeTestCase {
   func test_emptyRangeView_recognizesItsOwnEnd() {
     let map: RedBlackTreeMultiMap = [(1, "a"), (1, "b"), (2, "c")]
     let index = map.index(after: map.startIndex)
-    let view = map[index..<index]
+    let view = map[index ..< index]
 
     XCTAssertTrue(view.isEmpty)
     XCTAssertFalse(view.isElement(at: index))
@@ -41,7 +43,7 @@ final class RedBlackTreeMultiMapRangeViewTests: RedBlackTreeTestCase {
     let lower = map.index(after: map.startIndex)
     let upper = map.index(lower, offsetBy: 1)
 
-    XCTAssertEqual(map[lower...upper].map(\.value), ["b", "c"])
+    XCTAssertEqual(map[lower ... upper].map(\.value), ["b", "c"])
     XCTAssertEqual(map[..<upper].map(\.value), ["a", "b"])
     XCTAssertEqual(map[...upper].map(\.value), ["a", "b", "c"])
     XCTAssertEqual(map[upper...].map(\.value), ["c", "d"])
@@ -60,7 +62,7 @@ final class RedBlackTreeMultiMapRangeViewTests: RedBlackTreeTestCase {
     let lower = map.index(after: map.startIndex)
     let upper = map.index(before: map.endIndex)
 
-    XCTAssertEqual(map[lower..<upper].popFirst()?.value, "b")
+    XCTAssertEqual(map[lower ..< upper].popFirst()?.value, "b")
     XCTAssertEqual(map.map(\.value), ["a", "c", "d"])
   }
 
@@ -98,7 +100,7 @@ final class RedBlackTreeMultiMapRangeViewTests: RedBlackTreeTestCase {
     let lower = map.index(after: map.startIndex)
     let upper = map.index(before: map.endIndex)
 
-    XCTAssertTrue(map.containsSubrange(lower..<upper))
+    XCTAssertTrue(map.containsSubrange(lower ..< upper))
   }
 
   func test_unboundedRangeViewModify_mutatesThroughTheSubscript() {
@@ -135,8 +137,13 @@ extension RedBlackTreeMultiMapRangeViewTests {
   /// 多重系だけが通る、同値キーを木の位置で比べ直す経路を確かめる。
   func test_invertedBoundRangeWithinEqualKeys_isEmpty() {
     typealias Bound = RedBlackTreeBoundExpression<Int>
-    let map: RedBlackTreeMultiMap = [(0, "z"), (1, "a"), (1, "b"), (1, "c"), (2, "x")]
-    let view = map[Bound.lowerBound(1).advanced(by: 2) ..< Bound.lowerBound(1).advanced(by: 1)]
+    let map: RedBlackTreeMultiMap = [
+      (0, "z"), (1, "a"), (1, "b"), (1, "c"), (2, "x"),
+    ]
+    let view = map[
+      Bound.lowerBound(1).advanced(by: 2)
+        ..< Bound.lowerBound(1).advanced(by: 1)
+    ]
     XCTAssertTrue(view.isEmpty)
     XCTAssertEqual(view.map(\.value), [])
     XCTAssertEqual(view.reversed().map(\.value), [])

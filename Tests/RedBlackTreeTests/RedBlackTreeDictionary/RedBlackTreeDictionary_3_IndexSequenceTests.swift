@@ -17,29 +17,33 @@ final class RedBlackTreeDictionaryIndexRangeTests: RedBlackTreeTestCase {
   }
 
   func test_indexAndFormIndex_moveForwardAndBackwardSymmetrically() {
-    let dictionary: RedBlackTreeDictionary<Int, Int> = [1: 10, 2: 20, 3: 30, 4: 40, 5: 50]
+    let dictionary: RedBlackTreeDictionary<Int, Int> = [
+      1: 10, 2: 20, 3: 30, 4: 40, 5: 50,
+    ]
 
     var i = dictionary.startIndex
-    for _ in 0..<dictionary.count {
-      XCTAssertEqual(dictionary.distance(from: i, to: dictionary.index(after: i)), 1)
+    for _ in 0 ..< dictionary.count {
+      XCTAssertEqual(
+        dictionary.distance(from: i, to: dictionary.index(after: i)),
+        1
+      )
       i = dictionary.index(after: i)
     }
     XCTAssertEqual(i, dictionary.endIndex)
 
-    for _ in 0..<dictionary.count {
-      XCTAssertEqual(dictionary.distance(from: i, to: dictionary.index(before: i)), -1)
+    for _ in 0 ..< dictionary.count {
+      XCTAssertEqual(
+        dictionary.distance(from: i, to: dictionary.index(before: i)),
+        -1
+      )
       i = dictionary.index(before: i)
     }
     XCTAssertEqual(i, dictionary.startIndex)
 
-    for _ in 0..<dictionary.count {
-      dictionary.formIndex(after: &i)
-    }
+    for _ in 0 ..< dictionary.count { dictionary.formIndex(after: &i) }
     XCTAssertEqual(i, dictionary.endIndex)
 
-    for _ in 0..<dictionary.count {
-      dictionary.formIndex(before: &i)
-    }
+    for _ in 0 ..< dictionary.count { dictionary.formIndex(before: &i) }
     XCTAssertEqual(i, dictionary.startIndex)
   }
 
@@ -69,62 +73,67 @@ final class RedBlackTreeDictionaryIndexRangeTests: RedBlackTreeTestCase {
   }
 
   #if ALLOW_CROSS_TREE_INDEX
-    func testIsElementAndIsEndResolveIndicesInCopiedTree() {
-      let source: RedBlackTreeDictionary = [0: "a", 1: "b", 2: "c"]
-      let copy = source
+  func testIsElementAndIsEndResolveIndicesInCopiedTree() {
+    let source: RedBlackTreeDictionary = [0: "a", 1: "b", 2: "c"]
+    let copy = source
 
-      XCTAssertTrue(copy.isElement(at: source.index(forKey: 1)!))
-      XCTAssertTrue(copy.isEnd(source.endIndex))
-    }
+    XCTAssertTrue(copy.isElement(at: source.index(forKey: 1)!))
+    XCTAssertTrue(copy.isEnd(source.endIndex))
+  }
   #endif
 
   #if ALLOW_CROSS_TREE_INDEX
-    /// 発行元の木が解放されたIndexでも、CoWで分岐して生き残った木では対応する要素へ
-    /// 解決できること(`index_stale_check.md`のF3)。
-    func testIndexOutlivingItsOriginResolvesInSurvivingCopy() {
-      @inline(never)
-      func makeSurvivingCopyAndIndex() -> (
-        RedBlackTreeDictionary<Int, String>, RedBlackTreeDictionary<Int, String>.Index
-      ) {
-        let source: RedBlackTreeDictionary = [0: "a", 1: "b", 2: "c"]
-        var copy = source
-        copy.insert((3, "d"))  // CoWでcopyが専用のバッファを持ち、sourceは元のバッファを持つ
-        return (copy, source.index(forKey: 1)!)
-      }
-
-      // ここでsourceのバッファが解放され、Indexの発行元は失われる
-      let (copy, index) = makeSurvivingCopyAndIndex()
-
-      XCTAssertTrue(copy.isElement(at: index))
-      XCTAssertEqual(copy[index].key, 1)
-      XCTAssertEqual(copy[index].value, "b")
+  /// 発行元の木が解放されたIndexでも、CoWで分岐して生き残った木では対応する要素へ
+  /// 解決できること(`index_stale_check.md`のF3)。
+  func testIndexOutlivingItsOriginResolvesInSurvivingCopy() {
+    @inline(never)
+    func makeSurvivingCopyAndIndex() -> (
+      RedBlackTreeDictionary<Int, String>,
+      RedBlackTreeDictionary<Int, String>.Index
+    ) {
+      let source: RedBlackTreeDictionary = [0: "a", 1: "b", 2: "c"]
+      var copy = source
+      copy.insert((3, "d"))  // CoWでcopyが専用のバッファを持ち、sourceは元のバッファを持つ
+      return (copy, source.index(forKey: 1)!)
     }
 
-    /// 発行元の木が解放されたIndexは、生き残った木で対応するnodeが削除・再利用されて
-    /// いれば拒否されること(`index_stale_check.md`のF4)。
-    func testIndexOutlivingItsOriginIsRejectedAfterSurvivingCopyRecyclesItsNode() {
-      @inline(never)
-      func makeSurvivingCopyAndIndex() -> (
-        RedBlackTreeDictionary<Int, String>, RedBlackTreeDictionary<Int, String>.Index
-      ) {
-        let source: RedBlackTreeDictionary = [0: "a", 1: "b", 2: "c"]
-        var copy = source
-        copy.remove(at: copy.index(forKey: 1)!)  // CoWが起き、copyでnodeが削除される
-        copy.insert((1, "z"))  // 同じslotが新しい世代で再利用される
-        return (copy, source.index(forKey: 1)!)
-      }
+    // ここでsourceのバッファが解放され、Indexの発行元は失われる
+    let (copy, index) = makeSurvivingCopyAndIndex()
 
-      let (copy, index) = makeSurvivingCopyAndIndex()
+    XCTAssertTrue(copy.isElement(at: index))
+    XCTAssertEqual(copy[index].key, 1)
+    XCTAssertEqual(copy[index].value, "b")
+  }
 
-      XCTAssertFalse(copy.isElement(at: index))
-      XCTAssertFalse(copy.isEnd(index))
-      XCTAssertEqual(copy[1], "z", "キー自体はcopyに存在する")
+  /// 発行元の木が解放されたIndexは、生き残った木で対応するnodeが削除・再利用されて
+  /// いれば拒否されること(`index_stale_check.md`のF4)。
+  func testIndexOutlivingItsOriginIsRejectedAfterSurvivingCopyRecyclesItsNode()
+  {
+    @inline(never)
+    func makeSurvivingCopyAndIndex() -> (
+      RedBlackTreeDictionary<Int, String>,
+      RedBlackTreeDictionary<Int, String>.Index
+    ) {
+      let source: RedBlackTreeDictionary = [0: "a", 1: "b", 2: "c"]
+      var copy = source
+      copy.remove(at: copy.index(forKey: 1)!)  // CoWが起き、copyでnodeが削除される
+      copy.insert((1, "z"))  // 同じslotが新しい世代で再利用される
+      return (copy, source.index(forKey: 1)!)
     }
+
+    let (copy, index) = makeSurvivingCopyAndIndex()
+
+    XCTAssertFalse(copy.isElement(at: index))
+    XCTAssertFalse(copy.isEnd(index))
+    XCTAssertEqual(copy[1], "z", "キー自体はcopyに存在する")
+  }
   #endif
 
   /// index(_:offsetBy:) が指定距離のエントリを指すこと
   func test_index_offsetBy() {
-    let dictionary: RedBlackTreeDictionary = [10: "a", 20: "b", 30: "c", 40: "d", 50: "e"]
+    let dictionary: RedBlackTreeDictionary = [
+      10: "a", 20: "b", 30: "c", 40: "d", 50: "e",
+    ]
     let start = dictionary.startIndex
 
     let idx = dictionary.index(start, offsetBy: 2)
@@ -145,7 +154,9 @@ final class RedBlackTreeDictionaryIndexRangeTests: RedBlackTreeTestCase {
 
   /// formIndex(_:offsetBy:) が正しく指定距離のエントリ位置に移動できること
   func test_formIndex_offsetBy() {
-    let dictionary: RedBlackTreeDictionary = [10: "a", 20: "b", 30: "c", 40: "d", 50: "e"]
+    let dictionary: RedBlackTreeDictionary = [
+      10: "a", 20: "b", 30: "c", 40: "d", 50: "e",
+    ]
     var idx = dictionary.startIndex
 
     dictionary.formIndex(&idx, offsetBy: 3)
@@ -185,9 +196,11 @@ extension RedBlackTreeDictionaryIndexRangeTests {
     }
     for values in [[], [0, 1, 2]] {
       let c = RedBlackTreeDictionary(keysWithValues: values.map { ($0, $0) })
-      check([c.startIndex, c.endIndex],
+      check(
+        [c.startIndex, c.endIndex],
         index: c.index(_:offsetBy:limitedBy:),
-        formIndex: c.formIndex(_:offsetBy:limitedBy:))
+        formIndex: c.formIndex(_:offsetBy:limitedBy:)
+      )
     }
   }
 }
@@ -195,15 +208,23 @@ extension RedBlackTreeDictionaryIndexRangeTests {
 extension RedBlackTreeDictionaryIndexRangeTests {
   /// index(_:offsetBy:limitedBy:)に巨大な距離を渡しても、範囲の外に出たところで止まってnilを返すこと。
   func testIndexOffsetByHugeDistanceTerminates() {
-    let c = RedBlackTreeDictionary(uniqueKeysWithValues: (0..<4).map { ($0, $0) })
-    XCTAssertNil(c.index(c.startIndex, offsetBy: Int.max, limitedBy: c.endIndex))
-    XCTAssertNil(c.index(c.endIndex, offsetBy: Int.min, limitedBy: c.startIndex))
+    let c = RedBlackTreeDictionary(
+      uniqueKeysWithValues: (0 ..< 4).map { ($0, $0) }
+    )
+    XCTAssertNil(
+      c.index(c.startIndex, offsetBy: Int.max, limitedBy: c.endIndex)
+    )
+    XCTAssertNil(
+      c.index(c.endIndex, offsetBy: Int.min, limitedBy: c.startIndex)
+    )
   }
 
   /// `formIndex(_:offsetBy:limitedBy:)`が`String`と同じく、limit到達時は成功し、
   /// 超過時はlimitまで移動して失敗を返すこと。
   func testFormIndexLimitedByMatchesString() {
-    let c = RedBlackTreeDictionary(uniqueKeysWithValues: (0..<4).map { ($0, $0) })
+    let c = RedBlackTreeDictionary(
+      uniqueKeysWithValues: (0 ..< 4).map { ($0, $0) }
+    )
     let limit = c.index(after: c.startIndex)
 
     var exact = c.startIndex

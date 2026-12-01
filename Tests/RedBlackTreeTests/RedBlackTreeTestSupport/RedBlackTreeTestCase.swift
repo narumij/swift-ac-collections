@@ -40,7 +40,7 @@ class RedBlackTreeTestCase: XCTestCase {
       fatalError("singleton bufffer broken")
     }
     // 空シングルトンの構造検査はカウンターに依存しないため、Debug全体で行う。
-    #if DEBUG // TODO: 調査。 これは、なんでDEBUGのままなんだ？
+    #if DEBUG  // TODO: 調査。 これは、なんでDEBUGのままなんだ？
     // XCTAssertNil(_emptyTreeStorage.header._tied)
     XCTAssertEqual(_emptyTreeStorage.header.freshPoolActualCapacity, 0)
     XCTAssertEqual(_emptyTreeStorage.header.freshPoolActualCount, 0)

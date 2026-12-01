@@ -21,7 +21,7 @@
 //===----------------------------------------------------------------------===//
 
 @usableFromInline
-protocol InsertNodeAtInterface: ~Copyable, _NodePtrType {
+protocol InsertNodeAtInterface_legacy: ~Copyable, _NodePtrType_legacy {
   @inlinable func __insert_node_at(
     _ __parent: _NodePtr,
     _ __child: _NodeRef,
@@ -30,7 +30,7 @@ protocol InsertNodeAtInterface: ~Copyable, _NodePtrType {
 }
 
 @usableFromInline
-protocol InsertUniqueInterface: ~Copyable, _NodePtrType & _PayloadValueType {
+protocol InsertUniqueInterface_legacy: ~Copyable, _NodePtrType_legacy & _PayloadValueType_legacy {
   @inlinable func __insert_unique(_ x: _PayloadValue) -> (__r: _NodePtr, __inserted: Bool)
   @inlinable func __emplace_unique_key_args(_ __k: _PayloadValue) -> (
     __r: _NodePtr, __inserted: Bool
@@ -38,7 +38,7 @@ protocol InsertUniqueInterface: ~Copyable, _NodePtrType & _PayloadValueType {
 }
 
 @usableFromInline
-protocol InsertLastInterface: ~Copyable, _NodePtrType & _PayloadValueType {
+protocol InsertLastInterface_legacy: ~Copyable, _NodePtrType_legacy & _PayloadValueType_legacy {
   
   @inlinable func ___max_ref() -> (__parent: _NodePtr, __child: _NodeRef)
   

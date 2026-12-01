@@ -21,13 +21,13 @@
 //===----------------------------------------------------------------------===//
 
 @usableFromInline
-protocol EraseProtocol: ~Copyable,
-  EraseInterface
-    & RemoveInteface
-    & DellocationInterface
+protocol EraseProtocol_legacy: ~Copyable,
+  EraseInterface_legacy
+    & RemoveInteface_legacy
+    & DellocationInterface_legacy
 {}
 
-extension EraseProtocol where Self: ~Copyable {
+extension EraseProtocol_legacy where Self: ~Copyable {
 
   // - WARNING: メモリ破壊の可能性がある。
   @inlinable
@@ -53,14 +53,14 @@ extension EraseProtocol where Self: ~Copyable {
 }
 
 @usableFromInline
-protocol EraseUniqueProtocol: ~Copyable,
-  EraseUniqueInteface
-    & FindInteface
-    & EndInterface
-    & EraseInterface
+protocol EraseUniqueProtocol_legacy: ~Copyable,
+  EraseUniqueInteface_legacy
+    & FindInteface_legacy
+    & EndInterface_legacy
+    & EraseInterface_legacy
 {}
 
-extension EraseUniqueProtocol where Self: ~Copyable {
+extension EraseUniqueProtocol_legacy where Self: ~Copyable {
 
   // メモリ破壊できない
   @inlinable
@@ -71,27 +71,5 @@ extension EraseUniqueProtocol where Self: ~Copyable {
     }
     _ = erase(__i)
     return true
-  }
-}
-
-@usableFromInline
-protocol EraseMultiProtocol: ~Copyable,
-  EraseMultiInteface
-    & EqualInterface
-    & EraseInterface
-{}
-
-extension EraseMultiProtocol where Self: ~Copyable {
-
-  // メモリ破壊できない
-  @inlinable
-  internal func ___erase_multi(_ __k: _Key) -> Int {
-    var __p = __equal_range_multi(__k)
-    var __r = 0
-    while __p.0 != __p.1 {
-      defer { __r &+= 1 }
-      __p.0 = erase(__p.0)
-    }
-    return __r
   }
 }

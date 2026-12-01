@@ -25,9 +25,9 @@
 import Foundation
 
 @usableFromInline
-protocol CountProtocol: BoundAlgorithmProtocol & DistanceProtocol_legacy {}
+protocol CountProtocol_legacy: BoundAlgorithmProtocol_legacy & DistanceProtocol_legacy {}
 
-extension CountProtocol {
+extension CountProtocol_legacy {
 
   @usableFromInline
   typealias size_type = Int

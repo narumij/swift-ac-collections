@@ -22,14 +22,14 @@
 
 // 2025年のシンプル化で代表格となったもの
 @usableFromInline
-protocol BoundInteface: ~Copyable, _NodePtrType & _KeyType {
+protocol BoundInteface_legacy: ~Copyable, _NodePtrType_legacy & _KeyType_legacy {
   @inlinable func lower_bound(_ __v: _Key) -> _NodePtr
   @inlinable func upper_bound(_ __v: _Key) -> _NodePtr
 }
 
 // 2025年の改善で増えたもの
 @usableFromInline
-protocol BoundBothInterface: ~Copyable, _NodePtrType & _KeyType {
+protocol BoundBothInterface_legacy: ~Copyable, _NodePtrType_legacy & _KeyType_legacy {
   @inlinable func __lower_bound_unique(_ __v: _Key) -> _NodePtr
   @inlinable func __upper_bound_unique(_ __v: _Key) -> _NodePtr
   @inlinable func __lower_bound_multi(_ __v: _Key) -> _NodePtr
@@ -38,7 +38,7 @@ protocol BoundBothInterface: ~Copyable, _NodePtrType & _KeyType {
 
 // 昔からあるBoundインターフェースと同じシグネチャのもの
 @usableFromInline
-protocol BoundBasicInterface: ~Copyable, _NodePtrType & _KeyType {
+protocol BoundBasicInterface_legacy: ~Copyable, _NodePtrType_legacy & _KeyType_legacy {
   @inlinable func __lower_bound_multi(_ __v: _Key, _ __root: _NodePtr, _ __result: _NodePtr) -> _NodePtr
   @inlinable func __upper_bound_multi(_ __v: _Key, _ __root: _NodePtr, _ __result: _NodePtr) -> _NodePtr
 }

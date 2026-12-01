@@ -21,14 +21,14 @@
 //===----------------------------------------------------------------------===//
 
 @usableFromInline
-protocol BoundBothProtocol: ~Copyable,
-  BoundInteface
-    & BoundBothInterface
-    & _Tree_IsMultiTraitInterface
+protocol BoundBothProtocol_legacy: ~Copyable,
+  BoundInteface_legacy
+    & BoundBothInterface_legacy
+    & _Tree_IsMultiTraitInterface_legacy
 {}
 
 #if !ENABLE_LEGACY_TREE_LOWER_UPPER_BOUND
-  extension BoundBothProtocol where Self: ~Copyable {
+  extension BoundBothProtocol_legacy where Self: ~Copyable {
 
     @inlinable
     internal func lower_bound(_ __v: _Key) -> _NodePtr {
@@ -43,7 +43,7 @@ protocol BoundBothProtocol: ~Copyable,
 #endif
 
 #if ENABLE_LEGACY_TREE_LOWER_UPPER_BOUND
-  extension BoundBothProtocol where Self: ~Copyable {
+  extension BoundBothProtocol_legacy where Self: ~Copyable {
 
     @inlinable
     internal func lower_bound(_ __v: _Key) -> _NodePtr {

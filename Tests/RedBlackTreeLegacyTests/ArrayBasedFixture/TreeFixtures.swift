@@ -11,7 +11,7 @@ extension Array {
   class TreeFixtureBase<Element>:
     XCTestCase,
     TreeAlgorithmBaseProtocol_legacy,
-    TreeNodeAccessInterface, RootInterface, EndNodeProtocol,
+    TreeNodeAccessInterface_legacy, RootInterface_legacy, EndNodeProtocol_legacy,
     ___RedBlackTreeNodePoolProtocol
   {
     var nullptr: _TrackingTag { .nullptr }
@@ -94,15 +94,15 @@ extension Array {
   class TreeFixture<Element: Comparable>:
     TreeFixtureBase<Element>,
     FindProtocol_legacy,
-    FindEqualInterface, FindEqualProtocol_legacy,
-    InsertNodeAtInterface, InsertNodeAtProtocol_legacy,
-    InsertUniqueInterface, InsertUniqueProtocol_legacy,
-    RemoveInteface, EraseProtocol, EraseUniqueProtocol,
-    CompareProtocol, CompareMultiProtocol_legacy,
-    BoundBothProtocol, NodeBitmapProtocol_legacy,
-    BoundAlgorithmProtocol,
+    FindEqualInterface_legacy, FindEqualProtocol_legacy,
+    InsertNodeAtInterface_legacy, InsertNodeAtProtocol_legacy,
+    InsertUniqueInterface_legacy, InsertUniqueProtocol_legacy,
+    RemoveInteface_legacy, EraseProtocol_legacy, EraseUniqueProtocol_legacy,
+    CompareProtocol_legacy, CompareMultiProtocol_legacy,
+    BoundBothProtocol_legacy, NodeBitmapProtocol_legacy,
+    BoundAlgorithmProtocol_legacy,
     RemoveProtocol_legacy,
-    IntThreeWayComparator
+    IntThreeWayComparator_legacy
 {
     func __root_ptr() -> _PointerIndexRef {
       .__left_(.end)
@@ -136,10 +136,6 @@ extension Array {
 
     func ___ptr_comp(_ l: _NodePtr, _ r: _NodePtr) -> Bool {
       ___ptr_comp_multi(l, r)
-    }
-
-    func __lazy_synth_three_way_comparator(_ __lhs: _Key, _ __rhs: _Key) -> __eager_compare_result {
-      .init(__default_three_way_comparator(__lhs, __rhs))
     }
 
     static var isMulti: Bool { false }

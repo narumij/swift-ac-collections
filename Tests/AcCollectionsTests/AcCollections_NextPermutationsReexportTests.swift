@@ -4,7 +4,7 @@
 //
 
 // `import AcCollections`だけで、runtime-check版`nextPermutations()`が使えることの検査（PERM-056 G5）。
-// このfileは`PermutationModule`を直接importしない。再公開が壊れればcompileできない。
+// このfileは`NextPermutationModule`を直接importしない。再公開が壊れればcompileできない。
 
 import AcCollections
 import XCTest

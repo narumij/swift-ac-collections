@@ -26,7 +26,7 @@
 // - The final state is validated after the timed region.
 
 import CollectionsBenchmark
-import RedBlackTreeModule
+import RedBlackTreeCollections
 
 /// SplitMix64. Deterministic generator for reproducible shuffled inputs.
 private struct CombiningBenchmarkRNG: RandomNumberGenerator {

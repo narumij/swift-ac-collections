@@ -74,8 +74,7 @@ import AcCollections
 ```
 
 `AcCollections` is the usual entry point and re-exports the permutation APIs. Direct users should
-import `NextPermutationModule`; the former `PermutationModule` name remains as a compatibility entry
-point that re-exports the same declarations.
+import `NextPermutationModule`.
 
 ## Documentation
 

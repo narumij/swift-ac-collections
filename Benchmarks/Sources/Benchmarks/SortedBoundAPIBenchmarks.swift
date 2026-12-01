@@ -1,7 +1,7 @@
 // Strict successor/predecessor APIs, with identical seeded input on both sides.
 // Build, input generation and per-query correctness checks are outside timing.
 import CollectionsBenchmark
-import RedBlackTreeModule
+import RedBlackTreeCollections
 import SortedCollections
 
 extension Benchmark {

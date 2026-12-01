@@ -7,7 +7,7 @@
 // returning the timed closure.
 
 import CollectionsBenchmark
-import RedBlackTreeModule
+import RedBlackTreeCollections
 import SortedCollections
 
 extension Benchmark {

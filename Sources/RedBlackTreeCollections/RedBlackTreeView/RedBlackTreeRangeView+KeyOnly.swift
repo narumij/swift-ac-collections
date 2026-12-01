@@ -94,11 +94,14 @@ extension RedBlackTreeKeyOnlyRangeView {
     return (_start, _end)
   }
 
+  #if false
+  // 気が済んだら削除する
   @inlinable
   var _raw_range_: _NodeRange {
     let (lo, up) = _raw_range
     return .init(lowerBound: lo, upperBound: up)
   }
+  #endif
 }
 
 extension RedBlackTreeKeyOnlyRangeView {

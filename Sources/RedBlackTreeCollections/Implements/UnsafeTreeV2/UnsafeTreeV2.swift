@@ -41,7 +41,6 @@ extension UnsafeTreeV2 {
   public typealias _NodeRef = UnsafeMutablePointer<UnsafeMutablePointer<UnsafeNode>>
   @usableFromInline typealias Header = UnsafeTreeV2BufferHeader
   @usableFromInline typealias Element = UnsafeTreeV2BufferElement
-  @usableFromInline typealias Buffer = ManagedBuffer<Header, Element>
   @usableFromInline typealias BufferPointer = ManagedBufferPointer<Header, Element>
 }
 

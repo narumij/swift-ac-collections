@@ -71,13 +71,6 @@ extension UnsafeTreeV2 {
       : __retrieve_(index.sealed.tag).deepPurified
   }
   #else
-  package func __purified_(_ index: _LazyTieWrappedPtr) -> _SealedPtr {
-    // 同一木判定
-    withMutableHeader { index.__isSameLazyDetach($0._lazyDetach) }
-      // 木が同一のケース
-      ? index.sealed.purified// 木が異なるケース
-      : .failure(.crossTree)
-  }
   #endif
 
   internal func __purified_safe_(_ index: _LazyTieWrappedPtrV2) -> _SafePtr {

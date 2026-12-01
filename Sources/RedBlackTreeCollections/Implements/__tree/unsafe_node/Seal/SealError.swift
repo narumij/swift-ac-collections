@@ -52,8 +52,6 @@ public enum SealError: Error {
   case outOfBounds
 
   #if !ALLOW_CROSS_TREE_INDEX
-    // 木が不一致
-    case crossTree
   #endif
 
   // 木と分離済み

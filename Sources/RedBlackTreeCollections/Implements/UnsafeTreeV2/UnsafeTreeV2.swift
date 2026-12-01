@@ -203,12 +203,6 @@ extension UnsafeTreeV2 {
       : __retrieve_(arrival.tag).deepPurified
   }
 #else
-  @inlinable
-  package func __purified_(_ arrival: _LazyTiedPtrV2) -> _SealedPtr {
-    approves(arrival) && arrival.isBlessed
-      ? arrival.sealed.purified
-      : .failure(.crossTree)
-  }
 #endif
   
   @inlinable

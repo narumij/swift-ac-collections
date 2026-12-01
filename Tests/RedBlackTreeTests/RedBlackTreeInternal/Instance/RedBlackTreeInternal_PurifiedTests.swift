@@ -60,13 +60,11 @@ final class PurifiedTests: RedBlackTreeTestCase {
     #if ALLOW_CROSS_TREE_INDEX
     XCTAssertEqual(i1.__recycle_count, 2)
     #else
-    XCTAssertEqual(i1.__recycle_count, 0, "CoW発生後、リサイクル数は0からリセットになる模様。把握してなかった")
     #endif
 
     #if ALLOW_CROSS_TREE_INDEX
     XCTAssertEqual(b.__tree_.__purified_(i0).error, .unsealed)
     #else
-    XCTAssertEqual(b.__tree_.__purified_(i0).error, .crossTree)
     #endif
   }
 
@@ -85,7 +83,6 @@ final class PurifiedTests: RedBlackTreeTestCase {
     // Design-MemorySafety.mdの定義通り.garbagedになる。意図した挙動。
     XCTAssertEqual(b.__tree_.__purified_(i0).error, .garbaged)
     #else
-    XCTAssertEqual(b.__tree_.__purified_(i0).error, .crossTree)
     #endif
     b.insert(5)
 
@@ -96,7 +93,6 @@ final class PurifiedTests: RedBlackTreeTestCase {
     #if ALLOW_CROSS_TREE_INDEX
     XCTAssertEqual(b.__tree_.__purified_(i0).error, .unsealed)
     #else
-    XCTAssertEqual(b.__tree_.__purified_(i0).error, .crossTree)
     #endif
   }
 
@@ -113,16 +109,6 @@ final class PurifiedTests: RedBlackTreeTestCase {
   }
 
   #if !ALLOW_CROSS_TREE_INDEX
-  func testExample3() throws {
-    var i: RedBlackTreeSet<Int>.Index?
-    do {
-      let a = RedBlackTreeSet<Int>(0 ..< 10)
-      i = a.startIndex
-    }
-    let b = RedBlackTreeSet<Int>()
-    // cross treeを許可してないため、そもそも木判定で弾かれる
-    XCTAssertEqual(b.__tree_.__purified_(i!).error, .crossTree)
-  }
   #endif
 }
 #endif

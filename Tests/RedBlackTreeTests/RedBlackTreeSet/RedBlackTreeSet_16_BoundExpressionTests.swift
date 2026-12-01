@@ -357,7 +357,6 @@ final class RedBlackTreeSetBoundExpressionTests: RedBlackTreeTestCase {
       #if ALLOW_CROSS_TREE_INDEX
       XCTAssertNotNil(a[otherBound])
       #else
-      XCTAssertNil(a[otherBound])
       #endif
     }
   }

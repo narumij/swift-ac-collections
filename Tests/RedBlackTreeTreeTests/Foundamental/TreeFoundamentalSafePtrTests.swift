@@ -270,7 +270,6 @@ final class TreeFoundamentalSafePtrTests: TreeTestCase, _UnsafeNodePtrType {
   func testErrorMessage_undocumentedCasesFallBackToDescription() {
     XCTAssertEqual(errorMessage(SealError.outOfBounds), "\(SealError.outOfBounds)")
     #if !ALLOW_CROSS_TREE_INDEX
-      XCTAssertEqual(errorMessage(SealError.crossTree), "\(SealError.crossTree)")
     #endif
     XCTAssertEqual(errorMessage(SealError.detached), "\(SealError.detached)")
     XCTAssertEqual(errorMessage(SealError.other), "\(SealError.other)")

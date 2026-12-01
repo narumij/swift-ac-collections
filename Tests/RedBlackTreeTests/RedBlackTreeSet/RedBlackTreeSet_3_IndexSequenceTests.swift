@@ -119,7 +119,6 @@ final class RedBlackTreeSetIndexRangeTests: RedBlackTreeTestCase {
     XCTAssertFalse(b0.isValid)
     XCTAssertFalse(b.isElement(at: b0))
     #if !ALLOW_CROSS_TREE_INDEX
-    XCTAssertFalse(a.isElement(at: b0))
     #else
     // Indexは受け取り側の木のnodeとだけ照合する(`Design-RuntimeChecks.md`の「状態ごとの結果」)。
     XCTAssertTrue(a.isElement(at: b0), "ソース側世代チェックが省略されているため")

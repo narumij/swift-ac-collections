@@ -73,25 +73,3 @@ extension EraseUniqueProtocol_legacy where Self: ~Copyable {
     return true
   }
 }
-
-@usableFromInline
-protocol EraseMultiProtocol_legacy: ~Copyable,
-  EraseMultiInteface_legacy
-    & EqualInterface_legacy
-    & EraseInterface_legacy
-{}
-
-extension EraseMultiProtocol_legacy where Self: ~Copyable {
-
-  // メモリ破壊できない
-  @inlinable
-  internal func ___erase_multi(_ __k: _Key) -> Int {
-    var __p = __equal_range_multi(__k)
-    var __r = 0
-    while __p.0 != __p.1 {
-      defer { __r &+= 1 }
-      __p.0 = erase(__p.0)
-    }
-    return __r
-  }
-}

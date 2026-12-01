@@ -138,10 +138,6 @@ extension Array {
       ___ptr_comp_multi(l, r)
     }
 
-    func __lazy_synth_three_way_comparator(_ __lhs: _Key, _ __rhs: _Key) -> __eager_compare_result {
-      .init(__default_three_way_comparator(__lhs, __rhs))
-    }
-
     static var isMulti: Bool { false }
   }
 

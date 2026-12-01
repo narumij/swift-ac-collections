@@ -32,10 +32,3 @@ protocol EraseUniqueInteface_legacy: ~Copyable, _KeyType_legacy {
   // こっちはまだ戻りが違うのでわかる
   @inlinable func ___erase_unique(_ __k: _Key) -> Bool
 }
-
-@usableFromInline
-protocol EraseMultiInteface_legacy: ~Copyable, _KeyType_legacy {
-  // llvmにも同じものがいるので、3本アンスコは間違い
-  // 特にこっち。なんで3本にしたのか謎
-  @inlinable func ___erase_multi(_ __k: _Key) -> Int
-}

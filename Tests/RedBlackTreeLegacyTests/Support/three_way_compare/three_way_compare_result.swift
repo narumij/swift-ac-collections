@@ -32,19 +32,3 @@ extension Int {
   @inlinable
   package func __greater() -> Bool { self > 0 }
 }
-
-// 安定して速い
-@usableFromInline
-package
-  struct __eager_compare_result: ThreeWayCompareResult_legacy
-{
-  @usableFromInline internal var __res_: Int
-  @inlinable
-  package init(_ __res_: Int) {
-    self.__res_ = __res_
-  }
-  @inlinable
-  package func __less() -> Bool { __res_ < 0 }
-  @inlinable
-  package func __greater() -> Bool { __res_ > 0 }
-}

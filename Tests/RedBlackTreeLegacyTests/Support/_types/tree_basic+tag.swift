@@ -41,7 +41,6 @@
 //
 // - `-2` : nullptr（ヌルノード）
 // - `-1` : end（終端ノード）
-// - `-999` : デバッグ用途のダミー値
 //
 #if USE_COMPACT_NODE_METADATA
 public typealias _TrackingTag = Int32
@@ -61,11 +60,5 @@ extension _TrackingTag {
   @inlinable
   package static var end: Self {
     -1
-  }
-
-  // メモリデバッグのための`_TrackingTag`のダミー値
-  @inlinable
-  package static var debug: Self {
-    -999
   }
 }

@@ -105,12 +105,6 @@ protocol _TreePayloadValue_KeyInterface_legacy: ~Copyable, _KeyType_legacy, _Pay
   @inlinable func __key(_ e: _PayloadValue) -> _Key
 }
 
-@usableFromInline
-protocol _TreeRawValue_MappedValueInteface_legacy: ~Copyable, _KeyValueBaseType_legacy {
-
-  @inlinable func __mapped_value(_ element: _PayloadValue) -> _MappedValue
-}
-
 // 型の名前にねじれがあるので注意
 @usableFromInline
 protocol _TreeKey_CompInterface_legacy: ~Copyable, __node_value_type_legacy {

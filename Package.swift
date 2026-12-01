@@ -11,7 +11,6 @@ var defines: [String] = [
   //  "USE_OLD_FIND",
   //  "DEATH_TEST"
   //  "BENCHMARK",
-  //  "USE_C_MALLOC",
   //  "USE_PATH_BITMAP_64",
   //  "USE_RECYCLE_POOL_PROTOCOL",
   //  "USE_FRESH_POOL_PROTOCOL",
@@ -39,10 +38,6 @@ var _settings: [SwiftSetting] =
       "ENABLE_HEAVY_PERFORMANCE_TEST",
       .when(configuration: .release, traits: ["NORMAL_RELEASE_TEST"])
     ),
-    // swift_slowAllocを避ける動作をするマクロ定義
-    // 少しだけパフォーマンスが改善するが、利用には注意が必要
-    // 利用可能な型アライメントが8に制限される
-    .define("USE_C_MALLOC", .when(traits: ["USE_C_MALLOC"])),
     .define("DISABLE_BULK_DEINITIALIZE", .when(traits: ["DISABLE_BULK_DEINITIALIZE"])),
     // ノードの位置比較のパス表現を、既定の128bit幅から64bit幅に切り替える
     // 64bit幅ではノード数の上限が2^32 - 1になる
@@ -104,11 +99,6 @@ var _settings: [SwiftSetting] =
 
   ] + defines.map { .define($0) }
 
-let additionalDependencies: [Target.Dependency] =
-  defines.contains("USE_C_MALLOC")
-  ? ["_malloc_free"]
-  : [.target(name: "_malloc_free", condition: .when(traits: ["USE_C_MALLOC"]))]
-
 let package = Package(
   name: "swift-ac-collections",
   platforms: [
@@ -122,7 +112,6 @@ let package = Package(
       description:
         "Use compact node metadata to reduce memory footprint and improve cache locality. This may limit the maximum number of nodes in a single tree."
     ),
-      .trait(name: "USE_C_MALLOC"),
     .trait(
       name: "DISABLE_BULK_DEINITIALIZE",
       description:
@@ -199,16 +188,7 @@ let package = Package(
       swiftSettings: _settings
     ),
     .target(
-      name: "_malloc_free",
-      publicHeadersPath: "include",
-      cSettings: [
-        .headerSearchPath("include"),
-        .define("NDEBUG", .when(configuration: .release)),
-      ]
-    ),
-    .target(
       name: "RedBlackTreeCollections",
-      dependencies: additionalDependencies,
       path: "Sources/RedBlackTreeCollections",
       exclude: ["Documentation", "Implements/Index/index_stale_check.md"],
       swiftSettings: _settings + [

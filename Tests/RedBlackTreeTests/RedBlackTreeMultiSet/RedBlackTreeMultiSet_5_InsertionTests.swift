@@ -337,7 +337,6 @@ final class RedBlackTreeMultiSetInsertionTests: RedBlackTreeTestCase {
   }
   #endif
 
-  #if ALLOW_CROSS_TREE_INDEX
   /// MultiSetは同値要素を許容するため、`index(inserting:)`は常に新しいoccurrenceを
   /// 挿入し、`inserted`は`true`、`index`はその新しいoccurrenceを指すこと。
   func test_indexInserting_alwaysInsertsNewOccurrence() {
@@ -427,7 +426,6 @@ final class RedBlackTreeMultiSetInsertionTests: RedBlackTreeTestCase {
       "失効したIndexのerase(exactly:)で木がコピーされた"
     )
   }
-  #endif
 }
 
 import RedBlackTreeCollections

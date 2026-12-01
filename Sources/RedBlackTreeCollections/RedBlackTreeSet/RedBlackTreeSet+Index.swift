@@ -246,7 +246,6 @@ extension RedBlackTreeSet {
   }
 }
 
-#if ALLOW_CROSS_TREE_INDEX
 extension RedBlackTreeSet {
 
   // SetAlgebra都合でinsertの戻りが変えられない。
@@ -300,7 +299,6 @@ extension RedBlackTreeSet {
     return ___index(__r)
   }
 }
-#endif
 
 
 extension RedBlackTreeSet {

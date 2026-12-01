@@ -72,7 +72,6 @@ final class RedBlackTreeDictionaryIndexRangeTests: RedBlackTreeTestCase {
     XCTAssertFalse(dictionary.isEnd(index))
   }
 
-  #if ALLOW_CROSS_TREE_INDEX
   func testIsElementAndIsEndResolveIndicesInCopiedTree() {
     let source: RedBlackTreeDictionary = [0: "a", 1: "b", 2: "c"]
     let copy = source
@@ -80,9 +79,7 @@ final class RedBlackTreeDictionaryIndexRangeTests: RedBlackTreeTestCase {
     XCTAssertTrue(copy.isElement(at: source.index(forKey: 1)!))
     XCTAssertTrue(copy.isEnd(source.endIndex))
   }
-  #endif
 
-  #if ALLOW_CROSS_TREE_INDEX
   /// 発行元の木が解放されたIndexでも、CoWで分岐して生き残った木では対応する要素へ
   /// 解決できること(`index_stale_check.md`のF3)。
   func testIndexOutlivingItsOriginResolvesInSurvivingCopy() {
@@ -127,7 +124,6 @@ final class RedBlackTreeDictionaryIndexRangeTests: RedBlackTreeTestCase {
     XCTAssertFalse(copy.isEnd(index))
     XCTAssertEqual(copy[1], "z", "キー自体はcopyに存在する")
   }
-  #endif
 
   /// index(_:offsetBy:) が指定距離のエントリを指すこと
   func test_index_offsetBy() {

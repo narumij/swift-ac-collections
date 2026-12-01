@@ -48,7 +48,6 @@ import XCTest
 
     /// `deepPurified`が、end/payload無し(garbaged)/世代不一致(unsealed)/正常の
     /// それぞれで正しい結果になること。
-    #if ALLOW_CROSS_TREE_INDEX
       func testDeepPurified_coversEndGarbagedUnsealedAndNormalCases() {
         var fixture = makeFixture()
 
@@ -70,7 +69,6 @@ import XCTest
         node.pointee.___recycle_count = 2  // 世代を進めてunsealedにする
         XCTAssertTrue(normalSeal.deepPurified == .failure(.unsealed), "世代が進むとunsealed")
       }
-    #endif
 
     /// `tag`が、通常ノードは`.tag(raw:seal:)`に、endノードは`.end`になること
     /// (`_TrackingTagSealing.seal(raw:seal:)`の2分岐に対応)。

@@ -101,10 +101,6 @@ struct RedBlackTreeSetAdditionalDeathTests {
     expectNoInvalidMemoryAccess(result)
   }
 
-  // AtCoder 2025互換のUnsafeIndexV2は、ALLOW_CROSS_TREE_INDEXにかかわらず
-  // 別の木に由来するインデックスを拒否しないため、通常モードでのみ検証する。
-  #if !ALLOW_CROSS_TREE_INDEX
-  #endif
 
   @Test
   func `インデックスによる区間不正はtrapすること、その1`() async {
@@ -354,7 +350,5 @@ struct RedBlackTreeSetAdditionalDeathTests {
     expectNoInvalidMemoryAccess(result4)
   }
 
-  #if !ALLOW_CROSS_TREE_INDEX
-  #endif
 }
 #endif

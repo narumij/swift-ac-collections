@@ -88,7 +88,6 @@ final class RedBlackTreeMultiMapIndexValidityXCTests: RedBlackTreeTestCase {
     XCTAssertFalse(multiMap.isElement(at: stale))
   }
 
-  #if ALLOW_CROSS_TREE_INDEX
   /// `RedBlackTreeMultiMap_3`のF3仕様テストの前提: 生き残ったCoWコピーがあっても、
   /// 発行元のバッファが解放されたIndexは本当にdetachedになっていること。
   /// これが崩れると、F3/F4の仕様テストはdetachedでない経路を通って成功してしまう。
@@ -133,7 +132,6 @@ final class RedBlackTreeMultiMapIndexValidityXCTests: RedBlackTreeTestCase {
     XCTAssertEqual(copy.count, 4, "削除したslotは再利用され、copyの要素数は元と同じ")
     XCTAssertFalse(copy.isElement(at: index))
   }
-  #endif
 }
 #endif
 

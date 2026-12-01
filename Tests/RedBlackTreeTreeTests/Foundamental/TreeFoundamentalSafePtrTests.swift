@@ -228,9 +228,8 @@ final class TreeFoundamentalSafePtrTests: TreeTestCase, _UnsafeNodePtrType {
     XCTAssertTrue(node.uncheckedSeal.accessible == .failure(.garbaged))
   }
 
-  /// `_SealedPtr.deepPurified`(`ALLOW_CROSS_TREE_INDEX`)が、`.success`の場合は
+  /// `_SealedPtr.deepPurified`が、`.success`の場合は
   /// 内部の`_NodePtrSealing.deepPurified`へ処理を委譲すること。
-  #if ALLOW_CROSS_TREE_INDEX
     func testSealedPtr_deepPurified_delegatesToNodePtrSealingOnSuccess() {
       var fixture = makeFixture()
       let node = fixture.node(0)
@@ -239,7 +238,6 @@ final class TreeFoundamentalSafePtrTests: TreeTestCase, _UnsafeNodePtrType {
       let sealed: _SealedPtr = node.uncheckedSeal
       XCTAssertTrue(sealed.deepPurified == sealed)
     }
-  #endif
 
   // MARK: - errorMessage
 
@@ -269,8 +267,6 @@ final class TreeFoundamentalSafePtrTests: TreeTestCase, _UnsafeNodePtrType {
   /// `default: "\(e)"`にフォールバックする。
   func testErrorMessage_undocumentedCasesFallBackToDescription() {
     XCTAssertEqual(errorMessage(SealError.outOfBounds), "\(SealError.outOfBounds)")
-    #if !ALLOW_CROSS_TREE_INDEX
-    #endif
     XCTAssertEqual(errorMessage(SealError.detached), "\(SealError.detached)")
     XCTAssertEqual(errorMessage(SealError.other), "\(SealError.other)")
   }

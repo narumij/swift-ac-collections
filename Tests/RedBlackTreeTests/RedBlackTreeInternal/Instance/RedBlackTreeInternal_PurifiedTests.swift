@@ -57,15 +57,9 @@ final class PurifiedTests: RedBlackTreeTestCase {
     let i1 = b.find(5)
     XCTAssertEqual(i0.___tracking_tag, i1.___tracking_tag)
     XCTAssertEqual(i0.__recycle_count, 2)
-    #if ALLOW_CROSS_TREE_INDEX
     XCTAssertEqual(i1.__recycle_count, 2)
-    #else
-    #endif
 
-    #if ALLOW_CROSS_TREE_INDEX
     XCTAssertEqual(b.__tree_.__purified_(i0).error, .unsealed)
-    #else
-    #endif
   }
 
   func testExample1() throws {
@@ -78,22 +72,16 @@ final class PurifiedTests: RedBlackTreeTestCase {
     var b = a
     b.remove(5)
     XCTAssertEqual(i0.__recycle_count, 0)
-    #if ALLOW_CROSS_TREE_INDEX
     // 同じtracking tagのノードがCoW先で削除済み(payload破棄済み)のため、
     // Design-MemorySafety.mdの定義通り.garbagedになる。意図した挙動。
     XCTAssertEqual(b.__tree_.__purified_(i0).error, .garbaged)
-    #else
-    #endif
     b.insert(5)
 
     let i1 = b.find(5)
     XCTAssertEqual(i0.___tracking_tag, i1.___tracking_tag)
     XCTAssertEqual(i0.__recycle_count, 0)
     XCTAssertEqual(i1.__recycle_count, 1)
-    #if ALLOW_CROSS_TREE_INDEX
     XCTAssertEqual(b.__tree_.__purified_(i0).error, .unsealed)
-    #else
-    #endif
   }
 
   func testExample2() throws {
@@ -108,7 +96,5 @@ final class PurifiedTests: RedBlackTreeTestCase {
     )
   }
 
-  #if !ALLOW_CROSS_TREE_INDEX
-  #endif
 }
 #endif

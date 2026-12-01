@@ -78,7 +78,6 @@ final class RedBlackTreeMultiMapIndexRangeTests: RedBlackTreeTestCase {
     XCTAssertFalse(multimap.isEnd(index))
   }
 
-  #if ALLOW_CROSS_TREE_INDEX
   func testIsElementAndIsEndResolveIndicesInCopiedTree() {
     let source: RedBlackTreeMultiMap = [(0, "a"), (1, "b"), (1, "c"), (2, "d")]
     let copy = source
@@ -99,9 +98,7 @@ final class RedBlackTreeMultiMapIndexRangeTests: RedBlackTreeTestCase {
     XCTAssertFalse(b.isElement(at: b0), "CoW後のb自身に対しては無効化されていること")
     XCTAssertTrue(a.isElement(at: b0), "CoWで分岐した相手の変更は、aでの有効性に影響しない")
   }
-  #endif
 
-  #if ALLOW_CROSS_TREE_INDEX
   /// 発行元の木が解放されたIndexでも、CoWで分岐して生き残った木では対応する要素へ
   /// 解決できること(`index_stale_check.md`のF3)。
   func testIndexOutlivingItsOriginResolvesInSurvivingCopy() {
@@ -148,7 +145,6 @@ final class RedBlackTreeMultiMapIndexRangeTests: RedBlackTreeTestCase {
     XCTAssertFalse(copy.isEnd(index))
     XCTAssertEqual(copy.count(forKey: 1), 2, "キー自体はcopyに存在する")
   }
-  #endif
 
   /// index(_:offsetBy:) が指定距離のエントリを指すこと
   func test_index_offsetBy() {

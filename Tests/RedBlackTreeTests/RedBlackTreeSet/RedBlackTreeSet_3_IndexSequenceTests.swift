@@ -28,7 +28,6 @@ final class RedBlackTreeSetIndexRangeTests: RedBlackTreeTestCase {
     XCTAssertFalse(set.isEnd(index))
   }
 
-  #if ALLOW_CROSS_TREE_INDEX
   func testIsElementAndIsEndResolveIndicesInCopiedTree() {
     let source: RedBlackTreeSet = [0, 1, 2]
     let copy = source
@@ -36,9 +35,7 @@ final class RedBlackTreeSetIndexRangeTests: RedBlackTreeTestCase {
     XCTAssertTrue(copy.isElement(at: source.find(1)))
     XCTAssertTrue(copy.isEnd(source.endIndex))
   }
-  #endif
 
-  #if ALLOW_CROSS_TREE_INDEX
   /// 発行元の木が解放されたIndexでも、CoWで分岐して生き残った木では対応する要素へ
   /// 解決できること(`index_stale_check.md`のF3)。
   func testIndexOutlivingItsOriginResolvesInSurvivingCopy() {
@@ -80,7 +77,6 @@ final class RedBlackTreeSetIndexRangeTests: RedBlackTreeTestCase {
     XCTAssertFalse(copy.isEnd(index))
     XCTAssertTrue(copy.contains(1), "要素自体はcopyに存在する")
   }
-  #endif
 
   /// コピー後に片方をCoW変異させても、発行元(コピー元)に対するIndexの有効性チェックは影響を受けないこと
   func testIndexValidityAgainstOriginIsUnaffectedByCopyThenMutateCoW() throws {
@@ -118,11 +114,8 @@ final class RedBlackTreeSetIndexRangeTests: RedBlackTreeTestCase {
 
     XCTAssertFalse(b0.isValid)
     XCTAssertFalse(b.isElement(at: b0))
-    #if !ALLOW_CROSS_TREE_INDEX
-    #else
     // Indexは受け取り側の木のnodeとだけ照合する(`Design-RuntimeChecks.md`の「状態ごとの結果」)。
     XCTAssertTrue(a.isElement(at: b0), "ソース側世代チェックが省略されているため")
-    #endif
     XCTAssertEqual(b.sorted(), Array(1 ..< 19))
   }
 

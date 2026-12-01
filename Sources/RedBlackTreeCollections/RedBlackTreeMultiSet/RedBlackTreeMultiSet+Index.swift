@@ -259,7 +259,6 @@ extension RedBlackTreeMultiSet {
   }
 }
 
-#if ALLOW_CROSS_TREE_INDEX
 extension RedBlackTreeMultiSet {
 
   // CoW分の生木をずっともってしまうと重いので、!USE_LAZY_DETACH専用にする
@@ -308,7 +307,6 @@ extension RedBlackTreeMultiSet {
     return ___index(__r)
   }
 }
-#endif
 
 
 extension RedBlackTreeMultiSet {

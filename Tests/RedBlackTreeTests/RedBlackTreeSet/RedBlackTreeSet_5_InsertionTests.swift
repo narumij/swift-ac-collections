@@ -355,7 +355,6 @@ final class RedBlackTreeSetInsertionTests: RedBlackTreeTestCase {
     )
   }
 
-  #if ALLOW_CROSS_TREE_INDEX
   /// Linuxのスケジューラ風に、run queueへのenqueue時にIndexを保存し、
   /// sleep/dequeue時はtaskを再検索せず、そのIndexから取り除く主用途の実験。
   func test_indexInserting_linuxSchedulerStyleRunQueueExperiment() {
@@ -438,9 +437,8 @@ final class RedBlackTreeSetInsertionTests: RedBlackTreeTestCase {
       "失効したIndexのerase(exactly:)で木がコピーされた"
     )
   }
-  #endif
 
-  #if DEBUG && ALLOW_CROSS_TREE_INDEX
+  #if DEBUG
   /// CoW後もindex(inserting:)で保存したIndexから対象を削除できること
   func test_indexInserting_savedIndicesRemainUsableAfterCopyOnWrite() {
     var set = RedBlackTreeSet(0 ..< 8)

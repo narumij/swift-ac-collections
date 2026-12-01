@@ -282,7 +282,6 @@ extension RedBlackTreeDictionary {
   }
 }
 
-#if ALLOW_CROSS_TREE_INDEX
 extension RedBlackTreeDictionary {
 
   // CoW分の生木をずっともってしまうと重いので、!USE_LAZY_DETACH専用にする
@@ -329,4 +328,3 @@ extension RedBlackTreeDictionary {
     return ___index(__r)
   }
 }
-#endif

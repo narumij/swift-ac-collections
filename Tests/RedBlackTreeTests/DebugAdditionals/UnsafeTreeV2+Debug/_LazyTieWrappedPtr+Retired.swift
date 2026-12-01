@@ -54,7 +54,6 @@ extension Result where Success == _LazyTieWrapV2, Failure == SealError {
 
 extension UnsafeTreeV2 {
 
-  #if ALLOW_CROSS_TREE_INDEX
   // TODO: デタッチ判定が分裂してることについて確認すること
   // インデックスをポインタに解決する
   //
@@ -70,8 +69,6 @@ extension UnsafeTreeV2 {
         // CoWで分岐した別の木の変更は、このIndexの有効性へ影響させない
       : __retrieve_(index.sealed.tag).deepPurified
   }
-  #else
-  #endif
 
   internal func __purified_safe_(_ index: _LazyTieWrappedPtrV2) -> _SafePtr {
     __purified_(index).map(\.pointer)

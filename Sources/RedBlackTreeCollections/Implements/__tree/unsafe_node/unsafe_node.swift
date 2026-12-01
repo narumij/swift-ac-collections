@@ -274,43 +274,6 @@ extension UnsafeNode {
   }
 }
 
-#if USE_TEMPLATE_INITIALIZE
-// TODO: 削除検討
-// Claudeがしつこくごり押ししてきただけだった記憶
-extension UnsafeNode {
-  @usableFromInline nonisolated(unsafe)
-    package static var template: UnsafeMutablePointer<UnsafeNode>
-  { _singletonTemplate.template }
-}
-
-@usableFromInline
-nonisolated(unsafe) package let _singletonTemplate: UnsafeNode.Template = .create()
-
-extension UnsafeNode {
-
-  @frozen
-  @usableFromInline
-  package struct Template: ~Copyable {
-    @inlinable
-    internal init(template: UnsafeMutablePointer<UnsafeNode>) {
-      self.template = template
-    }
-    @usableFromInline
-    package var template: UnsafeMutablePointer<UnsafeNode>
-    deinit {
-      template.deallocate()
-    }
-    @inlinable
-    internal static func create() -> Template {
-      let template = UnsafeMutablePointer<UnsafeNode>.allocate(capacity: 1)
-      template.initialize(to: .create(tag: 0, nullptr: nullptr))
-      _TREE_ASSERT_INTERNAL(template.pointee.___has_payload_content == true)
-      return .init(template: template)
-    }
-  }
-}
-#endif
-
 extension UnsafeNode {
 
   @inlinable

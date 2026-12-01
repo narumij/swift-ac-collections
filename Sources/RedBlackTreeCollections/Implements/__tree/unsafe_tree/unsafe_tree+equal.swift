@@ -20,10 +20,9 @@
 //
 //===----------------------------------------------------------------------===//
 
-// TODO: Self: ~Copyable
-
 @usableFromInline
 protocol EqualProtocol_ptr:
+  ~Copyable,
   _UnsafeNodePtrType
     & EndNodeInterface
     & RootInterface

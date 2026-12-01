@@ -23,7 +23,6 @@
 // MARK: - ExpressibleByArrayLiteral
 
 extension RedBlackTreeMultiMap: ExpressibleByArrayLiteral {
-  // TODO: 分割配置
 
   /// Creates a multimap from an array literal, retaining pairs with duplicate keys.
   ///

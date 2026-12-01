@@ -241,9 +241,6 @@ extension UnsafeTreeV2BufferHeader {
   }
 }
 
-#if USE_FRESH_POOL_PROTOCOL
-extension UnsafeTreeV2BufferHeader: _FreshPool {}
-#else
 /* ------------ _FreshPoolのインライン化はじまり  -------------  */
 
 extension UnsafeTreeV2BufferHeader {
@@ -352,11 +349,6 @@ extension UnsafeTreeV2BufferHeader {
 
 /* ------------ _FreshPoolのインライン化おわり  -------------  */
 
-#endif
-
-#if USE_RECYCLE_POOL_PROTOCOL
-extension UnsafeTreeV2BufferHeader: _RecyclePool {}
-#else
 /* ------------ _RecyclePoolのインライン化はじまり  -------------  */
 
 extension UnsafeTreeV2BufferHeader {
@@ -438,7 +430,6 @@ extension UnsafeTreeV2BufferHeader {
   }
 }
 /* ------------ _RecyclePoolのインライン化おわり  -------------  */
-#endif
 
 #if DEBUG
 extension UnsafeTreeV2BufferHeader: _FreshPoolDebug {}

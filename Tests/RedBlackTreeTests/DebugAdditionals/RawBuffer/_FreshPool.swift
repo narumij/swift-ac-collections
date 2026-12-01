@@ -21,6 +21,7 @@
 //===----------------------------------------------------------------------===//
 
 #if USE_FRESH_POOL_PROTOCOL
+@testable import RedBlackTreeCollections
 // NOTE: 性能過敏なので修正する場合は必ず計測しながら行うこと
 // とはいえ、これは作業用。実際にはBufferHeaderにコピペインライン化している
 @usableFromInline
@@ -159,45 +160,3 @@ extension _FreshPool {
 
 #endif
 
-#if DEBUG
-@usableFromInline
-protocol _FreshPoolDebug: _UnsafeNodePtrType {
-  var freshBucketHead: _BucketPointer? { get set }
-  var freshBucketCurrent: _BucketQueue? { get set }
-  var freshBucketLast: _BucketPointer? { get set }
-  var freshPoolCapacity: Int { get set }
-  var freshPoolUsedCount: Int { get set }
-  var count: Int { get set }
-  var nullptr: _NodePtr { get }
-  var freshBucketCount: Int { get set }
-  var freshBucketAllocator: _BucketAllocator { get }
-  var payloadLayout: _MemoryLayout { get }
-}
-
-extension _FreshPoolDebug {
-
-  public typealias _BucketPointer = UnsafeMutablePointer<_Bucket>
-
-  @inlinable
-  var freshPoolActualCapacity: Int {
-    var count = 0
-    var p = freshBucketHead
-    while let h = p {
-      count += h.pointee.capacity
-      p = h.pointee.next
-    }
-    return count
-  }
-
-  @inlinable
-  var freshPoolActualCount: Int {
-    var count = 0
-    var p = freshBucketHead
-    while let h = p {
-      count += h.pointee.count
-      p = h.pointee.next
-    }
-    return count
-  }
-}
-#endif

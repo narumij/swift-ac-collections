@@ -75,6 +75,8 @@ extension UnsafeTreeV2 {
     return __result_
   }
 
+  #if false
+  // 挙動理解が間違っていた時の実装。気が済んだら削除する
   @inlinable
   func ___meld_multi(_ other: UnsafeTreeV2) -> UnsafeTreeV2 {
 
@@ -126,6 +128,7 @@ extension UnsafeTreeV2 {
     __result_.___copy_range(__first2, __last2, to: __parent, __child)
     return __result_
   }
+  #endif
 
   @inlinable
   func ___intersection(_ other: UnsafeTreeV2) -> UnsafeTreeV2 {

@@ -85,6 +85,8 @@ func liftA2<T, S, E>(_ a: Result<T, E>, _ b: Result<T, E>, _ f: (T, T) -> S) -> 
   }
 }
 
+#if false
+// 予備的に残す
 @inlinable
 func liftM2<T, S, E>(_ a: Result<T, E>, _ b: Result<T, E>, _ f: (T, T) -> Result<S, E>) -> Result<
   S, E
@@ -98,6 +100,7 @@ func liftM2<T, S, E>(_ a: Result<T, E>, _ b: Result<T, E>, _ f: (T, T) -> Result
     return .failure(e)
   }
 }
+#endif
 
 public typealias _NodeRange = _RawRange<UnsafeMutablePointer<UnsafeNode>>
 // _SafeNodeRangeがいいという説がある

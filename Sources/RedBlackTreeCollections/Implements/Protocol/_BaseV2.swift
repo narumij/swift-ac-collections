@@ -60,27 +60,6 @@ protocol UnsafeTreeRangeBaseInterfaceV2: UnsafeTreeHostV2 {
   var _end: _NodePtr { get }
 }
 
-// 区間指定メンバー
-@usableFromInline
-protocol UnsafeTreeSealedRangeBaseInterfaceV2: UnsafeTreeHostV2 {
-  var _sealed_start: _SealedPtr { get }
-  var _sealed_end: _SealedPtr { get }
-}
-
-// 変更可能区間指定メンバー
-@usableFromInline
-protocol UnsafeMutableTreeRangeBaseInterfaceV2: UnsafeMutableTreeHostV2 {
-  var _start: _NodePtr { get }
-  var _end: _NodePtr { get }
-}
-
-// 変更可能区間指定メンバー
-@usableFromInline
-protocol UnsafeMutableTreeSealedRangeBaseInterfaceV2: UnsafeMutableTreeHostV2 {
-  var _sealed_start: _SealedPtr { get }
-  var _sealed_end: _SealedPtr { get }
-}
-
 @usableFromInline
 typealias _SetBridge = _PayloadValueBride & _KeyBride & _ElementBride
 

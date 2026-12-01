@@ -13,7 +13,6 @@ final class RedBlackTreeMultiSetIntegerElementTests: RedBlackTreeTestCase {
 
     let original = set
     #if COMPATIBLE_ATCODER_2025
-      XCTAssertEqual(set.removeAll(0), 0)
     #else
       XCTAssertEqual(set.eraseMulti(0), 2)
     #endif
@@ -31,7 +30,6 @@ final class RedBlackTreeMultiSetIntegerElementTests: RedBlackTreeTestCase {
     var copy = original
 
     #if COMPATIBLE_ATCODER_2025
-      XCTAssertEqual(copy.removeAll(middle), middle)
     #else
       XCTAssertEqual(copy.eraseMulti(middle), 2)
     #endif

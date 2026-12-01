@@ -59,7 +59,6 @@ final class RedBlackTreeSetRemoveTests: RedBlackTreeTestCase {
   func test_popLast_nonEmpty() {
     var set = RedBlackTreeSet([1, 2, 3])
     #if COMPATIBLE_ATCODER_2025
-      let popped = Optional(set.removeLast())
     #else
       let popped = set.popLast()
     #endif
@@ -118,7 +117,6 @@ final class RedBlackTreeSetRemoveTests: RedBlackTreeTestCase {
     let start = set.index(after: set.startIndex)
     let end = set.index(start, offsetBy: 3)
     #if COMPATIBLE_ATCODER_2025
-      set.removeSubrange(start..<end)
     #else
       set.erase(start..<end)
     #endif
@@ -129,7 +127,6 @@ final class RedBlackTreeSetRemoveTests: RedBlackTreeTestCase {
   func test_removeAll() {
     var set = RedBlackTreeSet([1, 2, 3])
     #if COMPATIBLE_ATCODER_2025
-      set.removeAll()
     #else
       set.removeAll()
     #endif
@@ -221,14 +218,12 @@ final class RedBlackTreeSetRemoveTests: RedBlackTreeTestCase {
 
     _ = set.remove(DeinitializeCounter(num: 2))
     #if COMPATIBLE_ATCODER_2025
-      XCTAssertEqual(DeinitializeCounter.count, 4, "removeで検索用に新たに作った一時要素も、実際に削除された既存要素も両方解放されること")
     #else
       XCTAssertEqual(DeinitializeCounter.count, 3, "removeで検索用に新たに作った一時要素も、実際に削除された既存要素も両方解放されること")
     #endif
 
     _ = set.removeFirst()
     #if COMPATIBLE_ATCODER_2025
-      XCTAssertEqual(DeinitializeCounter.count, 3)
     #else
       XCTAssertEqual(DeinitializeCounter.count, 2)
     #endif
@@ -326,21 +321,6 @@ extension RedBlackTreeSetRemoveTests {
   }
 
   #if COMPATIBLE_ATCODER_2025
-    /// removeLastが1要素のとき正しく動作すること
-    func test_removeLast_singleElement() {
-      var set = RedBlackTreeSet([20])
-      let removed = set.removeLast()
-      XCTAssertEqual(removed, 20)
-      XCTAssertTrue(set.isEmpty)
-    }
-
-    /// removeLastが複数要素のとき末尾要素を削除すること
-    func test_removeLast_multipleElements() {
-      var set = RedBlackTreeSet([4, 5, 6])
-      let removed = set.removeLast()
-      XCTAssertEqual(removed, 6)
-      XCTAssertEqual(set.sorted(), [4, 5])
-    }
   #endif
 }
 
@@ -432,23 +412,6 @@ extension RedBlackTreeSetRemoveTests {
 extension RedBlackTreeSetRemoveTests {
 
   #if COMPATIBLE_ATCODER_2025
-    /// SubSequence内で削除後にindexが無効化されること
-    func test_isValid_index_inSubSequence_afterRemoval() throws {
-      // 事前条件: 集合に[1, 2, 3, 4, 5]
-      var set = RedBlackTreeSet([1, 2, 3, 4, 5])
-      let sub = set[set.index(after: set.startIndex)..<set.index(before: set.endIndex)]  // [2,3,4]
-      let subIndex = sub.startIndex  // index pointing to 2
-
-      // 実行: 削除（2を削除する）
-      let element = sub[subIndex]
-      XCTAssertEqual(element, 2)
-      _ = set.remove(element)
-
-      // 事後条件:
-      // - 削除したindexは無効になること
-      throw XCTSkip("CoWの挙動変更のため")
-      XCTAssertFalse(sub.isValid(index: subIndex), "削除後、SubSequenceのindexは無効になること")
-    }
   #endif
 }
 

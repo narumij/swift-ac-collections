@@ -67,7 +67,6 @@ import XCTest
       #if !COMPATIBLE_ATCODER_2025
         XCTAssertEqual(tree._copyCount, 1)
       #else
-        XCTAssertEqual(tree._copyCount, 0)
       #endif
     }
 
@@ -112,7 +111,6 @@ import XCTest
           let hi = xy[1]?.upperBound(i * N + N)
         {
           #if COMPATIBLE_ATCODER_2025
-            xy[1]?.removeSubrange(lo..<hi)
           #else
             _ = xy[1]?.erase(lo..<hi)
           #endif

@@ -10,7 +10,6 @@ final class RedBlackTreeMultiMapValueSemanticsTests: RedBlackTreeTestCase {
 
     copy.insert(key: 99, value: "z")
     #if COMPATIBLE_ATCODER_2025
-      copy.removeAll(forKey: 2)
     #else
       copy.eraseMulti(2)
     #endif

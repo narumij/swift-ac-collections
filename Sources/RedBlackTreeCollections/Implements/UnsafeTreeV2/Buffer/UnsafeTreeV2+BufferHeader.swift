@@ -114,10 +114,6 @@ package struct UnsafeTreeV2BufferHeader {
   #endif
 
   #if COMPATIBLE_ATCODER_2025
-  // IndexやIteratorを結ぶ共有メモリオブジェクトの内部プロパティ
-  //
-  // - WARNING: 外部から変更しないこと。未定義動作や過剰開放となります。
-  @usableFromInline var _tied: _TiedRawBuffer?
   #endif
 
   #if DEBUG
@@ -343,7 +339,6 @@ extension UnsafeTreeV2BufferHeader {
     @usableFromInline
     mutating func ___deallocFreshPool() {
       #if COMPATIBLE_ATCODER_2025
-      assert(_tied == nil, "メモリ管理権が移行されていないこと")
       #endif
       freshBucketAllocator.deallocate(bucket: freshBucketHead)
     }

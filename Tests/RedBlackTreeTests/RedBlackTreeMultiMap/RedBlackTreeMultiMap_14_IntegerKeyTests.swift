@@ -30,7 +30,6 @@ final class RedBlackTreeMultiMapIntegerKeyTests: RedBlackTreeTestCase {
     _ key: Key, from map: inout RedBlackTreeMultiMap<Key, Value>
   ) -> Int {
     #if COMPATIBLE_ATCODER_2025
-      return map.removeAll(forKey: key)
     #else
       return map.eraseMulti(key)
     #endif

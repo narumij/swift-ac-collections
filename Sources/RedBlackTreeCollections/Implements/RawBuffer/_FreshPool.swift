@@ -140,7 +140,6 @@
     @inline(__always)
     mutating func ___deallocFreshPool() {
       #if COMPATIBLE_ATCODER_2025
-      assert(_tied == nil, "メモリ管理権が移行されていないこと")
       #endif
       freshBucketAllocator.deallocate(bucket: freshBucketHead)
     }

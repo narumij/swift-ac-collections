@@ -105,7 +105,6 @@ extension RedBlackTreeMultiMap {
     #if !COMPATIBLE_ATCODER_2025
       .init(start: _start, end: _end, tree: __tree_)
     #else
-      .init(start: _sealed_start, end: _sealed_end, tie: __tree_.tied)
     #endif
   }
 }

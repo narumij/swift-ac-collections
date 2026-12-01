@@ -100,8 +100,6 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
     func testRemovingMillionMultiMapElementsInRandomOrderMatchesRecordedCounts() throws {
       let count = 1_000_000
       #if COMPATIBLE_ATCODER_2025
-        var map = RedBlackTreeMultiMap<Int, Int>(
-          multiKeysWithValues: (0..<count).map { ($0, $0) })
       #else
         var map = RedBlackTreeMultiMap<Int, Int>(
           keysWithValues: (0..<count).map { ($0, $0) })

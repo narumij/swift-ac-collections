@@ -57,7 +57,6 @@ import XCTest
       #if !COMPATIBLE_ATCODER_2025
         XCTAssertEqual(tree._copyCount, 1)
       #else
-        XCTAssertEqual(tree._copyCount, 0)
       #endif
     }
 
@@ -103,7 +102,6 @@ import XCTest
           let hi = xy[1]?.upperBound(i * N + N)
         {
           #if COMPATIBLE_ATCODER_2025
-            xy[1]?.removeSubrange(lo..<hi)
           #else
             xy[1]?.erase(lo..<hi)
           #endif
@@ -129,7 +127,6 @@ import XCTest
       for v in yx.values {
         XCTAssertEqual(v.count, 1)
         #if COMPATIBLE_ATCODER_2025
-          XCTAssertEqual(v._copyCount, 0)
         #else
           XCTAssertEqual(v._copyCount, 1)
         #endif
@@ -141,7 +138,6 @@ import XCTest
         ans += 1
         yx[xy[x]![it]]?.remove(x)
         #if COMPATIBLE_ATCODER_2025
-          it = xy[x]!.___erase(it)
         #else
           it = xy[x]!.erase(it)
         #endif
@@ -152,7 +148,6 @@ import XCTest
       }
       for v in yx.values {
         #if COMPATIBLE_ATCODER_2025
-          XCTAssertEqual(v._copyCount, 0, "C++の解説コードと同じ削除方法でもコピーが発生しないこと")
         #else
           XCTAssertEqual(v._copyCount, 1, "C++の解説コードと同じ削除方法でもコピーが発生しないこと")
         #endif

@@ -120,23 +120,4 @@ extension RedBlackTreeSet: SetAlgebra {
 #endif
 
 #if COMPATIBLE_ATCODER_2025
-  extension RedBlackTreeSet {
-
-    @available(*, deprecated, message: "This API is buggy and may behave incorrectly.")
-    @inlinable
-    public func difference(_ other: __owned RedBlackTreeSet<Element>)
-      -> RedBlackTreeSet<Element>
-    {
-      var result = self
-      result.formDifference(other)
-      return result
-    }
-
-    /// - Complexity: O(*n* + *m*)
-    @available(*, deprecated, message: "This API is buggy and may behave incorrectly.")
-    @inlinable
-    public mutating func formDifference(_ other: __owned RedBlackTreeSet<Element>) {
-      __tree_ = __tree_.___difference(other.__tree_)
-    }
-  }
 #endif

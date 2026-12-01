@@ -488,7 +488,6 @@ final class TreeFoundamentalTests: TreeTestCase, _UnsafeNodePtrType {
     let base = Array(0..<n)
 
     #if COMPATIBLE_ATCODER_2025
-    var permutations = base.nextPermutations().makeIterator()
     #else
     var permutations = base.nextPermutations()
     #endif

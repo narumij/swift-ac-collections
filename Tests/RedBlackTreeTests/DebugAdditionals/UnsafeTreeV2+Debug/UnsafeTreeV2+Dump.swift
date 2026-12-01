@@ -93,13 +93,11 @@
         "tag:", end_ptr.pointee.___tracking_tag)
 
       #if COMPATIBLE_ATCODER_2025
-      print(" tiedRawBuffer present  :", _tied != nil)
       #endif
       
       print(" lazyDetach present     :", _lazyDetach != nil)
       
       #if COMPATIBLE_ATCODER_2025
-      print(" uniquelyOwned          :", isRawBufferUniquelyOwned)
       #endif
 
       #if _TREE_COPY_COUNTER
@@ -352,76 +350,6 @@
 // MARK: - TiedRawBuffer Dump
 
 #if DEBUG && COMPATIBLE_ATCODER_2025
-
-  extension _TiedRawBuffer {
-
-    func dump(label: String = "") {
-      let title = "==== _TiedRawBuffer Dump \(label) ===="
-      print(title)
-      defer { print(String(repeating: "-", count: title.count)) }
-
-      withUnsafeMutablePointerToHeader { header in
-        let h = header.pointee
-
-        print(" bucketHead            :", h.bucketHead == nil ? "nullptr" : "\(h.bucketHead!)")
-        print(" valueAccessAllowed    :", h.isValueAccessAllowed)
-        print(" valueStride           :", h.deallocator.payloadLayout.stride)
-        print(" valueAlignment        :", h.deallocator.payloadLayout.alignment)
-
-        var bucketCount = 0
-        var totalCapacity = 0
-        var totalUsed = 0
-
-        var p = h.bucketHead
-        var isHead = true
-
-        while let bucket = p {
-          bucketCount &+= 1
-          totalCapacity &+= bucket.pointee.capacity
-          totalUsed &+= bucket.pointee.count
-
-          print(" ---- bucket[\(bucketCount - 1)] ----")
-          print("  isHead   :", isHead)
-          print("  capacity :", bucket.pointee.capacity)
-          print("  count    :", bucket.pointee.count)
-          print("  header   :", bucket)
-
-          let nextDesc =
-            bucket.pointee.next == nil
-            ? "nullptr"
-            : "\(bucket.pointee.next!)"
-          print("  next     :", nextDesc)
-
-          if isHead {
-            let endNode = bucket.end_ptr
-            print("  end node :", endNode, "tag:", endNode.pointee.___tracking_tag)
-          }
-
-          p = bucket.pointee.next
-          isHead = false
-        }
-
-        print(" bucketCount (actual)  :", bucketCount)
-        print(" totalCapacity         :", totalCapacity)
-        print(" totalUsed             :", totalUsed)
-
-        #if COMPATIBLE_ATCODER_2025
-          if let begin = self.begin_ptr?.pointee {
-            print(" begin_ptr             :", begin, "tag:", begin.pointee.___tracking_tag)
-          } else {
-            print(" begin_ptr             : nullptr")
-          }
-
-          if let end = self.end_ptr {
-            print(" end_ptr               :", end, "tag:", end.pointee.___tracking_tag)
-          } else {
-            print(" end_ptr               : nullptr")
-          }
-        #endif
-      }
-    }
-  }
-
 #endif
 
 // MARK: -

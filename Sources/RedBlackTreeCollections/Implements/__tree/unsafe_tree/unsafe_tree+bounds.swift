@@ -112,7 +112,7 @@ extension BoundAlgorithmProtocol_ptr where Self: ~Copyable {
 }
 
 @usableFromInline
-protocol BoundAlgorithmProtocol_common_ptr: ~Copyable,
+package protocol BoundAlgorithmProtocol_common_ptr: ~Copyable,
   _UnsafeNodePtrType
     & EndNodeInterface
     & RootInterface
@@ -124,7 +124,7 @@ protocol BoundAlgorithmProtocol_common_ptr: ~Copyable,
 extension BoundAlgorithmProtocol_common_ptr where Self: ~Copyable {
 
   @inlinable
-  internal func
+  package func
     __lower_bound_multi(_ __v: _Key, _ __root: _NodePtr, _ __result: _NodePtr) -> _NodePtr
   {
     var (__root, __result) = (__root, __result)
@@ -141,7 +141,7 @@ extension BoundAlgorithmProtocol_common_ptr where Self: ~Copyable {
   }
 
   @inlinable
-  internal func
+  package func
     __upper_bound_multi(_ __v: _Key, _ __root: _NodePtr, _ __result: _NodePtr) -> _NodePtr
   {
     var (__root, __result) = (__root, __result)

@@ -123,7 +123,7 @@ import XCTest
         lhs < rhs
       }
 
-      func __lazy_synth_three_way_comparator(
+      func __comp(
         _ lhs: borrowing Int,
         _ rhs: borrowing Int
       ) -> __int_compare_result {

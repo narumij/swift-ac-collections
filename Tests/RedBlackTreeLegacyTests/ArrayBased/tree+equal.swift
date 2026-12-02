@@ -21,12 +21,11 @@
 // This Swift implementation includes modifications and adaptations made by narumij.
 
 #if DEBUG
-  @testable import RedBlackTreeCollections
 
 import Foundation
 
 @usableFromInline
-protocol EqualProtocol_legacy: EqualInterface, BoundBasicInterface, EndNodeProtocol, RootPtrProtocol, _TreeKey_LazyThreeWayCompInterface, _TreeNode_KeyInterface {
+protocol EqualProtocol_legacy: EqualInterface_legacy, BoundBasicInterface_legacy, EndNodeProtocol_legacy, RootPtrProtocol_legacy, _TreeKey_LazyThreeWayCompInterface_legacy, _TreeNode_KeyInterface_legacy {
 }
 
 extension EqualProtocol_legacy {

@@ -21,14 +21,13 @@
 // This Swift implementation includes modifications and adaptations made by narumij.
 
 #if DEBUG
-  @testable import RedBlackTreeCollections
 
 import Foundation
 
 @usableFromInline
-protocol FindLeafProtocol: FindLeafInterface, ValueInterface, TreeNodeRefAccessInterface, RootInterface, EndNodeProtocol {}
+protocol FindLeafProtocol_legacy: FindLeafInterface_legacy, ValueInterface_legacy, TreeNodeRefAccessInterface_legacy, RootInterface_legacy, EndNodeProtocol_legacy {}
 
-extension FindLeafProtocol {
+extension FindLeafProtocol_legacy {
 
   @inlinable
   @inline(__always)
@@ -89,11 +88,11 @@ extension FindLeafProtocol {
   }
 }
 
-extension FindEqualInterface {}
+extension FindEqualInterface_legacy {}
 
 @usableFromInline
-protocol FindEqualProtocol_legacy: ValueInterface, TreeNodeRefAccessInterface, RootInterface, RootPtrProtocol,
-  _TreeKey_LazyThreeWayCompInterface
+protocol FindEqualProtocol_legacy: ValueInterface_legacy, TreeNodeRefAccessInterface_legacy, RootInterface_legacy, RootPtrProtocol_legacy,
+  _TreeKey_LazyThreeWayCompInterface_legacy
 {}
 
 extension FindEqualProtocol_legacy {
@@ -136,9 +135,9 @@ extension FindEqualProtocol_legacy {
 }
 
 @usableFromInline
-protocol FindEqualProtocol_old: ValueInterface, TreeNodeRefAccessInterface, RootInterface, RootPtrProtocol {}
+protocol FindEqualProtocol_old_legacy: ValueInterface_legacy, TreeNodeRefAccessInterface_legacy, RootInterface_legacy, RootPtrProtocol_legacy {}
 
-extension FindEqualProtocol_old {
+extension FindEqualProtocol_old_legacy {
 
   @inlinable
   //  @inline(__always)
@@ -178,7 +177,7 @@ extension FindEqualProtocol_old {
 }
 
 @usableFromInline
-protocol FindProtocol_legacy: FindInteface & BoundBothInterface & EndProtocol & FindEqualInterface & TreeNodeRefAccessInterface {}
+protocol FindProtocol_legacy: FindInteface_legacy & BoundBothInterface_legacy & EndProtocol_legacy & FindEqualInterface_legacy & TreeNodeRefAccessInterface_legacy {}
 
 extension FindProtocol_legacy {
 

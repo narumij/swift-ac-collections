@@ -17,12 +17,11 @@
 
 // MARK: -
 #if DEBUG
-  @testable import RedBlackTreeCollections
 
   @usableFromInline
-  protocol CompareProtocol: _TreeNode_PtrCompInterface {}
+  protocol CompareProtocol_legacy: _TreeNode_PtrCompInterface_legacy {}
 
-  extension CompareProtocol {
+  extension CompareProtocol_legacy {
 
     @inlinable
     @inline(__always)

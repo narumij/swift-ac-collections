@@ -51,8 +51,7 @@ extension UnsafeTreeV2 {
 
   @inlinable
   package var __end_node: _NodePtr {
-    //    origin.pointee.end_ptr
-    _buffer.withUnsafeMutablePointerToHeader { $0.pointee.end_ptr }
+    _buffer.header.end_ptr // 計算プロパティなのでこの書き方が一番素直
   }
 }
 
@@ -62,9 +61,8 @@ extension UnsafeTreeV2 {
 
   @inlinable
   package var __root: _NodePtr {
-    @inline(__always) _read {
-      yield _buffer.withUnsafeMutablePointerToHeader { $0.pointee.root_ptr }.pointee
-    }
+    @inline(__always)
+    unsafeAddress { UnsafePointer(__root_ptr()) }
   }
 
   // MARK: - RootPtrProtocol
@@ -109,13 +107,14 @@ extension UnsafeTreeV2 {
   }
 }
 
-extension UnsafeTreeV2 {
-
-  @inlinable
-  package func __value_(_ p: _NodePtr) -> _PayloadValue {
-    p.__value_().pointee
-  }
-}
+//extension UnsafeTreeV2 {
+//  
+//  @inlinable
+//  package func __value_(_ p: _NodePtr) -> UnsafePointer<_PayloadValue> {
+////    UnsafePointer(p.__value_())
+//    Base.__value_(p)
+//  }
+//}
 
 extension UnsafeTreeV2: _PayloadValueBridge_Key & _ValueCompBridge {}
 

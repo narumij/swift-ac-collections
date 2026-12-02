@@ -102,6 +102,28 @@ public protocol _KeyType: ~Copyable {
   associatedtype _Key
 }
 
+// 比較値ポインタ型の定義
+public protocol _KeyPtrType: ~Copyable {
+  // 比較値型
+  //
+  // set, multiset
+  // ```
+  // ...|Node|Payload|Node...
+  //    |    |Key    |
+  //    |     ^--_Key
+  //    ^_NodePtr
+  // ```
+  //
+  // dictionary, multimap, etc
+  // ```
+  // ...|Node|     Payload      |Node...
+  //    |    |(Key, MappedValue)|
+  //    |      ^--_Key
+  //    ^_NodePtr
+  // ```
+  associatedtype _MutableKeyPtr
+}
+
 // キーバリュー積載時の対応値型の定義
 public protocol _MappedValueType: ~Copyable {
   // キーバリュー積載時の対応値型
@@ -234,7 +256,7 @@ where __parent_pointer == _Pointer {
 
 // 比較型の別名定義
 @usableFromInline
-protocol __node_value_type: ~Copyable, _KeyType
+package protocol __node_value_type: ~Copyable, _KeyType
 where __node_value_type == _Key {
   // 比較型の別名
   associatedtype __node_value_type
@@ -242,7 +264,7 @@ where __node_value_type == _Key {
 
 // 積載型の別名定義
 @usableFromInline
-protocol __value_type: ~Copyable, _PayloadValueType
+package protocol __value_type: ~Copyable, _PayloadValueType
 where __value_type == _PayloadValue {
   // 保持型の別名
   associatedtype __value_type

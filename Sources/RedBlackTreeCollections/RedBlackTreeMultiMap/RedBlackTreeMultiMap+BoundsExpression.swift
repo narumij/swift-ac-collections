@@ -48,9 +48,7 @@
     public func distance(from start: Bound, to end: Bound)
       -> Int
     {
-      guard let d = __tree_.distance(from: start, to: end)
-      else { fatalError(.invalidIndex) }
-      return d
+      __tree_.distance(from: start, to: end).unsafeGet()
     }
   }
 
@@ -63,9 +61,13 @@
     @inlinable
     public subscript(bound: Bound) -> Element? {
 
-      let p = bound.evaluate(__tree_)
-      guard let p = p.accessible.pointer else { return nil }
-      return Base.__element_(p)
+      @inline(__always)
+      get {
+        guard case .success(let p) = bound.evaluate(__tree_),
+          p != __tree_.__end_node
+        else { return nil }
+        return Base.__element_ptr(p).pointee
+      }
     }
   }
 
@@ -87,7 +89,7 @@
         if __e != __tree_.__end_node {
           p = __tree_.__simple_retrieve(p)
         }
-        return Base.__element_(__tree_._unchecked_remove(at: p).payload)
+        return Base.__element_(__tree_.___unchecked_remove(at: p).payload)
     }
   }
 
@@ -146,7 +148,7 @@
       _ = try __tree_.___erase_sanitize_range_if_with_many_care(
         bounds.evaluate(__tree_).relative(to: __tree_)
       ) {
-        try shouldBeRemoved($0.tuple)
+        try shouldBeRemoved(Base.__element_($0))
       }
     }
   }

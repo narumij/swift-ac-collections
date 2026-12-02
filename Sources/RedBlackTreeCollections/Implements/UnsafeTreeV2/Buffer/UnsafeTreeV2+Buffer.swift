@@ -42,6 +42,9 @@ package final class UnsafeTreeV2Buffer:
       #if !COMPATIBLE_ATCODER_2025
       header.pointee.___deallocFreshPool()
       #else
+      if !header.pointee.isLazyDetachUniquelyOwned() {
+        header.pointee._lazyDetach?.isDetached = true
+      }
       if !header.pointee.isRawBufferUniquelyOwned {
         // 内部バッファがぼっちじゃないので、続行
         header.pointee._tied!.isValueAccessAllowed = false
@@ -74,10 +77,7 @@ extension UnsafeTreeV2Buffer {
     nullptr: UnsafeMutablePointer<UnsafeNode>
   ) -> UnsafeTreeV2Buffer {
     return create(
-      allocator: .init(valueType: _PayloadValue.self) {
-        $0.assumingMemoryBound(to: _PayloadValue.self)
-          .deinitialize(count: 1)
-      },
+      allocator: .init(valueType: _PayloadValue.self),
       minimumCapacity: nodeCapacity,
       nullptr: nullptr)
   }

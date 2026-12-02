@@ -283,7 +283,7 @@ extension RedBlackTreeDictionary {
   public mutating func insert(key: Key, value: Value)
     -> (inserted: Bool, memberAfterInsert: Element)
   {
-    insert((key, value))
+    insert((key: key, value: value))
   }
 
   /// Inserts the given key-value pair into the dictionary if its key is not already present.
@@ -295,17 +295,33 @@ extension RedBlackTreeDictionary {
   @inlinable
   @discardableResult
   public mutating func insert(_ newMember: Element)
-    -> (inserted: Bool, memberAfterInsert: Element)
+  -> (inserted: Bool, memberAfterInsert: Element)
   {
-    #if false
-    // 資料的にのこしてある
-      __tree_.ensureUniqueAndCapacity()
-      let (__r, __inserted) = __tree_.update { $0.__insert_unique(Base.__payload_(newMember)) }
-      return (__inserted, __inserted ? newMember : Base.__element_(__r))
-    #else
-      let (__r, __inserted) = __tree_.___insert_unique_if_not_present(Base.__payload_(newMember))
-      return (__inserted, Base.__element_(__r))
-    #endif
+    let (__r, __inserted) = __tree_.___insert_unique_if_not_present(Base.__payload_(newMember))
+    return (__inserted, Base.__element_(__r))
+  }
+}
+
+extension RedBlackTreeDictionary {
+
+  /// Inserts the given key-value pair, replacing the entire pair if an equivalent key already exists.
+  ///
+  /// Unlike `updateValue(_:forKey:)`, this method replaces the stored key as well as its value.
+  /// Replacing an existing pair does not change the number of elements.
+  ///
+  /// - Parameter newMember: The key-value pair to store.
+  /// - Returns: The previous key-value pair if an equivalent key existed, or `nil` if a new pair was inserted.
+  ///   The returned pair contains the original stored key. An optional `Value` of `nil`
+  ///   remains a value in the returned pair; it does not indicate insertion.
+  @inlinable
+  @discardableResult
+  public mutating func update(_ newMember: Element) -> Element? {
+    __tree_.ensureUniqueAndCapacity()
+    let (__r, __inserted) = __tree_.__insert_unique(Base.__payload_(newMember))
+    guard !__inserted else { return nil }
+    let old = Base.__element_(__r)
+    Base.__payload_ptr(__r).pointee = Base.__payload_(newMember)
+    return old
   }
 }
 
@@ -328,7 +344,7 @@ extension RedBlackTreeDictionary {
     public mutating func insert(key: Key, value: Value, hint: Index)
       -> (inserted: Bool, indexAfterInsert: Index)
     {
-      insert((key, value), hint: hint)
+      insert((key: key, value: value), hint: hint)
     }
 
     /// Inserts a key-value pair, using `hint` as a suggested insertion position.
@@ -371,9 +387,9 @@ extension RedBlackTreeDictionary {
       let (__r, __inserted) = __tree_.___emplace_hint_unique_(
         __p, newMember.key, Base.__payload_(newMember))
       guard !__inserted else { return nil }
-      let oldMember = Base.__payload_(__r)
+      let old = Base.__element_(__r)
       Base.__payload_ptr(__r).pointee = Base.__payload_(newMember)
-      return Base.__element_(oldMember)
+      return old
     }
   }
 #endif
@@ -394,7 +410,7 @@ extension RedBlackTreeDictionary {
     forKey key: Key
   ) -> Value? {
     __tree_.ensureUniqueAndCapacity()
-    let (__r, __inserted) = __tree_.__insert_unique(Base.__payload_((key, value)))
+    let (__r, __inserted) = __tree_.__insert_unique(Base.__payload_((key: key, value: value)))
     guard !__inserted else { return nil }
     let oldMember = Base.__mapped_value_(__r)
     Base.__mapped_value_ptr(__r).pointee = value
@@ -426,7 +442,7 @@ extension RedBlackTreeDictionary {
         fatalError(.invalidIndex)
       }
       let (__r, __inserted) = __tree_.___emplace_hint_unique_(
-        __p, key, Base.__payload_((key, value)))
+        __p, key, Base.__payload_((key: key, value: value)))
       guard !__inserted else { return nil }
       let oldMember = Base.__mapped_value_(__r)
       Base.__mapped_value_ptr(__r).pointee = value
@@ -449,7 +465,7 @@ extension RedBlackTreeDictionary {
   public mutating func popFirst() -> Element? {
     guard __tree_.count > 0 else { return nil }
     __tree_.ensureUnique()
-    return __tree_.___unchecked_remove_first().map { Base.__element_($0) }
+    return __tree_.___remove_first().map { Base.__element_($0) }
   }
 }
 
@@ -466,7 +482,7 @@ extension RedBlackTreeDictionary {
     public mutating func popLast() -> Element? {
       guard __tree_.count > 0 else { return nil }
       __tree_.ensureUnique()
-      return __tree_.___unchecked_remove_last().map { Base.__element_($0) }
+      return __tree_.___remove_last().map { Base.__element_($0) }
     }
   }
 #endif
@@ -523,7 +539,7 @@ extension RedBlackTreeDictionary {
     guard case .success(let __p) = __tree_.__purified_(index).accessible else {
       fatalError(.invalidIndex)
     }
-    return Base.__element_(__tree_._unchecked_remove(at: __p.pointer).payload)
+    return Base.__element_(__tree_.___unchecked_remove(at: __p.pointer).payload)
   }
 }
 
@@ -538,7 +554,7 @@ extension RedBlackTreeDictionary {
   @inlinable
   @discardableResult
   public mutating func removeValue(forKey key: Key) -> Value? {
-    __tree_.___remove_if_present(key)?.tuple.value
+    __tree_.___remove_if_present(key).map(Base.__mapped_value_)
   }
 }
 

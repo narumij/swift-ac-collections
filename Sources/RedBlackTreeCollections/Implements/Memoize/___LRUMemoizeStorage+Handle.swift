@@ -58,8 +58,8 @@ extension ___LRUHandle {
 extension ___LRUHandle {
 
   @inlinable
-  func __get_value(_ p: _NodePtr) -> _Key {
-    p.__value_(as: _PayloadValue.self).pointee.key
+  func __get_value(_ p: _NodePtr) -> UnsafePointer<_Key> {
+    UnsafePointer(p.__value_(as: _PayloadValue.self)).pointer(to: \.key)!
   }
 }
 
@@ -158,10 +158,10 @@ extension UnsafeTreeV2 where Base: KeyValueTrait, Base._PayloadValue == _Linking
   typealias _LRUHandle = ___LRUHandle<_Key, Base._MappedValue>
 
   @inlinable
-  internal func update<R>(_ body: (borrowing _LRUHandle) throws -> R) rethrows -> R {
+  internal mutating func update<R>(_ body: (inout _LRUHandle) throws -> R) rethrows -> R {
     try _buffer.withUnsafeMutablePointers { header, _ in
-      let handle = _LRUHandle(header: header)
-      return try body(handle)
+      var handle = _LRUHandle(header: header)
+      return try body(&handle)
     }
   }
 }

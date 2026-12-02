@@ -43,7 +43,12 @@
       @inlinable
       @inline(__always)
       public mutating func next() -> Base._PayloadValue? {
-        _source.next().map(Base.__payload_)
+        switch _source.next() {
+        case .some(let p):
+          Base.__payload_ptr(p).pointee
+        case .none:
+          nil
+        }
       }
     }
   }

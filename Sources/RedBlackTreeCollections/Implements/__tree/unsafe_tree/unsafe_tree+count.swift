@@ -21,34 +21,41 @@
 //===----------------------------------------------------------------------===//
 
 @usableFromInline
-protocol CountProtocol_ptr: ~Copyable,
-  _UnsafeNodePtrType
-    & _TreeKey_ThreeWayCompInterface
-    & _TreeNode_KeyInterface
-    & EndNodeInterface
-    & RootInterface
-    & BoundInteface
-    & NullPtrInterface
-    & BoundAlgorithmProtocol_common_ptr
-{}
+package protocol CountProtocol_ptr: ~Copyable, CountUniqueProtocol_ptr, CountMultiProtocol_ptr {}
 
-extension CountProtocol_ptr where Self: ~Copyable {
+@usableFromInline
+package protocol CountCommonProtocol: ~Copyable, _NodePtrType {}
+
+extension CountCommonProtocol where Self: ~Copyable {
 
   @usableFromInline
-  typealias size_type = Int
+  package typealias size_type = Int
 
   @usableFromInline
   typealias __node_pointer = _NodePtr
 
   @usableFromInline
   typealias __iter_pointer = _NodePtr
+}
+
+@usableFromInline
+package protocol CountUniqueProtocol_ptr: ~Copyable,
+  _UnsafeNodePtrType
+    & _TreeKey_ThreeWayCompInterface
+    & _TreeNode_KeyInterface
+    & RootInterface
+    & NullPtrInterface
+    & CountCommonProtocol
+{}
+
+extension CountUniqueProtocol_ptr where Self: ~Copyable {
 
   @inlinable
-  internal func __count_unique(_ __k: _Key) -> size_type {
+  package func __count_unique(_ __k: borrowing _Key) -> size_type {
     var __rt: __node_pointer = __root
     // let __comp = __lazy_synth_three_way_comparator
     while __rt != nullptr {
-      let __comp_res = __comp(__k, __get_value(__rt))
+      let __comp_res = __comp(__k, __get_value(__rt).pointee)
       if __comp_res.__less() {
         __rt = __rt.__left_
       } else if __comp_res.__greater() {
@@ -59,14 +66,29 @@ extension CountProtocol_ptr where Self: ~Copyable {
     }
     return 0
   }
+}
+
+@usableFromInline
+package protocol CountMultiProtocol_ptr: ~Copyable,
+  _UnsafeNodePtrType
+    & _TreeKey_ThreeWayCompInterface
+    & _TreeNode_KeyInterface
+    & RootInterface
+    & NullPtrInterface
+    & CountCommonProtocol
+    & EndNodeInterface
+    & BoundBasicInterface
+{}
+
+extension CountMultiProtocol_ptr where Self: ~Copyable {
 
   @inlinable
-  internal func __count_multi(_ __k: _Key) -> size_type {
+  internal func __count_multi(_ __k: borrowing _Key) -> size_type {
     var __result: __iter_pointer = __end_node
     var __rt: __node_pointer = __root
     // let __comp = __lazy_synth_three_way_comparator
     while __rt != nullptr {
-      let __comp_res = __comp(__k, __get_value(__rt))
+      let __comp_res = __comp(__k, __get_value(__rt).pointee)
       if __comp_res.__less() {
         __result = __rt
         __rt = __rt.__left_
@@ -75,7 +97,9 @@ extension CountProtocol_ptr where Self: ~Copyable {
       } else {
         return try! ___safe_distance(
           __lower_bound_multi(__k, __rt.__left_, __rt),
-          __upper_bound_multi(__k, __rt.__right_, __result)).get()
+          __upper_bound_multi(__k, __rt.__right_, __result)
+        )
+        .get()
       }
     }
     return 0

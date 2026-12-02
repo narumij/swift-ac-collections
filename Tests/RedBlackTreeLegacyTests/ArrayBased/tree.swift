@@ -21,20 +21,18 @@
 // This Swift implementation includes modifications and adaptations made by narumij.
 
 #if DEBUG
-  @testable import RedBlackTreeCollections
-
 import Foundation
 
 // MARK: -
 
 @usableFromInline
-protocol _TreeNode_KeyProtocol:
-  _TreeNode_KeyInterface
-    & _TreePayloadValue_KeyInterface
-    & _TreeNode_PayloadValueInterface
+protocol _TreeNode_KeyProtocol_legacy:
+  _TreeNode_KeyInterface_legacy
+    & _TreePayloadValue_KeyInterface_legacy
+    & _TreeNode_PayloadValueInterface_legacy
 {}
 
-extension _TreeNode_KeyProtocol {
+extension _TreeNode_KeyProtocol_legacy {
 
   #if true
     @inlinable
@@ -52,14 +50,14 @@ extension _TreeNode_KeyProtocol {
 }
 
 @usableFromInline
-protocol BeginProtocol: BeginNodeInterface {
+protocol BeginProtocol_legacy: BeginNodeInterface_legacy {
   // __begin_node_が圧倒的に速いため
   @available(*, deprecated, renamed: "__begin_node_")
   /// 木の左端のノードを返す
   @inlinable func begin() -> _NodePtr
 }
 
-extension BeginProtocol {
+extension BeginProtocol_legacy {
   // __begin_node_が圧倒的に速いため
   @available(*, deprecated, renamed: "__begin_node_")
   @inlinable
@@ -69,9 +67,9 @@ extension BeginProtocol {
 }
 
 @usableFromInline
-protocol EndNodeProtocol: EndNodeInterface {}
+protocol EndNodeProtocol_legacy: EndNodeInterface_legacy {}
 
-extension EndNodeProtocol where _NodePtr == _TrackingTag {
+extension EndNodeProtocol_legacy where _NodePtr == _TrackingTag {
   /// 終端ノード（木の右端の次の仮想ノード）を返す
   @inlinable
   @inline(__always)
@@ -79,30 +77,30 @@ extension EndNodeProtocol where _NodePtr == _TrackingTag {
 }
 
 @usableFromInline
-protocol EndProtocol: EndInterface {}
+protocol EndProtocol_legacy: EndInterface_legacy {}
 
-extension EndProtocol where _NodePtr == _TrackingTag {
+extension EndProtocol_legacy where _NodePtr == _TrackingTag {
   /// 終端ノード（木の右端の次の仮想ノード）を返す
   @inlinable
   @inline(__always)
   internal var end: _NodePtr { .end }
 }
 
-protocol ___RootProtocol: RootInterface & TreeNodeAccessInterface & EndNodeProtocol {}
+protocol ___RootProtocol_legacy: RootInterface_legacy & TreeNodeAccessInterface_legacy & EndNodeProtocol_legacy {}
 
-extension ___RootProtocol where _NodePtr == Int {
+extension ___RootProtocol_legacy where _NodePtr == Int {
   @available(*, deprecated, message: "Kept only for the purpose of preventing loss of knowledge")
   /// 木の根ノードを返す
   internal var __root: _NodePtr { __left_(__end_node) }
 }
 
 @usableFromInline
-protocol RootPtrProtocol: RootPtrInterface & TreeNodeAccessInterface & TreeNodeRefAccessInterface
-    & RootInterface & EndProtocol & EndNodeProtocol
+protocol RootPtrProtocol_legacy: RootPtrInterface_legacy & TreeNodeAccessInterface_legacy & TreeNodeRefAccessInterface_legacy
+    & RootInterface_legacy & EndProtocol_legacy & EndNodeProtocol_legacy
 {
 }
 
-extension RootPtrProtocol where _NodePtr == Int {
+extension RootPtrProtocol_legacy where _NodePtr == Int {
   /// 木の根ノードへの参照を返す
   @inlinable
   @inline(__always)

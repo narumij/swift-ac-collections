@@ -18,6 +18,9 @@ import XCTest
       static func __get_value(_ p: UnsafeMutablePointer<UnsafeNode>) -> Int {
         p.__value_(as: _PayloadValue.self).pointee
       }
+      static func __get_value(_ p: UnsafeMutablePointer<UnsafeNode>) -> UnsafePointer<Int> {
+        UnsafePointer(p.__value_(as: _PayloadValue.self))
+      }
       static func __value_(_ p: UnsafeMutablePointer<RedBlackTreeCollections.UnsafeNode>) -> Int {
         fatalError()
       }
@@ -48,7 +51,7 @@ import XCTest
       let storage = UnsafeTreeV2<Base>.create(minimumCapacity: 4)
       XCTAssertGreaterThanOrEqual(storage.capacity, 4)
       let ptr = storage.__construct_node(100)
-      XCTAssertEqual(storage.__value_(ptr), 100)
+      XCTAssertEqual(storage.__value_(ptr).pointee, 100)
       //      storage.___element(ptr, 20)
       //      XCTAssertEqual(storage.__value_(ptr), 20)
       //      storage.___element(ptr, 50)
@@ -89,9 +92,9 @@ import XCTest
     func testDestroy0() async throws {
       let storage = UnsafeTreeV2<Base>.create(minimumCapacity: 4)
       let ptr = storage.__construct_node(100)
-      XCTAssertEqual(storage.__value_(ptr), 100)
+      XCTAssertEqual(storage.__value_(ptr).pointee, 100)
       storage.destroy(ptr)
-      XCTAssertEqual(storage.__value_(ptr), 100)
+      XCTAssertEqual(storage.__value_(ptr).pointee, 100)
     }
 
     #if _TREE_ALLOCATION_COUNTER
@@ -264,7 +267,7 @@ import XCTest
     /// `__insert_unique`で0..<5を挿入した木が`__tree_invariant`を満たし、
     /// `lower_bound`と前進走査(`__tree_next_iter`)で昇順に正しく値を返すこと。
     func testInsert() async throws {
-      let storage = UnsafeTreeV2<Base>.create(minimumCapacity: 5)
+      var storage = UnsafeTreeV2<Base>.create(minimumCapacity: 5)
       for i in 0..<5 {
         _ = storage.__insert_unique(i)
         XCTAssertTrue(storage.__tree_invariant(storage.__root))
@@ -287,7 +290,7 @@ import XCTest
     /// `.copy()`した木が、元の木と同じ構造(root/begin_nodeのindexと左右の子)を持ち、
     /// 走査結果も一致すること(CoWコピーの構造的忠実性)。
     func testInsert2() async throws {
-      let storage = UnsafeTreeV2<Base>.create(minimumCapacity: 5)
+      var storage = UnsafeTreeV2<Base>.create(minimumCapacity: 5)
       for i in 0..<5 {
         _ = storage.__insert_unique(i)
         XCTAssertTrue(storage.__tree_invariant(storage.__root))

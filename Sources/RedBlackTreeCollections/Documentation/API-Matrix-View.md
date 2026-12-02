@@ -8,7 +8,7 @@
 - TODO: 採用済みで未実装
 - 検討: 採用するか未決定
 
-`COMPATIBLE_ATCODER_2025`、Deprecated API、旧Slice APIは対象外とする。
+削除済みのAtCoder 2025互換API・Deprecated API・旧Slice APIは対象外とする。
 
 同じ意味を持つジェネリック版や類似APIは、原則として1行へまとめる。
 

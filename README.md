@@ -41,7 +41,7 @@ See [Memory Safety Design](Documentation/MemorySafety.md) for details.
 ## GA scope
 
 General availability (GA) covers four types in normal mode: `RedBlackTreeSet`, `RedBlackTreeMultiSet`, `RedBlackTreeDictionary`, and `RedBlackTreeMultiMap`.
-Other bundled features, including permutations, buffers, and the experimental LRU cache, as well as AtCoder 2025 compatibility mode, are outside this GA scope.
+Other bundled features, including permutations, buffers, and the experimental LRU cache, as well as the AtCoder 2025 compatibility branch, are outside this GA scope.
 
 ## Usage
 
@@ -102,6 +102,12 @@ GA covers the four red-black tree types listed above. Experimental APIs may chan
 
 Use `compatible/AtCoder/2025` for AtCoder 2025 compatibility, or `release/AtCoder/2025` for the version deployed on AtCoder.
 
+## Upgrading to 0.9.0
+
+The AtCoder 2025 compatibility mode has been removed from the main development line. Use `compatible/AtCoder/2025` if you need the compatibility implementation; the `COMPATIBLE_ATCODER_2025` compiler flag no longer switches implementations.
+
+Replace direct imports of `RedBlackTreeModule` and `PermutationModule` with `RedBlackTreeCollections` and `NextPermutationModule`, respectively. Importing through `AcCollections` remains supported. The `USE_C_MALLOC` trait has also been removed.
+
 ## AtCoder 2025
 
 If you need the exact version used by the AtCoder 2025 judge environment, specify the following:
@@ -113,15 +119,6 @@ dependencies: [
     branch: "release/AtCoder/2025"),
 ]
 ```
-
-To enable the existing compatibility mode in a local build, pass the compiler flag:
-
-```sh
-swift build -Xswiftc -DCOMPATIBLE_ATCODER_2025
-```
-
-This selects the compatibility code paths; it does not pin the package to the
-exact judge release shown above. Compatibility mode is not a package trait.
 
 ## Enabling OptionalElementBuffer
 
@@ -140,9 +137,8 @@ dependencies: [
 
 ## Experimental LRU cache
 
-In normal mode, enable the `ENABLE_EXPERIMENTAL_LRU` trait to use the noncopyable `LRUCache<Key, Value>`.
-This is an experimental feature, and its API may change. It is not exposed in AtCoder 2025 compatibility mode.
-The older `___LRUMemoizeStorage` is provided only in AtCoder 2025 compatibility mode.
+Enable the `ENABLE_EXPERIMENTAL_LRU` trait to use the noncopyable `LRUCache<Key, Value>`.
+This is an experimental feature, and its API may change.
 
 ## Other Notes
 

@@ -36,7 +36,7 @@ FreshPool / RecyclePool / BucketAllocator
                 │
                 ▼
 Index寿命・安全性層
-_NodePtrSealing / _LazyTie / _TiedRawBuffer
+_NodePtrSealing / _LazyTie
 ```
 
 依存方向は上から下を基本とする。移植アルゴリズムは公開コレクションを知らず、
@@ -202,10 +202,12 @@ Set系のpayloadはキーそのものであり、Dictionary系は
 - fresh poolの容量と利用済み数
 - recycle poolの先頭
 - bucket allocator
-- 互換経路の寿命管理用 `_tied` と、Indexの同一性・解放検出用 `_lazyDetach`
+- Indexの同一性・解放検出用 `_lazyDetach`
 - Debug時の検査・計測値
 
 ### FreshPool
+
+プール操作は`UnsafeTreeV2BufferHeader`に直接実装する。比較用の`_FreshPool`・`_RecyclePool`プロトコル実装はTestsに置き、内部検証用のDebugプロトコルはSourcesに残す。
 
 未使用ノードを供給する。容量が不足するとbucketを追加する。
 新規ノードには単調なtracking tagを割り当てる。
@@ -215,7 +217,7 @@ Set系のpayloadはキーそのものであり、Dictionary系は
 削除したノード領域を再利用する。削除時にpayloadを破棄し、recycle countを進め、
 古いsealed pointerを無効化してからpoolへ戻す。
 
-`ALLOW_CROSS_TREE_INDEX` 有効時のCoWコピーではrecycle countも新しいノードへ
+CoWコピーではrecycle countも新しいノードへ
 引き継ぎ、コピー先での世代照合に用いる。空の木ではCoWコストを抑えるため、
 不要なpool履歴を再構築しない。
 
@@ -239,14 +241,6 @@ Indexはノード識別を直接扱う。BoundExpressionはキー検索などを
 利用者がIndexを直接保持しなくても位置を指定できる。
 
 Rangeの計算量と反復方針は `Design-Range.md` に分離して記録する。
-
-## Deprecatedと互換モード
-
-`Implements/Deprecated` には旧Index、旧Iterator、Slice、旧protocolなどが残る。
-多くは `COMPATIBLE_ATCODER_2025` で切り替えられる。
-
-新しい設計を検討するとき、Deprecated配下の挙動を現行設計の根拠として扱わない。
-ただし、互換モードのビルドを維持する変更では両経路を確認する。
 
 ## 性能上の境界
 

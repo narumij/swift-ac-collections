@@ -19,7 +19,7 @@
 - TODO: 採用済みで未実装
 - 検討: 採用するか未決定
 
-`COMPATIBLE_ATCODER_2025`、Deprecated API、旧Slice APIは対象外とする。
+削除済みのAtCoder 2025互換API・Deprecated API・旧Slice APIは対象外とする。
 同じ意味を持つジェネリック版やRange種別ごとのオーバーロードは、原則として
 1行へまとめる。
 
@@ -259,8 +259,7 @@ Viewの `endIndex` は基底コンテナ内の要素を指す場合がある。�
 `@inlinable internal`な最適化hookへ縮小済みである。View同士の`==` / `<`の結果と
 計算量には影響しない。
 
-`_create(_:)` は削除済み。`___erase(_:)` と `_unsafe` / `_checked` ラベルの
-subscriptは `COMPATIBLE_ATCODER_2025` 構成でのみ公開され、通常構成には存在しない。
+`_create(_:)`、`___erase(_:)`、`_unsafe` / `_checked` ラベルのsubscriptは削除済み。
 
 ## 更新ルール
 

@@ -45,7 +45,7 @@ Copy-on-Writeによる値セマンティクスを備え、Swift標準の`Set`や
 ## GAの対象
 
 通常モードの`RedBlackTreeSet`、`RedBlackTreeMultiSet`、`RedBlackTreeDictionary`、`RedBlackTreeMultiMap`の4型をGA（一般提供）の対象とします。
-順列・バッファ・実験用LRUなど、同梱するその他の機能やAtCoder 2025互換モードは、このGAの対象に含めません。
+順列・バッファ・実験用LRUなど、同梱するその他の機能やAtCoder 2025互換ブランチは、このGAの対象に含めません。
 
 ## 利用方法
 
@@ -108,6 +108,12 @@ GAの対象は上記の赤黒木4型です。実験機能のAPIは変更され�
 
 AtCoder 2025互換版は `compatible/AtCoder/2025`、搭載時の版は `release/AtCoder/2025` です。
 
+## 0.9.0への移行
+
+本線からAtCoder 2025互換モードを削除しました。互換実装が必要な場合は`compatible/AtCoder/2025`を使用してください。`COMPATIBLE_ATCODER_2025`フラグでは実装を切り替えられません。
+
+`RedBlackTreeModule`・`PermutationModule`を直接importしている場合は、それぞれ`RedBlackTreeCollections`・`NextPermutationModule`へ変更してください。`AcCollections`経由の利用は継続できます。`USE_C_MALLOC` traitも削除しました。
+
 ## AtCoder 2025
 
 AtCoder 2025 ジャッジと同一のものをご希望の場合は、以下を指定してください。
@@ -136,9 +142,8 @@ dependencies: [
 
 ## 実験用LRU
 
-通常モードでは、`ENABLE_EXPERIMENTAL_LRU` traitを有効にすると、コピーできない`LRUCache<Key, Value>`を利用できます。
-実験機能のため、APIは変更される可能性があります。AtCoder 2025互換モードでは公開しません。
-旧`___LRUMemoizeStorage`はAtCoder 2025互換モードでのみ提供します。
+`ENABLE_EXPERIMENTAL_LRU` traitを有効にすると、コピーできない`LRUCache<Key, Value>`を利用できます。
+実験機能のため、APIは変更される可能性があります。
 
 ## その他
 

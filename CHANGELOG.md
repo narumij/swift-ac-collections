@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.9.0] - 2026-12-02
 
 ### Removed
 - AtCoder 2025互換モード（`COMPATIBLE_ATCODER_2025`）の赤黒木・順列APIと専用実装・テストを削除し、現行実装へ統一。通常CI・リリース候補CIの互換ジョブも削除

@@ -195,7 +195,15 @@ Key present → do not construct Value
 Key absent  → construct Value and insert it
 ```
 
-Swift can express the same goal through different API forms, such as closures or `@autoclosure`.
+In `RedBlackTreeDictionary`, the `default:` argument of the defaulted subscript is an `@autoclosure`, evaluated only when the key is absent.
+
+```swift
+counts[key, default: 0] += 1
+```
+
+This increments the existing value when the key is present, or inserts `0` and then increments it when absent. If `default:` contains a function call that creates a value, that function is likewise not called when the key is present.
+This serves the same purpose as `try_emplace` in constructing a value only when absent, but unlike `try_emplace`, this example also modifies an existing value.
+Reading the subscript alone returns the default value without inserting it.
 
 ### Hinted insertion
 

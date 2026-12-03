@@ -350,12 +350,7 @@ The complexities of representative operations are as follows:
 | Search for a key and remove K matching elements | O(log `count` + K) |
 | Removal at a known index | Amortized O(1) |
 
-The table describes tree operations, excluding storage copies and capacity growth.
-A mutation that triggers CoW also copies initialized node slots, including slots awaiting
-reuse after removal. Copying work is proportional to that slot count, not just the current `count`.
-Removal at a known index assumes that its node can be resolved directly. If resolution
-requires searching storage buckets by tracking tag, it adds O(`b`) work, where `b` is
-the number of internal storage buckets.
+The table describes operations within the tree. Copying storage or growing capacity adds extra cost.
 
 Processing all elements with the same key additionally requires time proportional
 to the number of elements associated with that key.

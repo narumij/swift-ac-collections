@@ -114,9 +114,10 @@
 ///
 /// A red-black tree is a self-balancing binary search tree that maintains logarithmic height through recoloring and rotations. Logical element order differs from physical memory layout. In duplicate-supporting types, each element still occupies its own node. Nodes are managed in grouped storage rather than requiring a separate allocation for every node.
 ///
-/// ## Important
+/// ## Concurrency
 ///
-/// This type is not thread-safe and does not protect concurrent access to the same variable. This guide describes the normal configuration.
+/// This type conforms to `Sendable` when `Element` conforms to `Sendable`.
+/// Concurrent access to the same variable is not synchronized by this type.
 @frozen
 public struct RedBlackTreeSet<Element: Comparable> {
 

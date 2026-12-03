@@ -106,7 +106,7 @@ returns a range view corresponding to:
 ```
 
 This view is not a separate array containing copies of elements.
-It represents a portion of the original multimap using start and end positions in the underlying red-black tree.
+It represents a logical range of the original multimap.
 
 The elements of the view are mapped values,
 and the view uses the same index type as the original multimap.
@@ -392,8 +392,6 @@ Because ordering in the red-black tree is determined by keys,
 all elements with the same key form a contiguous range in sorted order.
 
 The `RedBlackTreeMappedValuesView` returned by key subscripting
-stores the start and end positions of this logical range together with the underlying tree.
-
 This allows it to directly traverse elements in the original red-black tree
 without copying them into a separate array.
 
@@ -413,7 +411,7 @@ This is designed to improve memory-access efficiency during traversal
 while retaining the node-based structure required by the red-black tree.
 
 The elements of `RedBlackTreeMultiMap` are logically sorted, but their physical placement
-in memory need not follow that order. Storage may also span multiple buffers.
+in memory need not follow that order.
 
 As a result, `RedBlackTreeMultiMap` has different memory-access and performance
 characteristics from a sorted contiguous array.

@@ -7,8 +7,7 @@
 実際に比較した挙動の証拠表である。
 
 `Documentation/Compatibility/`の型別4文書は、この証拠表を根拠に利用者向けの対応関係を
-説明する派生文書である。比較作業の履歴は
-`Maintanance/Archived/CPP_BEHAVIOR_COMPARISON_TASK.md`へ分離している。
+説明する派生文書である。
 
 ## 判定基準
 
@@ -118,5 +117,4 @@ curated boundary traceとseeded traceを合わせたsuiteは35 XCTest。
 - invalid iteratorや未定義動作は互換要件にしない。
 - randomized failureの自動shrinkingは未実装。
 
-詳細な操作生成、coverage count、実行履歴は
-`Maintanance/Archived/CPP_BEHAVIOR_COMPARISON_TASK.md`を参照する。
+操作生成と比較条件の詳細は、[比較テストのソース](../../../Tests/CppBehaviorReferenceTests)を参照する。

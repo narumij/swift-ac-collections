@@ -1,6 +1,6 @@
 # 現行View APIマトリクス
 
-この文書は、通常構成の `RedBlackTreeCollections` が提供する現行View APIを、Viewの種類ごとに横断的に確認するための開発者向け一覧である。
+この文書は、`RedBlackTreeCollections` が提供する現行View APIを、Viewの種類ごとに横断的に確認するための開発者向け一覧である。
 
 - ✅: 利用できる
 - —: 利用できない
@@ -49,8 +49,8 @@
 | --- | :---: | :---: | :---: | --- |
 | `swapAt(_:_:)` | — | — | ✅ | 2つのIndex位置のmapped valueを交換する |
 
-MappedValues Viewの `subscript(position:)` と `swapAt(_:_:)` は O(1)。標準
-CollectionのIndex操作と同様、渡すIndexがView内の要素を指すことは呼び出し側の
+MappedValues Viewの `subscript(position:)` と `swapAt(_:_:)` は O(1)（CoWによるストレージコピーを除く）。
+これらの操作では、渡すIndexがView内の要素を指すことは呼び出し側の
 事前条件とし、操作ごとの範囲所属検査は行わない。無効化済み、世代不一致など、
 対象のtreeで要素へ安全に解決できないIndexは下層のIndex検証で拒否する。
 範囲所属を事前に確認する必要がある場合は `isElement(at:)` を明示的に使用する。
@@ -61,6 +61,9 @@ CollectionのIndex操作と同様、渡すIndexがView内の要素を指すこ�
 | --- | :---: | :---: | :---: | --- |
 | `popFirst()` / `popLast()` | ✅ | ✅ | ✅ | View端の要素をOptionalで削除する |
 | `removeFirst()` / `removeLast()` | ✅ | ✅ | ✅ | View端の要素を削除する。空の場合は失敗する |
+| `removeFirst(_:)` / `removeLast(_:)` | ✅ | ✅ | ✅ | Viewの先頭／末尾から指定件数を削除する |
+| `removeAll()` | ✅ | ✅ | ✅ | View内の全要素を削除する |
+| `removeAll(where:)` | ✅ | ✅ | ✅ | View内で条件を満たす要素を削除する |
 | `erase()` | ✅ | ✅ | ✅ | View全体を削除し、後続Indexを返す |
 | `erase(where:)` | ✅ | ✅ | ✅ | View内で条件を満たす要素を削除する |
 
@@ -70,7 +73,7 @@ MappedValues Viewの削除APIは、mapped valueを条件や返却値として扱
 
 | API名 | KeyOnly | KeyValue | MappedValues | おおよその機能 |
 | --- | :---: | :---: | :---: | --- |
-| `makeIterator()` | ✅ | ✅ | ✅ | View内を昇順に走査するIteratorを生成する |
+| `makeIterator()` | ✅ | ✅ | ✅ | View内を基底コンテナのキー順に走査するIteratorを生成する |
 | `sorted()` | ✅ | ✅ | — | Viewの要素を昇順配列として返す |
 | `reversed()` | ✅ | ✅ | — | Viewの要素を逆順配列として返す |
 | `elementsEqual(_:)` | ✅ | ✅ | ✅ | 別Sequenceと同じ順序の要素列か比較する |
@@ -84,11 +87,11 @@ MappedValuesの比較対象はキー順に並んだ値の列であり、キー�
 
 | 標準プロトコル | KeyOnly | KeyValue | MappedValues | 適合条件・備考 |
 | --- | :---: | :---: | :---: | --- |
-| `Sequence` | ✅ | ✅ | ✅ | View内を昇順に走査する |
+| `Sequence` | ✅ | ✅ | ✅ | View内を基底コンテナのキー順に走査する |
 | `Collection` | — | — | — | 独自Index APIを用いる |
 | `BidirectionalCollection` | — | — | — | 同上 |
-| `Equatable` | ✅ | ✅ | ✅ | Elementが `Equatable` の場合 |
-| `Comparable` | ✅ | ✅ | ✅ | Elementが `Comparable` の場合 |
+| `Equatable` | ✅ | ✅ | ✅ | KeyOnlyはKey、KeyValueはKeyとValue、MappedValuesはValueが `Equatable` の場合 |
+| `Comparable` | ✅ | ✅ | ✅ | KeyOnlyはKey、KeyValueはKeyとValue、MappedValuesはValueが `Comparable` の場合 |
 | `Sendable` | ✅ | ✅ | ✅ | Elementが `Sendable` の場合の `@unchecked Sendable` 適合 |
 
 ## 更新ルール

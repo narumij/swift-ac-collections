@@ -40,7 +40,7 @@ See [Memory Safety Design](Documentation/MemorySafety.md) for details.
 
 ## GA scope
 
-General availability (GA) covers four types in normal mode: `RedBlackTreeSet`, `RedBlackTreeMultiSet`, `RedBlackTreeDictionary`, and `RedBlackTreeMultiMap`.
+General availability (GA) covers four types: `RedBlackTreeSet`, `RedBlackTreeMultiSet`, `RedBlackTreeDictionary`, and `RedBlackTreeMultiMap`.
 Other bundled features, including permutations, buffers, and the experimental LRU cache, as well as the AtCoder 2025 compatibility branch, are outside this GA scope.
 
 ## Usage

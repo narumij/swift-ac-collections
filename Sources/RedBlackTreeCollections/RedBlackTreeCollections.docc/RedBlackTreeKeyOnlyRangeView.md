@@ -21,9 +21,13 @@
 - ``RedBlackTreeKeyOnlyRangeView/popFirst()``
 - ``RedBlackTreeKeyOnlyRangeView/popLast()``
 - ``RedBlackTreeKeyOnlyRangeView/removeFirst()``
+- ``RedBlackTreeKeyOnlyRangeView/removeFirst(_:)``
 - ``RedBlackTreeKeyOnlyRangeView/removeLast()``
+- ``RedBlackTreeKeyOnlyRangeView/removeLast(_:)``
 - ``RedBlackTreeKeyOnlyRangeView/erase()``
 - ``RedBlackTreeKeyOnlyRangeView/erase(where:)``
+- ``RedBlackTreeKeyOnlyRangeView/removeAll()``
+- ``RedBlackTreeKeyOnlyRangeView/removeAll(where:)``
 
 ### Traversing and Comparing
 

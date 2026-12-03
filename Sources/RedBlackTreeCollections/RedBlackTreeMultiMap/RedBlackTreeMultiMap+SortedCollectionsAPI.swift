@@ -99,7 +99,7 @@ extension RedBlackTreeMultiMap {
   }
 
   /// Removes each member for which `shouldBeRemoved` returns `true`.
-  /// If the predicate throws, earlier removals remain applied, as with `erase(where:)`.
+  /// Rethrows errors from the predicate; the intermediate removal state is unspecified.
   @inlinable
   public mutating func removeAll(where shouldBeRemoved: (Element) throws -> Bool) rethrows {
     try erase(where: shouldBeRemoved)

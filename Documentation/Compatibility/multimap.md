@@ -491,7 +491,7 @@ When a range view is mutated while its storage is shared, copy-on-write provides
 | --- | --- | --- |
 | Key order | Comparator object | `Comparable` |
 | Duplicate keys | ✅ | ✅ |
-| Insertion order within a key | ✅ | ✅ |
+| Insertion order within a key on ordinary insertion | ✅ | ✅ |
 | Lower bound | ✅ | ✅ |
 | Upper bound | ✅ | ✅ |
 | Equal range | ✅ | ✅ `equalRange(_:)` |

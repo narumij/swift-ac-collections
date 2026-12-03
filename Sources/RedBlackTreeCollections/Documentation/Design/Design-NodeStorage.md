@@ -44,9 +44,10 @@ UnsafeTreeV2<Base>
             └── allocator / counts / lifetime-management references
 ```
 
-bucketはManagedBufferのtail storageではなく、`_BucketAllocator` が確保する
-独立したraw memoryである。この分離により、容量拡張時にManagedBufferや既存ノードを
-移動せず、新しいbucketをchainへ追加できる。
+既定の `USE_HEAD_BUCKET_PAIRING` 構成では、最初のbucketをManagedBufferの
+要素領域に置く。この構成を無効にした場合、最初のbucketも独立して確保する。
+後続のbucketはどちらの構成でも `_BucketAllocator` が独立に確保するため、容量拡張時に
+ManagedBufferや既存ノードを移動せず、新しいbucketをchainへ追加できる。
 
 ## bucketのメモリレイアウト
 
@@ -130,8 +131,8 @@ tracking tagはキーや並び順の一部ではない。Fresh Poolから初め�
 0から割り当てられ、CoW時のポインタ再構築、診断、構造検証に使われる。
 
 通常nodeのtracking tagには0以上を使い、特殊nodeと診断状態には負の予約値を使う。
-現行値はnullptrが`-2`、endが`-1`、debug用dummyが`-999`、retire候補が整数型の
-最小値であり、互いにも通常tagにも衝突しない。`USE_COMPACT_NODE_METADATA`によって
+現行値はnullptrが`-2`、endが`-1`、debug用dummyが`-999`であり、互いにも通常tagにも
+衝突しない。`USE_COMPACT_NODE_METADATA`によって
 整数幅が変わっても、この区分を維持する。これらは永続化形式ではないが、raw storage上の
 node種別判定と診断が依存する内部表現なので、値を変更する場合は生成、コピー、seal、debug
 検査をまとめて確認する。
@@ -358,8 +359,8 @@ CoWは値を分離するだけでなく、それまでの段階的な容量拡�
 
 コピーではtracking tag、リンク、色、payloadの有無、Recycle Poolの連結を
 新しいポインタで再構築する。recycle countも
-コピーし、コピー先でもノード世代を維持する。これにより、再利用前のstale Indexを
-CoW後の木で有効なIndexとして扱わない。
+コピーし、コピー先でもノード世代を維持する。これにより、CoW後の木でも
+Indexに保存した世代とノードの世代を照合できる。
 
 空の木は早期return経路を通り、不要な使用済みslotとrecycle countの履歴を
 意図的にコピーしない。

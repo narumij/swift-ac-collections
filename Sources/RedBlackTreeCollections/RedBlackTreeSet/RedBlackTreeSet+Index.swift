@@ -95,6 +95,8 @@ extension RedBlackTreeSet {
 
   /// The position of the first element in a nonempty set.
   ///
+  /// Equal to `endIndex` when the collection is empty.
+  ///
   /// - Complexity: O(1)
   @inlinable
   public var startIndex: Index { ___index(_start) }
@@ -110,7 +112,8 @@ extension RedBlackTreeSet {
 
   /// Returns the position immediately before the given index.
   ///
-  /// - Complexity: O(1)
+  /// - Precondition: `i` is valid and is not `startIndex`.
+  /// - Complexity: O(log n) in the worst case, where n is the collection’s count.
   @inlinable
   public func index(before i: Index) -> Index {
     __tree_.prev_iter(i)
@@ -118,7 +121,8 @@ extension RedBlackTreeSet {
 
   /// Returns the position immediately after the given index.
   ///
-  /// - Complexity: O(1)
+  /// - Precondition: `i` is valid and is not `endIndex`.
+  /// - Complexity: O(log n) in the worst case, where n is the collection’s count.
   @inlinable
   public func index(after i: Index) -> Index {
     __tree_.next_iter(i)
@@ -152,7 +156,8 @@ extension RedBlackTreeSet {
 
   /// Replaces the given index with its predecessor.
   ///
-  /// - Complexity: O(1)
+  /// - Precondition: `i` is valid and is not `startIndex`.
+  /// - Complexity: O(log n) in the worst case, where n is the collection’s count.
   @inlinable
   public func formIndex(before i: inout Index) {
     i = __tree_.prev_iter(i)
@@ -160,7 +165,8 @@ extension RedBlackTreeSet {
 
   /// Replaces the given index with its successor.
   ///
-  /// - Complexity: O(1)
+  /// - Precondition: `i` is valid and is not `endIndex`.
+  /// - Complexity: O(log n) in the worst case, where n is the collection’s count.
   @inlinable
   public func formIndex(after i: inout Index) {
     i = __tree_.next_iter(i)

@@ -37,6 +37,8 @@
 
 - ``RedBlackTreeMultiMap/contains(key:)``
 - ``RedBlackTreeMultiMap/firstIndex(of:)``
+- ``RedBlackTreeMultiMap/firstIndex(after:)``
+- ``RedBlackTreeMultiMap/lastIndex(before:)``
 - ``RedBlackTreeMultiMap/find(_:)``
 - ``RedBlackTreeMultiMap/lowerBound(_:)``
 - ``RedBlackTreeMultiMap/upperBound(_:)``
@@ -95,9 +97,15 @@
 - ``RedBlackTreeMultiMap/popFirst()``
 - ``RedBlackTreeMultiMap/popLast()``
 - ``RedBlackTreeMultiMap/removeFirst()``
+- ``RedBlackTreeMultiMap/removeFirst(_:)``
 - ``RedBlackTreeMultiMap/removeLast()``
+- ``RedBlackTreeMultiMap/removeLast(_:)``
 - ``RedBlackTreeMultiMap/remove(at:)``
 - ``RedBlackTreeMultiMap/removeAll(keepingCapacity:)``
+- ``RedBlackTreeMultiMap/removeAll(where:)``
+- ``RedBlackTreeMultiMap/removeSubrange(_:)-(IndexRange)``
+- ``RedBlackTreeMultiMap/removeSubrange(_:)-(IndexRangeExpression)``
+- ``RedBlackTreeMultiMap/removeSubrange(_:)-(UnboundedRange)``
 - ``RedBlackTreeMultiMap/erase(where:)``
 - ``RedBlackTreeMultiMap/erase(_:)-(IndexRangeExpression)``
 - ``RedBlackTreeMultiMap/eraseUnique(_:)``
@@ -130,3 +138,11 @@
 ### Related Guides
 
 - <doc:CommonOperations>
+
+### Selecting Key Ranges
+
+- ``RedBlackTreeMultiMap/subscript(_:)-(Range<Key>)``
+- ``RedBlackTreeMultiMap/subscript(_:)-(ClosedRange<Key>)``
+- ``RedBlackTreeMultiMap/subscript(_:)-(PartialRangeFrom<Key>)``
+- ``RedBlackTreeMultiMap/subscript(_:)-(PartialRangeUpTo<Key>)``
+- ``RedBlackTreeMultiMap/subscript(_:)-(PartialRangeThrough<Key>)``

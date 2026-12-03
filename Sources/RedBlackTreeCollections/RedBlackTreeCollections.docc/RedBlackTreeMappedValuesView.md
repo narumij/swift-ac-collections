@@ -26,7 +26,17 @@
 - ``RedBlackTreeMappedValuesView/popFirst()``
 - ``RedBlackTreeMappedValuesView/popLast()``
 - ``RedBlackTreeMappedValuesView/removeFirst()``
+- ``RedBlackTreeMappedValuesView/removeFirst(_:)``
 - ``RedBlackTreeMappedValuesView/removeLast()``
+- ``RedBlackTreeMappedValuesView/removeLast(_:)``
 - ``RedBlackTreeMappedValuesView/erase()``
 - ``RedBlackTreeMappedValuesView/erase(where:)``
+- ``RedBlackTreeMappedValuesView/removeAll()``
+- ``RedBlackTreeMappedValuesView/removeAll(where:)``
 
+
+### Traversing and Comparing
+
+- ``RedBlackTreeMappedValuesView/makeIterator()``
+- ``RedBlackTreeMappedValuesView/elementsEqual(_:)``
+- ``RedBlackTreeMappedValuesView/lexicographicallyPrecedes(_:)``

@@ -125,9 +125,10 @@
 ///
 /// The red-black tree orders elements by key and maintains logarithmic height through recoloring and rotations. Logical key order is distinct from physical memory layout.
 ///
-/// ## Important
+/// ## Concurrency
 ///
-/// This type is not thread-safe and does not protect concurrent access to the same variable. This guide describes the normal configuration.
+/// This type conforms to `Sendable` when both `Key` and `Value` conform to `Sendable`.
+/// Concurrent access to the same variable is not synchronized by this type.
 @frozen
 public struct RedBlackTreeDictionary<Key: Comparable, Value> {
 

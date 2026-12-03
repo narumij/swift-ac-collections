@@ -184,13 +184,14 @@ IteratorのCoWスナップショット、失敗の表現を説明する。
 
 ### [現行APIマトリクス](../API-Matrix.md)
 
-通常構成で利用できる現行APIを、Set、MultiSet、MultiMap、Dictionaryで横断して
+現行APIを、Set、MultiSet、MultiMap、Dictionaryで横断して
 確認するための一覧。DeprecatedおよびAtCoder 2025互換APIは含まない。
 
-### [品質プロファイル](../../../../Maintanance/Quality/Profiles/RedBlackTreeCollections.md)
+### 設計契約の検証
 
-公開APIと原木内部のTest as Specification、メモリ・Index寿命、性能退行、および
-変更時の最小品質ゲートを定める。設計上の契約をどの種類のテストで観測するかを確認する。
+公開APIと原木内部のTest as Specificationは、[赤黒木のテスト](../../../../Tests/RedBlackTreeTests)と
+[原木のテスト](../../../../Tests/RedBlackTreeTreeTests)を参照する。変更時には、該当する
+契約に加え、メモリとIndexの寿命、性能退行への影響も確認する。
 
 ## 推奨する読み順
 
@@ -200,7 +201,7 @@ IteratorのCoWスナップショット、失敗の表現を説明する。
 4. Design-CopyOnWrite.mdで値型としての分離方法を確認する。
 5. Design-MemorySafety.mdでIndexへ追加される保証を確認する。
 6. Design-InternalArchitecture.mdでコード上の各層へ対応付ける。
-7. Quality-Profile.mdで設計契約と実行可能な検証の境界を確認する。
+7. 変更に関わる契約を、型別および原木のTest as Specificationと照合する。
 8. Rangeなど実験中の領域は、必要に応じて個別文書を読む。
 
 ## この設計の性格
@@ -212,8 +213,8 @@ IteratorのCoWスナップショット、失敗の表現を説明する。
 - optional pointerではなく実体のあるnullptrを使う
 - 削除済みノードの左リンクをfree listへ転用する
 - 要素を持つ木のCoWでは、有効要素だけでなく使用歴のあるslotまでコピーする
-- CoW時にrecycle countを引き継ぎ、stale Indexをコピー先でも拒否する
-- Indexは解放済みストレージをdetachedとして検出する
+- CoW時にrecycle countを引き継ぎ、コピー先でもIndexの世代を照合する
+- 元ストレージが解放されても、Indexは元のポインタを読まず、対象の木で対応ノードを再解決する
 - Iteratorは木のスナップショットを保持し、変更時にCoWで分離する
 
 これらは単独では理解しにくいが、ストレージ、CoW、Index安全性を同時に成立させる

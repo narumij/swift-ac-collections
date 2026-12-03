@@ -39,7 +39,7 @@ struct RedBlackTreeMultiMap<Key: Comparable, Value>
 すべての要素をキーのソート順で走査できます。
 
 また、キーを指定した subscript は単一の値ではなく、
-そのキーを持つすべての key-value 要素を表す range view を返します。
+そのキーに対応するすべての値を表す view を返します。
 
 `RedBlackTreeMultiMap` は、特に次のような用途に適しています。
 
@@ -82,8 +82,8 @@ struct RedBlackTreeMultiMap<Key: Comparable, Value>
 ## Accessing Elements by Key
 
 `RedBlackTreeMultiMap` では、キーを指定した subscript は単一の値ではなく、
-そのキーを持つすべての key-value 要素を表す
-`RedBlackTreeKeyValueRangeView` を返します。
+そのキーに対応するすべての値を表す
+`RedBlackTreeMappedValuesView` を返します。
 
 概念的に、
 
@@ -103,9 +103,9 @@ map[1]
 は、
 
 ```text
-(1, "red")
-(1, "green")
-(1, "blue")
+"red"
+"green"
+"blue"
 ```
 
 に対応する range view を返します。
@@ -113,22 +113,30 @@ map[1]
 この view は、同じキーを持つ要素を新しい配列へコピーしたものではなく、
 元の赤黒木上の論理的な範囲を表します。
 
-view の要素は key-value の組であり、
+view の要素は `Value` であり、
 元の multimap と同じ index 型を使用します。
 
 そのため、同じキーを持つ要素を新しい配列へコピーすることなく、
 直接順番に走査できます。
 
-また、view からキーだけ、または値だけを走査できます。
+```swift
+for value in map[key] {
+  print(value)
+}
+```
+
+キーと値の組が必要な場合は、`map[map.equalRange(key)]` で
+`RedBlackTreeKeyValueRangeView` を取得できます。
+このペアのviewからは、キーだけ、または値だけを走査できます。
 
 ```swift
-let elements = map[key]
+let pairs = map[map.equalRange(key)]
 
-for key in elements.keys {
+for key in pairs.keys {
   // ...
 }
 
-for value in elements.values {
+for value in pairs.values {
   // ...
 }
 ```
@@ -178,6 +186,8 @@ map[key].erase()
 ```
 
 のように、同じキーを持つ要素が連続して現れます。
+通常挿入では同じキー内の挿入順を保ちます。
+hint付き挿入では、その群の途中へ新しい要素を入れることもできます。
 
 要素をあらかじめ配列へ取り出してソートする必要はありません。
 キーのソート順はコレクション自身の構造によって常に維持されます。
@@ -242,22 +252,22 @@ Key: Comparable
 
 である必要がありますが、`Value` には同様の順序制約はありません。
 
-これは、キーと値の両方を比較して並べる
-単純な `RedBlackTreeSet<(Key, Value)>` とは異なる重要な性質です。
+これは、キーと値の両方を比較する `Comparable` 型を定義して
+`RedBlackTreeSet` に格納する場合とは異なる重要な性質です。
 
 ### Swapping Values
 
 `RedBlackTreeMultiMap` では、キーを変更せずに、
 異なる要素の値だけを交換できます。
 
-KeyValue Range View の `values` から得られる
-`RedBlackTreeMappedValuesView` は変更可能で、
+キー指定の subscript が返す `RedBlackTreeMappedValuesView` は変更可能で、
 `swapAt(_:_:)` を使って2つの index が指す mapped value を交換できます。
 
 ```swift
-map[key].values.swapAt(i, j)
+map[key].swapAt(i, j)
 ```
 
+この例の `i` と `j` は、どちらも `map[key]` の範囲内の要素を指すindexです。
 この操作で交換されるのは値だけです。
 
 キーは変更されないため、
@@ -351,6 +361,13 @@ indexからその位置を特定できます。無関係なコレクションか
 | キーを検索して一致するK要素を削除 | O(log `count` + K) |
 | 既知のindexから削除 | 償却 O(1) |
 
+上表は木上の操作の計算量で、ストレージの複製や容量拡張のコストを除きます。
+CoWが発生すると、削除後の再利用待ちのノードを含む初期化済みスロットも複製します。
+複製の処理量はこのスロット数に比例するため、現在の `count` だけでは表せません。
+既知のindexからの削除は、ノードを直接特定できる場合の計算量です。
+トラッキング番号からストレージの分割領域を探索する場合は、
+内部分割数を `b` として O(`b`) のコストが加わります。
+
 同じキーを持つ要素をすべて処理する場合には、
 キーの検索に加えて、そのキーに対応する要素数に比例した時間が必要です。
 
@@ -374,7 +391,7 @@ range view 自体は対象要素を新しい配列へコピーせず、
 挿入や削除の際にはノードの色変更や回転操作によって木のバランスが維持されます。
 
 この仕組みにより、特定の挿入順序によって木が極端に片寄ることを防ぎ、
-検索・挿入・削除の最悪計算量を O(log `count`) に保ちます。
+木上の検索・挿入・削除の最悪計算量を O(log `count`) に保ちます。
 
 また、挿入や削除に伴う再平衡化処理のコストは、償却 O(1) となります。
 
@@ -389,11 +406,14 @@ range view 自体は対象要素を新しい配列へコピーせず、
 赤黒木上の順序はキーによって決定されるため、
 同じキーを持つすべての要素は論理的なソート順の中で連続した範囲を形成します。
 
-キーによる subscript が返す `RedBlackTreeKeyValueRangeView` は、
+キーによる subscript が返す `RedBlackTreeMappedValuesView` は、
 この論理的な範囲を表します。
 
 そのため、対象要素を別の配列へコピーすることなく、
-範囲内の要素を直接走査できます。
+範囲内の値を直接走査できます。
+
+viewの変更時にはCoWが適用され、必要に応じてストレージを複製し、
+開始・終了位置を複製先の木で解決します。
 
 ノードは個別に独立したヒープ allocation を行うのではなく、
 複数のノードをまとめた storage 上に配置されます。

@@ -102,12 +102,6 @@ GA covers the four red-black tree types listed above. Experimental APIs may chan
 
 Use `compatible/AtCoder/2025` for AtCoder 2025 compatibility, or `release/AtCoder/2025` for the version deployed on AtCoder.
 
-## Upgrading to 0.9.0
-
-The AtCoder 2025 compatibility mode has been removed from the main development line. Use `compatible/AtCoder/2025` if you need the compatibility implementation; the `COMPATIBLE_ATCODER_2025` compiler flag no longer switches implementations.
-
-Replace direct imports of `RedBlackTreeModule` and `PermutationModule` with `RedBlackTreeCollections` and `NextPermutationModule`, respectively. Importing through `AcCollections` remains supported. The `USE_C_MALLOC` trait has also been removed.
-
 ## AtCoder 2025
 
 If you need the exact version used by the AtCoder 2025 judge environment, specify the following:

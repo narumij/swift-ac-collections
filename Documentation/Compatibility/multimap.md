@@ -21,7 +21,7 @@ The tables below show how typical `std::multimap` features correspond to operati
 | --- | --- | :---: | --- |
 | Sorted key-value elements | `RedBlackTreeMultiMap` | ✅ | Elements are kept in ascending key order |
 | Multiple occurrences of the same key | Multiple elements with the same key | ✅ | Each key-value element is stored independently |
-| Preserving insertion order within a key | Preserving insertion order within a key | ✅ | Elements with the same key retain insertion order |
+| Preserving insertion order for ordinary insertion | Preserving insertion order for ordinary insertion | ✅ | Ordinary insertion retains insertion order within the same key |
 | `std::multimap<Key, T>` | `RedBlackTreeMultiMap<Key, Value>` | ✅ | `Key` conforms to `Comparable` |
 | `size()` | `count` | ✅ | O(1) |
 | `empty()` | `isEmpty` | ✅ | O(1) |
@@ -48,7 +48,7 @@ Keys determine the order in the red-black tree, and elements with the same key f
 
 ## Order Within a Key
 
-`RedBlackTreeMultiMap` preserves insertion order as the relative order of elements with the same key. For example, inserting in this order:
+Ordinary insertion in `RedBlackTreeMultiMap` preserves insertion order within the same key. Hinted insertion can place a new element within that group without changing the relative order of existing elements. For example, inserting in this order:
 
 ```swift
 map.insert((1, "red"))
@@ -75,7 +75,7 @@ Order by Key
 2 → "orange"
 ```
 
-Within an equal-key range, elements retain their relative insertion order. This is the same property as in C++'s `std::multimap`.
+Ordinary insertion appends to an equal-key range; hinted insertion can place an element within it. This is the same property as in C++'s `std::multimap`.
 
 ## Lookup
 
@@ -83,7 +83,7 @@ Within an equal-key range, elements retain their relative insertion order. This 
 | --- | --- | :---: | --- |
 | `find(key)` | `find(_:)` | ✅ | O(log `count`); which element of an equal-key group is returned is not part of the compatibility guarantee |
 | `contains(key)` | Check for a key | ✅ | O(log `count`) |
-| `count(key)` | `count` of the key range | △ | The number of elements is available through an equal-key range view |
+| `count(key)` | `count(forKey:)` | ✅ | O(log `count` + `m`), where `m` is the number of matching elements |
 | `lower_bound(key)` | Lower-bound lookup | ✅ | O(log `count`) |
 | `upper_bound(key)` | Upper-bound lookup | ✅ | O(log `count`) |
 | `equal_range(key)` | `equalRange(_:)` | ✅ | Returns a half-open range of elements with the same key |
@@ -117,7 +117,7 @@ auto [first, last] = map.equal_range(key);
 
 ## Key Subscript
 
-In addition, `RedBlackTreeMultiMap` offers a key subscript that returns a `RedBlackTreeKeyValueRangeView` representing all key-value elements with that key, rather than a single value:
+In addition, `RedBlackTreeMultiMap` offers a key subscript that returns a `RedBlackTreeMappedValuesView` representing all mapped values with that key, rather than a single value:
 
 ```swift
 let elements = map[key]
@@ -141,16 +141,16 @@ map[1]
 returns a range view corresponding to:
 
 ```text
-(1, "red")
-(1, "green")
-(1, "blue")
+"red"
+"green"
+"blue"
 ```
 
 Where `equalRange(_:)` gives an equal-key range as an index range, the key subscript expresses it as a view that can be operated on directly.
 
 ## Range View
 
-The `RedBlackTreeKeyValueRangeView` returned by the key subscript represents a logical range of key-value elements sharing the same key.
+The `RedBlackTreeMappedValuesView` returned by the key subscript represents a logical range of mapped values sharing the same key.
 
 Rather than copying the elements into another array, it retains the underlying red-black tree and the range's start and end positions:
 
@@ -162,14 +162,16 @@ for element in elements {
 }
 ```
 
-Each view element is a key-value pair. You can also traverse just the keys or values:
+Each element of this view is a `Value`. To work with key-value pairs, use `map[map.equalRange(key)]` to obtain a `RedBlackTreeKeyValueRangeView`. Its `keys` and `values` provide separate traversal:
 
 ```swift
-for key in elements.keys {
+let pairs = map[map.equalRange(key)]
+
+for key in pairs.keys {
   // ...
 }
 
-for value in elements.values {
+for value in pairs.values {
   // ...
 }
 ```
@@ -197,7 +199,7 @@ map[key]
 
 but `std::multimap` has no `operator[]` returning a single mapped value. A key can have multiple values, so there is no unique choice of mapped value to return.
 
-Instead of returning a single `Value`, `RedBlackTreeMultiMap` returns all key-value elements for that key as a range view.
+Instead of returning a single `Value`, `RedBlackTreeMultiMap` returns all mapped values for that key as a view.
 
 | Operation | `std::multimap` | `RedBlackTreeMultiMap` |
 | --- | :---: | :---: |
@@ -306,9 +308,9 @@ C++'s `extract()` removes an element from the tree while transferring ownership 
 | `distance(first, last)` | `distance(from:to:)` | ✅ | |
 | `std::next` | `index(_:offsetBy:)` | △ | Uses Swift's index navigation API |
 | `std::prev` | Backward index navigation | △ | |
-| Iterator pair `[first, last)` | `Range<Index>` / range view | △ | Swift can represent the range itself as a type |
+| Iterator pair `[first, last)` | `IndexRange` (`RedBlackTreeIndexRange`) / range view | △ | Swift can represent the range itself as a type |
 
-The `RedBlackTreeKeyValueRangeView` returned by the key subscript uses the same index type as the original multimap. The original collection and the view can therefore represent the same element positions.
+The `RedBlackTreeMappedValuesView` returned by the key subscript uses the same index type as the original multimap. The original collection and the view can therefore represent the same element positions.
 
 ## Index Stability
 
@@ -331,7 +333,7 @@ Each element has its own index, including elements that share a key.
 | C++ `std::multimap` | Swift / `RedBlackTreeMultiMap` | Support | Notes |
 | --- | --- | :---: | --- |
 | Traversal in key order | Default behavior | ✅ | Key-value elements are traversed in ascending key order |
-| Insertion order within equivalent keys | Preserves insertion order | ✅ | Maintains relative order among elements with the same key |
+| Insertion order for ordinary insertion | Preserves insertion order | ✅ | Maintains relative order among elements with the same key |
 | `Compare` template parameter | `Key: Comparable` | △ | Order is specified differently |
 | `std::less<Key>` | `Comparable`'s `<` | ✅ | |
 | Custom comparator | Conformance to `Comparable` | △ | Custom orders are possible, but comparators are not replaceable per container |
@@ -363,7 +365,7 @@ If multiple orders are needed, wrapper types can represent those orders at the t
 
 The order in `RedBlackTreeMultiMap`'s tree structure is determined by comparing `Key`. `Value` does not participate in the tree's sorting criteria.
 
-Elements with the same key retain insertion order as their relative order. For example:
+Ordinary insertion retains insertion order within the same key. Hinted insertion can place a new element within the group. For example:
 
 ```text
 insert (1, "red")
@@ -390,16 +392,16 @@ The order is therefore:
 ```text
 Sort by Key first
     ↓
-Preserve insertion order within the same Key
+Preserve insertion order within the same Key for ordinary insertion
 ```
 
 This is the same property as in `std::multimap`.
 
 ## Comparison
 
-Comparisons of entire `RedBlackTreeMultiMap` values are available according to the provided conditional conformances.
+Equality of entire `RedBlackTreeMultiMap` values requires `Value: Equatable`; lexicographical comparison requires `Value: Comparable`.
 
-The `RedBlackTreeKeyValueRangeView` returned by the key subscript also supports equality and lexicographical comparison when its element type supports them.
+The `RedBlackTreeMappedValuesView` returned by the key subscript compares sequences of mapped values: equality requires `Value: Equatable`, and lexicographical comparison requires `Value: Comparable`.
 
 | Operation | Support |
 | --- | :---: |
@@ -416,7 +418,7 @@ for element in map {
 }
 ```
 
-Elements appear in ascending key order. Elements sharing a key are visited consecutively, retaining insertion order.
+Elements appear in ascending key order. Elements sharing a key are visited consecutively. Ordinary insertion appends to that group; a suitable hint can insert within it.
 
 The range view returned by the key subscript can also be traversed as a `Sequence`:
 
@@ -508,7 +510,7 @@ In particular:
 map[key]
 ```
 
-lets you work directly with an equal-key range as a `RedBlackTreeKeyValueRangeView`. This is a feature of `RedBlackTreeMultiMap` that `std::multimap` does not provide.
+lets you work directly with an equal-key range as a `RedBlackTreeMappedValuesView`. This is a feature of `RedBlackTreeMultiMap` that `std::multimap` does not provide.
 
 ## Features Not Present in `std::multimap`
 
@@ -518,13 +520,13 @@ lets you work directly with an equal-key range as a `RedBlackTreeKeyValueRangeVi
 map[key]
 ```
 
-returns the key-value elements associated with the key as a range view.
+returns the mapped values associated with the key as a `RedBlackTreeMappedValuesView`.
 
 ### Range view `keys` / `values`
 
 ```swift
-map[key].keys
-map[key].values
+map[map.equalRange(key)].keys
+map[map.equalRange(key)].values
 ```
 
 allow direct traversal of just the keys or values in the range.

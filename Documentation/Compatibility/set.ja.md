@@ -55,6 +55,8 @@ Swift 標準ライブラリの `Set` と `RedBlackTreeSet` は、
 | mutation をまたぐ index の保持 | 前提にできない | 他要素の変更では維持される |
 | `SetAlgebra` | ✅ | ✅ |
 
+上表の挿入・削除の計算量は、CoWによるストレージ複製や容量拡張のコストを除きます。
+
 単純な membership test が中心で、
 要素の順序を必要としない場合には
 Swift 標準ライブラリの `Set` が適しています。
@@ -76,10 +78,10 @@ Swift 標準ライブラリの `Set` が適しています。
 | --- | --- | :---: | --- |
 | `find(key)` | 値による検索 | ✅ | O(log `count`) |
 | `contains(key)` | `contains` または同等の検索 | ✅ | O(log `count`) |
-| `count(key)` | membership test | △ | set なので一致する要素は高々1つ |
+| `count(key)` | `count(of:)` | ✅ | set なので一致する要素は高々1つ |
 | `lower_bound(key)` | lower-bound 検索 | ✅ | O(log `count`) |
 | `upper_bound(key)` | upper-bound 検索 | ✅ | O(log `count`) |
-| `equal_range(key)` | lower-bound / upper-bound | △ | set では範囲は高々1要素 |
+| `equal_range(key)` | `equalRange(_:)` | ✅ | set では範囲は高々1要素 |
 | 順序付き範囲検索 | tree index による範囲 | ✅ | 先頭から線形走査する必要がない |
 
 ### Swift `Set` との違い
@@ -127,7 +129,7 @@ auto it = set.lower_bound(x);
 のどちらかになります。
 
 `RedBlackTreeSet` では、
-lower-bound と upper-bound を使って同様の範囲を表現できます。
+`equalRange(_:)` によって同様の範囲を取得できます。
 
 `equal_range` に相当する操作は、
 重複を保持する `RedBlackTreeMultiSet` や
@@ -141,7 +143,7 @@ lower-bound と upper-bound を使って同様の範囲を表現できます。
 | 重複要素の挿入を拒否 | `insert(_:)` | ✅ | 同値な要素は重複して追加されない |
 | `emplace(...)` | 値を構築して `insert(_:)` | △ | C++ の in-place construction に直接対応する API はない |
 | `emplace_hint(...)` | `insert(_:hint:)` | △ | hint は利用できるが、C++ の in-place construction semantics はない |
-| `insert(hint, value)` | `insert(_:hint:)` | ✅ | 戻り値は `(inserted, indexAfterInsert)`。通常構成のみ |
+| `insert(hint, value)` | `insert(_:hint:)` | ✅ | 戻り値は `(inserted, indexAfterInsert)` |
 | range insertion | `Sequence` ベースの初期化 / 挿入 | △ | Swift では iterator pair より `Sequence` を使う |
 
 Swift 標準 `Set` と `RedBlackTreeSet` はどちらも、
@@ -209,7 +211,7 @@ auto node = set.extract(value);
 値を保持したまま別のコンテナへ再挿入するなどの用途に利用できます。
 
 `RedBlackTreeSet` では、`Index` がnodeの位置を識別するhandleに相当します。
-cross-tree indexingが有効な通常構成では、CoWで分岐した木でも、対応するnodeが
+CoWで分岐した木でも、対応するnodeが
 存在し世代が一致する限り、その位置を追跡できます。
 
 ただし、`Index` はnodeのownershipを保持しません。nodeをコンテナから切り離して
@@ -231,7 +233,7 @@ cross-tree indexingが有効な通常構成では、CoWで分岐した木でも�
 | `distance(first, last)` | `distance(from:to:)` | ✅ | |
 | `std::next` | `index(_:offsetBy:)` | △ | Swift の index navigation API を使う |
 | `std::prev` | backward index navigation | △ | |
-| iterator pair `[first, last)` | `Range<Index>` / range view | △ | 半開区間という考え方は近い |
+| iterator pair `[first, last)` | `IndexRange` (`RedBlackTreeIndexRange`) / range view | △ | 半開区間という考え方は近い |
 
 Swift の `Index` と C++ の iterator は
 同一の abstraction ではありません。
@@ -314,6 +316,10 @@ Swift ではカスタム型自身を `Comparable` に適合させることで、
 struct Foo: Comparable {
   let name: String
   let age: Int
+
+  static func == (lhs: Foo, rhs: Foo) -> Bool {
+    lhs.name == rhs.name
+  }
 
   static func < (lhs: Foo, rhs: Foo) -> Bool {
     lhs.name < rhs.name

@@ -145,7 +145,7 @@ set.count(of: 2)
 | duplicate insertion | `insert(_:)` | ✅ | 重複を許容する |
 | `emplace(...)` | 値を構築して `insert(_:)` | △ | C++ の in-place construction に直接対応する API はない |
 | `emplace_hint(...)` | `insert(_:hint:)` | △ | hint は利用できるが、C++ の in-place construction semantics はない |
-| `insert(hint, value)` | `insert(_:hint:)` | ✅ | 新しい要素のindexを返す。通常構成のみ |
+| `insert(hint, value)` | `insert(_:hint:)` | ✅ | 新しい要素のindexを返す |
 | range insertion | `Sequence` ベースの初期化 / 挿入 | △ | Swift では iterator pair より `Sequence` を使う |
 
 `RedBlackTreeSet` と異なり、
@@ -196,14 +196,14 @@ C++ と同一の `emplace` semantics は提供しません。
 
 | C++ `std::multiset` | Swift / `RedBlackTreeMultiSet` | 対応 | 備考 |
 | --- | --- | :---: | --- |
-| `erase(key)` | 値による削除 | ✅ | 指定した値と等価な要素をすべて削除する |
+| `erase(key)` | `eraseMulti(_:)` | ✅ | 指定した値と等価な要素をすべて削除する |
 | `erase(iterator)` | index による削除 | ✅ | 指定した1要素だけを削除する |
 | `erase(first, last)` | 範囲削除 | △ | C++ の iterator pair とは API が異なる |
 | `clear()` | 全要素削除 | ✅ | |
 | `extract()` | — | ❌ | C++ の node ownership model に強く依存する機能 |
 
 `RedBlackTreeMultiSet` では、
-値を指定して削除すると、
+`eraseMulti(_:)` で値を指定して削除すると、
 その値と等価な要素が複数存在する場合、それらは一括してすべて削除されます。
 
 たとえば、
@@ -220,7 +220,8 @@ C++ と同一の `emplace` semantics は提供しません。
 
 となります。
 
-複数ある同値要素のうち1つだけを削除したい場合は、
+同値要素のうち任意の1つだけを削除する場合は `eraseUnique(_:)` を使えます。
+特定の1要素を削除したい場合は、
 対象となる要素の index を取得し、その index を指定して削除します。
 
 ```text
@@ -233,7 +234,8 @@ C++ と同一の `emplace` semantics は提供しません。
 
 `multiset` では同じ値を複数保持できるため、
 
-- 値による削除 → 同値要素をすべて削除
+- `eraseMulti(_:)` → 同値要素をすべて削除
+- `eraseUnique(_:)` → 同値要素を任意に1つ削除
 - index による削除 → 特定の1要素だけを削除
 
 という違いに注意が必要です。
@@ -268,7 +270,7 @@ nodeのownershipを保持したり、別のコンテナへnodeを移送したり
 | `distance(first, last)` | `distance(from:to:)` | ✅ | |
 | `std::next` | `index(_:offsetBy:)` | △ | Swift の index navigation API を使う |
 | `std::prev` | backward index navigation | △ | |
-| iterator pair `[first, last)` | `Range<Index>` / range | △ | 半開区間という考え方は近い |
+| iterator pair `[first, last)` | `IndexRange` (`RedBlackTreeIndexRange`) / range | △ | 半開区間という考え方は近い |
 
 同じ値を持つ要素が複数存在する場合でも、
 それぞれの要素は異なる index を持ちます。
@@ -325,6 +327,10 @@ Swift ではカスタム型自身を `Comparable` に適合させることで、
 struct Foo: Comparable {
   let name: String
   let priority: Int
+
+  static func == (lhs: Foo, rhs: Foo) -> Bool {
+    lhs.priority == rhs.priority
+  }
 
   static func < (lhs: Foo, rhs: Foo) -> Bool {
     lhs.priority < rhs.priority

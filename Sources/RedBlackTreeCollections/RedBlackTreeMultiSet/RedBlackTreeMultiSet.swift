@@ -321,8 +321,8 @@ extension RedBlackTreeMultiSet {
   /// Inserts another occurrence, using `hint` as a suggested insertion position.
   ///
   /// When `hint` is usable, the new occurrence is inserted at that position,
-  /// including within a group of equivalent elements. Otherwise, the hint affects
-  /// only performance.
+  /// including within a group of equivalent elements. The hint can affect the position
+  /// among equivalent elements even when it cannot be used directly.
   /// `endIndex` is a valid hint.
   ///
   /// - Parameters:

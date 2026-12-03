@@ -37,8 +37,8 @@ it can store multiple elements with the same key at the same time.
 This allows it to search for, insert, and remove elements by key in logarithmic time,
 while traversing all elements in sorted key order.
 
-In addition, subscripting by key returns a range view representing
-all key-value elements with that key, rather than a single value.
+In addition, subscripting by key returns a view representing
+all mapped values with that key, rather than a single value.
 
 `RedBlackTreeMultiMap` is particularly useful when you need to:
 
@@ -80,7 +80,7 @@ use `RedBlackTreeDictionary` instead.
 ## Accessing Elements by Key
 
 In `RedBlackTreeMultiMap`, subscripting by key does not return a single value.
-Instead, it returns a `RedBlackTreeKeyValueRangeView` representing all key-value elements with that key.
+Instead, it returns a `RedBlackTreeMappedValuesView` representing all mapped values with that key.
 
 Conceptually, given:
 
@@ -100,36 +100,44 @@ map[1]
 returns a range view corresponding to:
 
 ```text
-(1, "red")
-(1, "green")
-(1, "blue")
+"red"
+"green"
+"blue"
 ```
 
 This view is not a separate array containing copies of elements.
 It represents a portion of the original multimap using start and end positions in the underlying red-black tree.
 
-The elements of the view are key-value pairs,
+The elements of the view are mapped values,
 and the view uses the same index type as the original multimap.
 
 This allows elements with the same key to be traversed directly,
 without first copying them into a new array.
 
-The view also provides access to views over just the keys or just the values.
+```swift
+for value in map[key] {
+  print(value)
+}
+```
+
+To work with key-value pairs, use `map[map.equalRange(key)]` to obtain a
+`RedBlackTreeKeyValueRangeView`. This pair view provides separate traversal of keys and values.
 
 ```swift
-let elements = map[key]
+let pairs = map[map.equalRange(key)]
 
-for key in elements.keys {
+for key in pairs.keys {
   // ...
 }
 
-for value in elements.values {
+for value in pairs.values {
   // ...
 }
 ```
 
-The `keys` and `values` properties also return views that traverse the corresponding range,
-rather than copying elements into arrays.
+The `keys` property returns a lazily mapped sequence.
+The `values` property returns a mutable `RedBlackTreeMappedValuesView`.
+Neither copies the elements into an array.
 
 The range view is not read-only. Calling a mutating operation directly on the original
 multimap's subscript can remove elements from the beginning or end of the range,
@@ -174,6 +182,8 @@ Elements do not need to be extracted into an array and sorted beforehand.
 The collection's structure always maintains key ordering.
 
 Elements with the same key appear consecutively in the sorted sequence.
+Ordinary insertion preserves insertion order within the key; hinted insertion can
+place a new element within that group.
 
 This is particularly useful when elements are repeatedly inserted and removed
 while they need to be processed in key order.
@@ -232,23 +242,22 @@ Key: Comparable
 
 is required, while `Value` does not have a corresponding ordering constraint.
 
-This is an important distinction from a simple
-`RedBlackTreeSet<(Key, Value)>`,
-where both the key and value could participate in ordering.
+This differs from storing a custom `Comparable` type in a `RedBlackTreeSet`
+whose comparison uses both the key and the value.
 
 ### Swapping Values
 
 `RedBlackTreeMultiMap` lets you exchange the values of different elements
 without changing their keys.
 
-The `RedBlackTreeMappedValuesView` obtained from the `values` property of a
-key-value range view is mutable. Use `swapAt(_:_:)` to exchange the mapped
+The `RedBlackTreeMappedValuesView` returned by the key subscript is mutable. Use `swapAt(_:_:)` to exchange the mapped
 values at two indices.
 
 ```swift
-map[key].values.swapAt(i, j)
+map[key].swapAt(i, j)
 ```
 
+Both `i` and `j` must identify elements within the `map[key]` range.
 This operation exchanges only the values.
 
 Because the keys do not change, the elements retain their positions in the
@@ -341,9 +350,12 @@ The complexities of representative operations are as follows:
 | Search for a key and remove K matching elements | O(log `count` + K) |
 | Removal at a known index | Amortized O(1) |
 
-These complexities follow from the structure of the red-black tree itself.
-If storage is shared and a mutation triggers copy-on-write, copying the tree adds
-O(`count`) work.
+The table describes tree operations, excluding storage copies and capacity growth.
+A mutation that triggers CoW also copies initialized node slots, including slots awaiting
+reuse after removal. Copying work is proportional to that slot count, not just the current `count`.
+Removal at a known index assumes that its node can be resolved directly. If resolution
+requires searching storage buckets by tracking tag, it adds O(`b`) work, where `b` is
+the number of internal storage buckets.
 
 Processing all elements with the same key additionally requires time proportional
 to the number of elements associated with that key.
@@ -369,7 +381,7 @@ Each element is arranged according to key ordering,
 and the tree maintains its balance during insertion and removal through node recoloring and rotations.
 
 This prevents the tree from becoming excessively skewed due to a particular insertion order,
-keeping the worst-case complexity of search, insertion, and removal at O(log `count`).
+keeping the worst-case complexity of search, insertion, and removal within the tree at O(log `count`).
 
 The cost of the rebalancing work associated with insertions and removals is amortized O(1).
 
@@ -384,7 +396,7 @@ Elements with the same key are also stored as independent nodes.
 Because ordering in the red-black tree is determined by keys,
 all elements with the same key form a contiguous range in sorted order.
 
-The `RedBlackTreeKeyValueRangeView` returned by key subscripting
+The `RedBlackTreeMappedValuesView` returned by key subscripting
 stores the start and end positions of this logical range together with the underlying tree.
 
 This allows it to directly traverse elements in the original red-black tree
@@ -405,9 +417,11 @@ The node metadata and the stored key-value pair are also placed close to each ot
 This is designed to improve memory-access efficiency during traversal
 while retaining the node-based structure required by the red-black tree.
 
-However, unlike `Array`, the elements are not all stored in a single contiguous buffer.
+The elements of `RedBlackTreeMultiMap` are logically sorted, but their physical placement
+in memory need not follow that order. Storage may also span multiple buffers.
 
-As a result, `RedBlackTreeMultiMap` has different performance characteristics from contiguous arrays.
+As a result, `RedBlackTreeMultiMap` has different memory-access and performance
+characteristics from a sorted contiguous array.
 
 ## Choosing a Collection
 

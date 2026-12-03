@@ -55,6 +55,10 @@ What `Result` guarantees is only that failure handling is explicit. The type doe
 
 The guarantees in sections 2 and 3 assume that operations start from a valid position. The public API boundary is what makes that assumption hold.
 
+This applies to indices obtained from the collection itself or a collection related through CoW.
+Passing an index from an unrelated collection violates a precondition; detecting that misuse is not guaranteed.
+Tracking tags and generations alone cannot distinguish an unrelated tree containing a node with the same tag and generation.
+
 **From inside to outside: null does not leak.** A position that points to the sentinel never leaves as a public index. What the user receives is an index to an element, `endIndex`, or `nil`. At the moment an index leaves, it always points to a valid position.
 
 **From outside to inside: returning positions are checked.** An index that was valid when it was handed out can be invalidated later, for example by a removal. What went out does not necessarily come back unchanged. For this reason, before an index from the user enters the internals, it is resolved to a position usable in the current tree, and the existence of the element and its generation are checked. An index that cannot be confirmed is not passed to the ordinary internal operations, and APIs that require a valid position trap. This validation also reads only allocated memory.

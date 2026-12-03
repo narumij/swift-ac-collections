@@ -175,9 +175,12 @@ The complexities of representative operations are as follows:
 | Search for a value and remove K matching elements | O(log `count` + K) |
 | Removal at a known index | Amortized O(1) |
 
-These complexities follow from the structure of the red-black tree itself.
-If storage is shared and a mutation triggers copy-on-write, copying the tree adds
-O(`count`) work.
+The table describes tree operations, excluding storage copies and capacity growth.
+A mutation that triggers CoW also copies initialized node slots, including slots awaiting
+reuse after removal. Copying work is proportional to that slot count, not just the current `count`.
+Removal at a known index assumes that its node can be resolved directly. If resolution
+requires searching storage buckets by tracking tag, it adds O(`b`) work, where `b` is
+the number of internal storage buckets.
 
 Actual execution time also depends on factors such as the comparison cost of `Element`
 and memory-access characteristics.
@@ -193,7 +196,7 @@ Each element is arranged according to binary-search-tree ordering,
 and the tree maintains its balance during insertion and removal through node recoloring and rotations.
 
 This prevents the tree from becoming excessively skewed due to a particular insertion order,
-keeping the worst-case complexity of search, insertion, and removal at O(log `count`).
+keeping the worst-case complexity of search, insertion, and removal within the tree at O(log `count`).
 
 The cost of the rebalancing work associated with insertions and removals is amortized O(1).
 
@@ -216,9 +219,11 @@ The node metadata and the stored value are also placed close to each other in me
 This is designed to improve memory-access efficiency during traversal
 while retaining the node-based structure required by the red-black tree.
 
-However, unlike `Array`, the elements are not all stored in a single contiguous buffer.
+The elements of `RedBlackTreeMultiSet` are logically sorted, but their physical placement
+in memory need not follow that order. Storage may also span multiple buffers.
 
-As a result, `RedBlackTreeMultiSet` has different performance characteristics from contiguous arrays.
+As a result, `RedBlackTreeMultiSet` has different memory-access and performance
+characteristics from a sorted contiguous array.
 
 ## Choosing a Collection
 

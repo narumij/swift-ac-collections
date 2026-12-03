@@ -48,6 +48,8 @@ Swift's standard `Set` and `RedBlackTreeSet` both store unique elements. The mai
 | Retaining indices across mutations | Cannot be assumed | Preserved when other elements change |
 | `SetAlgebra` | ✅ | ✅ |
 
+Insertion and removal costs in the table exclude CoW storage copies and capacity growth.
+
 Swift's standard `Set` is suitable when the main operation is a simple membership test and element order is unnecessary.
 
 The ordered structure of `RedBlackTreeSet` is useful when you need to:
@@ -64,10 +66,10 @@ The ordered structure of `RedBlackTreeSet` is useful when you need to:
 | --- | --- | :---: | --- |
 | `find(key)` | Lookup by value | ✅ | O(log `count`) |
 | `contains(key)` | `contains` or equivalent lookup | ✅ | O(log `count`) |
-| `count(key)` | Membership test | △ | A set contains at most one matching element |
+| `count(key)` | `count(of:)` | ✅ | A set contains at most one matching element |
 | `lower_bound(key)` | Lower-bound lookup | ✅ | O(log `count`) |
 | `upper_bound(key)` | Upper-bound lookup | ✅ | O(log `count`) |
-| `equal_range(key)` | Lower bound / upper bound | △ | The range contains at most one element |
+| `equal_range(key)` | `equalRange(_:)` | ✅ | The range contains at most one element |
 | Ordered range lookup | Range using tree indices | ✅ | No linear scan from the beginning is needed |
 
 ### Differences from Swift `Set`
@@ -99,7 +101,7 @@ Value present → one element
 Value absent  → empty
 ```
 
-`RedBlackTreeSet` can express the same range using lower bound and upper bound.
+`RedBlackTreeSet` provides `equalRange(_:)` to obtain the same range.
 
 The operation corresponding to `equal_range` is particularly useful in `RedBlackTreeMultiSet` and `RedBlackTreeMultiMap`, which retain duplicates.
 
@@ -111,7 +113,7 @@ The operation corresponding to `equal_range` is particularly useful in `RedBlack
 | Rejecting duplicate insertion | `insert(_:)` | ✅ | An equivalent element is not added again |
 | `emplace(...)` | Construct a value and call `insert(_:)` | △ | No API directly matches C++ in-place construction |
 | `emplace_hint(...)` | `insert(_:hint:)` | △ | Hints are available, but C++ in-place construction semantics are not |
-| `insert(hint, value)` | `insert(_:hint:)` | ✅ | Returns `(inserted, indexAfterInsert)`; normal configuration only |
+| `insert(hint, value)` | `insert(_:hint:)` | ✅ | Returns `(inserted, indexAfterInsert)` |
 | Range insertion | Initialization / insertion using a `Sequence` | △ | Swift uses `Sequence` rather than iterator pairs |
 
 Neither Swift's standard `Set` nor `RedBlackTreeSet` increases its element count when an equivalent element already exists. In `RedBlackTreeSet`, the tree maintains sorted order after insertion.
@@ -157,7 +159,7 @@ auto node = set.extract(value);
 
 An extracted node can, for example, be reinserted into another container while retaining its value.
 
-In `RedBlackTreeSet`, `Index` acts as a handle identifying a node's position. In the normal configuration with cross-tree indexing enabled, it can track that position across CoW branches as long as the corresponding node exists and its generation matches.
+In `RedBlackTreeSet`, `Index` acts as a handle identifying a node's position. It can track that position across CoW branches as long as the corresponding node exists and its generation matches.
 
 However, `Index` does not own the node. Its semantics differ from C++'s `node_handle`, which detaches and transfers a node to another container. There is also no public API directly corresponding to `std::set::extract()`.
 
@@ -175,7 +177,7 @@ The comparison for `node_handle` and `extract()` is based on the public APIs and
 | `distance(first, last)` | `distance(from:to:)` | ✅ | |
 | `std::next` | `index(_:offsetBy:)` | △ | Uses Swift's index navigation API |
 | `std::prev` | Backward index navigation | △ | |
-| Iterator pair `[first, last)` | `Range<Index>` / range view | △ | Both represent a half-open interval |
+| Iterator pair `[first, last)` | `IndexRange` (`RedBlackTreeIndexRange`) / range view | △ | Both represent a half-open interval |
 
 Swift's `Index` and C++ iterators are different abstractions, but their roles overlap:
 
@@ -237,6 +239,10 @@ Custom types can define their own order by conforming to `Comparable`:
 struct Foo: Comparable {
   let name: String
   let age: Int
+
+  static func == (lhs: Foo, rhs: Foo) -> Bool {
+    lhs.name == rhs.name
+  }
 
   static func < (lhs: Foo, rhs: Foo) -> Bool {
     lhs.name < rhs.name

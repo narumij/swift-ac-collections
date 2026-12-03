@@ -47,6 +47,8 @@ Swift's standard `Dictionary` and `RedBlackTreeDictionary` both associate unique
 | Ascending traversal | Requires a separate sort | Available directly |
 | Retaining indices across mutations | Cannot be assumed | Preserved when other elements change |
 
+Insertion and removal costs in the table exclude CoW storage copies and capacity growth.
+
 Swift's standard `Dictionary` is suitable when the main operation is simple key-value lookup and key order is unnecessary.
 
 The ordered structure of `RedBlackTreeDictionary` is useful when you need to:
@@ -64,10 +66,10 @@ The ordered structure of `RedBlackTreeDictionary` is useful when you need to:
 | --- | --- | :---: | --- |
 | `find(key)` | Lookup by key | ✅ | O(log `count`) |
 | `contains(key)` | Check for a key | ✅ | O(log `count`) |
-| `count(key)` | Membership test | △ | A map contains at most one matching key |
+| `count(key)` | `count(forKey:)` | ✅ | A map contains at most one matching key |
 | `lower_bound(key)` | Lower-bound lookup | ✅ | O(log `count`) |
 | `upper_bound(key)` | Upper-bound lookup | ✅ | O(log `count`) |
-| `equal_range(key)` | Lower bound / upper bound | △ | A map's range contains at most one element |
+| `equal_range(key)` | `equalRange(_:)` | ✅ | A map's range contains at most one element |
 | Ordered range lookup | Range using tree indices | ✅ | No linear scan from the beginning is needed |
 
 ### Differences from Swift `Dictionary`
@@ -94,7 +96,7 @@ it is using `std::map` as an ordered dictionary, beyond simple key-value lookup.
 
 Because keys are unique, the range returned by `std::map::equal_range(key)` contains at most one element.
 
-`RedBlackTreeDictionary` can express a similar range using lower bound and upper bound. For ranges containing multiple elements with the same key, the corresponding operation is `RedBlackTreeMultiMap.equalRange(_:)`.
+`RedBlackTreeDictionary` provides `equalRange(_:)` to obtain a similar range. For ranges containing multiple elements with the same key, the corresponding operation is `RedBlackTreeMultiMap.equalRange(_:)`.
 
 ## Key Subscript
 
@@ -143,7 +145,7 @@ serves a purpose similar to C++'s:
 counts[key]++;
 ```
 
-When `RedBlackTreeDictionary` provides the same default subscript, the same Swift syntax can express this operation.
+`RedBlackTreeDictionary` provides this default subscript, so the same Swift syntax expresses this operation. Reading a missing key does not insert it; mutation inserts the default value before modifying it.
 
 ## Insertion and Updates
 
@@ -154,7 +156,7 @@ When `RedBlackTreeDictionary` provides the same default subscript, the same Swif
 | `try_emplace` | Construct a Value only when needed | △ | Expressed differently in Swift |
 | `emplace(...)` | Construct a value and insert it | △ | Construction semantics differ from C++ |
 | `emplace_hint(...)` | `insert(_:hint:)` | △ | Hints are available, but construction semantics differ from C++ |
-| `insert(hint, value)` | `insert(_:hint:)` | ✅ | Returns `(inserted, indexAfterInsert)`; normal configuration only |
+| `insert(hint, value)` | `insert(_:hint:)` | ✅ | Returns `(inserted, indexAfterInsert)` |
 | Range insertion | `Sequence`-based operations | △ | The API differs from iterator pairs |
 
 ### `insert` and value updates
@@ -193,7 +195,15 @@ Key present → do not construct Value
 Key absent  → construct Value and insert it
 ```
 
-Swift can express the same goal through different API forms, such as closures or `@autoclosure`.
+In `RedBlackTreeDictionary`, the `default:` argument of the defaulted subscript is an `@autoclosure`, evaluated only when the key is absent.
+
+```swift
+counts[key, default: 0] += 1
+```
+
+This increments the existing value when the key is present, or inserts `0` and then increments it when absent. If `default:` contains a function call that creates a value, that function is likewise not called when the key is present.
+This serves the same purpose as `try_emplace` in constructing a value only when absent, but unlike `try_emplace`, this example also modifies an existing value.
+Reading the subscript alone returns the default value without inserting it.
 
 ### Hinted insertion
 
@@ -234,7 +244,7 @@ C++'s `std::map` supports detaching elements from the container through `node_ha
 auto node = map.extract(key);
 ```
 
-In `RedBlackTreeDictionary`, `Index` acts as a handle identifying a node's position. In the normal configuration with cross-tree indexing enabled, it can track that position across CoW branches as long as the corresponding node exists and its generation matches.
+In `RedBlackTreeDictionary`, `Index` acts as a handle identifying a node's position. It can track that position across CoW branches as long as the corresponding node exists and its generation matches.
 
 However, `Index` does not own the node. Its semantics differ from C++'s `node_handle`, which detaches and transfers a node to another container. There is also no public API directly corresponding to `std::map::extract()`.
 
@@ -252,7 +262,7 @@ This comparison is based on public APIs and their semantics. Support is not infe
 | `distance(first, last)` | `distance(from:to:)` | ✅ | |
 | `std::next` | `index(_:offsetBy:)` | △ | Uses Swift's index navigation API |
 | `std::prev` | Backward index navigation | △ | |
-| Iterator pair `[first, last)` | `Range<Index>` / range view | △ | Both represent a half-open interval |
+| Iterator pair `[first, last)` | `IndexRange` (`RedBlackTreeIndexRange`) / range view | △ | Both represent a half-open interval |
 
 Swift's `Index` and C++ iterators are different abstractions, but their roles overlap:
 
@@ -398,7 +408,7 @@ std::map<Key, Value, CompareB>
 | Equality comparison | `==`, `!=` | ✅ | Compares sequences of key-value elements |
 | Lexicographical comparison | `<`, `<=`, `>`, `>=` | ✅ | Compares element sequences in key order lexicographically |
 
-`RedBlackTreeDictionary` can compare entire dictionaries as sequences of key-value elements ordered by key.
+`RedBlackTreeDictionary` can compare entire dictionaries as sequences of key-value elements ordered by key. Equality requires `Value: Equatable`; lexicographical comparison requires `Value: Comparable`.
 
 ## Memory and Ownership
 
@@ -427,7 +437,7 @@ Changing `b` does not change the value of `a`. `RedBlackTreeDictionary` uses cop
 
 ### Implementation Details
 
-`RedBlackTreeDictionary` manages key-value elements as a red-black tree. Maintaining the tree's balance keeps the worst-case complexity of lookup, insertion, and removal at O(log `count`).
+`RedBlackTreeDictionary` manages key-value elements as a red-black tree. Lookup, insertion, and removal within the tree take O(log `count`). Mutations that trigger a CoW storage copy or capacity growth incur additional costs.
 
 Rather than allocating each node separately, it places multiple nodes together in storage. This reduces allocation overhead while retaining a node-based tree structure. Node metadata and key-value data are also placed close together.
 

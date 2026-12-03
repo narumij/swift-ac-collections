@@ -124,7 +124,7 @@ The complexity is O(log `count` + `m`), where `m` is the number of matching elem
 | Duplicate insertion | `insert(_:)` | ✅ | Duplicates are allowed |
 | `emplace(...)` | Construct a value and call `insert(_:)` | △ | No API directly matches C++ in-place construction |
 | `emplace_hint(...)` | `insert(_:hint:)` | △ | Hints are available, but C++ in-place construction semantics are not |
-| `insert(hint, value)` | `insert(_:hint:)` | ✅ | Returns the new element's index; normal configuration only |
+| `insert(hint, value)` | `insert(_:hint:)` | ✅ | Returns the new element's index |
 | Range insertion | Initialization / insertion using a `Sequence` | △ | Swift uses `Sequence` rather than iterator pairs |
 
 Unlike `RedBlackTreeSet`, an insertion adds a new element even when an equivalent element already exists:
@@ -161,13 +161,13 @@ Insertion serving the same purpose is possible, hence the △ rating.
 
 | C++ `std::multiset` | Swift / `RedBlackTreeMultiSet` | Support | Notes |
 | --- | --- | :---: | --- |
-| `erase(key)` | Removal by value | ✅ | Removes all elements equivalent to the given value |
+| `erase(key)` | `eraseMulti(_:)` | ✅ | Removes all elements equivalent to the given value |
 | `erase(iterator)` | Removal by index | ✅ | Removes only the specified element |
 | `erase(first, last)` | Range removal | △ | The API differs from C++ iterator pairs |
 | `clear()` | Remove all elements | ✅ | |
 | `extract()` | — | ❌ | Closely tied to C++'s node ownership model |
 
-Removing by value in `RedBlackTreeMultiSet` removes all equivalent elements together. For example, removing `2` from:
+`RedBlackTreeMultiSet.eraseMulti(_:)` removes all equivalent elements together. For example, removing `2` from:
 
 ```text
 [1, 2, 2, 2, 3]
@@ -179,7 +179,7 @@ produces:
 [1, 3]
 ```
 
-To remove only one of several equivalent elements, obtain its index and remove by that index:
+Use `eraseUnique(_:)` to remove any one equivalent element. To remove a particular element, obtain its index and remove by that index:
 
 ```text
 [1, 2, 2, 2, 3]
@@ -189,7 +189,8 @@ To remove only one of several equivalent elements, obtain its index and remove b
 
 Only the element at that index is removed. Because a multiset can retain multiple copies of a value, keep this distinction in mind:
 
-- Removal by value removes all equivalent elements.
+- `eraseMulti(_:)` removes all equivalent elements.
+- `eraseUnique(_:)` removes any one equivalent element.
 - Removal by index removes one particular element.
 
 ## `extract()`
@@ -212,7 +213,7 @@ C++'s `extract()` removes an element from the tree while transferring ownership 
 | `distance(first, last)` | `distance(from:to:)` | ✅ | |
 | `std::next` | `index(_:offsetBy:)` | △ | Uses Swift's index navigation API |
 | `std::prev` | Backward index navigation | △ | |
-| Iterator pair `[first, last)` | `Range<Index>` / range | △ | Both represent a half-open interval |
+| Iterator pair `[first, last)` | `IndexRange` (`RedBlackTreeIndexRange`) / range | △ | Both represent a half-open interval |
 
 Even when multiple elements have the same value, each has a distinct index:
 
@@ -257,6 +258,10 @@ Custom types can define their own order by conforming to `Comparable`:
 struct Foo: Comparable {
   let name: String
   let priority: Int
+
+  static func == (lhs: Foo, rhs: Foo) -> Bool {
+    lhs.priority == rhs.priority
+  }
 
   static func < (lhs: Foo, rhs: Foo) -> Bool {
     lhs.priority < rhs.priority

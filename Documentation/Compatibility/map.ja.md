@@ -54,6 +54,8 @@ Swift 標準ライブラリの `Dictionary` と `RedBlackTreeDictionary` は、
 | 昇順走査 | 別途ソートが必要 | そのまま走査可能 |
 | mutation をまたぐ index の保持 | 前提にできない | 他要素の変更では維持される |
 
+上表の挿入・削除の計算量は、CoWによるストレージ複製や容量拡張のコストを除きます。
+
 単純な key-value lookup が中心で、
 キーの順序を必要としない場合には
 Swift 標準ライブラリの `Dictionary` が適しています。
@@ -76,10 +78,10 @@ Swift 標準ライブラリの `Dictionary` が適しています。
 | --- | --- | :---: | --- |
 | `find(key)` | キーによる検索 | ✅ | O(log `count`) |
 | `contains(key)` | キーの存在確認 | ✅ | O(log `count`) |
-| `count(key)` | membership test | △ | map なので一致するキーは高々1つ |
+| `count(key)` | `count(forKey:)` | ✅ | map なので一致するキーは高々1つ |
 | `lower_bound(key)` | lower-bound 検索 | ✅ | O(log `count`) |
 | `upper_bound(key)` | upper-bound 検索 | ✅ | O(log `count`) |
-| `equal_range(key)` | lower-bound / upper-bound | △ | map では範囲は高々1要素 |
+| `equal_range(key)` | `equalRange(_:)` | ✅ | map では範囲は高々1要素 |
 | 順序付き範囲検索 | tree index による範囲 | ✅ | 先頭から線形走査する必要がない |
 
 ### Swift `Dictionary` との違い
@@ -119,7 +121,7 @@ auto it = map.lower_bound(key);
 キーが一意なので高々1要素です。
 
 `RedBlackTreeDictionary` でも、
-lower-bound と upper-bound によって同様の範囲を表現できます。
+`equalRange(_:)` によって同様の範囲を取得できます。
 
 同一キーを持つ複数要素を範囲として扱う用途では、
 `RedBlackTreeMultiMap` の `equalRange(_:)` が対応します。
@@ -180,8 +182,9 @@ counts[key]++;
 
 に近い用途です。
 
-`RedBlackTreeDictionary` が同様の default subscript を提供する場合には、
+`RedBlackTreeDictionary` はこの default subscript を提供しているため、
 同じ Swift の記法で表現できます。
+不存在キーの読み取りだけでは挿入せず、変更操作では default value を挿入してから変更します。
 
 ## 挿入と更新
 
@@ -192,7 +195,7 @@ counts[key]++;
 | `try_emplace` | 必要時のみ Value を生成する操作 | △ | Swift では表現方法が異なる |
 | `emplace(...)` | 値を構築して挿入 | △ | C++ の construction semantics とは異なる |
 | `emplace_hint(...)` | `insert(_:hint:)` | △ | hint は利用できるが、C++ の construction semantics とは異なる |
-| `insert(hint, value)` | `insert(_:hint:)` | ✅ | 戻り値は `(inserted, indexAfterInsert)`。通常構成のみ |
+| `insert(hint, value)` | `insert(_:hint:)` | ✅ | 戻り値は `(inserted, indexAfterInsert)` |
 | range insertion | `Sequence` ベース | △ | iterator pair とは API が異なる |
 
 ### `insert` と値の更新
@@ -242,8 +245,18 @@ key が存在しない → Value を作って挿入する
 
 という semantics です。
 
-Swift では closure や `@autoclosure` など、
-異なる API 形式で同じ目的を表現できます。
+`RedBlackTreeDictionary` では、デフォルト付きサブスクリプトの
+`default:` 引数が `@autoclosure` になっており、キーが存在しない場合にだけ評価されます。
+
+```swift
+counts[key, default: 0] += 1
+```
+
+この例では、キーがあれば既存の値を増やし、なければ `0` を挿入してから増やします。
+`default:` に値を生成する関数呼び出しを渡した場合も、キーがあればその関数は呼ばれません。
+これは `try_emplace` の「不存在時にだけ値を構築する」目的に対応しますが、
+`try_emplace` と異なり、この例では既存の値も変更します。
+また、サブスクリプトを読み取るだけでは、デフォルト値を返しても挿入はしません。
 
 ### Hint 付き挿入
 
@@ -296,7 +309,7 @@ auto node = map.extract(key);
 ```
 
 `RedBlackTreeDictionary` では、`Index` がnodeの位置を識別するhandleに相当します。
-cross-tree indexingが有効な通常構成では、CoWで分岐した木でも、対応するnodeが
+CoWで分岐した木でも、対応するnodeが
 存在し世代が一致する限り、その位置を追跡できます。
 
 ただし、`Index` はnodeのownershipを保持しません。nodeをコンテナから切り離して
@@ -319,7 +332,7 @@ cross-tree indexingが有効な通常構成では、CoWで分岐した木でも�
 | `distance(first, last)` | `distance(from:to:)` | ✅ | |
 | `std::next` | `index(_:offsetBy:)` | △ | Swift の index navigation API を使う |
 | `std::prev` | backward index navigation | △ | |
-| iterator pair `[first, last)` | `Range<Index>` / range view | △ | 半開区間という考え方は近い |
+| iterator pair `[first, last)` | `IndexRange` (`RedBlackTreeIndexRange`) / range view | △ | 半開区間という考え方は近い |
 
 Swift の `Index` と C++ iterator は
 同一の abstraction ではありません。
@@ -504,6 +517,7 @@ container ごとに comparator を差し替えるモデルではありません�
 `RedBlackTreeDictionary` は、
 キー順に並んだ key-value 要素列として
 辞書全体を比較できます。
+等価比較には `Value: Equatable`、辞書順比較には `Value: Comparable` が必要です。
 
 ## メモリと所有権
 
@@ -544,7 +558,9 @@ copy-on-write を利用します。
 key-value 要素を赤黒木として管理します。
 
 木の平衡性を維持することで、
-検索・挿入・削除の最悪計算量を O(log `count`) に保ちます。
+木上の検索・挿入・削除は O(log `count`) で行えます。
+ただし、変更時にCoWによるストレージ複製や容量拡張が発生する場合は、
+そのコストが別途加わります。
 
 ノードは1要素ごとに独立した allocation を行うのではなく、
 複数のノードをまとめた storage 上に配置します。

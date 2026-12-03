@@ -25,7 +25,7 @@
 | --- | --- | :---: | --- |
 | ソート済み key-value 要素 | `RedBlackTreeMultiMap` | ✅ | 要素はキーの昇順に保持される |
 | 同じキーを複数保持 | 同一キーの複数要素 | ✅ | 各 key-value 要素は独立して保持される |
-| 同一キー内の挿入順保持 | 同一キー内の挿入順保持 | ✅ | 同じキーを持つ要素は挿入順を維持する |
+| 通常挿入での同一キー内の挿入順保持 | 通常挿入での同一キー内の挿入順保持 | ✅ | 通常挿入では同じキーを持つ要素は挿入順を維持する |
 | `std::multimap<Key, T>` | `RedBlackTreeMultiMap<Key, Value>` | ✅ | `Key` は `Comparable` に準拠する |
 | `size()` | `count` | ✅ | O(1) |
 | `empty()` | `isEmpty` | ✅ | O(1) |
@@ -59,8 +59,8 @@
 
 ## 同一キー内の順序
 
-`RedBlackTreeMultiMap` では、
-同じキーを持つ要素の相対的な順序として挿入順を保持します。
+`RedBlackTreeMultiMap` は、通常挿入で同じキーを持つ要素の挿入順を保持します。
+hint 付き挿入では同値キー群の途中にも挿入でき、既存要素同士の相対順序は変わりません。
 
 たとえば、
 
@@ -93,7 +93,7 @@ Key による順序
 ```
 
 同一キーの範囲では、
-そのキーを持つ要素の挿入時の相対順序が維持されます。
+通常挿入で追加した要素は末尾に並び、hint 付き挿入では指定位置に入る場合があります。
 
 この性質は C++ の `std::multimap` と同様です。
 
@@ -103,7 +103,7 @@ Key による順序
 | --- | --- | :---: | --- |
 | `find(key)` | `find(_:)` | ✅ | O(log `count`)。同値キー群内のどの個体を返すかは互換保証に含めない |
 | `contains(key)` | キーの存在確認 | ✅ | O(log `count`) |
-| `count(key)` | キー範囲の `count` | △ | 同一キーの range view を通して要素数を取得できる |
+| `count(key)` | `count(forKey:)` | ✅ | O(log `count` + `m`)。`m` は一致する要素数 |
 | `lower_bound(key)` | lower-bound 検索 | ✅ | O(log `count`) |
 | `upper_bound(key)` | upper-bound 検索 | ✅ | O(log `count`) |
 | `equal_range(key)` | `equalRange(_:)` | ✅ | 同じキーを持つ要素の半開区間を返す |
@@ -147,8 +147,8 @@ auto [first, last] = map.equal_range(key);
 
 `RedBlackTreeMultiMap` ではさらに、
 キーを指定した subscript が単一の値ではなく、
-そのキーを持つすべての key-value 要素を表す
-`RedBlackTreeKeyValueRangeView` を返します。
+そのキーに対応するすべての値を表す
+`RedBlackTreeMappedValuesView` を返します。
 
 ```swift
 let elements = map[key]
@@ -172,20 +172,20 @@ map[1]
 は、
 
 ```text
-(1, "red")
-(1, "green")
-(1, "blue")
+"red"
+"green"
+"blue"
 ```
 
-に対応する range view を返します。
+に対応する値の view を返します。
 
 `equalRange(_:)` が同一キー範囲を index range として取得するのに対して、
 キー subscript はその範囲を直接操作できる view として表現します。
 
 ## Range View
 
-キー subscript が返す `RedBlackTreeKeyValueRangeView` は、
-同じキーを持つ key-value 要素の論理的な範囲を表します。
+キー subscript が返す `RedBlackTreeMappedValuesView` は、
+同じキーに対応する値の論理的な範囲を表します。
 
 この view は対象要素を別の配列へコピーするのではなく、
 元の赤黒木と、その範囲の開始位置・終了位置を保持します。
@@ -198,16 +198,19 @@ for element in elements {
 }
 ```
 
-view の要素は key-value の組です。
-
-また、キーだけ、または値だけを走査できます。
+この view の要素は `Value` です。
+key-value の組を扱う場合は、`map[map.equalRange(key)]` で
+`RedBlackTreeKeyValueRangeView` を取得します。
+その `keys` と `values` で、キーまたは値を走査できます。
 
 ```swift
-for key in elements.keys {
+let pairs = map[map.equalRange(key)]
+
+for key in pairs.keys {
   // ...
 }
 
-for value in elements.values {
+for value in pairs.values {
   // ...
 }
 ```
@@ -248,7 +251,7 @@ map[key]
 
 `RedBlackTreeMultiMap` では、
 単一の `Value` を返す代わりに、
-そのキーに対応するすべての key-value 要素を range view として返します。
+そのキーに対応するすべての値を view として返します。
 
 | 操作 | `std::multimap` | `RedBlackTreeMultiMap` |
 | --- | :---: | :---: |
@@ -384,9 +387,9 @@ nodeのownershipを保持したり、別のコンテナへnodeを移送したり
 | `distance(first, last)` | `distance(from:to:)` | ✅ | |
 | `std::next` | `index(_:offsetBy:)` | △ | Swift の index navigation API を使う |
 | `std::prev` | backward index navigation | △ | |
-| iterator pair `[first, last)` | `Range<Index>` / range view | △ | Swift では範囲自体を型として扱える |
+| iterator pair `[first, last)` | `IndexRange` (`RedBlackTreeIndexRange`) / range view | △ | Swift では範囲自体を型として扱える |
 
-キー subscript が返す `RedBlackTreeKeyValueRangeView` も
+キー subscript が返す `RedBlackTreeMappedValuesView` も
 元の multimap と同じ index 型を使用します。
 
 そのため、元のコレクションと view の間で
@@ -422,7 +425,7 @@ Indexからその位置を特定できます。無関係なコレクションか
 | C++ `std::multimap` | Swift / `RedBlackTreeMultiMap` | 対応 | 備考 |
 | --- | --- | :---: | --- |
 | キー順による走査 | 標準動作 | ✅ | key-value 要素はキーの昇順で走査される |
-| 同値キー内の挿入順 | 挿入順を維持 | ✅ | 同じキーを持つ要素の相対順序を保持する |
+| 通常挿入での同値キー内の挿入順 | 挿入順を維持 | ✅ | 同じキーを持つ要素の相対順序を保持する |
 | `Compare` template parameter | `Key: Comparable` | △ | 順序の与え方が異なる |
 | `std::less<Key>` | `Comparable` の `<` | ✅ | |
 | カスタム comparator | `Comparable` への適合 | △ | 任意の順序は定義できるが container ごとの差し替え方式ではない |
@@ -462,7 +465,7 @@ wrapper 型などによって異なる順序を型として表現できます。
 `Value` は木のソート条件には参加しません。
 
 一方で、同じキーを持つ複数の要素については、
-その相対順序として挿入順が保持されます。
+通常挿入では挿入順が保持されます。hint 付き挿入では同値キー群の途中にも挿入できます。
 
 たとえば、
 
@@ -495,7 +498,7 @@ insert (1, "blue")
 ```text
 まず Key でソート
     ↓
-同じ Key の中では挿入順を保持
+同じ Key の中では通常挿入の挿入順を保持
 ```
 
 という形になります。
@@ -505,12 +508,12 @@ insert (1, "blue")
 ## 比較
 
 `RedBlackTreeMultiMap` 全体の比較については、
-提供されている conditional conformance に応じて利用できます。
+等価比較は `Value: Equatable`、辞書順比較は `Value: Comparable` の場合に利用できます。
 
 また、キー subscript が返す
-`RedBlackTreeKeyValueRangeView` は、
-要素型が対応している場合には
-等価比較および辞書順比較を行えます。
+`RedBlackTreeMappedValuesView` は、
+`Value: Equatable` の場合に等価比較、`Value: Comparable` の場合に
+値の列として辞書順比較を行えます。
 
 | 操作 | 対応 |
 | --- | :---: |
@@ -528,7 +531,8 @@ for element in map {
 ```
 
 要素はキーの昇順で現れ、
-同じキーを持つ要素は挿入順を維持したまま連続して走査されます。
+同じキーを持つ要素は連続して走査されます。通常挿入は同値キー群の末尾へ、
+hint 付き挿入は条件を満たせば指定位置へ入ります。
 
 キー subscript が返す range view も `Sequence` として走査できます。
 
@@ -615,7 +619,7 @@ view が表す開始位置と終了位置もコピー後の木へ引き継がれ
 | --- | --- | --- |
 | キー順 | comparator object | `Comparable` |
 | 重複キー | ✅ | ✅ |
-| 同一キー内の挿入順 | ✅ | ✅ |
+| 通常挿入での同一キー内の挿入順 | ✅ | ✅ |
 | lower-bound | ✅ | ✅ |
 | upper-bound | ✅ | ✅ |
 | equal-range | ✅ | ✅ `equalRange(_:)` |
@@ -635,7 +639,7 @@ map[key]
 ```
 
 によって同一キー範囲を
-`RedBlackTreeKeyValueRangeView` として直接扱える点は、
+`RedBlackTreeMappedValuesView` として直接扱える点は、
 `std::multimap` にはない `RedBlackTreeMultiMap` の特徴です。
 
 ## `std::multimap` にない特徴
@@ -647,14 +651,14 @@ map[key]
 ```
 
 によって、
-そのキーに対応する key-value 要素群を
-range view として取得できます。
+そのキーに対応する値の範囲を
+`RedBlackTreeMappedValuesView` として取得できます。
 
 ### Range View の `keys` / `values`
 
 ```swift
-map[key].keys
-map[key].values
+map[map.equalRange(key)].keys
+map[map.equalRange(key)].values
 ```
 
 によって、

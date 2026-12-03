@@ -108,12 +108,6 @@ GAの対象は上記の赤黒木4型です。実験機能のAPIは変更され�
 
 AtCoder 2025互換版は `compatible/AtCoder/2025`、搭載時の版は `release/AtCoder/2025` です。
 
-## 0.9.0への移行
-
-本線からAtCoder 2025互換モードを削除しました。互換実装が必要な場合は`compatible/AtCoder/2025`を使用してください。`COMPATIBLE_ATCODER_2025`フラグでは実装を切り替えられません。
-
-`RedBlackTreeModule`・`PermutationModule`を直接importしている場合は、それぞれ`RedBlackTreeCollections`・`NextPermutationModule`へ変更してください。`AcCollections`経由の利用は継続できます。`USE_C_MALLOC` traitも削除しました。
-
 ## AtCoder 2025
 
 AtCoder 2025 ジャッジと同一のものをご希望の場合は、以下を指定してください。

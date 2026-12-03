@@ -11,8 +11,7 @@ cannot implicitly duplicate a buffer or its storage.
 
 With Swift 6.2, these buffers are intended exclusively for competitive programming, using
 `element` and `setElement` for value access. With Swift 6.4, they also support general-purpose
-use through borrowed references. The current package requires Swift 6.4; the Swift 6.2 usage
-applies to the buffer source rather than installation of the current package.
+use through borrowed references.
 
 Import the package facade to use these APIs:
 

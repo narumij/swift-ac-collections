@@ -30,7 +30,8 @@ distinct value ordering, start from a sorted collection.
 
 - ``NextPermutations`` returns a collection view and checks at runtime that it is still valid.
   Advancing the iterator, even with a call that returns `nil`, invalidates its previous views.
-- ``BorrowedNextPermutations`` returns a `Span`. The compiler enforces that the borrowed result
+- ``BorrowedNextPermutations`` requires Swift 6.4 or later and returns a `Span`.
+  The compiler enforces that the borrowed result
   doesn't escape the iterator or overlap its next mutating access. Create it with
   ``Swift/Collection/borrowedNextPermutations()``.
 

@@ -234,6 +234,30 @@ final class RedBlackTreeMultiSetInsertionTests: RedBlackTreeTestCase {
     XCTAssertEqual(multiset.map(\.label), ["a", "X", "b", "c"])
   }
 
+  /// hintがそのまま使えない位置でも、hintは同値要素群の中の位置に影響する。
+  /// std::multisetと同様にhintの直前にできるだけ近い位置へ入るため、
+  /// hintが群より前なら群の先頭、群より後ろなら群の末尾になる。
+  /// 「hintは性能にしか影響しない」というDocコメントの誤り（RBT-117）を受けて追加。
+  func test_insertWithHint_outsideEquivalentGroupPlacesMemberAtNearestGroupEnd() {
+    let original = RedBlackTreeMultiSet<Member>([
+      Member(key: 0, label: "z"), Member(key: 1, label: "a"),
+      Member(key: 1, label: "b"), Member(key: 3, label: "y"),
+    ])
+    let x = Member(key: 1, label: "X")
+
+    var hintBeforeGroup = original
+    hintBeforeGroup.insert(x, hint: hintBeforeGroup.startIndex)  // zを指す
+    XCTAssertEqual(hintBeforeGroup.map(\.label), ["z", "X", "a", "b", "y"])
+
+    var hintAfterGroup = original
+    hintAfterGroup.insert(x, hint: hintAfterGroup.endIndex)
+    XCTAssertEqual(hintAfterGroup.map(\.label), ["z", "a", "b", "X", "y"])
+
+    var ordinary = original
+    ordinary.insert(x)
+    XCTAssertEqual(ordinary.map(\.label), ["z", "a", "b", "X", "y"])
+  }
+
   /// `startIndex`・`endIndex`(空の場合は両者が一致)はいずれも有効なhintで、
   /// std::multisetと同様にその位置へ挿入する。
   func test_insertWithHint_acceptsStartAndEndIndexBoundaries() {

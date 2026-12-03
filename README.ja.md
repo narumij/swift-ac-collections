@@ -44,7 +44,7 @@ Copy-on-Writeによる値セマンティクスを備え、Swift標準の`Set`や
 
 ## GAの対象
 
-通常モードの`RedBlackTreeSet`、`RedBlackTreeMultiSet`、`RedBlackTreeDictionary`、`RedBlackTreeMultiMap`の4型をGA（一般提供）の対象とします。
+`RedBlackTreeSet`、`RedBlackTreeMultiSet`、`RedBlackTreeDictionary`、`RedBlackTreeMultiMap`の4型をGA（一般提供）の対象とします。
 順列・バッファ・実験用LRUなど、同梱するその他の機能やAtCoder 2025互換ブランチは、このGAの対象に含めません。
 
 ## 利用方法

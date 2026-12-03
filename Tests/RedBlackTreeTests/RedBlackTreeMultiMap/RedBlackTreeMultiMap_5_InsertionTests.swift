@@ -180,6 +180,30 @@ final class RedBlackTreeMultiMapInsertionTests: RedBlackTreeTestCase {
     XCTAssertEqual(map.map(\.value), ["a", "X", "b", "c"])
   }
 
+  /// hintがそのまま使えない位置でも、hintは同値キー群の中の位置に影響する。
+  /// std::multimapと同様にhintの直前にできるだけ近い位置へ入るため、
+  /// hintが群より前なら群の先頭、群より後ろなら群の末尾になる。
+  /// 「hintは性能にしか影響しない」というDocコメントの誤り（RBT-117）を受けて追加。
+  func test_insertWithHint_outsideEquivalentKeyGroupPlacesPairAtNearestGroupEnd() {
+    let original: RedBlackTreeMultiMap<Int, String> = [
+      (0, "z"), (1, "a"), (1, "b"), (3, "y"),
+    ]
+
+    var hintBeforeGroup = original
+    hintBeforeGroup.insert((1, "X"), hint: hintBeforeGroup.startIndex)  // "z"を指す
+    XCTAssertEqual(hintBeforeGroup.map(\.key), [0, 1, 1, 1, 3])
+    XCTAssertEqual(hintBeforeGroup.map(\.value), ["z", "X", "a", "b", "y"])
+
+    var hintAfterGroup = original
+    hintAfterGroup.insert((1, "X"), hint: hintAfterGroup.endIndex)
+    XCTAssertEqual(hintAfterGroup.map(\.key), [0, 1, 1, 1, 3])
+    XCTAssertEqual(hintAfterGroup.map(\.value), ["z", "a", "b", "X", "y"])
+
+    var ordinary = original
+    ordinary.insert((1, "X"))
+    XCTAssertEqual(ordinary.map(\.value), ["z", "a", "b", "X", "y"])
+  }
+
   func test_updateValue_replacesOnlyTheSpecifiedDuplicatePosition() {
     var map: RedBlackTreeMultiMap<Int, String> = [
       (1, "first"), (1, "middle"), (1, "last"),

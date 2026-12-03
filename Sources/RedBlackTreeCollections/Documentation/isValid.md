@@ -55,27 +55,7 @@ CoWで分岐した木では、対応するノードが残っていれば、コ�
 
 Range ViewおよびMappedValues Viewの`isElement(at:)`は、解決した要素がViewの半開範囲内にあることも確認する。
 `isEnd(_:)`は基底コンテナの終端ではなく、View自身の`endIndex`を判定する。その位置が基底コンテナ内の要素を指す場合もある。
-
-## 範囲の包含
-
-Rangeについては、単なる端点順序だけでなく、「そのreceiverがそのsubrangeを包含するか」を公開APIの意味とする。
-
-```swift
-outerFirst <= innerFirst <= innerLast <= outerLast
-```
-
-木全体では `outerFirst...outerLast` が全範囲となり、Range ViewではView自身の範囲となる。これにより、同じ `containsSubrange(_:)` で次を一貫して判定できる。
-
-| Rangeの状態 | 結果 |
-|---|---:|
-| receiver全体と同じRange | `true` |
-| receiver内に収まるRange | `true` |
-| 正しい位置にある空Range | `true` |
-| 端点が逆転しているRange | `false` |
-| receiverの外へはみ出すRange | `false` |
-| 解決不能または世代不一致の端点を含むRange | `false` |
-
-内部実装では、`_NodeKey` がキー比較、同一キー時のpath bitmap比較、bitmapの遅延生成と再利用を担当する。公開APIおよびViewは、これらの実装事情を露出せず、Range包含という仕様だけを扱う。
+Viewには公開の`containsSubrange(_:)`はない。
 
 ## 内部とテスト側の`isValid`
 

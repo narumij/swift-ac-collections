@@ -4,8 +4,6 @@
 
 赤黒木の生ポインタ・世代・木の同一性・寿命を、どの層で扱うかを説明します。CoW由来のIndex解決と、無関係な木の誤用は別です。
 
-スレッドセーフを保証する設計ではありません。検査の仕組みと、誤用時まで保証する範囲を混同せず読んでください。
-
 <!-- OPS-133: 2026-10-19 / Astra。本文を読む入口。決定・状態の正本を置き換えない。本文の結論や境界を変えたときに一緒に見直す。 -->
 
 
@@ -28,7 +26,6 @@ RedBlackTreeCollectionsは、生ポインタと独自アロケータを使って
   利用先の木でtracking tagから再解決する。
 - CoWで分岐した木では、tracking tagを使って対応するノードを解決できる。
 - 安全性のためであっても、ホットループへ不要な O(log N) 検査を追加しない。
-- この型群はスレッドセーフではない。並行変更を許可する仕組みではない。
 
 ## ポインタの層
 
@@ -39,7 +36,7 @@ RedBlackTreeCollectionsは、生ポインタと独自アロケータを使って
 | raw | `UnsafeMutablePointer<UnsafeNode>` | 所有中の内部処理で使う最速経路 |
 | safe result | `_SafePtr` | 生ポインタまたは `SealError` を伝える |
 | sealed | `_NodePtrSealing` / `_SealedPtr` | アドレスとノード世代を組にする |
-| lazy tied | `_LazyTieWrap<_NodePtrSealing>` | sealed pointerへ木の同一性と解放検出を加える |
+| lazy tied | `_LazyTieWrapV2` | sealed pointerへ木の同一性と解放検出を加える |
 | public index | `UnsafeIndexV3` | lazy tied pointerの公開別名 |
 
 raw pointerは、呼び出し中に所有木が存続し、対象ノードが無効化されないことが
@@ -104,11 +101,9 @@ CoWで分岐した木が生き残っていれば、対応ノードとして解�
 - `.unknown`: tracking tagなどから解決できない状態
 - `.limit`: 指定された移動限界を越えた
 - `.notAllowed`: 元の木の解放などによりアクセスできない
-- `.detached`: Indexの由来するストレージがすでに解放された
 - `.unsealed`: 保存した世代と現在のノード世代が一致しない
 - `.lowerOutOfBounds` / `.upperOutOfBounds`: 木の範囲外
 - `.outOfBounds`: 範囲外の方向を区別しない失敗
-- `.crossTree`: 別の木に由来するIndex
 - `.other`: 上記へ分類しない内部失敗
 
 公開APIでは、操作の契約に応じてoptional、`Result`、precondition failure、
@@ -132,8 +127,8 @@ CoWで新しい木を作ると、ノードアドレスと `_LazyTie` は新し�
 tracking tagを維持し、コピー元Indexをコピー先の対応ノードへ再解決する。
 
 コピーは `___recycle_count` も引き継ぐ。
-コピー先では、Indexが保存したsealと対応ノードのrecycle countを比較するため、
-再利用前のstale Indexは `.unsealed` として拒否される。
+コピー先でもIndexが保存したsealと対応ノードのrecycle countを比較し、
+要素を持つノードと保存した世代が異なるIndexは `.unsealed` として拒否する。
 
 世代はIndexを利用する対象木に対して検証する。CoWで分岐した一方の木で同じnodeが
 削除・再利用されても、もう一方の木でtracking tagと世代が一致しているIndexは
@@ -149,12 +144,9 @@ Indexに保存したtracking tagとsealにより、生き残ったCoW分岐の�
 
 ## 並行アクセス
 
-`UnsafeTreeV2BufferHeader` とその遅延プロパティはスレッドセーフではない。
-`tiedRawBuffer` と `lazyDetach` の初期化も、複数スレッドからの同時初期化を
-保証していない。
-
-一部だけをatomic化しても、木全体の変更が同期されていなければ安全にはならない。
-並行利用には外部同期が必要である。
+Set / MultiSetは`Element: Sendable`、Dictionary / MultiMapは
+`Key: Sendable, Value: Sendable`の条件で`@unchecked Sendable`に適合する。
+並行利用には外部同期を用いる。
 
 ## 不変条件
 
@@ -174,14 +166,12 @@ Indexに保存したtracking tagとsealにより、生き残ったCoW分岐の�
 ## 検証
 
 - 削除済みIndexが `.garbaged` または `.unsealed` として拒否されること
-- 同じストレージ内でrecycleされた同一アドレスを古いIndexが指せないこと
-- cross-tree無効時は別の木のIndexが `.crossTree` になること
+- 同じストレージ内で再利用され、世代が異なるノードを古いIndexが指せないこと
 - 木よりIndexが長生きした場合も確保外アクセスが起こらず、生き残ったCoW分岐の木では
   tracking tagと世代で解決・拒否されること
 - Iteratorが作成時の木を保持し、元コレクションの変更時にCoWされること
-- 互換経路の所有権移行でbucketが二重解放されないこと
 - CoW由来の有効なIndexをtracking tagから対応付けられること
-- 再利用前のstale IndexがCoW後の木でも `.unsealed` になること
+- 要素を持つノードと保存した世代が異なるIndexが、CoW後の木でも `.unsealed` になること
 - CoWで分岐した別の木の世代変更が、対象木で有効なIndexを無効にしないこと
 - 空の木では不要なslotと世代履歴をコピーしないこと
 - DebugとReleaseの両方で検証経路が成立すること

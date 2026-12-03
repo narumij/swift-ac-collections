@@ -107,7 +107,7 @@ For example, you can query:
 These operations do not need to linearly scan elements from the beginning.
 
 Because the height of a red-black tree is bounded logarithmically with respect to the number of elements,
-value-based searches run in O(log `count`) time.
+value-based searches run in worst-case O(log `count`) time.
 
 ## Indices
 
@@ -206,7 +206,7 @@ This is designed to improve memory-access efficiency during traversal
 while retaining the node-based structure required by the red-black tree.
 
 The elements of `RedBlackTreeSet` are logically sorted, but their physical placement
-in memory need not follow that order. Storage may also span multiple buffers.
+in memory need not follow that order.
 
 As a result, `RedBlackTreeSet` has different memory-access and performance
 characteristics from a sorted contiguous array.

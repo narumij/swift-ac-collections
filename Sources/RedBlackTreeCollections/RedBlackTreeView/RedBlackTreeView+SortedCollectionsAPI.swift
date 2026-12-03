@@ -25,7 +25,7 @@ extension RedBlackTreeKeyOnlyRangeView {
   public mutating func removeAll() { erase() }
 
   /// Removes represented elements satisfying the predicate.
-  /// Earlier removals remain applied if the predicate throws, as with `erase(where:)`.
+  /// Rethrows errors from the predicate; the intermediate removal state is unspecified.
   @inlinable
   public mutating func removeAll(
     where shouldBeRemoved: (Element) throws -> Bool
@@ -55,7 +55,7 @@ extension RedBlackTreeKeyValueRangeView {
   public mutating func removeAll() { erase() }
 
   /// Removes represented elements satisfying the predicate.
-  /// Earlier removals remain applied if the predicate throws, as with `erase(where:)`.
+  /// Rethrows errors from the predicate; the intermediate removal state is unspecified.
   @inlinable
   public mutating func removeAll(
     where shouldBeRemoved: (Element) throws -> Bool
@@ -85,7 +85,7 @@ extension RedBlackTreeMappedValuesView {
   public mutating func removeAll() { erase() }
 
   /// Removes represented elements satisfying the predicate.
-  /// Earlier removals remain applied if the predicate throws, as with `erase(where:)`.
+  /// Rethrows errors from the predicate; the intermediate removal state is unspecified.
   @inlinable
   public mutating func removeAll(
     where shouldBeRemoved: (Element) throws -> Bool

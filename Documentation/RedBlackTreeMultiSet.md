@@ -215,7 +215,7 @@ This is designed to improve memory-access efficiency during traversal
 while retaining the node-based structure required by the red-black tree.
 
 The elements of `RedBlackTreeMultiSet` are logically sorted, but their physical placement
-in memory need not follow that order. Storage may also span multiple buffers.
+in memory need not follow that order.
 
 As a result, `RedBlackTreeMultiSet` has different memory-access and performance
 characteristics from a sorted contiguous array.

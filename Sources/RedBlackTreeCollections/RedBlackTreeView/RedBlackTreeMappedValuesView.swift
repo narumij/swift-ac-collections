@@ -129,12 +129,7 @@ where Base: _BaseNode_KeyInterface, Base._Key: Comparable {
   ///
   /// - Parameter position: A valid element index within this view.
   /// - Precondition: `position` identifies an element inside the view.
-  ///
-  /// - Complexity: O(1) when the index directly references the current storage;
-  ///   O(b) when resolving the index by its tracking tag, where b is the number
-  ///   of internal storage buckets.
-  ///   Mutation additionally takes O(n) if copy-on-write requires copying the
-  ///   backing storage, where n is the number of elements in the backing tree.
+  /// - Complexity: O(1), excluding any copy-on-write storage copy.
   @inlinable
   public subscript(position: Index) -> Element {
     @inline(__always)
@@ -180,6 +175,8 @@ where Base: _BaseNode_KeyInterface, Base._Key: Comparable {
 
 extension RedBlackTreeMappedValuesView {
 
+  /// A Boolean value indicating whether the view is empty.
+  ///
   /// - Complexity: O(1)
   @inlinable
   public var isEmpty: Bool {
@@ -211,7 +208,7 @@ extension RedBlackTreeMappedValuesView {
 
   /// The last mapped value, or `nil` if the view is empty.
   ///
-  /// - Complexity: O(1)
+  /// - Complexity: O(log n) in the worst case, where n is the base collection’s count.
   @inlinable
   public var last: Element? {
     let (_start, _end) = _raw_range

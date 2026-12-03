@@ -1,16 +1,7 @@
 <!-- API名をSwift Coreチーム相当の品質にすることは不可能なので、なるべく引用する方針 -->
 # 現行APIマトリクス
 
-## TL;DR（人間向け）
-
-通常構成の赤黒木4型とViewについて、使える公開APIと型ごとの差を一覧にした資料です。互換モードや旧APIの一覧ではありません。
-
-利用可・型固有API・未実装・未決を区別して読みます。公開面の監査候補が載っていても、削除や非公開化が決定した意味ではありません。
-
-<!-- OPS-133: 2026-10-19 / Astra。本文を読む入口。決定・状態の正本を置き換えない。本文の結論や境界を変えたときに一緒に見直す。 -->
-
-
-この文書は、通常構成の `RedBlackTreeCollections` が提供する現行APIを、4種類の
+この文書は、`RedBlackTreeCollections` が提供する現行APIを、4種類の
 コンテナで横断的に確認するための開発者向け一覧である。
 
 - ✅: 利用できる
@@ -31,7 +22,8 @@
 | `init(minimumCapacity:)` | ✅ | ✅ | ✅ | ✅ | 最低容量を指定して生成する |
 | `init(_ sequence:)` | ✅ | ✅ | — | — | 要素列から生成する |
 | `init(_ range:)` | ✅ | ✅ | — | — | Rangeの要素から生成する |
-| `init(keysWithValues:)` | — | — | ✅ | — | `(Key, Value)` の列からMultiMapを生成する |
+| `init(keysWithValues:)` | — | — | ✅ | ✅ | キー値列から生成する。Dictionaryは同値キーの最後のペアを残す |
+| `init(sortedKeysWithValues:)` | — | — | — | ✅ | キーが狭義昇順の列からDictionaryを生成する |
 | `init(uniqueKeysWithValues:)` | — | — | — | ✅ | 一意なキーと値の列からDictionaryを生成する |
 | `init(_:uniquingKeysWith:)` | — | — | — | ✅ | 重複キーをクロージャで統合してDictionaryを生成する |
 | `init(grouping:by:)` (`Value == [S.Element]`) | — | — | — | ✅ | 要素列をキーでグループ化し、キーごとに要素の配列を値とするDictionaryを生成する |
@@ -74,6 +66,7 @@
 | `isElement(at:)` | ✅ | ✅ | ✅ | ✅ | Indexが現在アクセス可能な要素を指すか判定する |
 | `isEnd(_:)` | ✅ | ✅ | ✅ | ✅ | Indexがこのコンテナの有効な終端か判定する |
 | `firstIndex(of:)` | ✅ | ✅ | ✅ | ✅ | 要素またはキーに対応する最初のIndexを返す |
+| `firstIndex(after:)` / `lastIndex(before:)` | ✅ | ✅ | ✅ | — | 指定値・キーより大きい最初／小さい最後のIndexを返す |
 | `index(forKey:)` | — | — | — | ✅ | キーに対応するIndexを返す |
 | `find(_:)` | ✅ | ✅ | ✅ | ✅ | 要素またはキーの検索位置を返す |
 | `lowerBound(_:)` | ✅ | ✅ | ✅ | ✅ | 要素またはキー以上となる最初のIndexを返す |
@@ -99,6 +92,7 @@
 | `containsSubrange(_:)` | ✅ | ✅ | ✅ | ✅ | Index範囲がコンテナ内に収まり、順序も正しいか判定する |
 | `subscript(IndexRange)` | ✅ | ✅ | ✅ | ✅ | Index範囲のRange Viewを返す |
 | `subscript(IndexRangeExpression)` | ✅ | ✅ | ✅ | ✅ | Index範囲式を解決してRange Viewを返す |
+| 値・キー範囲の `subscript` | ✅ | ✅ | ✅ | — | `Range`・`ClosedRange`・片側範囲からRange Viewを返す |
 | `subscript(UnboundedRange)` | ✅ | ✅ | ✅ | ✅ | 全範囲のRange Viewを返す |
 | `erase(IndexRange…)` | ✅ | ✅ | ✅ | ✅ | Index範囲の要素を削除し、後続Indexを返す |
 | `erase(IndexRange…, where:)` | ✅ | ✅ | ✅ | ✅ | Index範囲内で条件を満たす要素を削除する |
@@ -125,6 +119,7 @@ Index Rangeの不正は安全な操作では拒否される。一方、Boundは�
 | `update(with:)` | ✅ | — | — | — | Set要素を挿入または置換し、旧要素を返す |
 | `update(_:at:)` | — | ✅ | — | — | Index位置の要素を `==` で等しい要素に置換し、旧要素を返す。無効Index・endIndex・非等価な置換は事前条件違反 |
 | `updateValue(_:at:)` | — | — | ✅ | — | Index位置の値を更新し、旧値を返す。無効Index・endIndexは事前条件違反 |
+| `modifyValue(forKey:default:_:)` | — | — | — | ✅ | 値をinoutで更新し、クロージャの結果を返す。未登録キーの既定値は必要時のみ評価する |
 | `updateValue(_:forKey:)` | — | — | — | ✅ | キーの値を更新または挿入し、旧値を返す |
 | `updateValue(_:forKey:hint:)` | — | — | — | ✅ | ヒントを用いてキーの値を更新または挿入し、旧値を返す |
 | `index(inserting:)` | ✅ | ✅ | ✅ | ✅ | 挿入し、挿入位置のIndexを返す |
@@ -141,6 +136,9 @@ Index Rangeの不正は安全な操作では拒否される。一方、Boundは�
 | --- | :---: | :---: | :---: | :---: | --- |
 | `popFirst()` / `popLast()` | ✅ | ✅ | ✅ | ✅ | 端の要素をOptionalで取り出す |
 | `removeFirst()` / `removeLast()` | ✅ | ✅ | ✅ | ✅ | 端の要素を取り出す。空の場合は失敗する |
+| `removeFirst(_:)` / `removeLast(_:)` | ✅ | ✅ | ✅ | ✅ | 先頭／末尾から指定件数を削除する |
+| `removeSubrange(_:)` | ✅ | ✅ | ✅ | ✅ | Index範囲・範囲式・全範囲の要素を削除する |
+| `removeAll(where:)` | ✅ | ✅ | ✅ | ✅ | 条件を満たす要素を削除する |
 | `remove(_:)` | ✅ | — | — | — | Setから指定要素を削除する |
 | `remove(at:)` | ✅ | ✅ | ✅ | ✅ | Index位置の要素を削除して返す |
 | `removeValue(forKey:)` | — | — | — | ✅ | キーに対応する値を削除する |
@@ -190,7 +188,7 @@ MultiSetの集合演算は重複数を考慮する。Setの演算と同じ名前
 
 ## 標準プロトコル適合
 
-独自プロトコルは含めない。`Collection` と `BidirectionalCollection` は通常構成では
+独自プロトコルは含めない。`Collection` と `BidirectionalCollection` は
 意図的に適合していない。
 
 | 標準プロトコル | Set | MultiSet | MultiMap | Dictionary | 適合条件・備考 |
@@ -242,24 +240,13 @@ Viewの `endIndex` は基底コンテナ内の要素を指す場合がある。�
 判定では `base.isElement(at:)` ではなく、必ず `view.isElement(at:)` と
 `view.isEnd(_:)` を使い分ける。
 
-## 公開面の監査候補
-
-以下は宣言上 `public` だが、先頭が `_` であり、製品利用者向けAPIとして扱うかを
-リリース前に確認すべき項目である。
+## 内部API
 
 | API名 | 現在の用途 |
 | --- | --- |
 | `_Key`, `_MappedValue`, `_PayloadValue` | 内部ジェネリック制約とpayload表現 |
+| `__indices` | Dictionaryのraw Index走査。`BENCHMARK` trait有効時だけ公開される |
 | `__raw_find(_:)`, `__raw_end` | raw pointerを扱う内部フック。Setのみ、`BENCHMARK` trait有効時だけ公開される |
-
-これらを製品APIとしない場合は、`package` または `internal` へ狭められるか、
-`@usableFromInline` で十分かをABI公開前に確認する。
-
-`_isIdentical(to:)`は監査を完了し、Range View・MappedValues Viewの
-`@inlinable internal`な最適化hookへ縮小済みである。View同士の`==` / `<`の結果と
-計算量には影響しない。
-
-`_create(_:)`、`___erase(_:)`、`_unsafe` / `_checked` ラベルのsubscriptは削除済み。
 
 ## 更新ルール
 

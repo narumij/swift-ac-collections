@@ -5,6 +5,10 @@
 ### Creating a Dictionary
 
 - ``RedBlackTreeDictionary/init()``
+- ``RedBlackTreeDictionary/init(keysWithValues:)-61tc6``
+- ``RedBlackTreeDictionary/init(keysWithValues:)-9j5kr``
+- ``RedBlackTreeDictionary/init(sortedKeysWithValues:)-4dos2``
+- ``RedBlackTreeDictionary/init(sortedKeysWithValues:)-53pk6``
 - ``RedBlackTreeDictionary/init(uniqueKeysWithValues:)-665i5``
 - ``RedBlackTreeDictionary/init(uniqueKeysWithValues:)-73px3``
 - ``RedBlackTreeDictionary/init(_:uniquingKeysWith:)``
@@ -89,6 +93,8 @@
 - ``RedBlackTreeDictionary/insert(key:value:hint:)``
 - ``RedBlackTreeDictionary/index(inserting:)``
 - ``RedBlackTreeDictionary/update(_:hint:)``
+- ``RedBlackTreeDictionary/update(_:)``
+- ``RedBlackTreeDictionary/modifyValue(forKey:default:_:)``
 - ``RedBlackTreeDictionary/updateValue(_:forKey:)``
 - ``RedBlackTreeDictionary/updateValue(_:forKey:hint:)``
 
@@ -97,10 +103,16 @@
 - ``RedBlackTreeDictionary/popFirst()``
 - ``RedBlackTreeDictionary/popLast()``
 - ``RedBlackTreeDictionary/removeFirst()``
+- ``RedBlackTreeDictionary/removeFirst(_:)``
 - ``RedBlackTreeDictionary/removeLast()``
+- ``RedBlackTreeDictionary/removeLast(_:)``
 - ``RedBlackTreeDictionary/remove(at:)``
 - ``RedBlackTreeDictionary/removeValue(forKey:)``
 - ``RedBlackTreeDictionary/removeAll(keepingCapacity:)``
+- ``RedBlackTreeDictionary/removeAll(where:)``
+- ``RedBlackTreeDictionary/removeSubrange(_:)-(IndexRange)``
+- ``RedBlackTreeDictionary/removeSubrange(_:)-(IndexRangeExpression)``
+- ``RedBlackTreeDictionary/removeSubrange(_:)-(UnboundedRange)``
 - ``RedBlackTreeDictionary/erase(where:)``
 - ``RedBlackTreeDictionary/erase(_:)-(IndexRangeExpression)``
 - ``RedBlackTreeDictionary/erase(exactly:)``

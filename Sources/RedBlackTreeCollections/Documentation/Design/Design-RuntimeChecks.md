@@ -11,7 +11,6 @@ Indexを解決するときの検査と、最適化設定ごとの契約をまと
 
 > 状態: 現行方針(2026-10-05)。1.0リリース判定前に再審査する。
 > 基礎資料:
-> - `Maintanance/Archived/RUNTIME_CHECK_POLICY.md`(Swift標準ライブラリの検査モデルの調査)
 > - `Implements/Index/index_stale_check.md`(構成と状態ごとのIndex解決表。ユーザー作成)
 
 ## 中心となる考え方
@@ -137,8 +136,6 @@ IndexがAPI上で意味的に正しいことは、呼び出し側が満たす事
 `precondition`の後の強制アンラップを、安全性の防壁として扱ってはならない。
 `-Ounchecked`では、nilに対する強制アンラップが安全な停止を提供することを前提にできない。
 
-実装上の注記は`UnsafeTreeV2+Subscript.swift`の`_unsafeMutableAddress`にある。
-
 ### 内部の不変条件
 
 赤黒木の構造的な不変条件は、毎操作で検証すると性能特性を壊す。
@@ -254,8 +251,7 @@ RBT:    Index ──> identity / generation ──> 再利用されるslot ─�
    - 手がかり: `Package.swift`の`_O_UNCHECKED` traitには、ユーザーが2026-05-30に
      「一応用意してあるが、あまり効果が無いどころか逆効果かもしれない」とコメントしている。
    - この所感を、1.の測定で確かめる。
-6. AtCoderの実際のcompile flagsと、`_O_UNCHECKED` Death Testおよび
-   `Maintanance/Archived/INDEX_POC_VALIDATION.md`の位置づけを確認する。
+6. AtCoderの実際のコンパイルフラグと、`_O_UNCHECKED` Death Testが確認する範囲を照合する。
 
 再審査の責任者はユーザーである。1.0を宣言するとき、または`-Ounchecked`が主要な
 deployment構成だと判明した時点で再開する。標準ライブラリの前例や性能測定は判断材料であり、
@@ -272,8 +268,6 @@ deployment構成だと判明した時点で再開する。標準ライブラリ�
     must not have duplicate keys.」と明記している。
   - 呼び出し側の契約に当たるので、契約検査へ寄せる根拠は強い。
   - 寄せる前に、`-Ounchecked`で重複キーが通ったとき木がmemory-unsafeにならないかを確認する。
-- `UnsafeTreeV2+Erase.swift`の`fatalError(.outOfBounds)`は、エラー種別が合っていないと
-  コメントされている。分類は内部破損の防壁でよいかを確認する。
 - 4型の`+RangeExpression.swift`は`fatalError("\(error)")`で停止する。
   - Index解決の安全性の分類に入る。
   - メッセージを他の箇所と揃えるかは別途判断する。
@@ -281,6 +275,4 @@ deployment構成だと判明した時点で再開する。標準ライブラリ�
 ## 関連文書
 
 - `Design-MemorySafety.md`: Indexの世代、storage同一性、detached検出の仕組み
-- `Quality-Profile.md`: `-Ounchecked`を通常の品質保証と区別する方針
-- `Maintanance/Archived/RUNTIME_CHECK_POLICY.md`: 標準ライブラリの検査モデルの調査
 - `Implements/Index/index_stale_check.md`: 構成と状態ごとのIndex解決表

@@ -229,7 +229,7 @@ CoWによるコピー直後はtracking tagから O(1) で解決できるよう�
 ## Index、Iterator、Range
 
 - `UnsafeIndexV3`: sealed pointerに `_LazyTie` の同一性・解放検出とtracking tagを加えたIndex
-- `UnsafeIterator`: 現行経路では木のスナップショットを保持してCoW共有する走査実装の名前空間。互換経路ではtied bufferを使う
+- `UnsafeIterator`: 現行経路では木のスナップショットを保持してCoW共有する走査実装の名前空間
 - `_RawRange`: 解決済みの内部半開範囲
 - `_RawRangeExpression`: 半開・閉・部分・非有界の内部表現
 - `UnsafeIndexV3Range`: 公開側の解決済みIndex範囲

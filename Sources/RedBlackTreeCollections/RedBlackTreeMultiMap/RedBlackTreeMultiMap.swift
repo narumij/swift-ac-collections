@@ -59,7 +59,7 @@
 ///
 /// ## Insertion, Updating, and Removal
 ///
-/// `insert(key:value:)` / `insert(_:)` add a pair even when its key already exists. `insert(_:hint:)` can insert immediately before a valid hint when the ordering conditions fit. A valid hint that does not satisfy those ordering conditions affects only performance; insertion still uses the normal ordered position. An invalid hint violates a precondition. `updateValue(_:at:)` replaces only the mapped value at an index and returns its old value. The index must be valid and must not be `endIndex`; an invalid index violates a precondition.
+/// `insert(key:value:)` / `insert(_:)` add a pair even when its key already exists. `insert(_:hint:)` can insert immediately before a valid hint when the ordering conditions fit. The hint can affect the insertion position among equivalent keys even when those ordering conditions do not fit. An invalid hint violates a precondition. `updateValue(_:at:)` replaces only the mapped value at an index and returns its old value. The index must be valid and must not be `endIndex`; an invalid index violates a precondition.
 ///
 /// `eraseUnique(_:)` removes one matching pair; `eraseMulti(_:)` removes all. `popFirst()` / `popLast()` return `nil` when empty; `removeFirst()` / `removeLast()` require a nonempty map. Predicate removal, range/view removal, and `removeAll(keepingCapacity:)` are supported. For sequential removal use the next index returned by `erase(_:) -> Index`. `index(inserting:)` returns an insertion result and index. `erase(exactly:)` removes the indexed element and returns the next index, or `nil` if the index is not accessible in this map.
 ///
@@ -138,9 +138,10 @@
 ///
 /// A red-black tree is a self-balancing binary search tree that maintains logarithmic height through recoloring and rotations. Logical element order differs from physical memory layout. In duplicate-supporting types, each element still occupies its own node. Nodes are managed in grouped storage rather than requiring a separate allocation for every node.
 ///
-/// ## Important
+/// ## Concurrency
 ///
-/// This type is not thread-safe and does not protect concurrent access to the same variable. This guide describes the normal configuration.
+/// This type conforms to `Sendable` when both `Key` and `Value` conform to `Sendable`.
+/// Concurrent access to the same variable is not synchronized by this type.
 @frozen
 public struct RedBlackTreeMultiMap<Key: Comparable, Value> {
 
@@ -356,7 +357,8 @@ extension RedBlackTreeMultiMap {
   /// Inserts another key-value pair, using `hint` as a suggested insertion position.
   ///
   /// When `hint` is usable, the new pair is inserted at that position, including
-  /// within a group of equivalent keys. Otherwise, the hint affects only performance.
+  /// within a group of equivalent keys. The hint can affect the position among
+  /// equivalent keys even when it cannot be used directly.
   /// `endIndex` is a valid hint.
   ///
   /// - Parameters:

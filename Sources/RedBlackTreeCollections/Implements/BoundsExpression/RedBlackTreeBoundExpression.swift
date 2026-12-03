@@ -147,7 +147,7 @@ extension RedBlackTreeBoundExpression {
   ///
   /// Fails if it goes past the start or past-the-end.
   ///
-  /// - Complexity: O(1)
+  /// - Complexity: O(log count) in the worst case
   ///   (when evaluated)
   @inlinable
   public var before: Self {
@@ -160,7 +160,7 @@ extension RedBlackTreeBoundExpression {
   ///
   /// Fails if it goes past the start or past-the-end.
   ///
-  /// - Complexity: O(1)
+  /// - Complexity: O(log count) in the worst case
   ///   (when evaluated)
   @inlinable
   public var after: Self {
@@ -170,6 +170,9 @@ extension RedBlackTreeBoundExpression {
   }
 
   /// Returns the element advanced by `offset`.
+  ///
+  /// If advancing would pass `limit`, returns the limit position instead.
+  /// Reaching the limit exactly also succeeds.
   ///
   /// Fails if it goes past the start or past-the-end.
   ///

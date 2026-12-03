@@ -59,6 +59,8 @@ extension RedBlackTreeMultiMap {
 
   /// The position of the first element in a nonempty multimap.
   ///
+  /// Equal to `endIndex` when the collection is empty.
+  ///
   /// - Complexity: O(1)
   @inlinable
   public var startIndex: Index { ___index(_start) }
@@ -96,7 +98,7 @@ extension RedBlackTreeMultiMap {
   ///
   /// `lowerBound(_:)` returns the first position (`Index`) whose element has a key
   /// greater than or equal to the specified `key`.
-  /// If multiple elements share the same key, it points to the **first (earliest inserted)**
+  /// If multiple elements share the same key, it points to the **first in iteration order**
   /// element among them.
   ///
   /// For example, given a key-sorted sequence `[1: "b", 1: "d", 3: "a", 4: "c", 5: "e"]`:
@@ -174,7 +176,8 @@ extension RedBlackTreeMultiMap {
 
   /// Returns the position immediately before the given index.
   ///
-  /// - Complexity: O(1)
+  /// - Precondition: `i` is valid and is not `startIndex`.
+  /// - Complexity: O(log n) in the worst case, where n is the collection’s count.
   @inlinable
   public func index(before i: Index) -> Index {
     __tree_.prev_iter(i)
@@ -182,7 +185,8 @@ extension RedBlackTreeMultiMap {
 
   /// Returns the position immediately after the given index.
   ///
-  /// - Complexity: O(1)
+  /// - Precondition: `i` is valid and is not `endIndex`.
+  /// - Complexity: O(log n) in the worst case, where n is the collection’s count.
   @inlinable
   public func index(after i: Index) -> Index {
     __tree_.next_iter(i)
@@ -214,7 +218,8 @@ extension RedBlackTreeMultiMap {
 
   /// Replaces the given index with its predecessor.
   ///
-  /// - Complexity: O(1)
+  /// - Precondition: `i` is valid and is not `startIndex`.
+  /// - Complexity: O(log n) in the worst case, where n is the collection’s count.
   @inlinable
   public func formIndex(before i: inout Index) {
     i = __tree_.prev_iter(i)
@@ -222,7 +227,8 @@ extension RedBlackTreeMultiMap {
 
   /// Replaces the given index with its successor.
   ///
-  /// - Complexity: O(1)
+  /// - Precondition: `i` is valid and is not `endIndex`.
+  /// - Complexity: O(log n) in the worst case, where n is the collection’s count.
   @inlinable
   public func formIndex(after i: inout Index) {
     i = __tree_.next_iter(i)

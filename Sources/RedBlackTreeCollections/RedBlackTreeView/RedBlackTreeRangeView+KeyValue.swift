@@ -228,7 +228,7 @@ extension RedBlackTreeKeyValueRangeView {
 
   /// The last key-value pair, or `nil` if the view is empty.
   ///
-  /// - Complexity: O(1)
+  /// - Complexity: O(log n) in the worst case, where n is the base collection’s count.
   @inlinable
   public var last: Element? {
     let (_start, _end) = _raw_range

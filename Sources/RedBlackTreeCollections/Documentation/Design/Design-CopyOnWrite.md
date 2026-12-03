@@ -14,7 +14,8 @@ O(log N) の利点を容易に打ち消す。
 
 公開コレクションは値型であり、内部に `UnsafeTreeV2<Base>` を保持する。
 `UnsafeTreeV2` 自体も値型だが、その実体は
-`ManagedBufferPointer<UnsafeTreeV2BufferHeader, Void>` である。
+`ManagedBufferPointer<UnsafeTreeV2BufferHeader, UnsafeTreeV2BufferElement>` である。
+要素型は既定の `USE_HEAD_BUCKET_PAIRING` 構成では `UInt8`、無効にした場合は `Void` となる。
 
 ```text
 RedBlackTreeSet / Dictionary / MultiSet / MultiMap
@@ -104,7 +105,7 @@ CoW後の性能を維持するため、コピー生成時の単一bucketは重�
 `_LazyTie` の同一性を保持する。
 
 CoWで作られた木は値として等価でも、別のストレージである。
-通常構成ではtracking tagとsealを使ってCoW由来の差異を解決し、コピー元から
+tracking tagとsealを使ってCoW由来の差異を解決し、コピー元から
 作られた有効なIndexをコピー先の対応要素でも利用できる。
 
 この保証はCoWによって分岐したコレクションを対象とする。無関係なコレクションから
@@ -121,7 +122,7 @@ CoW後の対象木でも利用するために必要となる。
 CoWコピーで各ノードの
 `___recycle_count` も引き継ぐ。異なる `_LazyTie` 間では、Indexに保存された
 tracking tagとsealをコピー先ノードのtracking tagとrecycle countへ照合する。
-このため、再利用前のstale Indexはコピー先でも `.unsealed` となる。
+このため、コピー先でも保存した世代とノードの世代を照合できる。
 
 `count == 0` のコピーは前述の早期return経路を通る。空の木には対応付ける
 有効要素がないため、使用済みslotとrecycle countの履歴を再構築せず、
@@ -164,7 +165,7 @@ CoW関連の変更では、少なくとも次を確認する。
 - コピー直後のfresh poolが単一bucketであること
 - コピー先が元の `_lazyDetach` を継承しないこと
 - CoW由来の有効なIndexがコピー先の対応要素へ解決されること
-- 再利用前のstale IndexがCoW後の木でも `.unsealed` になること
+- 要素を持つノードと保存した世代が異なるIndexが、CoW後の木でも `.unsealed` になること
 - 分岐した別の木の世代変更が、対象木で有効なIndexへ影響しないこと
 - 空の木では不要なslotと世代履歴をコピーしないこと
 - `_TREE_COPY_COUNTER` の `copyCount` で発火回数を確認できること

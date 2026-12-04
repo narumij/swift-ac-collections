@@ -570,3 +570,48 @@ extension RedBlackTreeMappedValuesViewTests {
     XCTAssertTrue(lhs.lexicographicallyPrecedes([10, 20]))
   }
 }
+
+// RBT-117: 文書精査（第4回）で、Docコメントの主張にテストが無いと分かったもの。
+extension RedBlackTreeMappedValuesViewTests {
+
+  /// 削除済みのIndexは、Viewの`isElement(at:)`でも`isEnd(_:)`でも`false`になる。
+  func test_isElementAndIsEnd_areFalseForRemovedIndex() {
+    var dict: RedBlackTreeDictionary = [1: "a", 2: "b", 3: "c"]
+    let removed = dict.index(forKey: 2)!
+    dict.remove(at: removed)
+    let values = dict.values
+    XCTAssertFalse(values.isElement(at: removed))
+    XCTAssertFalse(values.isEnd(removed))
+  }
+
+  /// `erase()`はView内のペアを消し、消した範囲の直後のIndexを返す。範囲外は残る。
+  func test_erase_returnsIndexAfterRemovedRangeAndKeepsOutside() {
+    var dict: RedBlackTreeDictionary = [1: "a", 2: "b", 3: "c", 4: "d"]
+    let lower = dict.index(forKey: 2)!, upper = dict.index(forKey: 4)!
+    let next = dict[lower ..< upper].values.erase()
+    XCTAssertEqual(dict[next].key, 4)
+    XCTAssertEqual(dict.map(\.key), [1, 4])
+  }
+
+  /// `removeAll()`はView内のペアだけを消し、範囲外は残す。
+  func test_removeAll_keepsPairsOutsideView() {
+    var dict: RedBlackTreeDictionary = [1: "a", 2: "b", 3: "c", 4: "d"]
+    let lower = dict.index(forKey: 2)!, upper = dict.index(forKey: 4)!
+    dict[lower ..< upper].values.removeAll()
+    XCTAssertEqual(dict.map(\.key), [1, 4])
+  }
+
+  /// `removeFirst(_:)` / `removeLast(_:)`はViewの先頭・末尾から指定件数のペアを消す。
+  func test_removeFirstAndLastCount_removePairsFromViewEnds() {
+    let original: RedBlackTreeDictionary = [1: "a", 2: "b", 3: "c", 4: "d", 5: "e"]
+    let lower = original.index(forKey: 2)!, upper = original.index(forKey: 5)!
+
+    var front = original
+    front[lower ..< upper].values.removeFirst(2)
+    XCTAssertEqual(front.map(\.key), [1, 4, 5])
+
+    var back = original
+    back[lower ..< upper].values.removeLast(2)
+    XCTAssertEqual(back.map(\.key), [1, 2, 5])
+  }
+}

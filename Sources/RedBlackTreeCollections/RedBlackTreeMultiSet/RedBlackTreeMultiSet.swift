@@ -228,7 +228,7 @@ extension RedBlackTreeMultiSet {
 
   /// The first element of the collection.
   ///
-  /// - Complexity: O(1)。
+  /// - Complexity: O(1)
   @inlinable
   public var first: Element? {
     isEmpty ? nil : Base.__payload_(_start)
@@ -247,7 +247,7 @@ extension RedBlackTreeMultiSet {
 
   /// Returns the minimum element in the sequence.
   ///
-  /// - Complexity: O(1)。
+  /// - Complexity: O(1)
   @inlinable
   public func min() -> Element? {
     isEmpty ? nil : Base.__payload_(_start)
@@ -351,7 +351,9 @@ extension RedBlackTreeMultiSet {
 
 extension RedBlackTreeMultiSet {
 
-  /// Removes and returns one least element of the multiset.
+  /// Removes and returns the first element in iteration order.
+  ///
+  /// When several elements are equivalent to the least one, the first of them is removed.
   ///
   /// Returns `nil` if the multiset is empty.
   ///
@@ -367,7 +369,9 @@ extension RedBlackTreeMultiSet {
 
 extension RedBlackTreeMultiSet {
 
-  /// Removes and returns one greatest element of the multiset.
+  /// Removes and returns the last element in iteration order.
+  ///
+  /// When several elements are equivalent to the greatest one, the last of them is removed.
   ///
   /// Returns `nil` if the multiset is empty.
   ///
@@ -383,7 +387,9 @@ extension RedBlackTreeMultiSet {
 
 extension RedBlackTreeMultiSet {
 
-  /// Removes and returns one least element of the multiset.
+  /// Removes and returns the first element in iteration order.
+  ///
+  /// When several elements are equivalent to the least one, the first of them is removed.
   ///
   /// - Returns: The removed element.
   /// - Precondition: The multiset isn't empty.
@@ -400,7 +406,9 @@ extension RedBlackTreeMultiSet {
 
 extension RedBlackTreeMultiSet {
 
-  /// Removes and returns one greatest element of the multiset.
+  /// Removes and returns the last element in iteration order.
+  ///
+  /// When several elements are equivalent to the greatest one, the last of them is removed.
   ///
   /// - Returns: The removed element.
   /// - Precondition: The multiset isn't empty.

@@ -7,11 +7,15 @@
 - ``RedBlackTreeMultiMap/init()``
 - ``RedBlackTreeMultiMap/init(keysWithValues:)-7p6fq``
 - ``RedBlackTreeMultiMap/init(keysWithValues:)-59806``
+- ``RedBlackTreeMultiMap/init(keysWithValues:)-1n3gn``
+- ``RedBlackTreeMultiMap/init(sortedKeysWithValues:)-7qbur``
+- ``RedBlackTreeMultiMap/init(sortedKeysWithValues:)-5ga8j``
 - ``RedBlackTreeMultiMap/init(grouping:by:)``
 - ``RedBlackTreeMultiMap/init(minimumCapacity:)``
 - ``RedBlackTreeMultiMap/init(arrayLiteral:)``
 - ``RedBlackTreeMultiMap/init(dictionaryLiteral:)``
 - ``RedBlackTreeMultiMap/init(from:)``
+- ``RedBlackTreeMultiMap/encode(to:)``
 
 ### Inspecting a MultiMap
 
@@ -32,6 +36,7 @@
 - ``RedBlackTreeMultiMap/keys``
 - ``RedBlackTreeMultiMap/values``
 - ``RedBlackTreeMultiMap/subscript(_:)-4080a``
+- ``RedBlackTreeMultiMap/subscript(_:)-(Index)``
 
 ### Finding Keys
 
@@ -71,6 +76,10 @@
 - ``RedBlackTreeMultiMap/distance(from:to:)-20v5u``
 - ``RedBlackTreeMultiMap/distance(from:to:)-(Index,_)``
 - ``RedBlackTreeMultiMap/subscript(_:)-4lurb``
+- ``RedBlackTreeMultiMap/subscript(_:)-7d1jh``
+- ``RedBlackTreeMultiMap/subscript(_:)-1d5vr``
+- ``RedBlackTreeMultiMap/subscript(_:)-4yk91``
+- ``RedBlackTreeMultiMap/subscript(_:)-2sn27``
 - ``RedBlackTreeMultiMap/erase(_:)-(UnboundedRange)``
 - ``RedBlackTreeMultiMap/erase(_:)-1at5``
 - ``RedBlackTreeMultiMap/erase(_:)-4mzti``
@@ -112,6 +121,10 @@
 - ``RedBlackTreeMultiMap/eraseMulti(_:)``
 - ``RedBlackTreeMultiMap/erase(exactly:)``
 
+### Traversing a MultiMap
+
+- ``RedBlackTreeMultiMap/makeIterator()``
+
 ### Transforming a MultiMap
 
 - ``RedBlackTreeMultiMap/filter(_:)``
@@ -123,6 +136,9 @@
 ### Comparing MultiMaps
 
 - ``RedBlackTreeMultiMap/isTriviallyIdentical(to:)``
+- ``RedBlackTreeMultiMap/==(_:_:)``
+- ``RedBlackTreeMultiMap/<(_:_:)``
+- ``RedBlackTreeMultiMap/hash(into:)``
 
 ### Reserving Storage
 
@@ -131,6 +147,8 @@
 ### Supporting Types
 
 - ``RedBlackTreeMultiMap/Element``
+- ``RedBlackTreeMultiMap/Index``
+- ``RedBlackTreeMultiMap/View``
 - ``RedBlackTreeMultiMap/Keys-swift.typealias``
 - ``RedBlackTreeMultiMap/Values-swift.typealias``
 - ``RedBlackTreeMultiMap/SubSequence``

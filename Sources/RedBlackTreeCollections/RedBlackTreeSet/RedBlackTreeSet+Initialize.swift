@@ -41,7 +41,8 @@ extension RedBlackTreeSet {
   ///
   /// - Parameter sequence: A finite sequence of elements for the new set.
   /// - Complexity: O(*n* log *n*), where *n* is the length of `sequence`.
-  ///   When inserting elements sequentially from an already sorted sequence,
+  ///   When inserting elements sequentially from a strictly increasing sequence
+  ///   (with no duplicate elements),
   ///   no search is required, and rebalancing is amortized O(1),
   ///   so the overall construction cost becomes O(*n*).
   @inlinable

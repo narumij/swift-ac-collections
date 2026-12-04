@@ -451,7 +451,8 @@ extension RedBlackTreeSet {
   ///
   /// - Parameter keepCapacity: Pass `true` to retain the set's allocated
   ///   storage for later use.
-  /// - Complexity: O(*n*), where *n* is the number of elements.
+  /// - Complexity: O(`capacity`) in the worst case, including storage used
+  ///   by previously removed elements.
   @inlinable
   public mutating func removeAll(keepingCapacity keepCapacity: Bool = false) {
     if keepCapacity && __tree_.count > 0 {

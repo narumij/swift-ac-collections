@@ -11,6 +11,7 @@
 - ``RedBlackTreeMultiSet/init(minimumCapacity:)``
 - ``RedBlackTreeMultiSet/init(arrayLiteral:)``
 - ``RedBlackTreeMultiSet/init(from:)``
+- ``RedBlackTreeMultiSet/encode(to:)``
 
 ### Inspecting a MultiSet
 
@@ -33,6 +34,8 @@
 ### Finding Elements
 
 - ``RedBlackTreeMultiSet/firstIndex(of:)``
+- ``RedBlackTreeMultiSet/firstIndex(after:)``
+- ``RedBlackTreeMultiSet/lastIndex(before:)``
 - ``RedBlackTreeMultiSet/find(_:)``
 - ``RedBlackTreeMultiSet/lowerBound(_:)``
 - ``RedBlackTreeMultiSet/upperBound(_:)``
@@ -42,6 +45,7 @@
 
 - ``RedBlackTreeMultiSet/startIndex``
 - ``RedBlackTreeMultiSet/endIndex``
+- ``RedBlackTreeMultiSet/subscript(_:)-(Index)``
 - ``RedBlackTreeMultiSet/isElement(at:)``
 - ``RedBlackTreeMultiSet/isEnd(_:)``
 - ``RedBlackTreeMultiSet/index(after:)``
@@ -65,6 +69,10 @@
 - ``RedBlackTreeMultiSet/distance(from:to:)-(Index,_)``
 - ``RedBlackTreeMultiSet/distance(from:to:)-7t789``
 - ``RedBlackTreeMultiSet/subscript(_:)-2vp1w``
+- ``RedBlackTreeMultiSet/subscript(_:)-2ye3t``
+- ``RedBlackTreeMultiSet/subscript(_:)-22jv6``
+- ``RedBlackTreeMultiSet/subscript(_:)-3vyco``
+- ``RedBlackTreeMultiSet/subscript(_:)-7ck0s``
 - ``RedBlackTreeMultiSet/erase(_:)-(UnboundedRange)``
 - ``RedBlackTreeMultiSet/erase(_:)-2t2ok``
 - ``RedBlackTreeMultiSet/erase(_:)-(IndexRangeExpression)``
@@ -92,14 +100,24 @@
 - ``RedBlackTreeMultiSet/popFirst()``
 - ``RedBlackTreeMultiSet/popLast()``
 - ``RedBlackTreeMultiSet/removeFirst()``
+- ``RedBlackTreeMultiSet/removeFirst(_:)``
 - ``RedBlackTreeMultiSet/removeLast()``
+- ``RedBlackTreeMultiSet/removeLast(_:)``
 - ``RedBlackTreeMultiSet/remove(at:)``
 - ``RedBlackTreeMultiSet/removeAll(keepingCapacity:)``
+- ``RedBlackTreeMultiSet/removeAll(where:)``
+- ``RedBlackTreeMultiSet/removeSubrange(_:)-(IndexRange)``
+- ``RedBlackTreeMultiSet/removeSubrange(_:)-(IndexRangeExpression)``
+- ``RedBlackTreeMultiSet/removeSubrange(_:)-(UnboundedRange)``
 - ``RedBlackTreeMultiSet/erase(where:)``
 - ``RedBlackTreeMultiSet/erase(_:)-(IndexRange)``
 - ``RedBlackTreeMultiSet/erase(exactly:)``
 - ``RedBlackTreeMultiSet/eraseUnique(_:)``
 - ``RedBlackTreeMultiSet/eraseMulti(_:)``
+
+### Traversing a MultiSet
+
+- ``RedBlackTreeMultiSet/makeIterator()``
 
 ### Transforming a MultiSet
 
@@ -112,6 +130,9 @@
 - ``RedBlackTreeMultiSet/elementsEqual(_:)``
 - ``RedBlackTreeMultiSet/lexicographicallyPrecedes(_:)``
 - ``RedBlackTreeMultiSet/isTriviallyIdentical(to:)``
+- ``RedBlackTreeMultiSet/==(_:_:)``
+- ``RedBlackTreeMultiSet/<(_:_:)``
+- ``RedBlackTreeMultiSet/hash(into:)``
 
 ### Combining MultiSets
 
@@ -131,8 +152,18 @@
 ### Supporting Types
 
 - ``RedBlackTreeMultiSet/Element``
+- ``RedBlackTreeMultiSet/Index``
+- ``RedBlackTreeMultiSet/View``
 - ``RedBlackTreeMultiSet/SubSequence``
 
 ### Related Guides
 
 - <doc:CommonOperations>
+
+### Selecting Value Ranges
+
+- ``RedBlackTreeMultiSet/subscript(_:)-(Range<Element>)``
+- ``RedBlackTreeMultiSet/subscript(_:)-(ClosedRange<Element>)``
+- ``RedBlackTreeMultiSet/subscript(_:)-(PartialRangeFrom<Element>)``
+- ``RedBlackTreeMultiSet/subscript(_:)-(PartialRangeUpTo<Element>)``
+- ``RedBlackTreeMultiSet/subscript(_:)-(PartialRangeThrough<Element>)``

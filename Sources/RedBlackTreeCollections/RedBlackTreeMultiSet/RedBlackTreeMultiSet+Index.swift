@@ -96,7 +96,7 @@ extension RedBlackTreeMultiSet {
   ///   - end: Another valid index of this multiset.
   /// - Returns: The number of index steps from `start` to `end`.
   /// - Precondition: Both indices are valid for this multiset.
-  /// - Complexity: O(log *n* + *k*)
+  /// - Complexity: O(log *n* + *k*), where *k* is the absolute value of the result.
   @inlinable
   public func distance(from start: Index, to end: Index)
     -> Int
@@ -202,7 +202,9 @@ extension RedBlackTreeMultiSet {
 
   /// Returns an index that is the specified distance from the given index.
   ///
-  /// - Complexity: O(`distance`)
+  /// - Precondition: `i` is valid, and the result lies in `startIndex...endIndex`.
+  /// - Complexity: O(*k* + log *n*), where *k* is the absolute value of `distance`
+  ///   and *n* is the collection’s count.
   @inlinable
   public func index(_ i: Index, offsetBy distance: Int) -> Index {
     __tree_.adv_iter(i, offsetBy: distance)
@@ -213,7 +215,10 @@ extension RedBlackTreeMultiSet {
   /// Reaching `limit` exactly succeeds. The method returns `nil` only when the
   /// requested movement would pass the limit in the direction of travel.
   ///
-  /// - Complexity: O(`distance`)
+  /// - Precondition: `i` and `limit` are valid. Unless `limit` stops the movement first,
+  ///   the result lies in `startIndex...endIndex`.
+  /// - Complexity: O(*k* + log *n*), where *k* is the absolute value of `distance`
+  ///   and *n* is the collection’s count.
   @inlinable
   public func index(
     _ i: Index, offsetBy distance: Int, limitedBy limit: Index
@@ -244,7 +249,9 @@ extension RedBlackTreeMultiSet {
 
   /// Offsets the given index by the specified distance.
   ///
-  /// - Complexity: O(*d*)
+  /// - Precondition: `i` is valid, and the result lies in `startIndex...endIndex`.
+  /// - Complexity: O(*k* + log *n*), where *k* is the absolute value of `distance`
+  ///   and *n* is the collection’s count.
   @inlinable
   public func formIndex(_ i: inout Index, offsetBy distance: Int) {
     i = __tree_.adv_iter(i, offsetBy: distance)
@@ -255,7 +262,10 @@ extension RedBlackTreeMultiSet {
   /// Reaching `limit` exactly succeeds and returns `true`. If movement would
   /// pass the limit, the index is moved to `limit` and the method returns `false`.
   ///
-  /// - Complexity: O(*d*)
+  /// - Precondition: `i` and `limit` are valid. Unless `limit` stops the movement first,
+  ///   the result lies in `startIndex...endIndex`.
+  /// - Complexity: O(*k* + log *n*), where *k* is the absolute value of `distance`
+  ///   and *n* is the collection’s count.
   @inlinable
   public func formIndex(
     _ i: inout Index, offsetBy distance: Int, limitedBy limit: Index

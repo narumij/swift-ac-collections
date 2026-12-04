@@ -5,7 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- MultiSet / MultiMapの事前条件違反を確認する停止テスト17件と、hint挿入位置・MultiMapの先頭検索・同値キー内の順序を確認する仕様テストを追加
+
+### Changed
+- C++コンテナとの対応ガイドの日英、API一覧、DocCのTopics、内部設計文書を現行実装に合わせて更新
+
+### Fixed
+- 公開文書・Docコメントの計算量、hint挿入、同値要素の順序、Index・View・境界式の説明を、実装と仕様テストに照らして訂正（動作変更なし）
+
 ## [0.9.0] - 2026-12-02
+
+### Added
+- C++コンテナとの対応ガイド（Set・MultiSet・Dictionary・MultiMap）の英語版を追加
 
 ### Removed
 - AtCoder 2025互換モード（`COMPATIBLE_ATCODER_2025`）の赤黒木・順列APIと専用実装・テストを削除し、現行実装へ統一。通常CI・リリース候補CIの互換ジョブも削除

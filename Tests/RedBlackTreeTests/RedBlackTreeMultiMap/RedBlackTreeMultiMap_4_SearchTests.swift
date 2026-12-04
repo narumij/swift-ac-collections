@@ -31,6 +31,16 @@ final class RedBlackTreeMultiMapSearchTests: RedBlackTreeTestCase {
     XCTAssertNil(map.firstIndex(of: "c"))
   }
 
+  /// `firstIndex(of:)`は同値キー群のうち反復順で先頭のペアを返す（RBT-117）
+  func test_firstIndex_returnsHeadOfEquivalentKeyGroup() {
+    let map: RedBlackTreeMultiMap = [("a", 1), ("b", 2), ("a", 3), ("a", 4)]
+
+    let index = map.firstIndex(of: "a")
+
+    XCTAssertEqual(index, map.lowerBound("a"))
+    XCTAssertEqual(index.map { map[$0].value }, 1)
+  }
+
   func test_firstLastMinAndMax_followKeyOrder() {
     let map: RedBlackTreeMultiMap = [("b", 1), ("a", 2), ("c", 3)]
     let empty = RedBlackTreeMultiMap<String, Int>()
@@ -58,6 +68,12 @@ import XCTest
 final class RedBlackTreeMultiMapFindTests: RedBlackTreeTestCase {
 
   /// `find(_:)`は同値キーのうち先頭の位置を返し、無ければ`endIndex`を返すこと。
+  ///
+  /// 注意: C++の`multimap::find`は同値キーのどれを返してもよく、本ライブラリのDocコメントも
+  /// 先頭を保証しない。通常構成の`find`は`__find_equal`で探すため、群のどれを返すかは
+  /// 木の形による。このテストの値`"b"`との一致は、この入力で成り立つ結果であり、
+  /// 先頭を返すことを契約として固定するものではない。先頭が必要な場合は`firstIndex(of:)`を使う。
+  /// 繰り返し「テストと文書の矛盾」として指摘されるため、ここに経緯を残す（RBT-117）。
   func testFindReturnsFirstEquivalentKeyOrEndIndex() {
     let m = RedBlackTreeMultiMap<Int, String>(keysWithValues: [
       (1, "a"), (2, "b"), (2, "c"), (3, "d"),

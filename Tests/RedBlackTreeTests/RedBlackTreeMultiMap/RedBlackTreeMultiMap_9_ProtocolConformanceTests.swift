@@ -106,6 +106,15 @@ extension RedBlackTreeMultiMapProtocolConformanceTests {
     XCTAssertNotEqual(a, b)
   }
 
+  /// `==`は反復順のペア列を比べるので、同値キー群の中の順序だけが違う2つは等しくない（RBT-117）
+  func test_equatable_orderWithinEquivalentKeyGroupMatters() {
+    let a: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (1, "b")]
+    let b: RedBlackTreeMultiMap<Int, String> = [(1, "b"), (1, "a")]
+    XCTAssertEqual(a.map(\.value), ["a", "b"])
+    XCTAssertEqual(b.map(\.value), ["b", "a"])
+    XCTAssertNotEqual(a, b)
+  }
+
   func test_equatable_rangeViewsFromDifferentTreesCompareByElements() {
     let aa = RedBlackTreeMultiMap<Int, Int>(keysWithValues: (0...5).map { ($0, $0) })
     let bb = RedBlackTreeMultiMap<Int, Int>(keysWithValues: (3...8).map { ($0, $0) })

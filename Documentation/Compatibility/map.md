@@ -115,7 +115,7 @@ In C++:
 map[key]
 ```
 
-inserts a default-constructed mapped value if the key is absent.
+initializes the mapped value with no arguments and inserts it if the key is absent (zero for an integer).
 
 In `RedBlackTreeDictionary`:
 
@@ -259,7 +259,7 @@ This comparison is based on public APIs and their semantics. Support is not infe
 | `++iterator` | `index(after:)` / iterator `next()` | ✅ | |
 | `--iterator` | `index(before:)` | ✅ | |
 | Iterator dereference | Subscript / iteration | ✅ | Retrieves a key-value element |
-| `distance(first, last)` | `distance(from:to:)` | ✅ | |
+| `distance(first, last)` | `distance(from:to:)` | ✅ | C++ requires the end to be reachable by advancing forward; Swift also returns negative distances for reverse traversal |
 | `std::next` | `index(_:offsetBy:)` | △ | Uses Swift's index navigation API |
 | `std::prev` | Backward index navigation | △ | |
 | Iterator pair `[first, last)` | `IndexRange` (`RedBlackTreeIndexRange`) / range view | △ | Both represent a half-open interval |

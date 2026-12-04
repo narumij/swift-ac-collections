@@ -259,7 +259,10 @@ extension RedBlackTreeMultiMap {
 
 extension RedBlackTreeMultiMap {
 
-  /// Returns the minimum element in the sequence.
+  /// Returns the pair with the smallest key.
+  ///
+  /// Pairs are compared by key only. When several pairs share the smallest key,
+  /// returns the first of them in iteration order, the same pair as `first`.
   ///
   /// - Complexity: O(1)
   @inlinable
@@ -267,7 +270,10 @@ extension RedBlackTreeMultiMap {
     isEmpty ? nil : __element_(_start)
   }
 
-  /// Returns the maximum element in the sequence.
+  /// Returns the pair with the largest key.
+  ///
+  /// Pairs are compared by key only. When several pairs share the largest key,
+  /// returns the last of them in iteration order, the same pair as `last`.
   ///
   /// - Complexity: O(log `count`)
   @inlinable
@@ -338,7 +344,7 @@ extension RedBlackTreeMultiMap {
   ///   - ptr: The index of the pair to update.
   /// - Returns: The previous mapped value.
   /// - Precondition: `ptr` is valid for this multimap and is not `endIndex`.
-  /// - Complexity: O(log *n*)
+  /// - Complexity: O(1)
   @inlinable
   @discardableResult
   public mutating func updateValue(_ newValue: Value, at ptr: Index) -> Value {
@@ -383,7 +389,9 @@ extension RedBlackTreeMultiMap {
 
 extension RedBlackTreeMultiMap {
 
-  /// Removes and returns one key-value pair with the least key.
+  /// Removes and returns the first key-value pair in iteration order.
+  ///
+  /// When several pairs share the least key, the first of them is removed.
   ///
   /// Returns `nil` if the multimap is empty.
   ///
@@ -399,7 +407,9 @@ extension RedBlackTreeMultiMap {
 
 extension RedBlackTreeMultiMap {
 
-  /// Removes and returns one key-value pair with the greatest key.
+  /// Removes and returns the last key-value pair in iteration order.
+  ///
+  /// When several pairs share the greatest key, the last of them is removed.
   ///
   /// Returns `nil` if the multimap is empty.
   ///
@@ -415,7 +425,9 @@ extension RedBlackTreeMultiMap {
 
 extension RedBlackTreeMultiMap {
 
-  /// Removes and returns one key-value pair with the least key.
+  /// Removes and returns the first key-value pair in iteration order.
+  ///
+  /// When several pairs share the least key, the first of them is removed.
   ///
   /// - Returns: The removed key-value pair.
   /// - Precondition: The multimap isn't empty.
@@ -432,7 +444,9 @@ extension RedBlackTreeMultiMap {
 
 extension RedBlackTreeMultiMap {
 
-  /// Removes and returns one key-value pair with the greatest key.
+  /// Removes and returns the last key-value pair in iteration order.
+  ///
+  /// When several pairs share the greatest key, the last of them is removed.
   ///
   /// - Returns: The removed key-value pair.
   /// - Precondition: The multimap isn't empty.

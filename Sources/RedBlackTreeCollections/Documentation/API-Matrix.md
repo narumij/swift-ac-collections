@@ -23,7 +23,7 @@
 | `init(_ sequence:)` | ✅ | ✅ | — | — | 要素列から生成する |
 | `init(_ range:)` | ✅ | ✅ | — | — | Rangeの要素から生成する |
 | `init(keysWithValues:)` | — | — | ✅ | ✅ | キー値列から生成する。Dictionaryは同値キーの最後のペアを残す |
-| `init(sortedKeysWithValues:)` | — | — | — | ✅ | キーが狭義昇順の列からDictionaryを生成する |
+| `init(sortedKeysWithValues:)` | — | — | ✅ | ✅ | キーが昇順の列から生成する。Dictionaryは狭義昇順、MultiMapは同値キーの重複を保持する |
 | `init(uniqueKeysWithValues:)` | — | — | — | ✅ | 一意なキーと値の列からDictionaryを生成する |
 | `init(_:uniquingKeysWith:)` | — | — | — | ✅ | 重複キーをクロージャで統合してDictionaryを生成する |
 | `init(grouping:by:)` (`Value == [S.Element]`) | — | — | — | ✅ | 要素列をキーでグループ化し、キーごとに要素の配列を値とするDictionaryを生成する |

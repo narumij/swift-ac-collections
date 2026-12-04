@@ -69,7 +69,8 @@ extension RedBlackTreeSet {
   ///   - end: Another valid index of this set.
   /// - Returns: The number of index steps from `start` to `end`.
   /// - Precondition: Both indices are valid for this set.
-  /// - Complexity: O(log *n* + *k*)
+  /// - Complexity: O(log *n* + *k*), where *n* is the collection’s count
+  ///   and *k* is the absolute distance between the indices.
   @inlinable
   public func distance(from start: Index, to end: Index)
     -> Int
@@ -130,7 +131,8 @@ extension RedBlackTreeSet {
 
   /// Returns an index that is the specified distance from the given index.
   ///
-  /// - Complexity: O(`distance`)
+  /// - Complexity: O(*k* + log *n*), where *k* is the absolute value of `distance`
+  ///   and *n* is the collection’s count.
   @inlinable
   public func index(_ i: Index, offsetBy distance: Int) -> Index {
     __tree_.adv_iter(i, offsetBy: distance)
@@ -141,7 +143,8 @@ extension RedBlackTreeSet {
   /// Reaching `limit` exactly succeeds. The method returns `nil` only when the
   /// requested movement would pass the limit in the direction of travel.
   ///
-  /// - Complexity: O(`distance`)
+  /// - Complexity: O(*k* + log *n*), where *k* is the absolute value of `distance`
+  ///   and *n* is the collection’s count.
   @inlinable
   public func index(
     _ i: Index, offsetBy distance: Int, limitedBy limit: Index
@@ -174,7 +177,8 @@ extension RedBlackTreeSet {
 
   /// Offsets the given index by the specified distance.
   ///
-  /// - Complexity: O(*d*)
+  /// - Complexity: O(*k* + log *n*), where *k* is the absolute value of `distance`
+  ///   and *n* is the collection’s count.
   @inlinable
   public func formIndex(_ i: inout Index, offsetBy distance: Int) {
     i = __tree_.adv_iter(i, offsetBy: distance)
@@ -185,7 +189,8 @@ extension RedBlackTreeSet {
   /// Reaching `limit` exactly succeeds and returns `true`. If movement would
   /// pass the limit, the index is moved to `limit` and the method returns `false`.
   ///
-  /// - Complexity: O(*d*)
+  /// - Complexity: O(*k* + log *n*), where *k* is the absolute value of `distance`
+  ///   and *n* is the collection’s count.
   @inlinable
   public func formIndex(
     _ i: inout Index, offsetBy distance: Int, limitedBy limit: Index

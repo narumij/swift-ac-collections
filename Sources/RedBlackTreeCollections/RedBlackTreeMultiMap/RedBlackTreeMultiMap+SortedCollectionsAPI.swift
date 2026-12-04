@@ -126,7 +126,7 @@ extension RedBlackTreeMultiMap {
     self.init(keysWithValues: checked)
   }
 
-  /// Creates a multimap from nondecreasing keys, retaining every labeled pair.
+  /// Creates a multimap from nondecreasing keys in linear time, retaining every labeled pair.
   /// - Precondition: No key compares less than its predecessor.
   @inlinable
   public init<S: Sequence>(sortedKeysWithValues pairs: S) where S.Element == (key: Key, value: Value) {

@@ -668,7 +668,8 @@ struct RedBlackTreeMultiMapRemoveAllKeepingCapacityDeathTests {
 // erase(_:) -> Index は強制アンラップで止まり、他の Index API の fatalError(.invalidIndex) と揃っていない。
 // この不揃いは残課題として、テストでは縛らない。
 // removeFirst(_:) / removeLast(_:) と init(sortedKeysWithValues:) は契約検査（precondition）なので、
-// _O_UNCHECKED では停止せずに終わる。これは仕様どおりである（Design-RuntimeChecks.md）。
+// _O_UNCHECKED ではpreconditionによる停止を保証しない（Design-RuntimeChecks.md）。
+// 後段にも境界検査があるため、停止せずに終わることを意味しない。
 struct RedBlackTreeMultiMapPreconditionDeathTests {
 
   @Test

@@ -71,7 +71,7 @@ extension RedBlackTreeMultiSet {
     erase(start..<endIndex)
   }
 
-  /// Returns the position of the smallest member strictly greater than `element`.
+  /// Returns the position of the first member strictly greater than `element`.
   /// Returns `nil` if no such member exists. The supplied value need not be a member.
   @inlinable
   public func firstIndex(after element: Element) -> Index? {
@@ -79,7 +79,7 @@ extension RedBlackTreeMultiSet {
     return result == endIndex ? nil : result
   }
 
-  /// Returns the position of the largest member strictly less than `element`.
+  /// Returns the position of the last member strictly less than `element`.
   /// Returns `nil` if no such member exists. The supplied value need not be a member.
   @inlinable
   public func lastIndex(before element: Element) -> Index? {

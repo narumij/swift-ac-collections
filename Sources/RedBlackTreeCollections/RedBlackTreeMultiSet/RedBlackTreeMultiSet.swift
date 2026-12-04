@@ -30,7 +30,7 @@
 ///
 /// ## Overview
 ///
-/// A red-black-tree multiset that stores elements in ascending order and retains duplicates. Equivalent elements have distinct positions and appear consecutively. Unlike `Set` or `RedBlackTreeSet`, it retains multiplicities; unlike an `Array`, it maintains order across updates. Use `RedBlackTreeSet` when duplicates are not needed.
+/// A red-black-tree multiset that stores elements in ascending order and retains duplicates. Equivalent elements have distinct positions and appear consecutively. Ordinary insertion preserves insertion order within an equivalent group; a valid hint satisfying the ordering conditions can insert within that group. Unlike `Set` or `RedBlackTreeSet`, it retains multiplicities; unlike an `Array`, it maintains order across updates. Use `RedBlackTreeSet` when duplicates are not needed.
 ///
 /// ```swift
 /// var set: RedBlackTreeMultiSet<Int> = []
@@ -51,7 +51,7 @@
 ///
 /// ## Insertion and Removal
 ///
-/// Insertion adds an element without replacing equivalent elements. The hint passed to `insert(_:hint:)` must be a valid position and helps locate insertion when its ordering conditions fit. `update(_:at:)` replaces an element only when old and new values compare equal with `==`, returning the old value. The index must be valid and must not be `endIndex`; an invalid index or an unequal replacement violates a precondition.
+/// Insertion adds an element without replacing equivalent elements. `insert(_:hint:)` can insert immediately before a valid hint when the ordering conditions fit. The hint can affect the insertion position among equivalent elements even when those ordering conditions do not fit. An invalid hint violates a precondition. `update(_:at:)` replaces an element only when old and new values compare equal with `==`, returning the old value. The index must be valid and must not be `endIndex`; an invalid index or an unequal replacement violates a precondition.
 ///
 /// `eraseUnique(_:)` removes one match; `eraseMulti(_:)` removes all matches. `popFirst()` / `popLast()` return `nil` when empty; `removeFirst()` / `removeLast()` require a nonempty multiset. Predicate removal with `erase(where:)`, range removal, and `removeAll(keepingCapacity:)` are also available. For sequential removal, continue with the index returned by `erase(_:) -> Index`, not a deleted index.
 ///
@@ -268,6 +268,9 @@ extension RedBlackTreeMultiSet {
 
   /// Inserts the given element into the multiset, including when an equivalent element is already present.
   ///
+  /// New elements are placed after existing equivalent elements, preserving
+  /// insertion order within each group of equivalent elements.
+  ///
   /// - Parameter newMember: An element to insert.
   /// - Returns: `(true, newMember)`; a multiset always inserts another occurrence.
   /// - Complexity: O(log *n*)
@@ -295,6 +298,7 @@ extension RedBlackTreeMultiSet {
   /// - Returns: The replaced element.
   /// - Precondition: `i` is valid for this multiset and is not `endIndex`.
   ///   `newMember == self[i]` must hold; this operation does not reposition elements.
+  /// - Complexity: O(1)
   @inlinable
   @discardableResult
   public mutating func update(_ newMember: Element, at i: Index) -> Element {

@@ -32,6 +32,39 @@ extension RedBlackTreeMultiMap {
   ///
   /// - SeeAlso: `RedBlackTreeBoundExpression`
   public typealias Bound = RedBlackTreeBoundExpression<Key>
+
+  /// A shorthand for `RedBlackTreeBoundRangeExpression<Key>`.
+  ///
+  /// This type represents ranges over the tree using `Bound` expressions
+  /// as endpoints.
+  ///
+  /// ## Example
+  ///
+  /// ```
+  /// let tree: RedBlackTreeMultiMap<Int, String> = [
+  ///   (1, "a"), (3, "b"), (5, "c"), (7, "d"), (9, "e"),
+  /// ]
+  ///
+  /// // Pairs whose keys are in [3, 9)
+  /// let r1 = tree[.lowerBound(3) ..< .lowerBound(9)]
+  ///
+  /// // Pairs whose keys are in [5, ...]
+  /// let r2 = tree[.lowerBound(5)...]
+  ///
+  /// // Pairs whose keys are less than 7
+  /// let r3 = tree[..<lowerBound(7)]
+  ///
+  /// // Pairs whose keys are equal to 5
+  /// let r4 = tree[equalRange(5)]
+  /// ```
+  ///
+  /// - Note:
+  ///   - Endpoints are evaluated in the tree's key order.
+  ///   - Reversed or otherwise unusable ranges produce an empty view.
+  ///
+  /// - SeeAlso:
+  ///   - `RedBlackTreeBoundRangeExpression`
+  ///   - `RedBlackTreeBoundExpression`
   public typealias BoundRangeExpression = RedBlackTreeBoundRangeExpression<Key>
 }
 

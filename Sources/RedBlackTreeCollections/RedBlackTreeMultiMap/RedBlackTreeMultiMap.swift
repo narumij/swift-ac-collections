@@ -338,7 +338,7 @@ extension RedBlackTreeMultiMap {
   ///   - ptr: The index of the pair to update.
   /// - Returns: The previous mapped value.
   /// - Precondition: `ptr` is valid for this multimap and is not `endIndex`.
-  /// - Complexity: O(log *n*)
+  /// - Complexity: O(1)
   @inlinable
   @discardableResult
   public mutating func updateValue(_ newValue: Value, at ptr: Index) -> Value {

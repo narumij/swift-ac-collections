@@ -155,7 +155,8 @@ extension RedBlackTreeMultiSet {
   ///
   /// - Parameter bounds: A bound range expression that selects the elements
   ///   to remove.
-  /// - Complexity: O(log *n* + *k* log *n*) in the worst case, where *k* is the number of
+  /// - Complexity: The cost of evaluating `bounds`, plus O(log *n* + *k* log *n*)
+  ///   in the worst case, where *k* is the number of
   ///   removed elements and *n* is the collection’s count.
   @inlinable
   public mutating func erase(_ bounds: BoundRangeExpression) {
@@ -170,7 +171,8 @@ extension RedBlackTreeMultiSet {
   ///   - bounds: A bound range expression that selects the elements to examine.
   ///   - shouldBeRemoved: A closure that returns `true` for an element that
   ///     should be removed.
-  /// - Complexity: O(log *n* + *k* log *n*) in the worst case, where *k* is the number of
+  /// - Complexity: The cost of evaluating `bounds`, plus O(log *n* + *k* log *n*)
+  ///   in the worst case, where *k* is the number of
   ///   elements in the range and *n* is the collection’s count.
   @inlinable
   public mutating func erase(

@@ -255,6 +255,8 @@ extension RedBlackTreeKeyValueRangeView {
   /// The first pair of the view in iteration order is removed.
   /// When several pairs in the view share the least key,
   /// the first of them is removed.
+  ///
+  /// - Complexity: Amortized O(1)
   @inlinable
   @discardableResult
   public mutating func popFirst() -> Element? {
@@ -272,6 +274,8 @@ extension RedBlackTreeKeyValueRangeView {
   /// The last pair of the view in iteration order is removed.
   /// When several pairs in the view share the greatest key,
   /// the last of them is removed.
+  ///
+  /// - Complexity: O(log *n*) in the worst case, where *n* is the base collection’s count.
   @inlinable
   @discardableResult
   public mutating func popLast() -> Element? {
@@ -291,6 +295,7 @@ extension RedBlackTreeKeyValueRangeView {
   /// the first of them is removed.
   ///
   /// - Precondition: The view isn't empty.
+  /// - Complexity: Amortized O(1)
   @inlinable
   @discardableResult
   public mutating func removeFirst() -> Element {
@@ -305,6 +310,7 @@ extension RedBlackTreeKeyValueRangeView {
   /// the last of them is removed.
   ///
   /// - Precondition: The view isn't empty.
+  /// - Complexity: O(log *n*) in the worst case, where *n* is the base collection’s count.
   @inlinable
   @discardableResult
   public mutating func removeLast() -> Element {

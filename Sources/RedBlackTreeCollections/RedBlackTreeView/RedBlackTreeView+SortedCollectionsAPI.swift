@@ -6,6 +6,7 @@ extension RedBlackTreeKeyOnlyRangeView {
 
   /// Removes the first `k` elements represented by this view.
   /// - Precondition: `k` is between zero and the view's count, inclusive.
+  /// - Complexity: Amortized O(*k*)
   @inlinable
   public mutating func removeFirst(_ k: Int) {
     precondition(k >= 0, "Invalid removal count")
@@ -14,6 +15,7 @@ extension RedBlackTreeKeyOnlyRangeView {
 
   /// Removes the last `k` elements represented by this view.
   /// - Precondition: `k` is between zero and the view's count, inclusive.
+  /// - Complexity: O(*k* log *n*) in the worst case, where *n* is the base collection’s count.
   @inlinable
   public mutating func removeLast(_ k: Int) {
     precondition(k >= 0, "Invalid removal count")
@@ -36,6 +38,7 @@ extension RedBlackTreeKeyValueRangeView {
 
   /// Removes the first `k` elements represented by this view.
   /// - Precondition: `k` is between zero and the view's count, inclusive.
+  /// - Complexity: Amortized O(*k*)
   @inlinable
   public mutating func removeFirst(_ k: Int) {
     precondition(k >= 0, "Invalid removal count")
@@ -44,6 +47,7 @@ extension RedBlackTreeKeyValueRangeView {
 
   /// Removes the last `k` elements represented by this view.
   /// - Precondition: `k` is between zero and the view's count, inclusive.
+  /// - Complexity: O(*k* log *n*) in the worst case, where *n* is the base collection’s count.
   @inlinable
   public mutating func removeLast(_ k: Int) {
     precondition(k >= 0, "Invalid removal count")
@@ -66,6 +70,7 @@ extension RedBlackTreeMappedValuesView {
 
   /// Removes the first `k` key-value pairs represented by this view.
   /// - Precondition: `k` is between zero and the view's count, inclusive.
+  /// - Complexity: Amortized O(*k*)
   @inlinable
   public mutating func removeFirst(_ k: Int) {
     precondition(k >= 0, "Invalid removal count")
@@ -74,6 +79,7 @@ extension RedBlackTreeMappedValuesView {
 
   /// Removes the last `k` key-value pairs represented by this view.
   /// - Precondition: `k` is between zero and the view's count, inclusive.
+  /// - Complexity: O(*k* log *n*) in the worst case, where *n* is the base collection’s count.
   @inlinable
   public mutating func removeLast(_ k: Int) {
     precondition(k >= 0, "Invalid removal count")

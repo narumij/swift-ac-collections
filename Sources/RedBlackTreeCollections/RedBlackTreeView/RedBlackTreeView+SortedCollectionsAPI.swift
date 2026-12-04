@@ -23,11 +23,17 @@ extension RedBlackTreeKeyOnlyRangeView {
   }
 
   /// Removes every element represented by this view, leaving outside elements intact.
+  ///
+  /// - Complexity: O(log *n* + *k* log *n*) in the worst case, where *k* is the number of
+  ///   elements in the view and *n* is the base collection’s count.
   @inlinable
   public mutating func removeAll() { erase() }
 
   /// Removes represented elements satisfying the predicate.
   /// Rethrows errors from the predicate; the intermediate removal state is unspecified.
+  ///
+  /// - Complexity: O(log *n* + *k* log *n*) in the worst case, where *k* is the number of
+  ///   elements in the view and *n* is the base collection’s count.
   @inlinable
   public mutating func removeAll(
     where shouldBeRemoved: (Element) throws -> Bool
@@ -55,11 +61,17 @@ extension RedBlackTreeKeyValueRangeView {
   }
 
   /// Removes every element represented by this view, leaving outside elements intact.
+  ///
+  /// - Complexity: O(log *n* + *k* log *n*) in the worst case, where *k* is the number of
+  ///   elements in the view and *n* is the base collection’s count.
   @inlinable
   public mutating func removeAll() { erase() }
 
   /// Removes represented elements satisfying the predicate.
   /// Rethrows errors from the predicate; the intermediate removal state is unspecified.
+  ///
+  /// - Complexity: O(log *n* + *k* log *n*) in the worst case, where *k* is the number of
+  ///   elements in the view and *n* is the base collection’s count.
   @inlinable
   public mutating func removeAll(
     where shouldBeRemoved: (Element) throws -> Bool
@@ -87,11 +99,17 @@ extension RedBlackTreeMappedValuesView {
   }
 
   /// Removes every key-value pair represented by this view, leaving outside pairs intact.
+  ///
+  /// - Complexity: O(log *n* + *k* log *n*) in the worst case, where *k* is the number of
+  ///   elements in the view and *n* is the base collection’s count.
   @inlinable
   public mutating func removeAll() { erase() }
 
   /// Removes represented pairs whose mapped values satisfy the predicate.
   /// Rethrows errors from the predicate; the intermediate removal state is unspecified.
+  ///
+  /// - Complexity: O(log *n* + *k* log *n*) in the worst case, where *k* is the number of
+  ///   elements in the view and *n* is the base collection’s count.
   @inlinable
   public mutating func removeAll(
     where shouldBeRemoved: (Element) throws -> Bool

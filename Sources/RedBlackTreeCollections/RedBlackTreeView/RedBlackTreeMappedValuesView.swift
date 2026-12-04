@@ -299,6 +299,8 @@ extension RedBlackTreeMappedValuesView {
   /// Removes every key-value pair represented by this mapped-values view.
   ///
   /// - Returns: The index immediately following the removed range.
+  /// - Complexity: O(log *n* + *k* log *n*) in the worst case, where *k* is the number of
+  ///   elements in the view and *n* is the base collection’s count.
   @inlinable
   @discardableResult
   public mutating func erase() -> Index {
@@ -316,6 +318,8 @@ extension RedBlackTreeMappedValuesView {
   /// Rethrows errors from the predicate; the intermediate removal state is unspecified.
   ///
   /// - Parameter shouldBeRemoved: A predicate that returns `true` for each mapped value to remove.
+  /// - Complexity: O(log *n* + *k* log *n*) in the worst case, where *k* is the number of
+  ///   elements in the view and *n* is the base collection’s count.
   @inlinable
   public mutating func erase(
     where shouldBeRemoved: (Element) throws -> Bool

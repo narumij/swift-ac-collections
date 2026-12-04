@@ -300,3 +300,53 @@ extension RedBlackTreeKeyOnlyRangeViewTests {
     XCTAssertEqual(popped.startIndex, popped.endIndex)
   }
 }
+
+// RBT-117: 文書精査（第4回）で、Docコメントの主張にテストが無いと分かったもの。
+extension RedBlackTreeKeyOnlyRangeViewTests {
+
+  /// 削除済みのIndexは、Viewの`isElement(at:)`でも`isEnd(_:)`でも`false`になる。
+  func test_isElementAndIsEnd_areFalseForRemovedIndex() {
+    var set: RedBlackTreeSet = [1, 2, 3, 4]
+    let removed = set.firstIndex(of: 2)!
+    set.remove(at: removed)
+    let view = set[...]
+    XCTAssertFalse(view.isElement(at: removed))
+    XCTAssertFalse(view.isEnd(removed))
+  }
+
+  /// `erase()`はView内を消し、消した範囲の直後のIndexを返す。範囲外は残る。
+  func test_erase_returnsIndexAfterRemovedRangeAndKeepsOutside() {
+    var set: RedBlackTreeSet = [1, 2, 3, 4, 5]
+    let lower = set.firstIndex(of: 2)!, upper = set.firstIndex(of: 4)!
+    let next = set[lower ..< upper].erase()
+    XCTAssertEqual(set[next], 4)
+    XCTAssertEqual(Array(set), [1, 4, 5])
+  }
+
+  /// `removeAll()`はView内だけを消し、範囲外の要素は残す。
+  func test_removeAll_keepsElementsOutsideView() {
+    var set: RedBlackTreeSet = [1, 2, 3, 4, 5]
+    let lower = set.firstIndex(of: 2)!, upper = set.firstIndex(of: 4)!
+    set[lower ..< upper].removeAll()
+    XCTAssertEqual(Array(set), [1, 4, 5])
+  }
+
+  /// `removeFirst(_:)` / `removeLast(_:)`はView の先頭・末尾から指定件数を消す。0件なら何もしない。
+  func test_removeFirstAndLastCount_removeFromViewEnds() {
+    let original: RedBlackTreeSet = [1, 2, 3, 4, 5]
+    let lower = original.firstIndex(of: 2)!, upper = original.firstIndex(of: 5)!
+
+    var front = original
+    front[lower ..< upper].removeFirst(2)
+    XCTAssertEqual(Array(front), [1, 4, 5])
+
+    var back = original
+    back[lower ..< upper].removeLast(2)
+    XCTAssertEqual(Array(back), [1, 2, 5])
+
+    var none = original
+    none[lower ..< upper].removeFirst(0)
+    none[lower ..< upper].removeLast(0)
+    XCTAssertEqual(Array(none), [1, 2, 3, 4, 5])
+  }
+}

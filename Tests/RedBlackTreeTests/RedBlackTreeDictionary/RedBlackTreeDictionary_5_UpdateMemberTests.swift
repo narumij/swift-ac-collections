@@ -119,4 +119,78 @@ final class RedBlackTreeDictionaryUpdateMemberTests: RedBlackTreeTestCase {
     returned = nil
     XCTAssertNil(observedOld)
   }
+
+  func test_updateWithHint_replacesEquivalentKeyAsWellAsValue() {
+    for useEndHint in [false, true] {
+      var dictionary = RedBlackTreeDictionary<Key, String>(uniqueKeysWithValues: [
+        (Key(order: 1, label: "left"), "one"),
+        (Key(order: 2, label: "old"), "two"),
+        (Key(order: 3, label: "right"), "three"),
+      ])
+      let hint = useEndHint ? dictionary.endIndex : dictionary.startIndex
+      let previous = dictionary.update((Key(order: 2, label: "new"), "updated"), hint: hint)
+
+      XCTAssertEqual(previous?.key.label, "old")
+      XCTAssertEqual(previous?.value, "two")
+      XCTAssertEqual(dictionary.count, 3)
+      XCTAssertEqual(dictionary.map { $0.key.label }, ["left", "new", "right"])
+      XCTAssertEqual(dictionary.map(\.value), ["one", "updated", "three"])
+    }
+  }
+
+  func test_modifyValue_evaluatesDefaultOnlyForMissingKeyAndReturnsBodyResult() {
+    var dictionary: RedBlackTreeDictionary<Int, Int> = [1: 10]
+    var defaults = 0
+    func makeDefault() -> Int {
+      defaults += 1
+      return 20
+    }
+
+    let existing = dictionary.modifyValue(forKey: 1, default: makeDefault()) { value in
+      XCTAssertEqual(value, 10)
+      value += 1
+      return "existing"
+    }
+    XCTAssertEqual(existing, "existing")
+    XCTAssertEqual(defaults, 0)
+    XCTAssertEqual(dictionary[1], 11)
+
+    let missing = dictionary.modifyValue(forKey: 2, default: makeDefault()) { value in
+      XCTAssertEqual(value, 20)
+      value += 2
+      return "inserted"
+    }
+    XCTAssertEqual(missing, "inserted")
+    XCTAssertEqual(defaults, 1)
+    XCTAssertEqual(dictionary[2], 22)
+    XCTAssertEqual(dictionary.count, 2)
+  }
+
+  func test_modifyValue_rethrowsWithoutInsertingMissingKeyAndKeepsExistingEdits() {
+    struct Failure: Error, Equatable {}
+    let original: RedBlackTreeDictionary<Int, Int> = [1: 10]
+    var dictionary = original
+    var defaults = 0
+    func makeDefault() -> Int {
+      defaults += 1
+      return 20
+    }
+
+    for key in [1, 2] {
+      XCTAssertThrowsError(
+        try dictionary.modifyValue(forKey: key, default: makeDefault()) { value -> Void in
+          value += 5
+          throw Failure()
+        }
+      ) { error in
+        XCTAssertEqual(error as? Failure, Failure())
+      }
+    }
+    XCTAssertEqual(defaults, 1)
+    XCTAssertEqual(dictionary[1], 15)
+    XCTAssertNil(dictionary[2])
+    XCTAssertEqual(dictionary.count, 1)
+    XCTAssertEqual(original[1], 10)
+  }
+
 }

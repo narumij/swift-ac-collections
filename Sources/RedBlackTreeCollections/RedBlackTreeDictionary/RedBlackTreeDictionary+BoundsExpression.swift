@@ -30,6 +30,11 @@ extension RedBlackTreeDictionary {
   ///
   /// - SeeAlso: `RedBlackTreeBoundExpression`
   public typealias Bound = RedBlackTreeBoundExpression<Key>
+
+  /// A shorthand for `RedBlackTreeBoundRangeExpression<Key>`.
+  ///
+  /// This type represents ranges over the tree using `Bound` expressions
+  /// as endpoints.
   public typealias BoundRangeExpression = RedBlackTreeBoundRangeExpression<Key>
 }
 
@@ -117,8 +122,12 @@ extension RedBlackTreeDictionary {
 
   /// Removes the key-value pairs in the range selected by a bound range expression.
   ///
+  /// Evaluating `bounds` incurs additional cost.
+  ///
   /// - Parameter bounds: A bound range expression that selects the key-value
   ///   pairs to remove.
+  /// - Complexity: O(log *n* + *k* log *n*) in the worst case, where *k* is the number of
+  ///   removed elements and *n* is the collection’s count.
   @inlinable
   public mutating func erase(_ bounds: BoundRangeExpression) {
 
@@ -128,10 +137,14 @@ extension RedBlackTreeDictionary {
 
   /// Removes the key-value pairs in the selected range that satisfy a predicate.
   ///
+  /// Evaluating `bounds` incurs additional cost.
+  ///
   /// - Parameters:
   ///   - bounds: A bound range expression that selects the key-value pairs to examine.
   ///   - shouldBeRemoved: A closure that returns `true` for a key-value pair
   ///     that should be removed.
+  /// - Complexity: O(log *n* + *k* log *n*) in the worst case, where *k* is the number of
+  ///   elements in the range and *n* is the collection’s count.
   @inlinable
   public mutating func erase(
     _ bounds: BoundRangeExpression, where shouldBeRemoved: (Element) throws -> Bool

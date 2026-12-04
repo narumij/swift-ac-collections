@@ -131,6 +131,7 @@ extension RedBlackTreeSet {
 
   /// Returns an index that is the specified distance from the given index.
   ///
+  /// - Precondition: `i` is valid, and the result lies in `startIndex...endIndex`.
   /// - Complexity: O(*k* + log *n*), where *k* is the absolute value of `distance`
   ///   and *n* is the collection’s count.
   @inlinable
@@ -143,6 +144,8 @@ extension RedBlackTreeSet {
   /// Reaching `limit` exactly succeeds. The method returns `nil` only when the
   /// requested movement would pass the limit in the direction of travel.
   ///
+  /// - Precondition: `i` and `limit` are valid. Unless `limit` stops the movement first,
+  ///   the result lies in `startIndex...endIndex`.
   /// - Complexity: O(*k* + log *n*), where *k* is the absolute value of `distance`
   ///   and *n* is the collection’s count.
   @inlinable
@@ -177,6 +180,7 @@ extension RedBlackTreeSet {
 
   /// Offsets the given index by the specified distance.
   ///
+  /// - Precondition: `i` is valid, and the result lies in `startIndex...endIndex`.
   /// - Complexity: O(*k* + log *n*), where *k* is the absolute value of `distance`
   ///   and *n* is the collection’s count.
   @inlinable
@@ -189,6 +193,8 @@ extension RedBlackTreeSet {
   /// Reaching `limit` exactly succeeds and returns `true`. If movement would
   /// pass the limit, the index is moved to `limit` and the method returns `false`.
   ///
+  /// - Precondition: `i` and `limit` are valid. Unless `limit` stops the movement first,
+  ///   the result lies in `startIndex...endIndex`.
   /// - Complexity: O(*k* + log *n*), where *k* is the absolute value of `distance`
   ///   and *n* is the collection’s count.
   @inlinable
@@ -228,11 +234,11 @@ extension RedBlackTreeSet {
   /// `upperBound(_:)` returns the first position (`Index`) where the value is
   /// strictly greater than the specified element `member`.
   ///
-  /// For example, given a sorted sequence `[1, 3, 5, 5, 7, 9]`:
+  /// For example, given a sorted sequence `[1, 3, 5, 7, 9]`:
   /// - `upperBound(3)` returns the position of element `5`
   ///   (the first value greater than `3`).
   /// - `upperBound(5)` returns the position of element `7`
-  ///   (elements equal to `5` are excluded, so it points just after them).
+  ///   (the element equal to `5` is excluded).
   /// - `upperBound(9)` returns `endIndex`.
   ///
   /// - Parameter member: The element to search for using binary search.

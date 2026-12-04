@@ -120,6 +120,8 @@ extension RedBlackTreeMultiMap {
   ///
   /// - Parameter bounds: The unbounded range expression (`...`).
   /// - Returns: The resulting `endIndex`.
+  /// - Complexity: O(log *n* + *k* log *n*) in the worst case, where *k* is the number of
+  ///   removed elements and *n* is the collection’s count.
   @inlinable
   @discardableResult
   public mutating func erase(_ bounds: UnboundedRange) -> Index {
@@ -131,6 +133,8 @@ extension RedBlackTreeMultiMap {
   /// - Parameter bounds: A valid range of this multimap.
   /// - Returns: The index immediately following the removed elements.
   /// - Precondition: `bounds` is a valid, ascending subrange of this multimap.
+  /// - Complexity: O(log *n* + *k* log *n*) in the worst case, where *k* is the number of
+  ///   removed elements and *n* is the collection’s count.
   @inlinable
   @discardableResult
   public mutating func erase(_ bounds: IndexRange) -> Index {
@@ -143,6 +147,8 @@ extension RedBlackTreeMultiMap {
   /// - Parameter bounds: A range expression that resolves to a valid subrange of this multimap.
   /// - Returns: The index immediately following the removed elements.
   /// - Precondition: The resolved range is a valid, ascending subrange of this multimap.
+  /// - Complexity: O(log *n* + *k* log *n*) in the worst case, where *k* is the number of
+  ///   removed elements and *n* is the collection’s count.
   @inlinable
   @discardableResult
   public mutating func erase(_ bounds: IndexRangeExpression) -> Index {
@@ -159,6 +165,8 @@ extension RedBlackTreeMultiMap {
   ///   - bounds: A valid range of this multimap.
   ///   - shouldBeRemoved: A predicate that returns `true` for each element to remove.
   /// - Precondition: `bounds` is a valid, ascending subrange of this multimap.
+  /// - Complexity: O(log *n* + *k* log *n*) in the worst case, where *k* is the number of
+  ///   elements in the range and *n* is the collection’s count.
   @inlinable
   public mutating func erase(
     _ bounds: IndexRange, where shouldBeRemoved: (Element) throws -> Bool
@@ -175,6 +183,8 @@ extension RedBlackTreeMultiMap {
   ///   - bounds: A range expression that resolves to a valid subrange of this multimap.
   ///   - shouldBeRemoved: A predicate that returns `true` for each element to remove.
   /// - Precondition: The resolved range is a valid, ascending subrange of this multimap.
+  /// - Complexity: O(log *n* + *k* log *n*) in the worst case, where *k* is the number of
+  ///   elements in the range and *n* is the collection’s count.
   @inlinable
   public mutating func erase(
     _ bounds: IndexRangeExpression, where shouldBeRemoved: (Element) throws -> Bool

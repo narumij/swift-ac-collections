@@ -417,6 +417,7 @@ extension RedBlackTreeSet {
   /// - Parameter member: The element to remove.
   /// - Returns: The removed element, or `nil` if the set didn't contain an
   ///   equivalent element.
+  /// - Important: Indices that refer to removed members become invalid.
   /// - Complexity: O(log *n*), where *n* is the number of elements.
   @inlinable
   @discardableResult
@@ -488,6 +489,8 @@ extension RedBlackTreeSet {
 extension RedBlackTreeSet {
 
   /// Removes all elements that satisfy the given predicate.
+  ///
+  /// Rethrows errors from the predicate; the intermediate removal state is unspecified.
   ///
   /// - Parameter shouldBeRemoved: A closure that returns `true` for an
   ///   element that should be removed.

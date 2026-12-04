@@ -10,6 +10,7 @@
 - ``RedBlackTreeSet/init(minimumCapacity:)``
 - ``RedBlackTreeSet/init(arrayLiteral:)``
 - ``RedBlackTreeSet/init(from:)``
+- ``RedBlackTreeSet/encode(to:)``
 
 ### Inspecting a Set
 
@@ -32,6 +33,8 @@
 ### Finding Elements
 
 - ``RedBlackTreeSet/firstIndex(of:)``
+- ``RedBlackTreeSet/firstIndex(after:)``
+- ``RedBlackTreeSet/lastIndex(before:)``
 - ``RedBlackTreeSet/find(_:)``
 - ``RedBlackTreeSet/lowerBound(_:)``
 - ``RedBlackTreeSet/upperBound(_:)``
@@ -41,6 +44,7 @@
 
 - ``RedBlackTreeSet/startIndex``
 - ``RedBlackTreeSet/endIndex``
+- ``RedBlackTreeSet/subscript(_:)-(Index)``
 - ``RedBlackTreeSet/isElement(at:)``
 - ``RedBlackTreeSet/isEnd(_:)``
 - ``RedBlackTreeSet/index(after:)``
@@ -64,6 +68,10 @@
 - ``RedBlackTreeSet/distance(from:to:)-5lep8``
 - ``RedBlackTreeSet/distance(from:to:)-(Index,_)``
 - ``RedBlackTreeSet/subscript(_:)-91gxs``
+- ``RedBlackTreeSet/subscript(_:)-4n2ax``
+- ``RedBlackTreeSet/subscript(_:)-6jjud``
+- ``RedBlackTreeSet/subscript(_:)-7inrl``
+- ``RedBlackTreeSet/subscript(_:)-7yn04``
 - ``RedBlackTreeSet/erase(_:)-(UnboundedRange)``
 - ``RedBlackTreeSet/erase(_:)-(IndexRangeExpression)``
 - ``RedBlackTreeSet/erase(_:)-3oq3k``
@@ -86,13 +94,23 @@
 - ``RedBlackTreeSet/popFirst()``
 - ``RedBlackTreeSet/popLast()``
 - ``RedBlackTreeSet/removeFirst()``
+- ``RedBlackTreeSet/removeFirst(_:)``
 - ``RedBlackTreeSet/removeLast()``
+- ``RedBlackTreeSet/removeLast(_:)``
 - ``RedBlackTreeSet/remove(_:)``
 - ``RedBlackTreeSet/remove(at:)``
 - ``RedBlackTreeSet/removeAll(keepingCapacity:)``
+- ``RedBlackTreeSet/removeAll(where:)``
+- ``RedBlackTreeSet/removeSubrange(_:)-(IndexRange)``
+- ``RedBlackTreeSet/removeSubrange(_:)-(IndexRangeExpression)``
+- ``RedBlackTreeSet/removeSubrange(_:)-(UnboundedRange)``
 - ``RedBlackTreeSet/erase(where:)``
 - ``RedBlackTreeSet/erase(_:)-(Index)``
 - ``RedBlackTreeSet/erase(exactly:)``
+
+### Traversing a Set
+
+- ``RedBlackTreeSet/makeIterator()``
 
 ### Transforming a Set
 
@@ -105,6 +123,9 @@
 - ``RedBlackTreeSet/elementsEqual(_:)``
 - ``RedBlackTreeSet/lexicographicallyPrecedes(_:)``
 - ``RedBlackTreeSet/isTriviallyIdentical(to:)``
+- ``RedBlackTreeSet/==(_:_:)``
+- ``RedBlackTreeSet/<(_:_:)``
+- ``RedBlackTreeSet/hash(into:)``
 
 ### Combining Sets
 
@@ -130,8 +151,18 @@
 ### Supporting Types
 
 - ``RedBlackTreeSet/Element``
+- ``RedBlackTreeSet/Index``
+- ``RedBlackTreeSet/View``
 - ``RedBlackTreeSet/SubSequence``
 
 ### Related Guides
 
 - <doc:CommonOperations>
+
+### Selecting Value Ranges
+
+- ``RedBlackTreeSet/subscript(_:)-(Range<Element>)``
+- ``RedBlackTreeSet/subscript(_:)-(ClosedRange<Element>)``
+- ``RedBlackTreeSet/subscript(_:)-(PartialRangeFrom<Element>)``
+- ``RedBlackTreeSet/subscript(_:)-(PartialRangeUpTo<Element>)``
+- ``RedBlackTreeSet/subscript(_:)-(PartialRangeThrough<Element>)``

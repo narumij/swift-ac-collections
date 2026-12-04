@@ -237,3 +237,18 @@ extension RedBlackTreeDictionaryInitializationTests {
     XCTAssertEqual(negative.map(\.key), Array(0 ..< 20))
   }
 }
+
+extension RedBlackTreeDictionaryInitializationTests {
+  func test_sortedKeysWithValues_acceptsEmptySingletonAndStrictlyIncreasingInput() {
+    for pairs in [[], [(2, "two")], [(1, "one"), (3, "three"), (5, "five")]] {
+      let unlabeled = RedBlackTreeDictionary<Int, String>(sortedKeysWithValues: AnySequence(pairs))
+      let labeled = RedBlackTreeDictionary<Int, String>(
+        sortedKeysWithValues: pairs.map { (key: $0.0, value: $0.1) })
+      for dictionary in [unlabeled, labeled] {
+        XCTAssertEqual(dictionary.count, pairs.count)
+        XCTAssertEqual(dictionary.map(\.key), pairs.map(\.0))
+        XCTAssertEqual(dictionary.map(\.value), pairs.map(\.1))
+      }
+    }
+  }
+}

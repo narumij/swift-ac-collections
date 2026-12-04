@@ -47,9 +47,15 @@ where Container: ___Root, Container.Base: ___TreeBase & ScalarValueTrait {
   internal var __tree_: Tree
 
   /// The position of the first element in a nonempty view.
+  ///
+  /// Equal to `endIndex` when the view is empty.
+  ///
+  /// - Complexity: O(1)
   public var startIndex: Index { ___index(_sealed_start.pointer!) }
 
   /// The view's “past the end” position.
+  ///
+  /// - Complexity: O(1)
   public var endIndex: Index { ___index(_sealed_end.pointer!) }
 
   @usableFromInline
@@ -131,7 +137,8 @@ extension RedBlackTreeKeyOnlyRangeView {
 
   /// Returns the view's elements in ascending order.
   ///
-  /// - Complexity: O(`count`)
+  /// - Complexity: O(*k* + log *n*), where *k* is the number of elements in the view
+  ///   and *n* is the base collection’s count.
   @inlinable
   public __consuming func sorted() -> [Element] {
     let (_start, _end) = _raw_range
@@ -140,7 +147,8 @@ extension RedBlackTreeKeyOnlyRangeView {
 
   /// Returns the view's elements in descending order.
   ///
-  /// - Complexity: O(`count`)
+  /// - Complexity: O(*k* + log *n*), where *k* is the number of elements in the view
+  ///   and *n* is the base collection’s count.
   @inlinable
   public __consuming func reversed() -> [Element] {
     let (_start, _end) = _raw_range
@@ -163,7 +171,8 @@ extension RedBlackTreeKeyOnlyRangeView {
 
   /// The number of elements in the view.
   ///
-  /// - Complexity: O(`count`)
+  /// - Complexity: O(*k* + log *n*), where *k* is the number of elements in the view
+  ///   and *n* is the base collection’s count.
   @inlinable
   public var count: Int {
     let (l, u) = _raw_range
@@ -185,7 +194,7 @@ extension RedBlackTreeKeyOnlyRangeView {
 
   /// The last element of the view, or `nil` if the view is empty.
   ///
-  /// - Complexity: O(log n) in the worst case, where n is the base collection’s count.
+  /// - Complexity: O(log *n*) in the worst case, where *n* is the base collection’s count.
   @inlinable
   public var last: Element? {
     let (_start, _end) = _raw_range
@@ -198,6 +207,12 @@ extension RedBlackTreeKeyOnlyRangeView {
 extension RedBlackTreeKeyOnlyRangeView {
 
   /// Removes and returns the first element, or returns `nil` if the view is empty.
+  ///
+  /// The first element of the view in iteration order is removed.
+  /// When several elements in the view are equivalent to the least one,
+  /// the first of them is removed.
+  ///
+  /// - Complexity: Amortized O(1)
   @inlinable
   @discardableResult
   public mutating func popFirst() -> Element? {
@@ -211,6 +226,12 @@ extension RedBlackTreeKeyOnlyRangeView {
   }
 
   /// Removes and returns the last element, or returns `nil` if the view is empty.
+  ///
+  /// The last element of the view in iteration order is removed.
+  /// When several elements in the view are equivalent to the greatest one,
+  /// the last of them is removed.
+  ///
+  /// - Complexity: O(log *n*) in the worst case, where *n* is the base collection’s count.
   @inlinable
   @discardableResult
   public mutating func popLast() -> Element? {
@@ -224,7 +245,12 @@ extension RedBlackTreeKeyOnlyRangeView {
 
   /// Removes and returns the first element.
   ///
+  /// The first element of the view in iteration order is removed.
+  /// When several elements in the view are equivalent to the least one,
+  /// the first of them is removed.
+  ///
   /// - Precondition: The view isn't empty.
+  /// - Complexity: Amortized O(1)
   @inlinable
   @discardableResult
   public mutating func removeFirst() -> Element {
@@ -234,7 +260,12 @@ extension RedBlackTreeKeyOnlyRangeView {
 
   /// Removes and returns the last element.
   ///
+  /// The last element of the view in iteration order is removed.
+  /// When several elements in the view are equivalent to the greatest one,
+  /// the last of them is removed.
+  ///
   /// - Precondition: The view isn't empty.
+  /// - Complexity: O(log *n*) in the worst case, where *n* is the base collection’s count.
   @inlinable
   @discardableResult
   public mutating func removeLast() -> Element {
@@ -248,6 +279,8 @@ extension RedBlackTreeKeyOnlyRangeView {
   /// Removes every element in the view.
   ///
   /// - Returns: The index immediately following the removed range.
+  /// - Complexity: O(log *n* + *k* log *n*) in the worst case, where *k* is the number of
+  ///   elements in the view and *n* is the base collection’s count.
   @inlinable
   @discardableResult
   public mutating func erase() -> Index {
@@ -262,7 +295,11 @@ extension RedBlackTreeKeyOnlyRangeView {
 
   /// Removes the elements in the view that satisfy `shouldBeRemoved`.
   ///
+  /// Rethrows errors from the predicate; the intermediate removal state is unspecified.
+  ///
   /// - Parameter shouldBeRemoved: A predicate that returns `true` for each element to remove.
+  /// - Complexity: O(log *n* + *k* log *n*) in the worst case, where *k* is the number of
+  ///   elements in the view and *n* is the base collection’s count.
   @inlinable
   public mutating func erase(
     where shouldBeRemoved: (Element) throws -> Bool
@@ -373,8 +410,7 @@ where Base: _BaseNode_KeyInterface, Base._Key: Comparable {
   ///
   /// - Parameter index: The index to validate.
   /// - Returns: `true` if `index` identifies an accessible element inside this view; otherwise, `false`.
-  /// - Complexity: O(log *n*) in the worst case, where *n* is the number of
-  ///   elements in the base collection.
+  /// - Complexity: O(log *n*) in the worst case, where *n* is the base collection’s count.
   @inlinable
   public func isElement(at index: Index) -> Bool {
     guard let index = __tree_.__purified_(index).accessible.pointer,

@@ -40,3 +40,22 @@ final class RedBlackTreeSetCodableTests: RedBlackTreeTestCase {
   }
 
 }
+
+extension RedBlackTreeSetCodableTests {
+  func test_codable_decodeKeepsFirstEquivalentElement() throws {
+    struct Member: Codable, Comparable {
+      let order: Int
+      let label: String
+      static func == (lhs: Self, rhs: Self) -> Bool { lhs.order == rhs.order }
+      static func < (lhs: Self, rhs: Self) -> Bool { lhs.order < rhs.order }
+    }
+    let input = [
+      Member(order: 2, label: "first"), Member(order: 1, label: "other"),
+      Member(order: 2, label: "last"),
+    ]
+    let decoded = try JSONDecoder().decode(
+      RedBlackTreeSet<Member>.self, from: JSONEncoder().encode(input))
+    XCTAssertEqual(decoded.map(\.order), [1, 2])
+    XCTAssertEqual(decoded.map(\.label), ["other", "first"])
+  }
+}

@@ -38,5 +38,18 @@
 
 - ``RedBlackTreeKeyValueRangeView/sorted()``
 - ``RedBlackTreeKeyValueRangeView/reversed()``
+- ``RedBlackTreeKeyValueRangeView/makeIterator()``
 - ``RedBlackTreeKeyValueRangeView/elementsEqual(_:)``
 - ``RedBlackTreeKeyValueRangeView/lexicographicallyPrecedes(_:)``
+- ``RedBlackTreeKeyValueRangeView/==(_:_:)``
+- ``RedBlackTreeKeyValueRangeView/<(_:_:)``
+
+### Supporting Types
+
+- ``RedBlackTreeKeyValueRangeView/Base``
+- ``RedBlackTreeKeyValueRangeView/Element``
+- ``RedBlackTreeKeyValueRangeView/Index``
+- ``RedBlackTreeKeyValueRangeView/Key``
+- ``RedBlackTreeKeyValueRangeView/Value``
+- ``RedBlackTreeKeyValueRangeView/Keys-swift.typealias``
+- ``RedBlackTreeKeyValueRangeView/Values-swift.typealias``

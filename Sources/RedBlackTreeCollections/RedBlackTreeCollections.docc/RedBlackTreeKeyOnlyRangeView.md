@@ -33,5 +33,14 @@
 
 - ``RedBlackTreeKeyOnlyRangeView/sorted()``
 - ``RedBlackTreeKeyOnlyRangeView/reversed()``
+- ``RedBlackTreeKeyOnlyRangeView/makeIterator()``
 - ``RedBlackTreeKeyOnlyRangeView/elementsEqual(_:)``
 - ``RedBlackTreeKeyOnlyRangeView/lexicographicallyPrecedes(_:)``
+- ``RedBlackTreeKeyOnlyRangeView/==(_:_:)``
+- ``RedBlackTreeKeyOnlyRangeView/<(_:_:)``
+
+### Supporting Types
+
+- ``RedBlackTreeKeyOnlyRangeView/Base``
+- ``RedBlackTreeKeyOnlyRangeView/Element``
+- ``RedBlackTreeKeyOnlyRangeView/Index``

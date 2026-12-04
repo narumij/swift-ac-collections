@@ -51,9 +51,15 @@ where Container: ___Root, Container.Base: ___TreeBase & PairValueTrait {
   internal var __tree_: Tree
 
   /// The position of the first mapped value in a nonempty view.
+  ///
+  /// Equal to `endIndex` when the view is empty.
+  ///
+  /// - Complexity: O(1)
   public var startIndex: Index { ___index(_sealed_start.pointer!) }
 
   /// The view's “past the end” position.
+  ///
+  /// - Complexity: O(1)
   public var endIndex: Index { ___index(_sealed_end.pointer!) }
 
   @usableFromInline
@@ -125,7 +131,7 @@ extension RedBlackTreeMappedValuesView {
 extension RedBlackTreeMappedValuesView
 where Base: _BaseNode_KeyInterface, Base._Key: Comparable {
 
-  /// Accesses the element at the specified position.
+  /// Accesses the mapped value at the specified position.
   ///
   /// - Parameter position: A valid element index within this view.
   /// - Precondition: `position` identifies an element inside the view.
@@ -175,7 +181,7 @@ where Base: _BaseNode_KeyInterface, Base._Key: Comparable {
 
 extension RedBlackTreeMappedValuesView {
 
-  /// A Boolean value indicating whether the view is empty.
+  /// A Boolean value indicating whether the view contains no mapped values.
   ///
   /// - Complexity: O(1)
   @inlinable
@@ -186,7 +192,8 @@ extension RedBlackTreeMappedValuesView {
 
   /// The number of mapped values in the view.
   ///
-  /// - Complexity: O(`count`)
+  /// - Complexity: O(*k* + log *n*), where *k* is the number of elements in the view
+  ///   and *n* is the base collection’s count.
   @inlinable
   public var count: Int {
     let (l, u) = _raw_range
@@ -208,7 +215,7 @@ extension RedBlackTreeMappedValuesView {
 
   /// The last mapped value, or `nil` if the view is empty.
   ///
-  /// - Complexity: O(log n) in the worst case, where n is the base collection’s count.
+  /// - Complexity: O(log *n*) in the worst case, where *n* is the base collection’s count.
   @inlinable
   public var last: Element? {
     let (_start, _end) = _raw_range
@@ -220,6 +227,12 @@ extension RedBlackTreeMappedValuesView {
 extension RedBlackTreeMappedValuesView {
 
   /// Removes the first pair and returns its mapped value, or returns `nil` if the view is empty.
+  ///
+  /// The first pair of the view in iteration order is removed.
+  /// When several pairs in the view share the least key,
+  /// the first of them is removed.
+  ///
+  /// - Complexity: Amortized O(1)
   @inlinable
   @discardableResult
   public mutating func popFirst() -> Element? {
@@ -233,6 +246,12 @@ extension RedBlackTreeMappedValuesView {
   }
 
   /// Removes the last pair and returns its mapped value, or returns `nil` if the view is empty.
+  ///
+  /// The last pair of the view in iteration order is removed.
+  /// When several pairs in the view share the greatest key,
+  /// the last of them is removed.
+  ///
+  /// - Complexity: O(log *n*) in the worst case, where *n* is the base collection’s count.
   @inlinable
   @discardableResult
   public mutating func popLast() -> Element? {
@@ -246,7 +265,12 @@ extension RedBlackTreeMappedValuesView {
 
   /// Removes the first pair and returns its mapped value.
   ///
+  /// The first pair of the view in iteration order is removed.
+  /// When several pairs in the view share the least key,
+  /// the first of them is removed.
+  ///
   /// - Precondition: The view isn't empty.
+  /// - Complexity: Amortized O(1)
   @inlinable
   @discardableResult
   public mutating func removeFirst() -> Element {
@@ -256,7 +280,12 @@ extension RedBlackTreeMappedValuesView {
 
   /// Removes the last pair and returns its mapped value.
   ///
+  /// The last pair of the view in iteration order is removed.
+  /// When several pairs in the view share the greatest key,
+  /// the last of them is removed.
+  ///
   /// - Precondition: The view isn't empty.
+  /// - Complexity: O(log *n*) in the worst case, where *n* is the base collection’s count.
   @inlinable
   @discardableResult
   public mutating func removeLast() -> Element {
@@ -270,6 +299,8 @@ extension RedBlackTreeMappedValuesView {
   /// Removes every key-value pair represented by this mapped-values view.
   ///
   /// - Returns: The index immediately following the removed range.
+  /// - Complexity: O(log *n* + *k* log *n*) in the worst case, where *k* is the number of
+  ///   elements in the view and *n* is the base collection’s count.
   @inlinable
   @discardableResult
   public mutating func erase() -> Index {
@@ -284,7 +315,11 @@ extension RedBlackTreeMappedValuesView {
 
   /// Removes pairs whose mapped values satisfy `shouldBeRemoved`.
   ///
+  /// Rethrows errors from the predicate; the intermediate removal state is unspecified.
+  ///
   /// - Parameter shouldBeRemoved: A predicate that returns `true` for each mapped value to remove.
+  /// - Complexity: O(log *n* + *k* log *n*) in the worst case, where *k* is the number of
+  ///   elements in the view and *n* is the base collection’s count.
   @inlinable
   public mutating func erase(
     where shouldBeRemoved: (Element) throws -> Bool
@@ -394,8 +429,7 @@ where Base: _BaseNode_KeyInterface, Base._Key: Comparable {
   ///
   /// - Parameter index: The index to validate.
   /// - Returns: `true` if `index` identifies an accessible element inside this view; otherwise, `false`.
-  /// - Complexity: O(log *n*) in the worst case, where *n* is the number of
-  ///   elements in the base collection.
+  /// - Complexity: O(log *n*) in the worst case, where *n* is the base collection’s count.
   @inlinable
   public func isElement(at index: Index) -> Bool {
     guard let index = __tree_.__purified_(index).accessible.pointer,

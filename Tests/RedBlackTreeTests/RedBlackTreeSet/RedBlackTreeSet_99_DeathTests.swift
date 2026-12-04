@@ -661,3 +661,160 @@ struct RedBlackTreeSetHeavilyReusedSlotDeathTests {
   }
 }
 #endif
+
+#if DEATH_TEST
+// RBT-117: 文書精査で、事前条件の違反を確かめるデステストが無いと分かったもの。
+// 止まり方（強制アンラップか fatalError か）は固定せず、不正メモリアクセスなしで停止することだけを確かめる。
+// erase(_:) -> Index は強制アンラップで止まり、他の Index API の fatalError(.invalidIndex) と揃っていない。
+// この不揃いは残課題として、テストでは縛らない。
+// precondition による検査は、_O_UNCHECKED では停止を保証しない（Design-RuntimeChecks.md）。
+// 後段にも境界検査があるため、停止せずに終わることを意味しない。
+struct RedBlackTreeSetPreconditionDeathTests {
+
+  @Test
+  func eraseEndIndex_terminatesWithoutInvalidMemoryAccess() async {
+    let result = await #expect(
+      processExitsWith: .failure,
+      observing: [\.standardErrorContent]
+    ) {
+      var set = RedBlackTreeSet<Int>([1, 2, 3, 4])
+      _ = set.erase(set.endIndex)
+    }
+    expectNoInvalidMemoryAccess(result)
+  }
+
+  @Test
+  func eraseRemovedIndex_terminatesWithoutInvalidMemoryAccess() async {
+    let result = await #expect(
+      processExitsWith: .failure,
+      observing: [\.standardErrorContent]
+    ) {
+      var set = RedBlackTreeSet<Int>([1, 2, 3, 4])
+      let removed = set.firstIndex(of: 2)!
+      set.remove(at: removed)
+      _ = set.erase(removed)
+    }
+    expectNoInvalidMemoryAccess(result)
+  }
+
+  @Test
+  func removeFirstNegative_terminatesWithoutInvalidMemoryAccess() async {
+    let result = await #expect(
+      processExitsWith: .failure,
+      observing: [\.standardErrorContent]
+    ) {
+      var set = RedBlackTreeSet<Int>([1, 2, 3, 4])
+      set.removeFirst(-1)
+    }
+    expectNoInvalidMemoryAccess(result)
+  }
+
+  @Test
+  func removeFirstMoreThanCount_terminatesWithoutInvalidMemoryAccess() async {
+    let result = await #expect(
+      processExitsWith: .failure,
+      observing: [\.standardErrorContent]
+    ) {
+      var set = RedBlackTreeSet<Int>([1, 2, 3, 4])
+      set.removeFirst(5)
+    }
+    expectNoInvalidMemoryAccess(result)
+  }
+
+  @Test
+  func removeLastNegative_terminatesWithoutInvalidMemoryAccess() async {
+    let result = await #expect(
+      processExitsWith: .failure,
+      observing: [\.standardErrorContent]
+    ) {
+      var set = RedBlackTreeSet<Int>([1, 2, 3, 4])
+      set.removeLast(-1)
+    }
+    expectNoInvalidMemoryAccess(result)
+  }
+
+  @Test
+  func removeLastMoreThanCount_terminatesWithoutInvalidMemoryAccess() async {
+    let result = await #expect(
+      processExitsWith: .failure,
+      observing: [\.standardErrorContent]
+    ) {
+      var set = RedBlackTreeSet<Int>([1, 2, 3, 4])
+      set.removeLast(5)
+    }
+    expectNoInvalidMemoryAccess(result)
+  }
+
+  @Test
+  func boundDistanceEvaluationFailure_terminatesWithoutInvalidMemoryAccess() async {
+    let result = await #expect(
+      processExitsWith: .failure,
+      observing: [\.standardErrorContent]
+    ) {
+      let set = RedBlackTreeSet<Int>([1, 2, 3, 4])
+      _ = set.distance(from: .start, to: .end.advanced(by: 1))
+    }
+    expectNoInvalidMemoryAccess(result)
+  }
+
+  @Test
+  func indexOffsetByLimitedByRemovedLimit_terminatesWithoutInvalidMemoryAccess() async {
+    let result = await #expect(
+      processExitsWith: .failure,
+      observing: [\.standardErrorContent]
+    ) {
+      var set = RedBlackTreeSet<Int>([1, 2, 3, 4])
+      let removed = set.firstIndex(of: 3)!
+      set.remove(at: removed)
+      _ = set.index(set.startIndex, offsetBy: 1, limitedBy: removed)
+    }
+    expectNoInvalidMemoryAccess(result)
+  }
+
+  @Test
+  func formIndexOffsetByLimitedByRemovedLimit_terminatesWithoutInvalidMemoryAccess() async {
+    let result = await #expect(
+      processExitsWith: .failure,
+      observing: [\.standardErrorContent]
+    ) {
+      var set = RedBlackTreeSet<Int>([1, 2, 3, 4])
+      let removed = set.firstIndex(of: 3)!
+      set.remove(at: removed)
+      var i = set.startIndex
+      _ = set.formIndex(&i, offsetBy: 1, limitedBy: removed)
+    }
+    expectNoInvalidMemoryAccess(result)
+  }
+}
+#endif
+
+#if DEATH_TEST
+extension RedBlackTreeSetPreconditionDeathTests {
+
+  @Test
+  func formIndexOffsetByBeforeStart_terminatesWithoutInvalidMemoryAccess() async {
+    let result = await #expect(
+      processExitsWith: .failure,
+      observing: [\.standardErrorContent]
+    ) {
+      let tree = RedBlackTreeSet([1, 2, 3])
+      var index = tree.startIndex
+      tree.formIndex(&index, offsetBy: -1)
+    }
+    expectNoInvalidMemoryAccess(result)
+  }
+
+  @Test
+  func formIndexOffsetByAfterEnd_terminatesWithoutInvalidMemoryAccess() async {
+    let result = await #expect(
+      processExitsWith: .failure,
+      observing: [\.standardErrorContent]
+    ) {
+      let tree = RedBlackTreeSet([1, 2, 3])
+      var index = tree.endIndex
+      tree.formIndex(&index, offsetBy: 1)
+    }
+    expectNoInvalidMemoryAccess(result)
+  }
+}
+#endif

@@ -357,3 +357,102 @@ extension RedBlackTreeKeyValueRangeViewTests {
     XCTAssertEqual(multiPopped.startIndex, multiPopped.endIndex)
   }
 }
+
+// RBT-117: 文書精査（第4回）で、Docコメントの主張にテストが無いと分かったもの。
+extension RedBlackTreeKeyValueRangeViewTests {
+
+  /// 削除済みのIndexは、Viewの`isElement(at:)`でも`isEnd(_:)`でも`false`になる。
+  func test_isElementAndIsEnd_areFalseForRemovedIndex() {
+    var dict: RedBlackTreeDictionary = [1: "a", 2: "b", 3: "c"]
+    let removed = dict.index(forKey: 2)!
+    dict.remove(at: removed)
+    let view = dict[...]
+    XCTAssertFalse(view.isElement(at: removed))
+    XCTAssertFalse(view.isEnd(removed))
+  }
+
+  /// `first` / `last` / `reversed()`は、View内をキー順に見たときの両端と逆順になる。
+  func test_firstLastAndReversed_followKeyOrderWithinView() {
+    let dict: RedBlackTreeDictionary = [1: "a", 2: "b", 3: "c", 4: "d"]
+    let view = dict[dict.index(forKey: 2)! ..< dict.index(forKey: 4)!]
+    XCTAssertEqual(view.first?.key, 2)
+    XCTAssertEqual(view.last?.key, 3)
+    XCTAssertEqual(view.reversed().map(\.key), [3, 2])
+  }
+
+  /// `by:`なしの`elementsEqual(_:)` / `lexicographicallyPrecedes(_:)`は、キーと値の組で比べる。
+  func test_elementsEqualAndLexicographicallyPrecedes_compareKeyValuePairs() {
+    let a: RedBlackTreeDictionary = [1: "a", 2: "b"]
+    let b: RedBlackTreeDictionary = [1: "a", 2: "b"]
+    let c: RedBlackTreeDictionary = [1: "a", 2: "c"]
+    XCTAssertTrue(a[...].elementsEqual(b[...]))
+    XCTAssertFalse(a[...].elementsEqual(c[...]))
+    XCTAssertTrue(a[...].lexicographicallyPrecedes(c[...]))
+    XCTAssertFalse(c[...].lexicographicallyPrecedes(a[...]))
+  }
+
+  /// `values`を通した変更はこの範囲Viewに反映され、別に保持した`values`の変更は反映されない。
+  func test_values_mutationThroughPropertyUpdatesViewButStoredCopyDoesNot() {
+    let dict: RedBlackTreeDictionary = [1: "a", 2: "b", 3: "c"]
+    var view = dict[...]
+    let index = dict.index(forKey: 2)!
+
+    view.values[index] = "x"
+    XCTAssertEqual(view.map(\.value), ["a", "x", "c"])
+
+    var stored = view.values
+    stored[index] = "y"
+    XCTAssertEqual(view.map(\.value), ["a", "x", "c"])
+    XCTAssertEqual(Array(stored), ["a", "y", "c"])
+  }
+
+  /// MultiMapの範囲Viewの`popLast()` / `removeLast()`は、同値キー群の末尾を消す。
+  func test_popLastAndRemoveLast_removeLastOfEquivalentKeyGroup() {
+    let original: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (1, "b"), (1, "c"), (2, "d")]
+    let lower = original.lowerBound(1), upper = original.upperBound(1)
+
+    var popped = original
+    XCTAssertEqual(popped[lower ..< upper].popLast()?.value, "c")
+    XCTAssertEqual(popped.map(\.value), ["a", "b", "d"])
+
+    var removed = original
+    XCTAssertEqual(removed[lower ..< upper].removeLast().value, "c")
+    XCTAssertEqual(removed.map(\.value), ["a", "b", "d"])
+  }
+
+  /// `erase()`はView内のペアを消し、消した範囲の直後のIndexを返す。範囲外は残る。
+  func test_erase_returnsIndexAfterRemovedRangeAndKeepsOutside() {
+    var dict: RedBlackTreeDictionary = [1: "a", 2: "b", 3: "c", 4: "d"]
+    let lower = dict.index(forKey: 2)!, upper = dict.index(forKey: 4)!
+    let next = dict[lower ..< upper].erase()
+    XCTAssertEqual(dict[next].key, 4)
+    XCTAssertEqual(dict.map(\.key), [1, 4])
+  }
+
+  /// `removeAll()`はView内のペアだけを消し、範囲外は残す。
+  func test_removeAll_keepsPairsOutsideView() {
+    var dict: RedBlackTreeDictionary = [1: "a", 2: "b", 3: "c", 4: "d"]
+    let lower = dict.index(forKey: 2)!, upper = dict.index(forKey: 4)!
+    dict[lower ..< upper].removeAll()
+    XCTAssertEqual(dict.map(\.key), [1, 4])
+  }
+
+  /// `removeFirst(_:)` / `removeLast(_:)`はViewの先頭・末尾から指定件数のペアを消す。0件なら何もしない。
+  func test_removeFirstAndLastCount_removePairsFromViewEnds() {
+    let original: RedBlackTreeDictionary = [1: "a", 2: "b", 3: "c", 4: "d", 5: "e"]
+    let lower = original.index(forKey: 2)!, upper = original.index(forKey: 5)!
+
+    var front = original
+    front[lower ..< upper].removeFirst(2)
+    XCTAssertEqual(front.map(\.key), [1, 4, 5])
+
+    var back = original
+    back[lower ..< upper].removeLast(2)
+    XCTAssertEqual(back.map(\.key), [1, 2, 5])
+
+    var none = original
+    none[lower ..< upper].removeFirst(0)
+    none[lower ..< upper].removeLast(0)
+    XCTAssertEqual(none.map(\.key), [1, 2, 3, 4, 5])
+  }
+}

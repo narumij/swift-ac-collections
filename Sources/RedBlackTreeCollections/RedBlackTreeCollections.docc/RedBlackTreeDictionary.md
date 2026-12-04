@@ -17,6 +17,7 @@
 - ``RedBlackTreeDictionary/init(arrayLiteral:)``
 - ``RedBlackTreeDictionary/init(dictionaryLiteral:)``
 - ``RedBlackTreeDictionary/init(from:)``
+- ``RedBlackTreeDictionary/encode(to:)``
 
 ### Inspecting a Dictionary
 
@@ -53,6 +54,7 @@
 
 - ``RedBlackTreeDictionary/startIndex``
 - ``RedBlackTreeDictionary/endIndex``
+- ``RedBlackTreeDictionary/subscript(_:)-(Index)``
 - ``RedBlackTreeDictionary/isElement(at:)``
 - ``RedBlackTreeDictionary/isEnd(_:)``
 - ``RedBlackTreeDictionary/index(after:)``
@@ -76,6 +78,10 @@
 - ``RedBlackTreeDictionary/distance(from:to:)-1agrj``
 - ``RedBlackTreeDictionary/distance(from:to:)-(Index,_)``
 - ``RedBlackTreeDictionary/subscript(_:)-7ie0l``
+- ``RedBlackTreeDictionary/subscript(_:)-7tevl``
+- ``RedBlackTreeDictionary/subscript(_:)-98ou3``
+- ``RedBlackTreeDictionary/subscript(_:)-6p6pp``
+- ``RedBlackTreeDictionary/subscript(_:)-8iwtm``
 - ``RedBlackTreeDictionary/erase(_:)-(UnboundedRange)``
 - ``RedBlackTreeDictionary/erase(_:)-(Index)``
 - ``RedBlackTreeDictionary/erase(_:)-2quii``
@@ -124,6 +130,10 @@
 - ``RedBlackTreeDictionary/merging(_:uniquingKeysWith:)-9a5bz``
 - ``RedBlackTreeDictionary/merging(_:uniquingKeysWith:)-9iv0g``
 
+### Traversing a Dictionary
+
+- ``RedBlackTreeDictionary/makeIterator()``
+
 ### Transforming a Dictionary
 
 - ``RedBlackTreeDictionary/filter(_:)``
@@ -135,6 +145,9 @@
 ### Comparing Dictionaries
 
 - ``RedBlackTreeDictionary/isTriviallyIdentical(to:)``
+- ``RedBlackTreeDictionary/==(_:_:)``
+- ``RedBlackTreeDictionary/<(_:_:)``
+- ``RedBlackTreeDictionary/hash(into:)``
 
 ### Reserving Storage
 
@@ -143,6 +156,8 @@
 ### Supporting Types
 
 - ``RedBlackTreeDictionary/Element``
+- ``RedBlackTreeDictionary/Index``
+- ``RedBlackTreeDictionary/View``
 - ``RedBlackTreeDictionary/Keys-swift.typealias``
 - ``RedBlackTreeDictionary/Values-swift.typealias``
 - ``RedBlackTreeDictionary/SubSequence``

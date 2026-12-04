@@ -46,6 +46,8 @@ extension RedBlackTreeSet: Decodable where Element: Decodable {
 
   /// Creates a new set by decoding from the given decoder.
   ///
+  /// If multiple decoded elements compare equal, the first one is retained.
+  ///
   /// This initializer throws an error if reading from the decoder fails, or
   /// if the data read is corrupted or otherwise invalid.
   ///

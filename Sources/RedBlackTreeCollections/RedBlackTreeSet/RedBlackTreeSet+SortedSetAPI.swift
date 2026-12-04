@@ -91,18 +91,27 @@ extension RedBlackTreeSet {
 extension RedBlackTreeSet {
 
   /// Removes the members selected by a valid, ascending index range.
+  ///
+  /// - Complexity: O(log *n* + *k* log *n*) in the worst case, where *k* is the number of
+  ///   removed elements and *n* is the collection’s count.
   @inlinable
   public mutating func removeSubrange(_ bounds: IndexRange) {
     erase(bounds)
   }
 
   /// Removes the members selected by a valid index range expression.
+  ///
+  /// - Complexity: O(log *n* + *k* log *n*) in the worst case, where *k* is the number of
+  ///   removed elements and *n* is the collection’s count.
   @inlinable
   public mutating func removeSubrange(_ bounds: IndexRangeExpression) {
     erase(bounds)
   }
 
   /// Removes all members.
+  ///
+  /// - Complexity: O(log *n* + *k* log *n*) in the worst case, where *k* is the number of
+  ///   removed elements and *n* is the collection’s count.
   @inlinable
   public mutating func removeSubrange(_ bounds: UnboundedRange) {
     erase(bounds)
@@ -110,6 +119,8 @@ extension RedBlackTreeSet {
 
   /// Removes each member for which `shouldBeRemoved` returns `true`.
   /// Rethrows errors from the predicate; the intermediate removal state is unspecified.
+  ///
+  /// - Complexity: O(n log n)
   @inlinable
   public mutating func removeAll(where shouldBeRemoved: (Element) throws -> Bool) rethrows {
     try erase(where: shouldBeRemoved)

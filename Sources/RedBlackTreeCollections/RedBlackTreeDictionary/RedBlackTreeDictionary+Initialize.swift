@@ -42,7 +42,7 @@ extension RedBlackTreeDictionary {
   /// - Parameter keysAndValues: A finite sequence of key-value pairs for the dictionary.
   /// - Precondition: Every key in `keysAndValues` is unique.
   /// - Complexity: O(*n* log *n*), where *n* is the length of `keysAndValues`.
-  ///   When inserting elements sequentially from an already sorted sequence,
+  ///   When the keys are in strictly increasing order,
   ///   no search is required, and rebalancing is amortized O(1),
   ///   so the overall construction cost becomes O(*n*).
   @inlinable
@@ -62,7 +62,7 @@ extension RedBlackTreeDictionary {
   /// - Parameter keysAndValues: A finite collection of key-value pairs for the dictionary.
   /// - Precondition: Every key in `keysAndValues` is unique.
   /// - Complexity: O(*n* log *n*), where *n* is `keysAndValues.count`.
-  ///   When inserting elements sequentially from an already sorted sequence,
+  ///   When the keys are in strictly increasing order,
   ///   no search is required, and rebalancing is amortized O(1),
   ///   so the overall construction cost becomes O(*n*).
   @inlinable

@@ -661,3 +661,125 @@ struct RedBlackTreeMultiMapRemoveAllKeepingCapacityDeathTests {
   }
 }
 #endif
+
+#if DEATH_TEST
+// RBT-117: 文書精査で、事前条件の違反を確かめるデステストが無いと分かったもの。
+// 止まり方（強制アンラップか fatalError か）は固定せず、不正メモリアクセスなしで停止することだけを確かめる。
+// erase(_:) -> Index は強制アンラップで止まり、他の Index API の fatalError(.invalidIndex) と揃っていない。
+// この不揃いは残課題として、テストでは縛らない。
+// removeFirst(_:) / removeLast(_:) と init(sortedKeysWithValues:) は契約検査（precondition）なので、
+// _O_UNCHECKED では停止せずに終わる。これは仕様どおりである（Design-RuntimeChecks.md）。
+struct RedBlackTreeMultiMapPreconditionDeathTests {
+
+  @Test
+  func eraseEndIndex_terminatesWithoutInvalidMemoryAccess() async {
+    let result = await #expect(
+      processExitsWith: .failure,
+      observing: [\.standardErrorContent]
+    ) {
+      var map: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (2, "b"), (2, "c"), (3, "d")]
+      _ = map.erase(map.endIndex)
+    }
+    expectNoInvalidMemoryAccess(result)
+  }
+
+  @Test
+  func eraseRemovedIndex_terminatesWithoutInvalidMemoryAccess() async {
+    let result = await #expect(
+      processExitsWith: .failure,
+      observing: [\.standardErrorContent]
+    ) {
+      var map: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (2, "b"), (2, "c"), (3, "d")]
+      let removed = map.firstIndex(of: 2)!
+      map.remove(at: removed)
+      _ = map.erase(removed)
+    }
+    expectNoInvalidMemoryAccess(result)
+  }
+
+  @Test
+  func insertWithRemovedHint_terminatesWithoutInvalidMemoryAccess() async {
+    let result = await #expect(
+      processExitsWith: .failure,
+      observing: [\.standardErrorContent]
+    ) {
+      var map: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (2, "b"), (2, "c"), (3, "d")]
+      let removed = map.firstIndex(of: 2)!
+      map.remove(at: removed)
+      _ = map.insert((2, "x"), hint: removed)
+    }
+    expectNoInvalidMemoryAccess(result)
+  }
+
+  @Test
+  func removeFirstNegative_terminatesWithoutInvalidMemoryAccess() async {
+    let result = await #expect(
+      processExitsWith: .failure,
+      observing: [\.standardErrorContent]
+    ) {
+      var map: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (2, "b"), (2, "c"), (3, "d")]
+      map.removeFirst(-1)
+    }
+    expectNoInvalidMemoryAccess(result)
+  }
+
+  @Test
+  func removeFirstMoreThanCount_terminatesWithoutInvalidMemoryAccess() async {
+    let result = await #expect(
+      processExitsWith: .failure,
+      observing: [\.standardErrorContent]
+    ) {
+      var map: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (2, "b"), (2, "c"), (3, "d")]
+      map.removeFirst(5)
+    }
+    expectNoInvalidMemoryAccess(result)
+  }
+
+  @Test
+  func removeLastNegative_terminatesWithoutInvalidMemoryAccess() async {
+    let result = await #expect(
+      processExitsWith: .failure,
+      observing: [\.standardErrorContent]
+    ) {
+      var map: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (2, "b"), (2, "c"), (3, "d")]
+      map.removeLast(-1)
+    }
+    expectNoInvalidMemoryAccess(result)
+  }
+
+  @Test
+  func removeLastMoreThanCount_terminatesWithoutInvalidMemoryAccess() async {
+    let result = await #expect(
+      processExitsWith: .failure,
+      observing: [\.standardErrorContent]
+    ) {
+      var map: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (2, "b"), (2, "c"), (3, "d")]
+      map.removeLast(5)
+    }
+    expectNoInvalidMemoryAccess(result)
+  }
+
+  @Test
+  func initSortedKeysWithDecreasingKeys_terminatesWithoutInvalidMemoryAccess() async {
+    let result = await #expect(
+      processExitsWith: .failure,
+      observing: [\.standardErrorContent]
+    ) {
+      _ = RedBlackTreeMultiMap<Int, String>(sortedKeysWithValues: [(1, "a"), (2, "b"), (1, "c")])
+    }
+    expectNoInvalidMemoryAccess(result)
+  }
+
+  @Test
+  func boundDistanceEvaluationFailure_terminatesWithoutInvalidMemoryAccess() async {
+    let result = await #expect(
+      processExitsWith: .failure,
+      observing: [\.standardErrorContent]
+    ) {
+      let map: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (2, "b"), (2, "c"), (3, "d")]
+      _ = map.distance(from: .start, to: .end.advanced(by: 1))
+    }
+    expectNoInvalidMemoryAccess(result)
+  }
+}
+#endif

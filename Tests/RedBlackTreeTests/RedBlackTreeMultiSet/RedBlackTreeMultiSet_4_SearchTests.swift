@@ -61,6 +61,12 @@ import XCTest
 final class RedBlackTreeMultiSetFindTests: RedBlackTreeTestCase {
 
   /// `find(_:)`は同値要素のうち先頭の位置を返し、無ければ`endIndex`を返すこと。
+  ///
+  /// 注意: C++の`multiset::find`は同値要素のどれを返してもよく、本ライブラリのDocコメントも
+  /// 先頭を保証しない。通常構成の`find`は`__find_equal`で探すため、群のどれを返すかは
+  /// 木の形による。このテストの`lowerBound`との一致は、この入力で成り立つ結果であり、
+  /// 先頭を返すことを契約として固定するものではない。先頭が必要な場合は`firstIndex(of:)`を使う。
+  /// 繰り返し「テストと文書の矛盾」として指摘されるため、ここに経緯を残す（RBT-117）。
   func testFindReturnsFirstEquivalentOrEndIndex() {
     let m = RedBlackTreeMultiSet<Int>([1, 2, 2, 2, 3])
     let i = m.find(2)

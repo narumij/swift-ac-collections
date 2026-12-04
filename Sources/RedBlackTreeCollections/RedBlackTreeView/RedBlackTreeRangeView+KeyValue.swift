@@ -245,6 +245,10 @@ extension RedBlackTreeKeyValueRangeView {
 extension RedBlackTreeKeyValueRangeView {
 
   /// Removes and returns the first key-value pair, or returns `nil` if the view is empty.
+  ///
+  /// The first pair of the view in iteration order is removed.
+  /// When several pairs in the view share the least key,
+  /// the first of them is removed.
   @inlinable
   @discardableResult
   public mutating func popFirst() -> Element? {
@@ -258,6 +262,10 @@ extension RedBlackTreeKeyValueRangeView {
   }
 
   /// Removes and returns the last key-value pair, or returns `nil` if the view is empty.
+  ///
+  /// The last pair of the view in iteration order is removed.
+  /// When several pairs in the view share the greatest key,
+  /// the last of them is removed.
   @inlinable
   @discardableResult
   public mutating func popLast() -> Element? {
@@ -272,6 +280,10 @@ extension RedBlackTreeKeyValueRangeView {
 
   /// Removes and returns the first key-value pair.
   ///
+  /// The first pair of the view in iteration order is removed.
+  /// When several pairs in the view share the least key,
+  /// the first of them is removed.
+  ///
   /// - Precondition: The view isn't empty.
   @inlinable
   @discardableResult
@@ -281,6 +293,10 @@ extension RedBlackTreeKeyValueRangeView {
   }
 
   /// Removes and returns the last key-value pair.
+  ///
+  /// The last pair of the view in iteration order is removed.
+  /// When several pairs in the view share the greatest key,
+  /// the last of them is removed.
   ///
   /// - Precondition: The view isn't empty.
   @inlinable

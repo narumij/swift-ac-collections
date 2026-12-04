@@ -221,6 +221,10 @@ extension RedBlackTreeMappedValuesView {
 extension RedBlackTreeMappedValuesView {
 
   /// Removes the first pair and returns its mapped value, or returns `nil` if the view is empty.
+  ///
+  /// The first pair of the view in iteration order is removed.
+  /// When several pairs in the view share the least key,
+  /// the first of them is removed.
   @inlinable
   @discardableResult
   public mutating func popFirst() -> Element? {
@@ -234,6 +238,10 @@ extension RedBlackTreeMappedValuesView {
   }
 
   /// Removes the last pair and returns its mapped value, or returns `nil` if the view is empty.
+  ///
+  /// The last pair of the view in iteration order is removed.
+  /// When several pairs in the view share the greatest key,
+  /// the last of them is removed.
   @inlinable
   @discardableResult
   public mutating func popLast() -> Element? {
@@ -247,6 +255,10 @@ extension RedBlackTreeMappedValuesView {
 
   /// Removes the first pair and returns its mapped value.
   ///
+  /// The first pair of the view in iteration order is removed.
+  /// When several pairs in the view share the least key,
+  /// the first of them is removed.
+  ///
   /// - Precondition: The view isn't empty.
   @inlinable
   @discardableResult
@@ -256,6 +268,10 @@ extension RedBlackTreeMappedValuesView {
   }
 
   /// Removes the last pair and returns its mapped value.
+  ///
+  /// The last pair of the view in iteration order is removed.
+  /// When several pairs in the view share the greatest key,
+  /// the last of them is removed.
   ///
   /// - Precondition: The view isn't empty.
   @inlinable

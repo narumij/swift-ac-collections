@@ -201,6 +201,10 @@ extension RedBlackTreeKeyOnlyRangeView {
 extension RedBlackTreeKeyOnlyRangeView {
 
   /// Removes and returns the first element, or returns `nil` if the view is empty.
+  ///
+  /// The first element of the view in iteration order is removed.
+  /// When several elements in the view are equivalent to the least one,
+  /// the first of them is removed.
   @inlinable
   @discardableResult
   public mutating func popFirst() -> Element? {
@@ -214,6 +218,10 @@ extension RedBlackTreeKeyOnlyRangeView {
   }
 
   /// Removes and returns the last element, or returns `nil` if the view is empty.
+  ///
+  /// The last element of the view in iteration order is removed.
+  /// When several elements in the view are equivalent to the greatest one,
+  /// the last of them is removed.
   @inlinable
   @discardableResult
   public mutating func popLast() -> Element? {
@@ -227,6 +235,10 @@ extension RedBlackTreeKeyOnlyRangeView {
 
   /// Removes and returns the first element.
   ///
+  /// The first element of the view in iteration order is removed.
+  /// When several elements in the view are equivalent to the least one,
+  /// the first of them is removed.
+  ///
   /// - Precondition: The view isn't empty.
   @inlinable
   @discardableResult
@@ -236,6 +248,10 @@ extension RedBlackTreeKeyOnlyRangeView {
   }
 
   /// Removes and returns the last element.
+  ///
+  /// The last element of the view in iteration order is removed.
+  /// When several elements in the view are equivalent to the greatest one,
+  /// the last of them is removed.
   ///
   /// - Precondition: The view isn't empty.
   @inlinable

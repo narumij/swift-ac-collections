@@ -64,7 +64,7 @@ extension RedBlackTreeKeyValueRangeView {
 
 extension RedBlackTreeMappedValuesView {
 
-  /// Removes the first `k` elements represented by this view.
+  /// Removes the first `k` key-value pairs represented by this view.
   /// - Precondition: `k` is between zero and the view's count, inclusive.
   @inlinable
   public mutating func removeFirst(_ k: Int) {
@@ -72,7 +72,7 @@ extension RedBlackTreeMappedValuesView {
     for _ in 0 ..< k { removeFirst() }
   }
 
-  /// Removes the last `k` elements represented by this view.
+  /// Removes the last `k` key-value pairs represented by this view.
   /// - Precondition: `k` is between zero and the view's count, inclusive.
   @inlinable
   public mutating func removeLast(_ k: Int) {
@@ -80,11 +80,11 @@ extension RedBlackTreeMappedValuesView {
     for _ in 0 ..< k { removeLast() }
   }
 
-  /// Removes every element represented by this view, leaving outside elements intact.
+  /// Removes every key-value pair represented by this view, leaving outside pairs intact.
   @inlinable
   public mutating func removeAll() { erase() }
 
-  /// Removes represented elements satisfying the predicate.
+  /// Removes represented pairs whose mapped values satisfy the predicate.
   /// Rethrows errors from the predicate; the intermediate removal state is unspecified.
   @inlinable
   public mutating func removeAll(

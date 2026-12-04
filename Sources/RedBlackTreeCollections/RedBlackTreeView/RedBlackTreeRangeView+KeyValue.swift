@@ -49,9 +49,15 @@ where Container: ___Root, Container.Base: ___TreeBase & PairValueTrait {
   internal var __tree_: Tree
 
   /// The position of the first key-value pair in a nonempty view.
+  ///
+  /// Equal to `endIndex` when the view is empty.
+  ///
+  /// - Complexity: O(1)
   public var startIndex: Index { ___index(_sealed_start.pointer!) }
 
   /// The view's “past the end” position.
+  ///
+  /// - Complexity: O(1)
   public var endIndex: Index { ___index(_sealed_end.pointer!) }
 
   @usableFromInline
@@ -233,7 +239,7 @@ extension RedBlackTreeKeyValueRangeView {
 
   /// The last key-value pair, or `nil` if the view is empty.
   ///
-  /// - Complexity: O(log n) in the worst case, where n is the base collection’s count.
+  /// - Complexity: O(log *n*) in the worst case, where *n* is the base collection’s count.
   @inlinable
   public var last: Element? {
     let (_start, _end) = _raw_range
@@ -325,6 +331,8 @@ extension RedBlackTreeKeyValueRangeView {
   }
 
   /// Removes the key-value pairs in the view that satisfy `shouldBeRemoved`.
+  ///
+  /// Rethrows errors from the predicate; the intermediate removal state is unspecified.
   ///
   /// - Parameter shouldBeRemoved: A predicate that returns `true` for each pair to remove.
   @inlinable
@@ -434,8 +442,7 @@ where Base: _BaseNode_KeyInterface, Base._Key: Comparable {
   ///
   /// - Parameter index: The index to validate.
   /// - Returns: `true` if `index` identifies an accessible element inside this view; otherwise, `false`.
-  /// - Complexity: O(log *n*) in the worst case, where *n* is the number of
-  ///   elements in the base collection.
+  /// - Complexity: O(log *n*) in the worst case, where *n* is the base collection’s count.
   @inlinable
   public func isElement(at index: Index) -> Bool {
     guard let index = __tree_.__purified_(index).accessible.pointer,

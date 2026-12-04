@@ -604,6 +604,8 @@ extension RedBlackTreeDictionary {
 
   /// Removes all elements that satisfy the given predicate.
   ///
+  /// Rethrows errors from the predicate; the intermediate removal state is unspecified.
+  ///
   /// - Parameter shouldBeRemoved: A closure that returns `true` for a
   ///   key-value pair that should be removed.
   /// - Complexity: O(n log n)

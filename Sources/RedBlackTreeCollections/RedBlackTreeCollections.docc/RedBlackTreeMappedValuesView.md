@@ -40,3 +40,13 @@
 - ``RedBlackTreeMappedValuesView/makeIterator()``
 - ``RedBlackTreeMappedValuesView/elementsEqual(_:)``
 - ``RedBlackTreeMappedValuesView/lexicographicallyPrecedes(_:)``
+- ``RedBlackTreeMappedValuesView/==(_:_:)``
+- ``RedBlackTreeMappedValuesView/<(_:_:)``
+
+### Supporting Types
+
+- ``RedBlackTreeMappedValuesView/Base``
+- ``RedBlackTreeMappedValuesView/Element``
+- ``RedBlackTreeMappedValuesView/Index``
+- ``RedBlackTreeMappedValuesView/Key``
+- ``RedBlackTreeMappedValuesView/Value``

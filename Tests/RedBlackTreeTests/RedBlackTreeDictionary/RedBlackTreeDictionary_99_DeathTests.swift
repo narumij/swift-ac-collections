@@ -651,3 +651,178 @@ struct RedBlackTreeDictionaryRemoveAllKeepingCapacityDeathTests {
   }
 }
 #endif
+
+#if DEATH_TEST
+// RBT-117: 文書精査で、事前条件の違反を確かめるデステストが無いと分かったもの。
+// 止まり方（強制アンラップか fatalError か）は固定せず、不正メモリアクセスなしで停止することだけを確かめる。
+// erase(_:) -> Index は強制アンラップで止まり、他の Index API の fatalError(.invalidIndex) と揃っていない。
+// この不揃いは残課題として、テストでは縛らない。
+// precondition による検査は、_O_UNCHECKED では停止を保証しない（Design-RuntimeChecks.md）。
+// 後段にも境界検査があるため、停止せずに終わることを意味しない。
+struct RedBlackTreeDictionaryPreconditionDeathTests {
+
+  @Test
+  func eraseEndIndex_terminatesWithoutInvalidMemoryAccess() async {
+    let result = await #expect(
+      processExitsWith: .failure,
+      observing: [\.standardErrorContent]
+    ) {
+      var dict: RedBlackTreeDictionary<Int, String> = [1: "a", 2: "b", 3: "c", 4: "d"]
+      _ = dict.erase(dict.endIndex)
+    }
+    expectNoInvalidMemoryAccess(result)
+  }
+
+  @Test
+  func eraseRemovedIndex_terminatesWithoutInvalidMemoryAccess() async {
+    let result = await #expect(
+      processExitsWith: .failure,
+      observing: [\.standardErrorContent]
+    ) {
+      var dict: RedBlackTreeDictionary<Int, String> = [1: "a", 2: "b", 3: "c", 4: "d"]
+      let removed = dict.index(forKey: 2)!
+      dict.remove(at: removed)
+      _ = dict.erase(removed)
+    }
+    expectNoInvalidMemoryAccess(result)
+  }
+
+  @Test
+  func removeAtRemovedIndex_terminatesWithoutInvalidMemoryAccess() async {
+    let result = await #expect(
+      processExitsWith: .failure,
+      observing: [\.standardErrorContent]
+    ) {
+      var dict: RedBlackTreeDictionary<Int, String> = [1: "a", 2: "b", 3: "c", 4: "d"]
+      let removed = dict.index(forKey: 2)!
+      dict.remove(at: removed)
+      _ = dict.remove(at: removed)
+    }
+    expectNoInvalidMemoryAccess(result)
+  }
+
+  @Test
+  func insertWithRemovedHint_terminatesWithoutInvalidMemoryAccess() async {
+    let result = await #expect(
+      processExitsWith: .failure,
+      observing: [\.standardErrorContent]
+    ) {
+      var dict: RedBlackTreeDictionary<Int, String> = [1: "a", 2: "b", 3: "c", 4: "d"]
+      let removed = dict.index(forKey: 2)!
+      dict.remove(at: removed)
+      _ = dict.insert((key: 2, value: "x"), hint: removed)
+    }
+    expectNoInvalidMemoryAccess(result)
+  }
+
+  @Test
+  func updateWithRemovedHint_terminatesWithoutInvalidMemoryAccess() async {
+    let result = await #expect(
+      processExitsWith: .failure,
+      observing: [\.standardErrorContent]
+    ) {
+      var dict: RedBlackTreeDictionary<Int, String> = [1: "a", 2: "b", 3: "c", 4: "d"]
+      let removed = dict.index(forKey: 2)!
+      dict.remove(at: removed)
+      _ = dict.update((key: 2, value: "x"), hint: removed)
+    }
+    expectNoInvalidMemoryAccess(result)
+  }
+
+  @Test
+  func updateValueForKeyWithRemovedHint_terminatesWithoutInvalidMemoryAccess() async {
+    let result = await #expect(
+      processExitsWith: .failure,
+      observing: [\.standardErrorContent]
+    ) {
+      var dict: RedBlackTreeDictionary<Int, String> = [1: "a", 2: "b", 3: "c", 4: "d"]
+      let removed = dict.index(forKey: 2)!
+      dict.remove(at: removed)
+      _ = dict.updateValue("x", forKey: 2, hint: removed)
+    }
+    expectNoInvalidMemoryAccess(result)
+  }
+
+  @Test
+  func removeFirstNegative_terminatesWithoutInvalidMemoryAccess() async {
+    let result = await #expect(
+      processExitsWith: .failure,
+      observing: [\.standardErrorContent]
+    ) {
+      var dict: RedBlackTreeDictionary<Int, String> = [1: "a", 2: "b", 3: "c", 4: "d"]
+      dict.removeFirst(-1)
+    }
+    expectNoInvalidMemoryAccess(result)
+  }
+
+  @Test
+  func removeFirstMoreThanCount_terminatesWithoutInvalidMemoryAccess() async {
+    let result = await #expect(
+      processExitsWith: .failure,
+      observing: [\.standardErrorContent]
+    ) {
+      var dict: RedBlackTreeDictionary<Int, String> = [1: "a", 2: "b", 3: "c", 4: "d"]
+      dict.removeFirst(5)
+    }
+    expectNoInvalidMemoryAccess(result)
+  }
+
+  @Test
+  func removeLastNegative_terminatesWithoutInvalidMemoryAccess() async {
+    let result = await #expect(
+      processExitsWith: .failure,
+      observing: [\.standardErrorContent]
+    ) {
+      var dict: RedBlackTreeDictionary<Int, String> = [1: "a", 2: "b", 3: "c", 4: "d"]
+      dict.removeLast(-1)
+    }
+    expectNoInvalidMemoryAccess(result)
+  }
+
+  @Test
+  func removeLastMoreThanCount_terminatesWithoutInvalidMemoryAccess() async {
+    let result = await #expect(
+      processExitsWith: .failure,
+      observing: [\.standardErrorContent]
+    ) {
+      var dict: RedBlackTreeDictionary<Int, String> = [1: "a", 2: "b", 3: "c", 4: "d"]
+      dict.removeLast(5)
+    }
+    expectNoInvalidMemoryAccess(result)
+  }
+
+  @Test
+  func initSortedKeysWithDuplicateKeys_terminatesWithoutInvalidMemoryAccess() async {
+    let result = await #expect(
+      processExitsWith: .failure,
+      observing: [\.standardErrorContent]
+    ) {
+      _ = RedBlackTreeDictionary<Int, String>(sortedKeysWithValues: [(1, "a"), (1, "b")])
+    }
+    expectNoInvalidMemoryAccess(result)
+  }
+
+  @Test
+  func initSortedKeysWithDecreasingKeys_terminatesWithoutInvalidMemoryAccess() async {
+    let result = await #expect(
+      processExitsWith: .failure,
+      observing: [\.standardErrorContent]
+    ) {
+      _ = RedBlackTreeDictionary<Int, String>(sortedKeysWithValues: [(2, "a"), (1, "b")])
+    }
+    expectNoInvalidMemoryAccess(result)
+  }
+
+  @Test
+  func boundDistanceEvaluationFailure_terminatesWithoutInvalidMemoryAccess() async {
+    let result = await #expect(
+      processExitsWith: .failure,
+      observing: [\.standardErrorContent]
+    ) {
+      let dict: RedBlackTreeDictionary<Int, String> = [1: "a", 2: "b", 3: "c", 4: "d"]
+      _ = dict.distance(from: .start, to: .end.advanced(by: 1))
+    }
+    expectNoInvalidMemoryAccess(result)
+  }
+}
+#endif

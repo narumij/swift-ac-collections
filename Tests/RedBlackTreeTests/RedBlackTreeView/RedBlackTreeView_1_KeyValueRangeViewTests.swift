@@ -419,4 +419,40 @@ extension RedBlackTreeKeyValueRangeViewTests {
     XCTAssertEqual(removed[lower ..< upper].removeLast().value, "c")
     XCTAssertEqual(removed.map(\.value), ["a", "b", "d"])
   }
+
+  /// `erase()`はView内のペアを消し、消した範囲の直後のIndexを返す。範囲外は残る。
+  func test_erase_returnsIndexAfterRemovedRangeAndKeepsOutside() {
+    var dict: RedBlackTreeDictionary = [1: "a", 2: "b", 3: "c", 4: "d"]
+    let lower = dict.index(forKey: 2)!, upper = dict.index(forKey: 4)!
+    let next = dict[lower ..< upper].erase()
+    XCTAssertEqual(dict[next].key, 4)
+    XCTAssertEqual(dict.map(\.key), [1, 4])
+  }
+
+  /// `removeAll()`はView内のペアだけを消し、範囲外は残す。
+  func test_removeAll_keepsPairsOutsideView() {
+    var dict: RedBlackTreeDictionary = [1: "a", 2: "b", 3: "c", 4: "d"]
+    let lower = dict.index(forKey: 2)!, upper = dict.index(forKey: 4)!
+    dict[lower ..< upper].removeAll()
+    XCTAssertEqual(dict.map(\.key), [1, 4])
+  }
+
+  /// `removeFirst(_:)` / `removeLast(_:)`はViewの先頭・末尾から指定件数のペアを消す。0件なら何もしない。
+  func test_removeFirstAndLastCount_removePairsFromViewEnds() {
+    let original: RedBlackTreeDictionary = [1: "a", 2: "b", 3: "c", 4: "d", 5: "e"]
+    let lower = original.index(forKey: 2)!, upper = original.index(forKey: 5)!
+
+    var front = original
+    front[lower ..< upper].removeFirst(2)
+    XCTAssertEqual(front.map(\.key), [1, 4, 5])
+
+    var back = original
+    back[lower ..< upper].removeLast(2)
+    XCTAssertEqual(back.map(\.key), [1, 2, 5])
+
+    var none = original
+    none[lower ..< upper].removeFirst(0)
+    none[lower ..< upper].removeLast(0)
+    XCTAssertEqual(none.map(\.key), [1, 2, 3, 4, 5])
+  }
 }

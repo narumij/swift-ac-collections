@@ -30,6 +30,11 @@ extension RedBlackTreeDictionary {
   ///
   /// - SeeAlso: `RedBlackTreeBoundExpression`
   public typealias Bound = RedBlackTreeBoundExpression<Key>
+
+  /// A shorthand for `RedBlackTreeBoundRangeExpression<Key>`.
+  ///
+  /// This type represents ranges over the tree using `Bound` expressions
+  /// as endpoints.
   public typealias BoundRangeExpression = RedBlackTreeBoundRangeExpression<Key>
 }
 

@@ -633,3 +633,29 @@ extension RedBlackTreeDictionaryRemovalTests {
     }
   }
 }
+
+extension RedBlackTreeDictionaryRemovalTests {
+  func test_removeFirstCount_removesPrefixIncludingZeroAndAll() {
+    for count in [0, 2, 4] {
+      var tree = RedBlackTreeDictionary<Int, String>(uniqueKeysWithValues: [(4, "d"), (1, "a"), (3, "c"), (2, "b")])
+      tree.removeFirst(count)
+      XCTAssertEqual(tree.map(\.key), Array((1...4).dropFirst(count)))
+      XCTAssertEqual(tree.map(\.value), Array(["a", "b", "c", "d"].dropFirst(count)))
+      XCTAssertEqual(tree.count, 4 - count)
+      tree.removeFirst(0)
+      XCTAssertEqual(tree.count, 4 - count)
+    }
+  }
+
+  func test_removeLastCount_removesSuffixIncludingZeroAndAll() {
+    for count in [0, 2, 4] {
+      var tree = RedBlackTreeDictionary<Int, String>(uniqueKeysWithValues: [(4, "d"), (1, "a"), (3, "c"), (2, "b")])
+      tree.removeLast(count)
+      XCTAssertEqual(tree.map(\.key), Array((1...4).dropLast(count)))
+      XCTAssertEqual(tree.map(\.value), Array(["a", "b", "c", "d"].dropLast(count)))
+      XCTAssertEqual(tree.count, 4 - count)
+      tree.removeLast(0)
+      XCTAssertEqual(tree.count, 4 - count)
+    }
+  }
+}

@@ -311,6 +311,7 @@ extension RedBlackTreeDictionary {
   /// - Returns: The previous key-value pair if an equivalent key existed, or `nil` if a new pair was inserted.
   ///   The returned pair contains the original stored key. An optional `Value` of `nil`
   ///   remains a value in the returned pair; it does not indicate insertion.
+  /// - Complexity: O(log *n*)
   @inlinable
   @discardableResult
   public mutating func update(_ newMember: Element) -> Element? {
@@ -327,7 +328,7 @@ extension RedBlackTreeDictionary {
 
   /// Inserts a key-value pair, using `hint` as a suggested insertion position.
   ///
-  /// An incorrect hint doesn't change the result; it can only affect performance.
+  /// A valid hint that is poorly positioned does not change the result; it can only affect performance.
   /// `endIndex` is a valid hint.
   ///
   /// - Parameters:
@@ -345,6 +346,9 @@ extension RedBlackTreeDictionary {
   }
 
   /// Inserts a key-value pair, using `hint` as a suggested insertion position.
+  ///
+  /// A valid hint that is poorly positioned does not change the result; it can only affect performance.
+  /// `endIndex` is a valid hint.
   ///
   /// - Parameters:
   ///   - newMember: A key-value pair to insert.
@@ -365,6 +369,11 @@ extension RedBlackTreeDictionary {
   }
 
   /// Inserts or replaces a key-value pair, using `hint` as a suggested insertion position.
+  ///
+  /// A valid hint that is poorly positioned does not change the result; it can only affect performance.
+  /// `endIndex` is a valid hint.
+  ///
+  /// Like `update(_:)`, this method replaces the stored key as well as its value.
   ///
   /// - Parameters:
   ///   - newMember: The pair to insert or use as a replacement.
@@ -417,6 +426,9 @@ extension RedBlackTreeDictionary {
 extension RedBlackTreeDictionary {
 
   /// Updates or inserts a value, using `hint` as a suggested insertion position.
+  ///
+  /// A valid hint that is poorly positioned does not change the result; it can only affect performance.
+  /// `endIndex` is a valid hint.
   ///
   /// - Parameters:
   ///   - value: The value to store.
@@ -554,7 +566,8 @@ extension RedBlackTreeDictionary {
   ///
   /// - Parameter keepCapacity: Pass `true` to retain the dictionary's
   ///   allocated storage for later use.
-  /// - Complexity: O(*n*), where *n* is the number of key-value pairs.
+  /// - Complexity: O(`capacity`) in the worst case, including storage used
+  ///   by previously removed elements.
   @inlinable
   public mutating func removeAll(keepingCapacity keepCapacity: Bool = false) {
     if keepCapacity && __tree_.count > 0 {

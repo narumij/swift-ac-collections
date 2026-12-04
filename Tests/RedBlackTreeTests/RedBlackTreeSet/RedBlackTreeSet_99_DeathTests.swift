@@ -787,3 +787,34 @@ struct RedBlackTreeSetPreconditionDeathTests {
   }
 }
 #endif
+
+#if DEATH_TEST
+extension RedBlackTreeSetPreconditionDeathTests {
+
+  @Test
+  func formIndexOffsetByBeforeStart_terminatesWithoutInvalidMemoryAccess() async {
+    let result = await #expect(
+      processExitsWith: .failure,
+      observing: [\.standardErrorContent]
+    ) {
+      let tree = RedBlackTreeSet([1, 2, 3])
+      var index = tree.startIndex
+      tree.formIndex(&index, offsetBy: -1)
+    }
+    expectNoInvalidMemoryAccess(result)
+  }
+
+  @Test
+  func formIndexOffsetByAfterEnd_terminatesWithoutInvalidMemoryAccess() async {
+    let result = await #expect(
+      processExitsWith: .failure,
+      observing: [\.standardErrorContent]
+    ) {
+      let tree = RedBlackTreeSet([1, 2, 3])
+      var index = tree.endIndex
+      tree.formIndex(&index, offsetBy: 1)
+    }
+    expectNoInvalidMemoryAccess(result)
+  }
+}
+#endif

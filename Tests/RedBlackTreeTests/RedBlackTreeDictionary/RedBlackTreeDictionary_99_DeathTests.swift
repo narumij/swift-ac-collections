@@ -826,3 +826,90 @@ struct RedBlackTreeDictionaryPreconditionDeathTests {
   }
 }
 #endif
+
+#if DEATH_TEST
+extension RedBlackTreeDictionaryPreconditionDeathTests {
+
+  @Test
+  func formIndexOffsetByBeforeStart_terminatesWithoutInvalidMemoryAccess() async {
+    let result = await #expect(
+      processExitsWith: .failure,
+      observing: [\.standardErrorContent]
+    ) {
+      let tree = RedBlackTreeDictionary<Int, Int>(uniqueKeysWithValues: [(1, 1), (2, 2), (3, 3)])
+      var index = tree.startIndex
+      tree.formIndex(&index, offsetBy: -1)
+    }
+    expectNoInvalidMemoryAccess(result)
+  }
+
+  @Test
+  func formIndexOffsetByAfterEnd_terminatesWithoutInvalidMemoryAccess() async {
+    let result = await #expect(
+      processExitsWith: .failure,
+      observing: [\.standardErrorContent]
+    ) {
+      let tree = RedBlackTreeDictionary<Int, Int>(uniqueKeysWithValues: [(1, 1), (2, 2), (3, 3)])
+      var index = tree.endIndex
+      tree.formIndex(&index, offsetBy: 1)
+    }
+    expectNoInvalidMemoryAccess(result)
+  }
+
+  @Test
+  func indexAfterRemovedIndex_terminatesWithoutInvalidMemoryAccess() async {
+    let result = await #expect(
+      processExitsWith: .failure,
+      observing: [\.standardErrorContent]
+    ) {
+      var tree = RedBlackTreeDictionary<Int, Int>(uniqueKeysWithValues: [(1, 1), (2, 2), (3, 3)])
+      let removed = tree.index(forKey: 2)!
+      tree.remove(at: removed)
+      _ = tree.index(after: removed)
+    }
+    expectNoInvalidMemoryAccess(result)
+  }
+
+  @Test
+  func indexBeforeRemovedIndex_terminatesWithoutInvalidMemoryAccess() async {
+    let result = await #expect(
+      processExitsWith: .failure,
+      observing: [\.standardErrorContent]
+    ) {
+      var tree = RedBlackTreeDictionary<Int, Int>(uniqueKeysWithValues: [(1, 1), (2, 2), (3, 3)])
+      let removed = tree.index(forKey: 2)!
+      tree.remove(at: removed)
+      _ = tree.index(before: removed)
+    }
+    expectNoInvalidMemoryAccess(result)
+  }
+
+  @Test
+  func distanceFromRemovedIndex_terminatesWithoutInvalidMemoryAccess() async {
+    let result = await #expect(
+      processExitsWith: .failure,
+      observing: [\.standardErrorContent]
+    ) {
+      var tree = RedBlackTreeDictionary<Int, Int>(uniqueKeysWithValues: [(1, 1), (2, 2), (3, 3)])
+      let removed = tree.index(forKey: 2)!
+      tree.remove(at: removed)
+      _ = tree.distance(from: removed, to: tree.endIndex)
+    }
+    expectNoInvalidMemoryAccess(result)
+  }
+
+  @Test
+  func distanceToRemovedIndex_terminatesWithoutInvalidMemoryAccess() async {
+    let result = await #expect(
+      processExitsWith: .failure,
+      observing: [\.standardErrorContent]
+    ) {
+      var tree = RedBlackTreeDictionary<Int, Int>(uniqueKeysWithValues: [(1, 1), (2, 2), (3, 3)])
+      let removed = tree.index(forKey: 2)!
+      tree.remove(at: removed)
+      _ = tree.distance(from: tree.startIndex, to: removed)
+    }
+    expectNoInvalidMemoryAccess(result)
+  }
+}
+#endif

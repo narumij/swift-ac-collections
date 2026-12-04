@@ -122,7 +122,7 @@ Neither Swift's standard `Set` nor `RedBlackTreeSet` increases its element count
 
 C++'s `std::set::insert` has an overload that accepts an iterator near the intended insertion position. A suitable hint can avoid searching from the root and may speed up insertion.
 
-`RedBlackTreeSet` provides `insert(_:hint:)`. `endIndex` is also a valid hint. A poorly positioned hint affects performance, not the result. The return type differs from C++.
+`RedBlackTreeSet` provides `insert(_:hint:)`. `endIndex` is also a valid hint. The hint must be a valid index of this set. A valid but poorly positioned hint affects performance, not the result. The return type differs from C++.
 
 ### Emplacement
 
@@ -174,7 +174,7 @@ The comparison for `node_handle` and `extract()` is based on the public APIs and
 | `++iterator` | `index(after:)` / iterator `next()` | ✅ | |
 | `--iterator` | `index(before:)` | ✅ | |
 | Iterator dereference | Subscript / iteration | ✅ | |
-| `distance(first, last)` | `distance(from:to:)` | ✅ | |
+| `distance(first, last)` | `distance(from:to:)` | ✅ | C++ requires the end to be reachable by advancing forward; Swift also returns negative distances for reverse traversal |
 | `std::next` | `index(_:offsetBy:)` | △ | Uses Swift's index navigation API |
 | `std::prev` | Backward index navigation | △ | |
 | Iterator pair `[first, last)` | `IndexRange` (`RedBlackTreeIndexRange`) / range view | △ | Both represent a half-open interval |

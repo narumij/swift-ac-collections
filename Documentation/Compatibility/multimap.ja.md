@@ -355,7 +355,7 @@ map[key].erase { element in
 ```
 
 同一キー内の一部の要素を削除しても、
-残された要素同士の相対的な挿入順は維持されます。
+残された要素同士の、削除前の相対的な走査順は維持されます。
 
 ## `extract()`
 
@@ -384,7 +384,7 @@ nodeのownershipを保持したり、別のコンテナへnodeを移送したり
 | `++iterator` | `index(after:)` / iterator `next()` | ✅ | |
 | `--iterator` | `index(before:)` | ✅ | |
 | iterator dereference | subscript / iteration | ✅ | |
-| `distance(first, last)` | `distance(from:to:)` | ✅ | |
+| `distance(first, last)` | `distance(from:to:)` | ✅ | C++では終点へ前方に到達できる順序が前提。Swiftでは逆方向の距離も負数で返す |
 | `std::next` | `index(_:offsetBy:)` | △ | Swift の index navigation API を使う |
 | `std::prev` | backward index navigation | △ | |
 | iterator pair `[first, last)` | `IndexRange` (`RedBlackTreeIndexRange`) / range view | △ | Swift では範囲自体を型として扱える |

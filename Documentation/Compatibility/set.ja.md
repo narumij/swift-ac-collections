@@ -163,7 +163,8 @@ root から挿入位置を探索する処理を省略できるため、
 挿入を高速化できる場合があります。
 
 `RedBlackTreeSet`では`insert(_:hint:)`を提供します。`endIndex`も有効なhintで、
-不適切なhintは結果を変えず、性能だけに影響します。戻り値の形はC++と異なります。
+hintはこの集合の有効なIndexである必要があります。挿入位置から外れた有効なhintは、
+結果を変えず、性能だけに影響します。戻り値の形はC++と異なります。
 
 ### Emplacement
 
@@ -230,7 +231,7 @@ CoWで分岐した木でも、対応するnodeが
 | `++iterator` | `index(after:)` / iterator `next()` | ✅ | |
 | `--iterator` | `index(before:)` | ✅ | |
 | iterator dereference | subscript / iteration | ✅ | |
-| `distance(first, last)` | `distance(from:to:)` | ✅ | |
+| `distance(first, last)` | `distance(from:to:)` | ✅ | C++では終点へ前方に到達できる順序が前提。Swiftでは逆方向の距離も負数で返す |
 | `std::next` | `index(_:offsetBy:)` | △ | Swift の index navigation API を使う |
 | `std::prev` | backward index navigation | △ | |
 | iterator pair `[first, last)` | `IndexRange` (`RedBlackTreeIndexRange`) / range view | △ | 半開区間という考え方は近い |

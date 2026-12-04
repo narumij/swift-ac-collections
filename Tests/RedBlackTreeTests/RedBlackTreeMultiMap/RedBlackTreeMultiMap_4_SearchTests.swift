@@ -31,6 +31,16 @@ final class RedBlackTreeMultiMapSearchTests: RedBlackTreeTestCase {
     XCTAssertNil(map.firstIndex(of: "c"))
   }
 
+  /// `firstIndex(of:)`は同値キー群のうち反復順で先頭のペアを返す（RBT-117）
+  func test_firstIndex_returnsHeadOfEquivalentKeyGroup() {
+    let map: RedBlackTreeMultiMap = [("a", 1), ("b", 2), ("a", 3), ("a", 4)]
+
+    let index = map.firstIndex(of: "a")
+
+    XCTAssertEqual(index, map.lowerBound("a"))
+    XCTAssertEqual(index.map { map[$0].value }, 1)
+  }
+
   func test_firstLastMinAndMax_followKeyOrder() {
     let map: RedBlackTreeMultiMap = [("b", 1), ("a", 2), ("c", 3)]
     let empty = RedBlackTreeMultiMap<String, Int>()

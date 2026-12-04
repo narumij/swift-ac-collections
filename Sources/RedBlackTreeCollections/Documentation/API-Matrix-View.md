@@ -49,7 +49,7 @@
 | --- | :---: | :---: | :---: | --- |
 | `swapAt(_:_:)` | — | — | ✅ | 2つのIndex位置のmapped valueを交換する |
 
-MappedValues Viewの `subscript(position:)` と `swapAt(_:_:)` は O(1)（CoWによるストレージコピーを除く）。
+MappedValues Viewの `subscript(position:)` と `swapAt(_:_:)` は O(1)。
 これらの操作では、渡すIndexがView内の要素を指すことは呼び出し側の
 事前条件とし、操作ごとの範囲所属検査は行わない。無効化済み、世代不一致など、
 対象のtreeで要素へ安全に解決できないIndexは下層のIndex検証で拒否する。

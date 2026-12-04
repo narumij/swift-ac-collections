@@ -129,7 +129,7 @@ where Base: _BaseNode_KeyInterface, Base._Key: Comparable {
   ///
   /// - Parameter position: A valid element index within this view.
   /// - Precondition: `position` identifies an element inside the view.
-  /// - Complexity: O(1), excluding any copy-on-write storage copy.
+  /// - Complexity: O(1)
   @inlinable
   public subscript(position: Index) -> Element {
     @inline(__always)

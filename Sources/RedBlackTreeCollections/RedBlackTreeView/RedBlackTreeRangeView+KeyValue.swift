@@ -122,7 +122,8 @@ extension RedBlackTreeKeyValueRangeView {
 
   /// Returns the view's key-value pairs in ascending key order.
   ///
-  /// - Complexity: O(`count`)
+  /// - Complexity: O(*k* + log *n*), where *k* is the number of elements in the view
+  ///   and *n* is the base collection’s count.
   @inlinable
   public __consuming func sorted() -> [Element] {
     let (_start, _end) = _raw_range
@@ -131,7 +132,8 @@ extension RedBlackTreeKeyValueRangeView {
 
   /// Returns the view's key-value pairs in descending key order.
   ///
-  /// - Complexity: O(`count`)
+  /// - Complexity: O(*k* + log *n*), where *k* is the number of elements in the view
+  ///   and *n* is the base collection’s count.
   @inlinable
   public __consuming func reversed() -> [Element] {
     let (_start, _end) = _raw_range
@@ -151,7 +153,8 @@ extension RedBlackTreeKeyValueRangeView {
 
   /// A lazy sequence of the keys inside this range, in ascending order.
   ///
-  /// - Complexity: O(1) to create the sequence; O(`count`) to traverse it.
+  /// - Complexity: O(1) to create the sequence; O(*k* + log *n*) to traverse it,
+  ///   where *k* is the number of elements in the view and *n* is the base collection’s count.
   @inlinable
   public var keys: Keys {
     let (_start, _end) = _raw_range
@@ -171,7 +174,8 @@ extension RedBlackTreeKeyValueRangeView {
   /// Removing a value through this property removes the corresponding key-value
   /// pair from this range view.
   ///
-  /// - Complexity: O(1) to create the view; O(`count`) to traverse it.
+  /// - Complexity: O(1) to create the view; O(*k* + log *n*) to traverse it,
+  ///   where *k* is the number of elements in the view and *n* is the base collection’s count.
   @inlinable
   public var values: Values {
     @inline(__always)
@@ -206,7 +210,8 @@ extension RedBlackTreeKeyValueRangeView {
 
   /// The number of key-value pairs in the view.
   ///
-  /// - Complexity: O(`count`)
+  /// - Complexity: O(*k* + log *n*), where *k* is the number of elements in the view
+  ///   and *n* is the base collection’s count.
   @inlinable
   public var count: Int {
     let (l, u) = _raw_range

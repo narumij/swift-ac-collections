@@ -186,7 +186,8 @@ extension RedBlackTreeMappedValuesView {
 
   /// The number of mapped values in the view.
   ///
-  /// - Complexity: O(`count`)
+  /// - Complexity: O(*k* + log *n*), where *k* is the number of elements in the view
+  ///   and *n* is the base collection’s count.
   @inlinable
   public var count: Int {
     let (l, u) = _raw_range

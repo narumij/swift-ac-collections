@@ -74,8 +74,8 @@ MappedValues Viewの削除APIは、mapped valueを条件や返却値として扱
 | API名 | KeyOnly | KeyValue | MappedValues | おおよその機能 |
 | --- | :---: | :---: | :---: | --- |
 | `makeIterator()` | ✅ | ✅ | ✅ | View内を基底コンテナのキー順に走査するIteratorを生成する |
-| `sorted()` | ✅ | ✅ | — | Viewの要素を昇順配列として返す |
-| `reversed()` | ✅ | ✅ | — | Viewの要素を逆順配列として返す |
+| `sorted()` | ✅ | ✅ | ✅ | KeyOnly・KeyValueはView内のキー順の配列を返す。MappedValuesは標準`Sequence`の`sorted()`で、`Value: Comparable`のとき値の大小順に並べ替える |
+| `reversed()` | ✅ | ✅ | ✅ | Viewの要素を逆順配列として返す。MappedValuesは標準`Sequence`の実装 |
 | `elementsEqual(_:)` | ✅ | ✅ | ✅ | 別Sequenceと同じ順序の要素列か比較する |
 | `lexicographicallyPrecedes(_:)` | ✅ | ✅ | ✅ | 別Sequenceと辞書式順序を比較する |
 | `==` | ✅ | ✅ | ✅ | View同士の内容が等しいか比較する |

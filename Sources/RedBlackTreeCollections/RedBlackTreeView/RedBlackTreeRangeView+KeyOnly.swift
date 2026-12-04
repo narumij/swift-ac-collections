@@ -131,7 +131,8 @@ extension RedBlackTreeKeyOnlyRangeView {
 
   /// Returns the view's elements in ascending order.
   ///
-  /// - Complexity: O(`count`)
+  /// - Complexity: O(*k* + log *n*), where *k* is the number of elements in the view
+  ///   and *n* is the base collection’s count.
   @inlinable
   public __consuming func sorted() -> [Element] {
     let (_start, _end) = _raw_range
@@ -140,7 +141,8 @@ extension RedBlackTreeKeyOnlyRangeView {
 
   /// Returns the view's elements in descending order.
   ///
-  /// - Complexity: O(`count`)
+  /// - Complexity: O(*k* + log *n*), where *k* is the number of elements in the view
+  ///   and *n* is the base collection’s count.
   @inlinable
   public __consuming func reversed() -> [Element] {
     let (_start, _end) = _raw_range
@@ -163,7 +165,8 @@ extension RedBlackTreeKeyOnlyRangeView {
 
   /// The number of elements in the view.
   ///
-  /// - Complexity: O(`count`)
+  /// - Complexity: O(*k* + log *n*), where *k* is the number of elements in the view
+  ///   and *n* is the base collection’s count.
   @inlinable
   public var count: Int {
     let (l, u) = _raw_range

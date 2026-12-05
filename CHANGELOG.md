@@ -5,16 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.9.1] - 2026-12-05
 
 ### Added
-- MultiSet / MultiMapの事前条件違反を確認する停止テスト17件と、hint挿入位置・MultiMapの先頭検索・同値キー内の順序を確認する仕様テストを追加
+- 赤黒木4型と範囲Viewに、事前条件違反・削除済みIndex・空範囲・件数指定削除を確認する停止テストを追加
+- hint挿入位置、同値キー内の検索・順序、辞書の初期化・値更新、SetのCodable、範囲Viewの削除結果・範囲外の保持・値セマンティクス・比較を確認する仕様テストを追加
 
 ### Changed
 - C++コンテナとの対応ガイドの日英、API一覧、DocCのTopics、内部設計文書を現行実装に合わせて更新
+- Set・MultiSet・MultiMapの入門文書を整理し、Indices節のCoW分岐の詳細説明を削除。型のDocコメントにある契約は維持
 
 ### Fixed
-- 公開文書・Docコメントの計算量、hint挿入、同値要素の順序、Index・View・境界式の説明を、実装と仕様テストに照らして訂正（動作変更なし）
+- 公開文書・Docコメントの計算量、hint挿入、同値要素の順序、Index・View・境界式、述語がエラーを投げた場合の説明を、実装と仕様テストに照らして訂正（動作変更なし）
+- 境界式の移動の計算量を訂正し、式自体の評価費用が別途かかることを明記
+- MultiMapの英語ガイドで欠けていた文と、ElementBufferのDocCにある処理系要件・多次元バッファの説明を修正
 
 ## [0.9.0] - 2026-12-02
 

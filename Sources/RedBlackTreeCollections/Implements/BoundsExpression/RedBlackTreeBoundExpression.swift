@@ -176,7 +176,9 @@ extension RedBlackTreeBoundExpression {
   ///
   /// Fails if it goes past the start or past-the-end.
   ///
-  /// - Complexity: O(`offset`)
+  /// Evaluating the original expression and `limit` incurs additional cost.
+  ///
+  /// - Complexity: O(|`offset`| + log `count`) in the worst case for the movement
   ///   (when evaluated)
   @inlinable
   public func advanced(by offset: Int, limit: Self? = nil) -> Self {

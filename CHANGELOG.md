@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.9.3] - 2026-12-06
 
 ### Added
 - 範囲View・Index・IndexRange・インデックス範囲式・境界式に`CustomStringConvertible`と`CustomDebugStringConvertible`適合を追加。Viewは要素の並び、Indexは状態、範囲と境界式は両端や操作の内容を表示

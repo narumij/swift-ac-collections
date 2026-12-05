@@ -69,7 +69,7 @@ Add the package to the dependencies in your `Package.swift`:
 ```swift
 .package(
   url: "https://github.com/narumij/swift-ac-collections",
-  from: "0.9.2")
+  from: "0.9.3")
 ```
 
 Add the product to your target's dependencies:
@@ -104,7 +104,7 @@ The following features are available only when their traits are enabled. They ar
 ```swift
 .package(
   url: "https://github.com/narumij/swift-ac-collections",
-  from: "0.9.2",
+  from: "0.9.3",
   traits: ["ENABLE_OPTIONAL_ELEMENT_BUFFER"]),
 ```
 

@@ -16,7 +16,41 @@ swift-ac-collectionsは、赤黒木によるコンテナを主力とした、い
 
 赤黒木は頻繁な削除挿入とソート順に基づく頻繁な問い合わせの双方が必要な場合に有用です。同様のことを標準配列や標準集合で行う場合に比べて圧倒的短時間で行えます。
 
+## 赤黒木コンテナ
+
+| | 重複なし | 重複あり |
+| --- | --- | --- |
+| 値の集合 | [RedBlackTreeSet](https://swiftpackageindex.com/narumij/swift-ac-collections/documentation/redblacktreecollections/redblacktreeset) | [RedBlackTreeMultiSet](https://swiftpackageindex.com/narumij/swift-ac-collections/documentation/redblacktreecollections/redblacktreemultiset) |
+| キーと値 | [RedBlackTreeDictionary](https://swiftpackageindex.com/narumij/swift-ac-collections/documentation/redblacktreecollections/redblacktreedictionary) | [RedBlackTreeMultiMap](https://swiftpackageindex.com/narumij/swift-ac-collections/documentation/redblacktreecollections/redblacktreemultimap) |
+
+4型ともCopy-on-Writeによる値セマンティクスを備え、境界検索、Indexによる操作、hint付き挿入、範囲ビューに対応しています。C++の`set`・`multiset`・`map`・`multimap`に相当する選択肢をSwiftで使えます。
+
+## 使用例
+
+```swift
+import AcCollections
+
+var schedule = RedBlackTreeMultiMap<Int, String>()
+schedule.insert(key: 900, value: "朝会")
+schedule.insert(key: 1030, value: "レビュー")
+schedule.insert(key: 1030, value: "面談")
+schedule.insert(key: 1300, value: "昼食")
+
+// 10:30の最初の予定を取り消す
+schedule.remove(at: schedule.lowerBound(1030))
+
+// 10:00以降の次の予定と、その前後
+let next = schedule.lowerBound(1000)
+print(schedule[next])                           // (key: 1030, value: "面談")
+print(schedule[schedule.index(before: next)])   // (key: 900, value: "朝会")
+print(schedule[schedule.index(after: next)])    // (key: 1300, value: "昼食")
+```
+
+このほか、hint付き挿入、範囲ビューを通した参照・変更・削除などを、4型で共通の形で使えます。
+
 ## 性能
+
+`RedBlackTreeSet<Int>`とC++の`std::set`を同じ環境で比較した結果です。
 
 *検索ヒットするケース、1要素あたりの時間（1〜16M要素）。Apple Silicon・macOS、Swift 6.4 Release。`std::set`は同じ環境で計測。*
 
@@ -28,117 +62,63 @@ swift-ac-collectionsは、赤黒木によるコンテナを主力とした、い
 ![std::set と RedBlackTreeSet の削除性能比較（ランダム削除、16Mまで）](Benchmarks/versus%20STL%2016M/01%20random%20removals.png)
 
 
+## 導入
 
-このソート済み集合・辞書を用いることで、`std::set` / `std::multiset` を前提とした
-[AtCoder][atcoder] の問題を、C++と同等の性能で解くことができます。
+Swift 6.2以降が必要です。
 
-競技プログラミングに限らず、一般の開発にも利用できます。
-Copy-on-Writeによる値セマンティクスを備え、Swift標準の`Set`や`Dictionary`と同じように値として扱えます。
-範囲ビューを通した変更にも対応しています。
-
-有効なインデックスからの前後移動では、範囲を越えても、原理上ヌルポインタ参照によるメモリ違反は起きません。
-ヌルポインタの代わりに、実体のある番兵ノードを使用しているためです。
-このため、移動のたびに事前にヌル検査をする必要がなく、番兵に到達した後の検査で間に合います。これが速さにもつながっています。
-値へのアクセスには別途安全性チェックが行われ、そのチェック自体も確保済み領域に対してのみ行われます。
-
-詳しくは[メモリ安全性の設計](Documentation/MemorySafety.ja.md)を参照してください。
-
-## GAの対象
-
-`RedBlackTreeSet`、`RedBlackTreeMultiSet`、`RedBlackTreeDictionary`、`RedBlackTreeMultiMap`の4型をGA（一般提供）の対象とします。
-順列・バッファ・実験用LRUなど、同梱するその他の機能やAtCoder 2025互換ブランチは、このGAの対象に含めません。
-
-## 利用方法
-
-### Swift Package Manager での利用
-
-現行パッケージはSwift 6.2以降が必要です。macOSでは15以降を対象とします。
-
-`Package.swift` の `dependencies` に以下を追加してください:
+`Package.swift`のパッケージ依存に追加します。
 
 ```swift
-dependencies: [
-  .package(
-    url: "https://github.com/narumij/swift-ac-collections",
-    branch: "main"),
-]
+.package(
+  url: "https://github.com/narumij/swift-ac-collections",
+  from: "1.0.0")
 ```
 
-さらに、ビルドターゲットに以下を追加します:
+利用するターゲットの依存に追加します。
 
 ```swift
-dependencies: [
-  .product(name: "AcCollections", package: "swift-ac-collections")
-]
+.product(name: "AcCollections", package: "swift-ac-collections")
 ```
 
-ソースコード上で以下を記述してインポートできます:
+ソースコードからインポートします。
 
 ```swift
 import AcCollections
 ```
 
-通常の入口は`AcCollections`で、Permutation APIも再公開します。moduleを直接利用する場合の
-主入口は`NextPermutationModule`です。
-
 ## ドキュメント
 
-Swift Package Indexで公開している各モジュールのAPIドキュメント：
+- 入門ガイド：[Set](Documentation/RedBlackTreeSet.ja.md)、[MultiSet](Documentation/RedBlackTreeMultiSet.ja.md)、[MultiMap](Documentation/RedBlackTreeMultiMap.ja.md)
+- [よく使う操作](Sources/RedBlackTreeCollections/RedBlackTreeCollections.docc/CommonOperations.md)
+- [APIドキュメント](https://swiftpackageindex.com/narumij/swift-ac-collections/documentation/redblacktreecollections)
+- C++との対応：[`std::set`](Documentation/Compatibility/set.ja.md)、[`std::multiset`](Documentation/Compatibility/multiset.ja.md)、[`std::map`](Documentation/Compatibility/map.ja.md)、[`std::multimap`](Documentation/Compatibility/multimap.ja.md)
+- [メモリ安全性の設計](Documentation/MemorySafety.ja.md)
 
-- [RedBlackTreeCollections](https://swiftpackageindex.com/narumij/swift-ac-collections/documentation/redblacktreecollections)
-  - [RedBlackTreeSet](https://swiftpackageindex.com/narumij/swift-ac-collections/documentation/redblacktreecollections/redblacktreeset)
-  - [RedBlackTreeMultiSet](https://swiftpackageindex.com/narumij/swift-ac-collections/documentation/redblacktreecollections/redblacktreemultiset)
-  - [RedBlackTreeDictionary](https://swiftpackageindex.com/narumij/swift-ac-collections/documentation/redblacktreecollections/redblacktreedictionary)
-  - [RedBlackTreeMultiMap](https://swiftpackageindex.com/narumij/swift-ac-collections/documentation/redblacktreecollections/redblacktreemultimap)
-- [NextPermutationModule](https://swiftpackageindex.com/narumij/swift-ac-collections/documentation/nextpermutationmodule)
-- [OptionalElementBufferModule](https://swiftpackageindex.com/narumij/swift-ac-collections/documentation/optionalelementbuffermodule)
-- [ElementBufferModule](https://swiftpackageindex.com/narumij/swift-ac-collections/documentation/elementbuffermodule)
+## 同梱の機能
 
-<!-- 英訳: Branch Strategy -->
-## ブランチ運用方針
+赤黒木の4型のほかに、[順列](https://swiftpackageindex.com/narumij/swift-ac-collections/documentation/nextpermutationmodule)と[バッファ](https://swiftpackageindex.com/narumij/swift-ac-collections/documentation/elementbuffermodule)を同梱しています。
 
-| Branch | Recommended | Description |
-|----------|----------|----------|
-| `main` | ⭐ | 開発版（Swift 6.2以降） |
-| `compatible/AtCoder/2025` | | AtCoder 2025 互換版 |
-| `release/AtCoder/2025` | | AtCoder 2025 搭載版 |
+次の機能は、traitを有効にしたときだけ使えます。実験的な機能のため、APIは変更される可能性があります。
 
-<!-- 英訳: Which branch should I use? -->
-`main`では最新の開発を続けています。特定のリリースを継続して利用する場合は、ブランチではなくバージョンを指定してください。
-GAの対象は上記の赤黒木4型です。実験機能のAPIは変更される可能性があります。
-
-AtCoder 2025互換版は `compatible/AtCoder/2025`、搭載時の版は `release/AtCoder/2025` です。
-
-## AtCoder 2025
-
-AtCoder 2025 ジャッジと同一のものをご希望の場合は、以下を指定してください。
+- `ENABLE_OPTIONAL_ELEMENT_BUFFER`：[`OptionalElementBuffer`](https://swiftpackageindex.com/narumij/swift-ac-collections/documentation/optionalelementbuffermodule)
+- `ENABLE_EXPERIMENTAL_LRU`：コピーできない`LRUCache<Key, Value>`
 
 ```swift
-dependencies: [
-  .package(
-    url: "https://github.com/narumij/swift-ac-collections",
-    branch: "release/AtCoder/2025"),
-]
+.package(
+  url: "https://github.com/narumij/swift-ac-collections",
+  from: "1.0.0",
+  traits: ["ENABLE_OPTIONAL_ELEMENT_BUFFER"]),
 ```
 
-## OptionalElementBufferを有効にする
+## AtCoder
 
-`OptionalElementBuffer`は既定では`AcCollections`から公開されません。実験的な低レベル部品として
-明示的に利用する場合は、package dependencyで`ENABLE_OPTIONAL_ELEMENT_BUFFER` traitを有効にします。
+AtCoder 2025のジャッジと同じ版は`release/AtCoder/2025`、互換版は`compatible/AtCoder/2025`ブランチです。
 
 ```swift
-dependencies: [
-  .package(
-    url: "https://github.com/narumij/swift-ac-collections",
-    branch: "main",
-    traits: ["ENABLE_OPTIONAL_ELEMENT_BUFFER"]),
-]
+.package(
+  url: "https://github.com/narumij/swift-ac-collections",
+  branch: "release/AtCoder/2025"),
 ```
-
-## 実験用LRU
-
-`ENABLE_EXPERIMENTAL_LRU` traitを有効にすると、コピーできない`LRUCache<Key, Value>`を利用できます。
-実験機能のため、APIは変更される可能性があります。
 
 ## その他
 

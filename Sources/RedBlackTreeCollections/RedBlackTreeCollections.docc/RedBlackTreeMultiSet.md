@@ -10,8 +10,6 @@
 - ``RedBlackTreeMultiSet/init(_:)-ht39``
 - ``RedBlackTreeMultiSet/init(minimumCapacity:)``
 - ``RedBlackTreeMultiSet/init(arrayLiteral:)``
-- ``RedBlackTreeMultiSet/init(from:)``
-- ``RedBlackTreeMultiSet/encode(to:)``
 
 ### Inspecting a MultiSet
 
@@ -73,14 +71,6 @@
 - ``RedBlackTreeMultiSet/subscript(_:)-22jv6``
 - ``RedBlackTreeMultiSet/subscript(_:)-3vyco``
 - ``RedBlackTreeMultiSet/subscript(_:)-7ck0s``
-- ``RedBlackTreeMultiSet/erase(_:)-(UnboundedRange)``
-- ``RedBlackTreeMultiSet/erase(_:)-2t2ok``
-- ``RedBlackTreeMultiSet/erase(_:)-(IndexRangeExpression)``
-- ``RedBlackTreeMultiSet/erase(_:)-6lojn``
-- ``RedBlackTreeMultiSet/erase(_:)-(Index)``
-- ``RedBlackTreeMultiSet/erase(_:where:)-2oa8h``
-- ``RedBlackTreeMultiSet/erase(_:where:)-4g5kr``
-- ``RedBlackTreeMultiSet/erase(_:where:)-88guz``
 
 ### Adding and Updating Elements
 
@@ -114,6 +104,14 @@
 - ``RedBlackTreeMultiSet/erase(exactly:)``
 - ``RedBlackTreeMultiSet/eraseUnique(_:)``
 - ``RedBlackTreeMultiSet/eraseMulti(_:)``
+- ``RedBlackTreeMultiSet/erase(_:)-(UnboundedRange)``
+- ``RedBlackTreeMultiSet/erase(_:)-2t2ok``
+- ``RedBlackTreeMultiSet/erase(_:)-(IndexRangeExpression)``
+- ``RedBlackTreeMultiSet/erase(_:)-6lojn``
+- ``RedBlackTreeMultiSet/erase(_:)-(Index)``
+- ``RedBlackTreeMultiSet/erase(_:where:)-2oa8h``
+- ``RedBlackTreeMultiSet/erase(_:where:)-4g5kr``
+- ``RedBlackTreeMultiSet/erase(_:where:)-88guz``
 
 ### Traversing a MultiSet
 
@@ -149,6 +147,11 @@
 
 - ``RedBlackTreeMultiSet/reserveCapacity(_:)``
 
+### Encoding and Decoding
+
+- ``RedBlackTreeMultiSet/init(from:)``
+- ``RedBlackTreeMultiSet/encode(to:)``
+
 ### Supporting Types
 
 - ``RedBlackTreeMultiSet/Element``
@@ -156,9 +159,6 @@
 - ``RedBlackTreeMultiSet/View``
 - ``RedBlackTreeMultiSet/SubSequence``
 
-### Related Guides
-
-- <doc:CommonOperations>
 
 ### Selecting Value Ranges
 
@@ -167,3 +167,7 @@
 - ``RedBlackTreeMultiSet/subscript(_:)-(PartialRangeFrom<Element>)``
 - ``RedBlackTreeMultiSet/subscript(_:)-(PartialRangeUpTo<Element>)``
 - ``RedBlackTreeMultiSet/subscript(_:)-(PartialRangeThrough<Element>)``
+
+### Related Guides
+
+- <doc:CommonOperations>

@@ -9,8 +9,6 @@
 - ``RedBlackTreeSet/init(_:)-4sore``
 - ``RedBlackTreeSet/init(minimumCapacity:)``
 - ``RedBlackTreeSet/init(arrayLiteral:)``
-- ``RedBlackTreeSet/init(from:)``
-- ``RedBlackTreeSet/encode(to:)``
 
 ### Inspecting a Set
 
@@ -72,14 +70,6 @@
 - ``RedBlackTreeSet/subscript(_:)-6jjud``
 - ``RedBlackTreeSet/subscript(_:)-7inrl``
 - ``RedBlackTreeSet/subscript(_:)-7yn04``
-- ``RedBlackTreeSet/erase(_:)-(UnboundedRange)``
-- ``RedBlackTreeSet/erase(_:)-(IndexRangeExpression)``
-- ``RedBlackTreeSet/erase(_:)-3oq3k``
-- ``RedBlackTreeSet/erase(_:)-4nsu4``
-- ``RedBlackTreeSet/erase(_:)-(IndexRange)``
-- ``RedBlackTreeSet/erase(_:where:)-23cbu``
-- ``RedBlackTreeSet/erase(_:where:)-4vhkk``
-- ``RedBlackTreeSet/erase(_:where:)-8qz11``
 
 ### Adding and Updating Elements
 
@@ -107,6 +97,14 @@
 - ``RedBlackTreeSet/erase(where:)``
 - ``RedBlackTreeSet/erase(_:)-(Index)``
 - ``RedBlackTreeSet/erase(exactly:)``
+- ``RedBlackTreeSet/erase(_:)-(UnboundedRange)``
+- ``RedBlackTreeSet/erase(_:)-(IndexRangeExpression)``
+- ``RedBlackTreeSet/erase(_:)-3oq3k``
+- ``RedBlackTreeSet/erase(_:)-4nsu4``
+- ``RedBlackTreeSet/erase(_:)-(IndexRange)``
+- ``RedBlackTreeSet/erase(_:where:)-23cbu``
+- ``RedBlackTreeSet/erase(_:where:)-4vhkk``
+- ``RedBlackTreeSet/erase(_:where:)-8qz11``
 
 ### Traversing a Set
 
@@ -148,6 +146,11 @@
 
 - ``RedBlackTreeSet/reserveCapacity(_:)``
 
+### Encoding and Decoding
+
+- ``RedBlackTreeSet/init(from:)``
+- ``RedBlackTreeSet/encode(to:)``
+
 ### Supporting Types
 
 - ``RedBlackTreeSet/Element``
@@ -155,9 +158,6 @@
 - ``RedBlackTreeSet/View``
 - ``RedBlackTreeSet/SubSequence``
 
-### Related Guides
-
-- <doc:CommonOperations>
 
 ### Selecting Value Ranges
 
@@ -166,3 +166,7 @@
 - ``RedBlackTreeSet/subscript(_:)-(PartialRangeFrom<Element>)``
 - ``RedBlackTreeSet/subscript(_:)-(PartialRangeUpTo<Element>)``
 - ``RedBlackTreeSet/subscript(_:)-(PartialRangeThrough<Element>)``
+
+### Related Guides
+
+- <doc:CommonOperations>

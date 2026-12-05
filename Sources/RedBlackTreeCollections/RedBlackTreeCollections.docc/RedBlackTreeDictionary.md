@@ -16,8 +16,6 @@
 - ``RedBlackTreeDictionary/init(minimumCapacity:)``
 - ``RedBlackTreeDictionary/init(arrayLiteral:)``
 - ``RedBlackTreeDictionary/init(dictionaryLiteral:)``
-- ``RedBlackTreeDictionary/init(from:)``
-- ``RedBlackTreeDictionary/encode(to:)``
 
 ### Inspecting a Dictionary
 
@@ -82,14 +80,6 @@
 - ``RedBlackTreeDictionary/subscript(_:)-98ou3``
 - ``RedBlackTreeDictionary/subscript(_:)-6p6pp``
 - ``RedBlackTreeDictionary/subscript(_:)-8iwtm``
-- ``RedBlackTreeDictionary/erase(_:)-(UnboundedRange)``
-- ``RedBlackTreeDictionary/erase(_:)-(Index)``
-- ``RedBlackTreeDictionary/erase(_:)-2quii``
-- ``RedBlackTreeDictionary/erase(_:)-4l2hq``
-- ``RedBlackTreeDictionary/erase(_:)-(IndexRange)``
-- ``RedBlackTreeDictionary/erase(_:where:)-18oym``
-- ``RedBlackTreeDictionary/erase(_:where:)-4atb3``
-- ``RedBlackTreeDictionary/erase(_:where:)-806jw``
 
 ### Adding and Updating Keys and Values
 
@@ -122,6 +112,14 @@
 - ``RedBlackTreeDictionary/erase(where:)``
 - ``RedBlackTreeDictionary/erase(_:)-(IndexRangeExpression)``
 - ``RedBlackTreeDictionary/erase(exactly:)``
+- ``RedBlackTreeDictionary/erase(_:)-(UnboundedRange)``
+- ``RedBlackTreeDictionary/erase(_:)-(Index)``
+- ``RedBlackTreeDictionary/erase(_:)-2quii``
+- ``RedBlackTreeDictionary/erase(_:)-4l2hq``
+- ``RedBlackTreeDictionary/erase(_:)-(IndexRange)``
+- ``RedBlackTreeDictionary/erase(_:where:)-18oym``
+- ``RedBlackTreeDictionary/erase(_:where:)-4atb3``
+- ``RedBlackTreeDictionary/erase(_:where:)-806jw``
 
 ### Merging Dictionaries
 
@@ -152,6 +150,11 @@
 ### Reserving Storage
 
 - ``RedBlackTreeDictionary/reserveCapacity(_:)``
+
+### Encoding and Decoding
+
+- ``RedBlackTreeDictionary/init(from:)``
+- ``RedBlackTreeDictionary/encode(to:)``
 
 ### Supporting Types
 

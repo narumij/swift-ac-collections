@@ -14,8 +14,6 @@
 - ``RedBlackTreeMultiMap/init(minimumCapacity:)``
 - ``RedBlackTreeMultiMap/init(arrayLiteral:)``
 - ``RedBlackTreeMultiMap/init(dictionaryLiteral:)``
-- ``RedBlackTreeMultiMap/init(from:)``
-- ``RedBlackTreeMultiMap/encode(to:)``
 
 ### Inspecting a MultiMap
 
@@ -80,14 +78,6 @@
 - ``RedBlackTreeMultiMap/subscript(_:)-1d5vr``
 - ``RedBlackTreeMultiMap/subscript(_:)-4yk91``
 - ``RedBlackTreeMultiMap/subscript(_:)-2sn27``
-- ``RedBlackTreeMultiMap/erase(_:)-(UnboundedRange)``
-- ``RedBlackTreeMultiMap/erase(_:)-1at5``
-- ``RedBlackTreeMultiMap/erase(_:)-4mzti``
-- ``RedBlackTreeMultiMap/erase(_:)-(IndexRange)``
-- ``RedBlackTreeMultiMap/erase(_:)-(Index)``
-- ``RedBlackTreeMultiMap/erase(_:where:)-4fung``
-- ``RedBlackTreeMultiMap/erase(_:where:)-52ee4``
-- ``RedBlackTreeMultiMap/erase(_:where:)-87l6w``
 
 ### Adding and Updating Keys and Values
 
@@ -120,6 +110,14 @@
 - ``RedBlackTreeMultiMap/eraseUnique(_:)``
 - ``RedBlackTreeMultiMap/eraseMulti(_:)``
 - ``RedBlackTreeMultiMap/erase(exactly:)``
+- ``RedBlackTreeMultiMap/erase(_:)-(UnboundedRange)``
+- ``RedBlackTreeMultiMap/erase(_:)-1at5``
+- ``RedBlackTreeMultiMap/erase(_:)-4mzti``
+- ``RedBlackTreeMultiMap/erase(_:)-(IndexRange)``
+- ``RedBlackTreeMultiMap/erase(_:)-(Index)``
+- ``RedBlackTreeMultiMap/erase(_:where:)-4fung``
+- ``RedBlackTreeMultiMap/erase(_:where:)-52ee4``
+- ``RedBlackTreeMultiMap/erase(_:where:)-87l6w``
 
 ### Traversing a MultiMap
 
@@ -144,6 +142,11 @@
 
 - ``RedBlackTreeMultiMap/reserveCapacity(_:)``
 
+### Encoding and Decoding
+
+- ``RedBlackTreeMultiMap/init(from:)``
+- ``RedBlackTreeMultiMap/encode(to:)``
+
 ### Supporting Types
 
 - ``RedBlackTreeMultiMap/Element``
@@ -153,9 +156,6 @@
 - ``RedBlackTreeMultiMap/Values-swift.typealias``
 - ``RedBlackTreeMultiMap/SubSequence``
 
-### Related Guides
-
-- <doc:CommonOperations>
 
 ### Selecting Key Ranges
 
@@ -164,3 +164,7 @@
 - ``RedBlackTreeMultiMap/subscript(_:)-(PartialRangeFrom<Key>)``
 - ``RedBlackTreeMultiMap/subscript(_:)-(PartialRangeUpTo<Key>)``
 - ``RedBlackTreeMultiMap/subscript(_:)-(PartialRangeThrough<Key>)``
+
+### Related Guides
+
+- <doc:CommonOperations>

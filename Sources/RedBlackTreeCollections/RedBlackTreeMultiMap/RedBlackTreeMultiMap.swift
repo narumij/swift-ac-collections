@@ -22,25 +22,23 @@
 
 // 先頭ドキュメントは学習用途を想定し、実用的な使い方と誤用防止を優先して簡潔に記述する。
 
-/// # RedBlackTreeMultiMap
-///
-/// ## Declaration
-///
-/// Use `RedBlackTreeMultiMap` with `import AcCollections`.
+/// A red-black-tree multimap that orders pairs by key and retains multiple values for the same key.
 ///
 /// ## Overview
 ///
-/// A red-black-tree multimap that orders pairs by key and retains multiple values for the same key. Each pair is a separate element. Ordinary insertion preserves insertion order within an equivalent-key group; a valid hint satisfying the ordering conditions can insert within that group.
+/// Use `import AcCollections` to access this type.
+///
+/// Each pair is a separate element. Ordinary insertion preserves insertion order within an equivalent-key group; a valid hint satisfying the ordering conditions can insert within that group.
 ///
 /// Unlike `Dictionary` or `RedBlackTreeDictionary`, it retains duplicate keys. Unlike `Dictionary<Key, [Value]>`, it represents each pair as an individual tree position. It suits ordered searches, traversal, and removal of groups of values.
 ///
 /// ```swift
 /// var map: RedBlackTreeMultiMap<Int, String> = []
-/// map.insert(key: 3, value: "a") // -> [3: "a"]
-/// map.insert(key: 1, value: "b") // -> [1: "b", 3: "a"]
-/// map.insert(key: 4, value: "c") // -> [1: "b", 3: "a", 4: "c"]
-/// map.insert(key: 1, value: "d") // -> [1: "b", 1: "d", 3: "a", 4: "c"]
-/// map.insert(key: 5, value: "e") // -> [1: "b", 1: "d", 3: "a", 4: "c", 5: "e"]
+/// map.insert(key: 3, value: "a") // map: [3: "a"]
+/// map.insert(key: 1, value: "b") // map: [1: "b", 3: "a"]
+/// map.insert(key: 4, value: "c") // map: [1: "b", 3: "a", 4: "c"]
+/// map.insert(key: 1, value: "d") // map: [1: "b", 1: "d", 3: "a", 4: "c"]
+/// map.insert(key: 5, value: "e") // map: [1: "b", 1: "d", 3: "a", 4: "c", 5: "e"]
 /// ```
 ///
 /// ## Creating a Multimap
@@ -49,7 +47,21 @@
 ///
 /// ## Searching and Accessing Elements
 ///
-/// `contains(key:)` checks membership and `count(forKey:)` returns the number of matches. `first` / `last` and `min()` / `max()` access the endpoints. `firstIndex(of:)` returns `nil` when absent; `find(_:)` returns `endIndex`. `lowerBound(_:)` finds the first key greater than or equal to its argument, and `upperBound(_:)` the first strictly greater key; both return the end if none exists. `equalRange(_:)` returns the half-open range of all matching pairs. Move forward or backward from search results within the endpoint preconditions; the end cannot be dereferenced as an element.
+/// `contains(key:)` checks membership and `count(forKey:)` returns the number of matches.
+///
+/// `first` / `last` and `min()` / `max()` access the endpoints.
+///
+/// `firstIndex(of:)` returns `nil` when absent; `find(_:)` returns `endIndex`.
+///
+/// `lowerBound(_:)` finds the first key greater than or equal to its argument, and `upperBound(_:)` the first strictly greater key; both return the end if none exists. `equalRange(_:)` returns the half-open range of all matching pairs. Move forward or backward from search results within the endpoint preconditions; the end cannot be dereferenced as an element.
+///
+/// Start at the first key not less than a value and read the remaining values in key order.
+///
+/// ```swift
+/// let map: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (3, "b"), (3, "c"), (5, "d")]
+/// let start = map.lowerBound(3)
+/// print(Array(map[start..<map.endIndex].values)) // Prints ["b", "c", "d"]
+/// ```
 ///
 /// ## Key Access and Views
 ///
@@ -66,19 +78,19 @@
 /// ```swift
 /// var map: RedBlackTreeMultiMap<Int, String> =
 ///   [1: "b", 1: "d", 3: "a", 4: "c", 5: "e"]
-/// map.eraseUnique(3) // -> [1: "b", 1: "d", 4: "c", 5: "e"]
+/// map.eraseUnique(3) // map: [1: "b", 1: "d", 4: "c", 5: "e"]
 /// ```
 ///
 /// ```swift
 /// var map: RedBlackTreeMultiMap<Int, String> =
 ///   [1: "b", 1: "d", 3: "a", 4: "c", 5: "e"]
-/// map[map.lowerBound(4)..<map.endIndex].erase() // -> [1: "b", 1: "d", 3: "a"]
+/// map[map.lowerBound(4)..<map.endIndex].erase() // map: [1: "b", 1: "d", 3: "a"]
 /// ```
 ///
 /// ```swift
 /// var map: RedBlackTreeMultiMap<Int, String> =
 ///   [1: "b", 1: "d", 3: "a", 4: "c", 5: "e"]
-/// map.erase(map.lowerBound(4)..<map.endIndex) // -> [1: "b", 1: "d", 3: "a"]
+/// map.erase(map.lowerBound(4)..<map.endIndex) // map: [1: "b", 1: "d", 3: "a"]
 /// ```
 ///
 /// ```swift
@@ -100,7 +112,7 @@
 ///
 /// ## Indices and Bound Expressions
 ///
-/// An index represents an element position, not an integer offset. Indices support forward and backward movement within their endpoint preconditions. Inserting or deleting other elements preserves an index while its element exists. Deleting that element invalidates the index; reusing its slot does not revive it. In the normal configuration, corresponding positions can be shared across copy-on-write branches, but validity depends on the target’s generation and deletion state. Using an unrelated tree’s index violates a precondition and is not guaranteed to be detected.
+/// An index represents an element position, not an integer offset. Indices support forward and backward movement within their endpoint preconditions. Inserting or deleting other elements preserves an index while its element exists. Deleting that element invalidates the index; inserting an equivalent element does not make the old index valid again. An index may identify the corresponding position in a copy-on-write copy, but it must still be valid in the copy where it is used. Use `isElement(at:)` or `isEnd(_:)` on that copy to check the position. Using an unrelated tree’s index violates a precondition and is not guaranteed to be detected.
 ///
 /// Index-range subscripting returns a view without copying elements into an array. It uses the base’s index type but has its own range and endpoint. A view endpoint can identify an element in the base. Mutation directly through a subscript changes the base; mutation of a view stored separately is isolated through copy-on-write. `containsSubrange(_:)` checks a range, and `distance(from:to:)` accepts indices or bounds.
 ///
@@ -133,10 +145,9 @@
 /// | `insert(contentsOf:)`, `inserting(contentsOf:)` (n incoming, m existing) | O(n log(m+n)), plus storage-copy costs |
 /// | `filter`, `mapValues`, `compactMapValues` | O(n), plus closure costs |
 ///
-///
 /// ## Red-Black Tree
 ///
-/// A red-black tree is a self-balancing binary search tree that maintains logarithmic height through recoloring and rotations. Logical element order differs from physical memory layout. In duplicate-supporting types, each element still occupies its own node. Nodes are managed in grouped storage rather than requiring a separate allocation for every node.
+/// A red-black tree is a self-balancing binary search tree that maintains logarithmic height through recoloring and rotations.
 ///
 /// ## Concurrency
 ///

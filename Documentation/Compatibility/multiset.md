@@ -47,11 +47,11 @@ Inserting the same value multiple times retains each occurrence as a separate el
 
 | C++ `std::multiset` | Swift / `RedBlackTreeMultiSet` | Support | Notes |
 | --- | --- | :---: | --- |
-| `find(key)` | Lookup by value | ✅ | O(log `count`) |
-| `contains(key)` | Check for a value | ✅ | O(log `count`) |
+| `find(key)` | `find(_:)` | ✅ | O(log `count`). Which equivalent element is returned is not guaranteed |
+| `contains(key)` | `contains(_:)` | ✅ | O(log `count`) |
 | `count(key)` | `count(of:)` | ✅ | O(log `count` + `m`), where `m` is the number of matching elements |
-| `lower_bound(key)` | Lower-bound lookup | ✅ | O(log `count`) |
-| `upper_bound(key)` | Upper-bound lookup | ✅ | O(log `count`) |
+| `lower_bound(key)` | `lowerBound(_:)` | ✅ | O(log `count`) |
+| `upper_bound(key)` | `upperBound(_:)` | ✅ | O(log `count`) |
 | `equal_range(key)` | `equalRange(_:)` | ✅ | O(log `count`); returns a half-open range of equivalent elements |
 | Ordered range lookup | Tree index / range | ✅ | No linear scan from the beginning is needed |
 
@@ -126,6 +126,7 @@ The complexity is O(log `count` + `m`), where `m` is the number of matching elem
 | `emplace_hint(...)` | `insert(_:hint:)` | △ | Hints are available, but C++ in-place construction semantics are not |
 | `insert(hint, value)` | `insert(_:hint:)` | ✅ | Returns the new element's index |
 | Range insertion | Initialization / insertion using a `Sequence` | △ | Swift uses `Sequence` rather than iterator pairs |
+| `merge(source)` | `insert(contentsOf:)` | △ | Combines by copying elements. Nodes are not transferred, and the argument multiset is not modified |
 
 Unlike `RedBlackTreeSet`, an insertion adds a new element even when an equivalent element already exists:
 
@@ -136,6 +137,10 @@ numbers.insert(2)
 
 // [1, 2, 2, 2, 3]
 ```
+
+Ordinary insertion places the new element at the end of its group of equivalent elements, as `std::multiset` does.
+For elements that are equivalent but distinguishable, such as a type with a property not used for comparison, this order is observable in traversal.
+Hinted insertion can also place the element inside the group.
 
 ## Hinted Insertion
 
@@ -162,9 +167,9 @@ Insertion serving the same purpose is possible, hence the △ rating.
 | C++ `std::multiset` | Swift / `RedBlackTreeMultiSet` | Support | Notes |
 | --- | --- | :---: | --- |
 | `erase(key)` | `eraseMulti(_:)` | ✅ | Removes all elements equivalent to the given value |
-| `erase(iterator)` | Removal by index | ✅ | Removes only the specified element |
-| `erase(first, last)` | Range removal | △ | The API differs from C++ iterator pairs |
-| `clear()` | Remove all elements | ✅ | |
+| `erase(iterator)` | `erase(_:)` / `remove(at:)` | ✅ | Removes only the specified element. `erase(_:)` returns the next index; `remove(at:)` returns the removed element |
+| `erase(first, last)` | `erase(_:)` (`IndexRange`) | ✅ | Takes a range instead of an iterator pair. Returns the index just past the removed range |
+| `clear()` | `removeAll()` | ✅ | |
 | `extract()` | — | ❌ | Closely tied to C++'s node ownership model |
 
 `RedBlackTreeMultiSet.eraseMulti(_:)` removes all equivalent elements together. For example, removing `2` from:
@@ -321,10 +326,10 @@ are different multisets.
 
 | C++ | `RedBlackTreeMultiSet` | Support | Notes |
 | --- | --- | :---: | --- |
-| `std::set_union` | Equivalent union operation | ✅ | Accounts for multiplicity |
-| `std::set_intersection` | Equivalent intersection operation | ✅ | Accounts for multiplicity |
-| `std::set_difference` | Equivalent difference operation | ✅ | Accounts for multiplicity |
-| `std::set_symmetric_difference` | Equivalent symmetric difference operation | ✅ | Accounts for multiplicity |
+| `std::set_union` | `union(_:)` / `formUnion(_:)` | ✅ | Keeps the greater multiplicity of each element |
+| `std::set_intersection` | `intersection(_:)` / `formIntersection(_:)` | ✅ | Keeps the lesser multiplicity of each element |
+| `std::set_difference` | `difference(_:)` / `formDifference(_:)` | ✅ | Subtracts multiplicities without going below zero |
+| `std::set_symmetric_difference` | `symmetricDifference(_:)` / `formSymmetricDifference(_:)` | ✅ | Keeps the absolute difference of the multiplicities |
 
 These operations consider how many times each element occurs, not just whether it is present. For example:
 

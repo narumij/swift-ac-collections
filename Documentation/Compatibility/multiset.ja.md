@@ -56,11 +56,11 @@ print(numbers)
 
 | C++ `std::multiset` | Swift / `RedBlackTreeMultiSet` | 対応 | 備考 |
 | --- | --- | :---: | --- |
-| `find(key)` | 値による検索 | ✅ | O(log `count`) |
-| `contains(key)` | 値の存在確認 | ✅ | O(log `count`) |
+| `find(key)` | `find(_:)` | ✅ | O(log `count`)。同値要素のうちどれを返すかは保証しない |
+| `contains(key)` | `contains(_:)` | ✅ | O(log `count`) |
 | `count(key)` | `count(of:)` | ✅ | O(log `count` + `m`)。`m` は一致する要素数 |
-| `lower_bound(key)` | lower-bound 検索 | ✅ | O(log `count`) |
-| `upper_bound(key)` | upper-bound 検索 | ✅ | O(log `count`) |
+| `lower_bound(key)` | `lowerBound(_:)` | ✅ | O(log `count`) |
+| `upper_bound(key)` | `upperBound(_:)` | ✅ | O(log `count`) |
 | `equal_range(key)` | `equalRange(_:)` | ✅ | O(log `count`)。同値要素の半開区間を返す |
 | 順序付き範囲検索 | tree index / range | ✅ | 先頭から線形走査する必要がない |
 
@@ -147,6 +147,7 @@ set.count(of: 2)
 | `emplace_hint(...)` | `insert(_:hint:)` | △ | hint は利用できるが、C++ の in-place construction semantics はない |
 | `insert(hint, value)` | `insert(_:hint:)` | ✅ | 新しい要素のindexを返す |
 | range insertion | `Sequence` ベースの初期化 / 挿入 | △ | Swift では iterator pair より `Sequence` を使う |
+| `merge(source)` | `insert(contentsOf:)` | △ | 要素をコピーして合成する。node は移送せず、引数の multiset は変更されない |
 
 `RedBlackTreeSet` と異なり、
 同値な要素が既に存在する場合でも新しい要素として挿入されます。
@@ -158,6 +159,10 @@ numbers.insert(2)
 
 // [1, 2, 2, 2, 3]
 ```
+
+通常の挿入では、新しい要素は同値要素群の末尾に入ります。これは `std::multiset` と同じです。
+同値でも区別できる要素（たとえば比較に使わないプロパティを持つ型）では、この順序が走査順として観察できます。
+hint 付き挿入では、同値要素群の途中にも入ります。
 
 ## Hint 付き挿入
 
@@ -197,9 +202,9 @@ C++ と同一の `emplace` semantics は提供しません。
 | C++ `std::multiset` | Swift / `RedBlackTreeMultiSet` | 対応 | 備考 |
 | --- | --- | :---: | --- |
 | `erase(key)` | `eraseMulti(_:)` | ✅ | 指定した値と等価な要素をすべて削除する |
-| `erase(iterator)` | index による削除 | ✅ | 指定した1要素だけを削除する |
-| `erase(first, last)` | 範囲削除 | △ | C++ の iterator pair とは API が異なる |
-| `clear()` | 全要素削除 | ✅ | |
+| `erase(iterator)` | `erase(_:)` / `remove(at:)` | ✅ | 指定した1要素だけを削除する。`erase(_:)` は次の index を、`remove(at:)` は削除した要素を返す |
+| `erase(first, last)` | `erase(_:)`（`IndexRange`） | ✅ | iterator pair の代わりに範囲を渡す。削除範囲の直後の index を返す |
+| `clear()` | `removeAll()` | ✅ | |
 | `extract()` | — | ❌ | C++ の node ownership model に強く依存する機能 |
 
 `RedBlackTreeMultiSet` では、
@@ -405,10 +410,10 @@ C++ の sorted range algorithms に対応する集合演算を提供します。
 
 | C++ | `RedBlackTreeMultiSet` | 対応 | 備考 |
 | --- | --- | :---: | --- |
-| `std::set_union` | union 相当の操作 | ✅ | 重複数を考慮する |
-| `std::set_intersection` | intersection 相当の操作 | ✅ | 重複数を考慮する |
-| `std::set_difference` | difference 相当の操作 | ✅ | 重複数を考慮する |
-| `std::set_symmetric_difference` | symmetric difference 相当の操作 | ✅ | 重複数を考慮する |
+| `std::set_union` | `union(_:)` / `formUnion(_:)` | ✅ | 各要素の重複数は大きいほうを取る |
+| `std::set_intersection` | `intersection(_:)` / `formIntersection(_:)` | ✅ | 各要素の重複数は小さいほうを取る |
+| `std::set_difference` | `difference(_:)` / `formDifference(_:)` | ✅ | 重複数を差し引き、0 未満にはしない |
+| `std::set_symmetric_difference` | `symmetricDifference(_:)` / `formSymmetricDifference(_:)` | ✅ | 各要素の重複数の差の絶対値を取る |
 
 これらの演算では、
 単に要素が存在するかどうかだけではなく、

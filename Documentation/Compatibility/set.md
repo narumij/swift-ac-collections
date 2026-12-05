@@ -64,11 +64,11 @@ The ordered structure of `RedBlackTreeSet` is useful when you need to:
 
 | C++ `std::set` | Swift / `RedBlackTreeSet` | Support | Notes |
 | --- | --- | :---: | --- |
-| `find(key)` | Lookup by value | ✅ | O(log `count`) |
-| `contains(key)` | `contains` or equivalent lookup | ✅ | O(log `count`) |
+| `find(key)` | `find(_:)` | ✅ | O(log `count`) |
+| `contains(key)` | `contains(_:)` | ✅ | O(log `count`) |
 | `count(key)` | `count(of:)` | ✅ | A set contains at most one matching element |
-| `lower_bound(key)` | Lower-bound lookup | ✅ | O(log `count`) |
-| `upper_bound(key)` | Upper-bound lookup | ✅ | O(log `count`) |
+| `lower_bound(key)` | `lowerBound(_:)` | ✅ | O(log `count`) |
+| `upper_bound(key)` | `upperBound(_:)` | ✅ | O(log `count`) |
 | `equal_range(key)` | `equalRange(_:)` | ✅ | The range contains at most one element |
 | Ordered range lookup | Range using tree indices | ✅ | No linear scan from the beginning is needed |
 
@@ -115,6 +115,7 @@ The operation corresponding to `equal_range` is particularly useful in `RedBlack
 | `emplace_hint(...)` | `insert(_:hint:)` | △ | Hints are available, but C++ in-place construction semantics are not |
 | `insert(hint, value)` | `insert(_:hint:)` | ✅ | Returns `(inserted, indexAfterInsert)` |
 | Range insertion | Initialization / insertion using a `Sequence` | △ | Swift uses `Sequence` rather than iterator pairs |
+| `merge(source)` | `merge(_:)` | △ | Combines by copying elements and leaves the argument unchanged. C++ leaves elements that could not be inserted in the source |
 
 Neither Swift's standard `Set` nor `RedBlackTreeSet` increases its element count when an equivalent element already exists. In `RedBlackTreeSet`, the tree maintains sorted order after insertion.
 
@@ -142,10 +143,10 @@ There is less need to expose the same construction semantics as C++ placement co
 
 | C++ `std::set` | Swift / `RedBlackTreeSet` | Support | Notes |
 | --- | --- | :---: | --- |
-| `erase(key)` | Removal by value | ✅ | O(log `count`) |
-| `erase(iterator)` | Removal by index | ✅ | Removes an element at a known position |
-| `erase(first, last)` | Range removal | △ | The API differs from C++ iterator pairs |
-| `clear()` | Remove all elements | ✅ | |
+| `erase(key)` | `remove(_:)` | ✅ | O(log `count`). Returns the removed element (C++ returns the number removed) |
+| `erase(iterator)` | `erase(_:)` / `remove(at:)` | ✅ | Removes an element at a known position. `erase(_:)` returns the next index; `remove(at:)` returns the removed element |
+| `erase(first, last)` | `erase(_:)` (`IndexRange`) | ✅ | Takes a range instead of an iterator pair. Returns the index just past the removed range |
+| `clear()` | `removeAll()` | ✅ | |
 | `node_handle` | `Index` | △ | A position handle that tracks a corresponding node across CoW branches; it does not own the node |
 | `extract()` | — | ❌ | No directly corresponding public API |
 
@@ -447,13 +448,13 @@ Typical operations correspond as follows:
 | `std::set<T>` | `RedBlackTreeSet<T>` |
 | `set.size()` | `set.count` |
 | `set.empty()` | `set.isEmpty` |
-| `set.find(x)` | Lookup by value |
-| `set.contains(x)` | Equivalent to `contains` |
-| `set.lower_bound(x)` | Lower-bound lookup |
-| `set.upper_bound(x)` | Upper-bound lookup |
-| `set.insert(x)` | `insert(x)` |
-| `set.erase(x)` | Removal by value |
-| `set.erase(it)` | Removal by index |
+| `set.find(x)` | `find(_:)` |
+| `set.contains(x)` | `contains(_:)` |
+| `set.lower_bound(x)` | `lowerBound(_:)` |
+| `set.upper_bound(x)` | `upperBound(_:)` |
+| `set.insert(x)` | `insert(_:)` |
+| `set.erase(x)` | `remove(_:)` |
+| `set.erase(it)` | `erase(_:)` |
 | `set.begin()` | `startIndex` |
 | `set.end()` | `endIndex` |
 | `++it` | `index(after:)` |

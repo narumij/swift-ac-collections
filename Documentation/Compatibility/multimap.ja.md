@@ -102,10 +102,10 @@ Key による順序
 | C++ `std::multimap` | Swift / `RedBlackTreeMultiMap` | 対応 | 備考 |
 | --- | --- | :---: | --- |
 | `find(key)` | `find(_:)` | ✅ | O(log `count`)。同値キー群内のどの個体を返すかは互換保証に含めない |
-| `contains(key)` | キーの存在確認 | ✅ | O(log `count`) |
+| `contains(key)` | `contains(key:)` | ✅ | O(log `count`) |
 | `count(key)` | `count(forKey:)` | ✅ | O(log `count` + `m`)。`m` は一致する要素数 |
-| `lower_bound(key)` | lower-bound 検索 | ✅ | O(log `count`) |
-| `upper_bound(key)` | upper-bound 検索 | ✅ | O(log `count`) |
+| `lower_bound(key)` | `lowerBound(_:)` | ✅ | O(log `count`) |
+| `upper_bound(key)` | `upperBound(_:)` | ✅ | O(log `count`) |
 | `equal_range(key)` | `equalRange(_:)` | ✅ | 同じキーを持つ要素の半開区間を返す |
 | キー範囲検索 | tree index / range | ✅ | 先頭から線形走査する必要がない |
 
@@ -266,13 +266,14 @@ map[key]
 
 | C++ `std::multimap` | Swift / `RedBlackTreeMultiMap` | 対応 | 備考 |
 | --- | --- | :---: | --- |
-| `insert(value)` | 要素の挿入 | ✅ | 同じキーでも新しい要素として追加される |
+| `insert(value)` | `insert(_:)` / `insert(key:value:)` | ✅ | 同じキーでも新しい要素として追加される |
 | duplicate key insertion | 同一キーの挿入 | ✅ | 重複キーを許容する |
 | 同値キー範囲の末尾への挿入 | 挿入順を保持 | ✅ | 同一キー内の相対順序を維持する |
 | `emplace(...)` | 値を構築して挿入 | △ | C++ の in-place construction に直接対応する API はない |
 | `emplace_hint(...)` | `insert(_:hint:)` | △ | hint は利用できるが、C++ の in-place construction semantics はない |
 | `insert(hint, value)` | `insert(_:hint:)` | ✅ | 新しいkey-value要素のindexを返す |
-| range insertion | `Sequence` ベースの初期化 / 挿入 | △ | Swift では iterator pair より `Sequence` を使う |
+| range insertion | `init(keysWithValues:)` / `insert(contentsOf:)` | △ | Swift では iterator pair より `Sequence` を使う |
+| `merge(source)` | `insert(contentsOf:)` | △ | 要素をコピーして合成する。node は移送せず、引数の multimap は変更されない |
 
 同じキーを持つ要素を追加しても、
 既存の mapped value を置き換えることはありません。
@@ -330,10 +331,10 @@ C++ と同一の `emplace` semantics は提供しません。
 
 | C++ `std::multimap` | Swift / `RedBlackTreeMultiMap` | 対応 | 備考 |
 | --- | --- | :---: | --- |
-| `erase(key)` | キーに対応する要素群の削除 | ✅ | 同じキーを持つ要素群をまとめて削除できる |
-| `erase(iterator)` | index による削除 | ✅ | 指定した1要素だけを削除する |
-| `erase(first, last)` | range view / 範囲削除 | ✅ | 表現方法は C++ と異なる |
-| `clear()` | 全要素削除 | ✅ | |
+| `erase(key)` | `eraseMulti(_:)` | ✅ | 同じキーを持つ要素群をまとめて削除し、削除数を返す |
+| `erase(iterator)` | `erase(_:)` / `remove(at:)` | ✅ | 指定した1要素だけを削除する。`erase(_:)` は次の index を、`remove(at:)` は削除した要素を返す |
+| `erase(first, last)` | `erase(_:)`（`IndexRange`） | ✅ | iterator pair の代わりに範囲を渡す。削除範囲の直後の index を返す |
+| `clear()` | `removeAll()` | ✅ | |
 | `extract()` | — | ❌ | C++ の node ownership model に強く依存する機能 |
 
 キー subscript に対して変更操作を直接呼び出すことで、
@@ -384,6 +385,7 @@ nodeのownershipを保持したり、別のコンテナへnodeを移送したり
 | `++iterator` | `index(after:)` / iterator `next()` | ✅ | |
 | `--iterator` | `index(before:)` | ✅ | |
 | iterator dereference | subscript / iteration | ✅ | |
+| `it->second = value` | `updateValue(_:at:)` | ✅ | 以前の mapped value を返す。キーは変更できない |
 | `distance(first, last)` | `distance(from:to:)` | ✅ | C++では終点へ前方に到達できる順序が前提。Swiftでは逆方向の距離も負数で返す |
 | `std::next` | `index(_:offsetBy:)` | △ | Swift の index navigation API を使う |
 | `std::prev` | backward index navigation | △ | |

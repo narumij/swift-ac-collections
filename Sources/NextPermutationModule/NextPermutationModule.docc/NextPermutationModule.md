@@ -37,7 +37,7 @@ distinct value ordering, start from a sorted collection.
 
 Both variants own one copied element buffer and mutate it in place. Neither is a `Sequence`; use
 their `next()` methods directly. See the
-[package README](https://github.com/narumij/swift-ac-collections#usage) for package and toolchain
+[package README](https://github.com/narumij/swift-ac-collections#installation) for package and toolchain
 setup.
 
 ## Topics

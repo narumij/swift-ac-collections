@@ -615,3 +615,36 @@ extension RedBlackTreeMappedValuesViewTests {
     XCTAssertEqual(back.map(\.key), [1, 2, 5])
   }
 }
+
+// MARK: - CustomStringConvertible / CustomDebugStringConvertible
+
+extension RedBlackTreeMappedValuesViewTests {
+
+  func test_description_showsOnlyValuesForKeyLikeAnArray() {
+    var map = RedBlackTreeMultiMap<Int, String>()
+    map.insert(key: 1, value: "a")
+    map.insert(key: 2, value: "b")
+    map.insert(key: 2, value: "c")
+    map.insert(key: 3, value: "d")
+
+    XCTAssertEqual(map[2].description, ["b", "c"].description)
+  }
+
+  func test_description_ofDictionaryValues_listsValuesInKeyOrder() {
+    let map: RedBlackTreeDictionary<Int, String> = [2: "y", 1: "x"]
+
+    XCTAssertEqual(map.values.description, ["x", "y"].description)
+  }
+
+  func test_description_ofEmptyView_isEmptyArrayLiteral() {
+    let map = RedBlackTreeMultiMap<Int, String>()
+
+    XCTAssertEqual(map[1].description, [String]().description)
+  }
+
+  func test_debugDescription_matchesDescription() {
+    let map: RedBlackTreeDictionary<Int, String> = [1: "x"]
+
+    XCTAssertEqual(map.values.debugDescription, map.values.description)
+  }
+}

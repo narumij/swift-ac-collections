@@ -350,3 +350,38 @@ extension RedBlackTreeKeyOnlyRangeViewTests {
     XCTAssertEqual(Array(none), [1, 2, 3, 4, 5])
   }
 }
+
+// MARK: - CustomStringConvertible / CustomDebugStringConvertible
+
+extension RedBlackTreeKeyOnlyRangeViewTests {
+
+  func test_description_showsOnlyViewElementsLikeAnArray() {
+    let set: RedBlackTreeSet = [1, 3, 5, 7]
+    let view = set[.lowerBound(3) ..< .lowerBound(7)]
+
+    XCTAssertEqual(view.description, [3, 5].description)
+  }
+
+  func test_description_ofEmptyView_isEmptyArrayLiteral() {
+    let set: RedBlackTreeSet = [1, 3, 5]
+    let view = set[.lowerBound(9) ..< .end]
+
+    XCTAssertEqual(view.description, [Int]().description)
+  }
+
+  func test_description_followsMutationThroughStoredView() {
+    let set: RedBlackTreeMultiSet = [1, 3, 3, 5]
+    var view = set[.lowerBound(3) ..< .end]
+    _ = view.popFirst()
+
+    XCTAssertEqual(view.description, [3, 5].description)
+    XCTAssertEqual(set.description, [1, 3, 3, 5].description)
+  }
+
+  func test_debugDescription_matchesDescription() {
+    let set: RedBlackTreeSet = ["a", "b", "c"]
+    let view = set[.lowerBound("b") ..< .end]
+
+    XCTAssertEqual(view.debugDescription, view.description)
+  }
+}

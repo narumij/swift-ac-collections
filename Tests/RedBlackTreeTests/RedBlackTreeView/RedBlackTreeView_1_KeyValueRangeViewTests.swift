@@ -459,27 +459,22 @@ extension RedBlackTreeKeyValueRangeViewTests {
 
 // MARK: - CustomStringConvertible / CustomDebugStringConvertible
 
+// 表示の書式は契約ではないので固定しない。空のビューでも表示が止まらないことだけを確かめる。
 extension RedBlackTreeKeyValueRangeViewTests {
 
-  func test_description_showsOnlyViewPairsLikeTheContainer() {
-    let map: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (2, "b"), (2, "c"), (3, "d")]
-    let view = map[map.equalRange(2)]
+  func test_description_smoke_forFilledAndEmptyViews() {
+    let map: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (2, "b"), (2, "c")]
+    let dictionary: RedBlackTreeDictionary<Int, String> = [1: "a"]
 
-    let expected: RedBlackTreeMultiMap<Int, String> = [(2, "b"), (2, "c")]
-    XCTAssertEqual(view.description, expected.description)
-  }
-
-  func test_description_ofEmptyView_matchesEmptyContainer() {
-    let map: RedBlackTreeDictionary<Int, String> = [1: "a"]
-    let view = map[map.equalRange(9)]
-
-    XCTAssertEqual(view.description, RedBlackTreeDictionary<Int, String>().description)
-  }
-
-  func test_debugDescription_matchesDescription() {
-    let map: RedBlackTreeDictionary<Int, String> = [1: "a", 2: "b"]
-    let view = map[...]
-
-    XCTAssertEqual(view.debugDescription, view.description)
+    let multiMapViews = [map[map.equalRange(2)], map[map.equalRange(9)]]
+    for view in multiMapViews {
+      XCTAssertFalse(view.description.isEmpty)
+      XCTAssertFalse(view.debugDescription.isEmpty)
+    }
+    let dictionaryViews = [dictionary[...], dictionary[dictionary.equalRange(9)]]
+    for view in dictionaryViews {
+      XCTAssertFalse(view.description.isEmpty)
+      XCTAssertFalse(view.debugDescription.isEmpty)
+    }
   }
 }

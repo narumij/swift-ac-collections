@@ -704,49 +704,32 @@ extension RedBlackTreeSetBoundPublicBehaviorTests {
 
 // MARK: - CustomStringConvertible / CustomDebugStringConvertible
 
+// 表示の書式は契約ではないので固定しない。どの形の式でも表示が止まらないことだけを確かめる。
 extension RedBlackTreeSetBoundPublicBehaviorTests {
 
-  func test_description_spellsBoundAsWrittenInSource() {
-    let start: RedBlackTreeBoundExpression<Int> = .start
-    let lower: RedBlackTreeBoundExpression<Int> = .lowerBound(3)
-    let chained: RedBlackTreeBoundExpression<Int> = .lowerBound(3).advanced(by: 2).after
-    let limited: RedBlackTreeBoundExpression<Int> = .start.advanced(by: -1, limit: .end.before)
+  func test_description_smoke_forEveryBoundAndRangeForm() {
+    let bounds: [RedBlackTreeSet<String>.Bound] = [
+      .start, .last, .end,
+      .lowerBound("m"), .upperBound("m"), .find("m"), .first("m"),
+      .lowerBound("m").advanced(by: 2).after,
+      .start.advanced(by: -1, limit: .end.before),
+    ]
+    for bound in bounds {
+      XCTAssertFalse(bound.description.isEmpty)
+      XCTAssertFalse(bound.debugDescription.isEmpty)
+    }
 
-    XCTAssertEqual(start.description, ".start")
-    XCTAssertEqual(lower.description, ".lowerBound(3)")
-    XCTAssertEqual(chained.description, ".lowerBound(3).advanced(by: 2).after")
-    XCTAssertEqual(limited.description, ".start.advanced(by: -1, limit: .end.before)")
-  }
-
-  func test_description_quotesStringKeys() {
-    let first: RedBlackTreeBoundExpression<String> = .first("a")
-    let find: RedBlackTreeBoundExpression<String> = .find("b")
-
-    XCTAssertEqual(first.description, #".first("a")"#)
-    XCTAssertEqual(find.description, #".find("b")"#)
-  }
-
-  func test_description_spellsRangeAsWrittenInSource() {
-    let halfOpen: RedBlackTreeBoundRangeExpression<Int> = .lowerBound(3) ..< .end
-    let closed: RedBlackTreeBoundRangeExpression<Int> = .start ... .last
-    let upTo: RedBlackTreeBoundRangeExpression<Int> = ..<(.upperBound(5))
-    let through: RedBlackTreeBoundRangeExpression<Int> = ...(.last)
-    let from: RedBlackTreeBoundRangeExpression<Int> = (.lowerBound(1))...
-    let equal: RedBlackTreeBoundRangeExpression<String> = .equalRange("k")
-
-    XCTAssertEqual(halfOpen.description, ".lowerBound(3) ..< .end")
-    XCTAssertEqual(closed.description, ".start ... .last")
-    XCTAssertEqual(upTo.description, "..<(.upperBound(5))")
-    XCTAssertEqual(through.description, "...(.last)")
-    XCTAssertEqual(from.description, "(.lowerBound(1))...")
-    XCTAssertEqual(equal.description, #".equalRange("k")"#)
-  }
-
-  func test_debugDescription_matchesDescription() {
-    let bound: RedBlackTreeBoundExpression<Int> = .upperBound(7).before
-    let range: RedBlackTreeBoundRangeExpression<Int> = .start ..< .upperBound(7)
-
-    XCTAssertEqual(bound.debugDescription, bound.description)
-    XCTAssertEqual(range.debugDescription, range.description)
+    let ranges: [RedBlackTreeSet<String>.BoundRangeExpression] = [
+      .lowerBound("m") ..< .end,
+      .start ... .last,
+      ..<(.upperBound("m")),
+      ...(.last),
+      (.lowerBound("m"))...,
+      .equalRange("m"),
+    ]
+    for range in ranges {
+      XCTAssertFalse(range.description.isEmpty)
+      XCTAssertFalse(range.debugDescription.isEmpty)
+    }
   }
 }

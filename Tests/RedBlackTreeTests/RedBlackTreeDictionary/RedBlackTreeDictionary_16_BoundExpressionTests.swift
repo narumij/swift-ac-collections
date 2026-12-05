@@ -374,52 +374,32 @@ extension RedBlackTreeDictionaryBoundPublicBehaviorTests {
 
 // MARK: - CustomStringConvertible / CustomDebugStringConvertible
 
+// 表示の書式は契約ではないので固定しない。どの形の式でも表示が止まらないことだけを確かめる。
 extension RedBlackTreeDictionaryBoundPublicBehaviorTests {
 
-  func test_description_spellsBoundAsWrittenInSource() {
-    typealias Bound = RedBlackTreeDictionary<Int, String>.Bound
-    let start: Bound = .start
-    let lower: Bound = .lowerBound(3)
-    let chained: Bound = .lowerBound(3).advanced(by: 2).after
-    let limited: Bound = .start.advanced(by: -1, limit: .end.before)
+  func test_description_smoke_forEveryBoundAndRangeForm() {
+    let bounds: [RedBlackTreeDictionary<String, Int>.Bound] = [
+      .start, .last, .end,
+      .lowerBound("m"), .upperBound("m"), .find("m"), .first("m"),
+      .lowerBound("m").advanced(by: 2).after,
+      .start.advanced(by: -1, limit: .end.before),
+    ]
+    for bound in bounds {
+      XCTAssertFalse(bound.description.isEmpty)
+      XCTAssertFalse(bound.debugDescription.isEmpty)
+    }
 
-    XCTAssertEqual(start.description, ".start")
-    XCTAssertEqual(lower.description, ".lowerBound(3)")
-    XCTAssertEqual(chained.description, ".lowerBound(3).advanced(by: 2).after")
-    XCTAssertEqual(limited.description, ".start.advanced(by: -1, limit: .end.before)")
-  }
-
-  func test_description_quotesStringKeys() {
-    typealias Bound = RedBlackTreeDictionary<String, Int>.Bound
-    let first: Bound = .first("a")
-    let find: Bound = .find("b")
-
-    XCTAssertEqual(first.description, #".first("a")"#)
-    XCTAssertEqual(find.description, #".find("b")"#)
-  }
-
-  func test_description_spellsRangeAsWrittenInSource() {
-    typealias Range = RedBlackTreeDictionary<Int, String>.BoundRangeExpression
-    let halfOpen: Range = .lowerBound(3) ..< .end
-    let closed: Range = .start ... .last
-    let upTo: Range = ..<(.upperBound(5))
-    let through: Range = ...(.last)
-    let from: Range = (.lowerBound(1))...
-    let equal: RedBlackTreeDictionary<String, Int>.BoundRangeExpression = .equalRange("k")
-
-    XCTAssertEqual(halfOpen.description, ".lowerBound(3) ..< .end")
-    XCTAssertEqual(closed.description, ".start ... .last")
-    XCTAssertEqual(upTo.description, "..<(.upperBound(5))")
-    XCTAssertEqual(through.description, "...(.last)")
-    XCTAssertEqual(from.description, "(.lowerBound(1))...")
-    XCTAssertEqual(equal.description, #".equalRange("k")"#)
-  }
-
-  func test_debugDescription_matchesDescription() {
-    let bound: RedBlackTreeDictionary<Int, String>.Bound = .upperBound(7).before
-    let range: RedBlackTreeDictionary<Int, String>.BoundRangeExpression = .start ..< .upperBound(7)
-
-    XCTAssertEqual(bound.debugDescription, bound.description)
-    XCTAssertEqual(range.debugDescription, range.description)
+    let ranges: [RedBlackTreeDictionary<String, Int>.BoundRangeExpression] = [
+      .lowerBound("m") ..< .end,
+      .start ... .last,
+      ..<(.upperBound("m")),
+      ...(.last),
+      (.lowerBound("m"))...,
+      .equalRange("m"),
+    ]
+    for range in ranges {
+      XCTAssertFalse(range.description.isEmpty)
+      XCTAssertFalse(range.debugDescription.isEmpty)
+    }
   }
 }

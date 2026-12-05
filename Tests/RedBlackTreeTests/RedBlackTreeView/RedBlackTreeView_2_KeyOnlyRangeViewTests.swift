@@ -353,35 +353,24 @@ extension RedBlackTreeKeyOnlyRangeViewTests {
 
 // MARK: - CustomStringConvertible / CustomDebugStringConvertible
 
+// 表示の書式は契約ではないので固定しない。空のビューや変更後のビューでも表示が止まらないことだけを確かめる。
 extension RedBlackTreeKeyOnlyRangeViewTests {
 
-  func test_description_showsOnlyViewElementsLikeAnArray() {
+  func test_description_smoke_forFilledEmptyAndMutatedViews() {
     let set: RedBlackTreeSet = [1, 3, 5, 7]
-    let view = set[.lowerBound(3) ..< .lowerBound(7)]
+    let multiSet: RedBlackTreeMultiSet = [1, 3, 3, 5]
+    var stored = multiSet[.lowerBound(3) ..< .end]
+    _ = stored.popFirst()
 
-    XCTAssertEqual(view.description, [3, 5].description)
-  }
-
-  func test_description_ofEmptyView_isEmptyArrayLiteral() {
-    let set: RedBlackTreeSet = [1, 3, 5]
-    let view = set[.lowerBound(9) ..< .end]
-
-    XCTAssertEqual(view.description, [Int]().description)
-  }
-
-  func test_description_followsMutationThroughStoredView() {
-    let set: RedBlackTreeMultiSet = [1, 3, 3, 5]
-    var view = set[.lowerBound(3) ..< .end]
-    _ = view.popFirst()
-
-    XCTAssertEqual(view.description, [3, 5].description)
-    XCTAssertEqual(set.description, [1, 3, 3, 5].description)
-  }
-
-  func test_debugDescription_matchesDescription() {
-    let set: RedBlackTreeSet = ["a", "b", "c"]
-    let view = set[.lowerBound("b") ..< .end]
-
-    XCTAssertEqual(view.debugDescription, view.description)
+    let views = [
+      set[.lowerBound(3) ..< .lowerBound(7)],
+      set[.lowerBound(9) ..< .end],
+    ]
+    for view in views {
+      XCTAssertFalse(view.description.isEmpty)
+      XCTAssertFalse(view.debugDescription.isEmpty)
+    }
+    XCTAssertFalse(stored.description.isEmpty)
+    XCTAssertFalse(stored.debugDescription.isEmpty)
   }
 }

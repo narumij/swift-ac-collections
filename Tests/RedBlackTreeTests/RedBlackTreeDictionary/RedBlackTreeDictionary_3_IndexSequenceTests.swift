@@ -232,3 +232,49 @@ extension RedBlackTreeDictionaryIndexRangeTests {
     XCTAssertEqual(over, limit)
   }
 }
+
+// MARK: - CustomStringConvertible / CustomDebugStringConvertible
+
+// 表示の書式は契約ではないので固定しない。削除済みのIndexや、木が先に解放されたIndexを表示しても
+// 止まらないことだけを確かめる。
+extension RedBlackTreeDictionaryIndexRangeTests {
+
+  func test_description_smoke_forValidEndRemovedAndOrphanedIndices() {
+    var container: RedBlackTreeDictionary<Int, String> = [1: "a", 3: "c", 5: "e"]
+    let index = container.lowerBound(3)
+
+    let indices = [index, container.startIndex, container.endIndex]
+    for index in indices {
+      XCTAssertFalse(index.description.isEmpty)
+      XCTAssertFalse(index.debugDescription.isEmpty)
+    }
+
+    let ranges = [container.equalRange(3), container.equalRange(9)]
+    for range in ranges {
+      XCTAssertFalse(range.description.isEmpty)
+      XCTAssertFalse(range.debugDescription.isEmpty)
+    }
+
+    let expressions = [
+      container.startIndex ..< container.endIndex,
+      container.startIndex ... index,
+      ..<container.endIndex,
+      ...index,
+      index...,
+    ]
+    for expression in expressions {
+      XCTAssertFalse(expression.description.isEmpty)
+      XCTAssertFalse(expression.debugDescription.isEmpty)
+    }
+
+    _ = container.remove(at: index)
+    XCTAssertFalse(index.description.isEmpty)
+
+    var orphan: RedBlackTreeDictionary<Int, String>.Index
+    do {
+      let temporary: RedBlackTreeDictionary<Int, String> = [1: "a", 3: "c", 5: "e"]
+      orphan = temporary.startIndex
+    }
+    XCTAssertFalse(orphan.description.isEmpty)
+  }
+}

@@ -1,6 +1,4 @@
 <!-- このREADME.ja.mdを正本とします。README.mdは、この文書の英訳コピーです。 -->
-<!-- 1.0になるまで多少のジョークを許容すること -->
-
 # swift-ac-collections
 
 [English](README.md) | 日本語
@@ -11,11 +9,14 @@
 [![Swift](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fnarumij%2Fswift-ac-collections%2Fbadge%3Ftype%3Dswift-versions)](https://swiftpackageindex.com/narumij/swift-ac-collections)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 
-## コンセプト
 
-swift-ac-collections は、**C++ の `std::set` / `std::map` に匹敵する性能のソート済み集合・辞書**
-を中心に、さまざまなデータ構造を提供する Swift ライブラリです。
+swift-ac-collectionsは、赤黒木によるコンテナを主力とした、いくつかのデータ構造を提供します。
 
+赤黒木では、多重集合や多重マップを含む、常時ソート済みコンテナをフルセットで提供しています。
+
+赤黒木は頻繁な削除挿入と頻繁なソート順に基づく問い合わせが必要な場合に有用です。同様のことを標準配列や標準集合で行う場合に比べて圧倒的短時間で行えます。
+
+## 性能
 
 *検索ヒットするケース、1要素あたりの時間（1〜16M要素）。Apple Silicon・macOS、Swift 6.4 Release。`std::set`は同じ環境で計測。*
 

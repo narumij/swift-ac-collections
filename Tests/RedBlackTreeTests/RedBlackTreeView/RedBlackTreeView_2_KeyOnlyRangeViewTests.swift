@@ -350,3 +350,27 @@ extension RedBlackTreeKeyOnlyRangeViewTests {
     XCTAssertEqual(Array(none), [1, 2, 3, 4, 5])
   }
 }
+
+// MARK: - CustomStringConvertible / CustomDebugStringConvertible
+
+// 表示の書式は契約ではないので固定しない。空のビューや変更後のビューでも表示が止まらないことだけを確かめる。
+extension RedBlackTreeKeyOnlyRangeViewTests {
+
+  func test_description_smoke_forFilledEmptyAndMutatedViews() {
+    let set: RedBlackTreeSet = [1, 3, 5, 7]
+    let multiSet: RedBlackTreeMultiSet = [1, 3, 3, 5]
+    var stored = multiSet[.lowerBound(3) ..< .end]
+    _ = stored.popFirst()
+
+    let views = [
+      set[.lowerBound(3) ..< .lowerBound(7)],
+      set[.lowerBound(9) ..< .end],
+    ]
+    for view in views {
+      XCTAssertFalse(view.description.isEmpty)
+      XCTAssertFalse(view.debugDescription.isEmpty)
+    }
+    XCTAssertFalse(stored.description.isEmpty)
+    XCTAssertFalse(stored.debugDescription.isEmpty)
+  }
+}

@@ -120,3 +120,23 @@ extension _LazyTieWrapV2 {
   }
 }
 #endif
+
+extension _LazyTieWrapV2: CustomStringConvertible {
+  
+  public var description: String {
+    if lazyDetach.isDetached {
+      return "\(_SafePtr.failure(.detached))"
+    } else {
+      switch rawValue.purified {
+      case .success(let p):
+        return "success(node: \(p.pointer), tag: \(p.trackingTag), seal: \(p.seal))"
+      case .failure(let e):
+        return "\(_SafePtr.failure(e))"
+      }
+    }
+  }
+}
+
+extension _LazyTieWrapV2: CustomDebugStringConvertible {
+  public var debugDescription: String { description }
+}

@@ -701,3 +701,35 @@ extension RedBlackTreeSetBoundPublicBehaviorTests {
     XCTAssertNil(RedBlackTreeSet<Int>()[last()])
   }
 }
+
+// MARK: - CustomStringConvertible / CustomDebugStringConvertible
+
+// 表示の書式は契約ではないので固定しない。どの形の式でも表示が止まらないことだけを確かめる。
+extension RedBlackTreeSetBoundPublicBehaviorTests {
+
+  func test_description_smoke_forEveryBoundAndRangeForm() {
+    let bounds: [RedBlackTreeSet<String>.Bound] = [
+      .start, .last, .end,
+      .lowerBound("m"), .upperBound("m"), .find("m"), .first("m"),
+      .lowerBound("m").advanced(by: 2).after,
+      .start.advanced(by: -1, limit: .end.before),
+    ]
+    for bound in bounds {
+      XCTAssertFalse(bound.description.isEmpty)
+      XCTAssertFalse(bound.debugDescription.isEmpty)
+    }
+
+    let ranges: [RedBlackTreeSet<String>.BoundRangeExpression] = [
+      .lowerBound("m") ..< .end,
+      .start ... .last,
+      ..<(.upperBound("m")),
+      ...(.last),
+      (.lowerBound("m"))...,
+      .equalRange("m"),
+    ]
+    for range in ranges {
+      XCTAssertFalse(range.description.isEmpty)
+      XCTAssertFalse(range.debugDescription.isEmpty)
+    }
+  }
+}

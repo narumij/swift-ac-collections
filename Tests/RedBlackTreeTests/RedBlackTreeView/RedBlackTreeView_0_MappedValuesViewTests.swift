@@ -615,3 +615,23 @@ extension RedBlackTreeMappedValuesViewTests {
     XCTAssertEqual(back.map(\.key), [1, 2, 5])
   }
 }
+
+// MARK: - CustomStringConvertible / CustomDebugStringConvertible
+
+// 表示の書式は契約ではないので固定しない。空のビューでも表示が止まらないことだけを確かめる。
+extension RedBlackTreeMappedValuesViewTests {
+
+  func test_description_smoke_forFilledAndEmptyViews() {
+    var map = RedBlackTreeMultiMap<Int, String>()
+    map.insert(key: 2, value: "b")
+    map.insert(key: 2, value: "c")
+    let dictionary: RedBlackTreeDictionary<Int, String> = [1: "x"]
+
+    for view in [map[2], map[9]] {
+      XCTAssertFalse(view.description.isEmpty)
+      XCTAssertFalse(view.debugDescription.isEmpty)
+    }
+    XCTAssertFalse(dictionary.values.description.isEmpty)
+    XCTAssertFalse(dictionary.values.debugDescription.isEmpty)
+  }
+}

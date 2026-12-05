@@ -175,3 +175,49 @@ extension RedBlackTreeSetIndexRangeTests {
   }
 }
 #endif
+
+// MARK: - CustomStringConvertible / CustomDebugStringConvertible
+
+// 表示の書式は契約ではないので固定しない。削除済みのIndexや、木が先に解放されたIndexを表示しても
+// 止まらないことだけを確かめる。
+extension RedBlackTreeSetIndexRangeTests {
+
+  func test_description_smoke_forValidEndRemovedAndOrphanedIndices() {
+    var container: RedBlackTreeSet<Int> = [1, 3, 5]
+    let index = container.lowerBound(3)
+
+    let indices = [index, container.startIndex, container.endIndex]
+    for index in indices {
+      XCTAssertFalse(index.description.isEmpty)
+      XCTAssertFalse(index.debugDescription.isEmpty)
+    }
+
+    let ranges = [container.equalRange(3), container.equalRange(9)]
+    for range in ranges {
+      XCTAssertFalse(range.description.isEmpty)
+      XCTAssertFalse(range.debugDescription.isEmpty)
+    }
+
+    let expressions = [
+      container.startIndex ..< container.endIndex,
+      container.startIndex ... index,
+      ..<container.endIndex,
+      ...index,
+      index...,
+    ]
+    for expression in expressions {
+      XCTAssertFalse(expression.description.isEmpty)
+      XCTAssertFalse(expression.debugDescription.isEmpty)
+    }
+
+    _ = container.remove(at: index)
+    XCTAssertFalse(index.description.isEmpty)
+
+    var orphan: RedBlackTreeSet<Int>.Index
+    do {
+      let temporary: RedBlackTreeSet<Int> = [1, 3, 5]
+      orphan = temporary.startIndex
+    }
+    XCTAssertFalse(orphan.description.isEmpty)
+  }
+}

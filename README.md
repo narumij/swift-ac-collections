@@ -1,6 +1,4 @@
 <!-- README.ja.md is the canonical source. README.md is its English translation. -->
-<!-- Some jokes are allowed until 1.0. -->
-
 # swift-ac-collections
 
 English | [日本語](README.ja.md)
@@ -11,60 +9,73 @@ English | [日本語](README.ja.md)
 [![Swift](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fnarumij%2Fswift-ac-collections%2Fbadge%3Ftype%3Dswift-versions)](https://swiftpackageindex.com/narumij/swift-ac-collections)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 
-## Concept
 
-swift-ac-collections is a Swift library that provides a variety of data structures, centered on
-**sorted sets and dictionaries with performance comparable to C++ `std::set` / `std::map`**.
+swift-ac-collections provides several data structures, with red-black tree containers as its centerpiece.
+
+Its red-black trees come as a full set of always-sorted containers, including a multiset and a multimap.
+
+Red-black trees are useful when you need both frequent insertions and removals and frequent queries based on sorted order. They handle such workloads in a fraction of the time it takes with standard arrays or sets.
+
+## Red-Black Tree Containers
+
+| | Unique | Duplicates allowed |
+| --- | --- | --- |
+| Values | [RedBlackTreeSet](https://swiftpackageindex.com/narumij/swift-ac-collections/documentation/redblacktreecollections/redblacktreeset) | [RedBlackTreeMultiSet](https://swiftpackageindex.com/narumij/swift-ac-collections/documentation/redblacktreecollections/redblacktreemultiset) |
+| Keys and values | [RedBlackTreeDictionary](https://swiftpackageindex.com/narumij/swift-ac-collections/documentation/redblacktreecollections/redblacktreedictionary) | [RedBlackTreeMultiMap](https://swiftpackageindex.com/narumij/swift-ac-collections/documentation/redblacktreecollections/redblacktreemultimap) |
+
+All four types have copy-on-write value semantics and support bound searches, index-based operations, hinted insertion, and range views. They give Swift the counterparts of C++'s `set`, `multiset`, `map`, and `multimap`.
+
+## Example
+
+```swift
+import AcCollections
+
+var schedule = RedBlackTreeMultiMap<Int, String>()
+schedule.insert(key: 900, value: "Standup")
+schedule.insert(key: 1030, value: "Review")
+schedule.insert(key: 1030, value: "Interview")
+schedule.insert(key: 1300, value: "Lunch")
+
+// Cancel the first event at 10:30
+schedule.remove(at: schedule.lowerBound(1030))
+
+// The next event at or after 10:00, and the events around it
+let next = schedule.lowerBound(1000)
+print(schedule[next])                           // (key: 1030, value: "Interview")
+print(schedule[schedule.index(before: next)])   // (key: 900, value: "Standup")
+print(schedule[schedule.index(after: next)])    // (key: 1300, value: "Lunch")
+```
+
+## Performance
+
+These results compare `RedBlackTreeSet<Int>` with C++'s `std::set` in the same environment.
 
 *Successful lookups: time per element (1 to 16M elements). Apple Silicon, macOS, Swift 6.4 Release. `std::set` was measured in the same environment.*
 
 ![Lookup performance of std::set and RedBlackTreeSet (successful lookups, up to 16M)](Benchmarks/versus%20STL%2016M/01%20successful%20lookups.png)
 
+
 *Removing elements in random order: time per element (1 to 16M elements). Same measurement conditions as above.*
 
 ![Removal performance of std::set and RedBlackTreeSet (random removals, up to 16M)](Benchmarks/versus%20STL%2016M/01%20random%20removals.png)
 
-With these sorted sets and dictionaries, you can solve [AtCoder][atcoder] problems that assume
-`std::set` / `std::multiset` with performance on par with C++.
 
-They are not limited to competitive programming; they can also be used for general development.
-Copy-on-write gives them value semantics, so you can use them as values just like Swift’s standard `Set` and `Dictionary`.
-They also support mutation through range views.
+## Installation
 
-By construction, moving forward or backward from a valid index never dereferences a null pointer, even when moving beyond the bounds.
-This is because an allocated sentinel node takes the place of a null pointer.
-As a result, no null check is needed before each move; checking after the sentinel is reached is enough, which also helps performance.
-Access to values is subject to separate safety checks, which themselves access only allocated memory.
+Requires Swift 6.2 or later.
 
-See [Memory Safety Design](Documentation/MemorySafety.md) for details.
-
-## GA scope
-
-General availability (GA) covers four types: `RedBlackTreeSet`, `RedBlackTreeMultiSet`, `RedBlackTreeDictionary`, and `RedBlackTreeMultiMap`.
-Other bundled features, including permutations, buffers, and the experimental LRU cache, as well as the AtCoder 2025 compatibility branch, are outside this GA scope.
-
-## Usage
-
-### Using Swift Package Manager
-
-The current package requires Swift 6.2 or later. On macOS, it targets macOS 15 or later.
-
-Add the following to the `dependencies` section of your `Package.swift`:
+Add the package to the dependencies in your `Package.swift`:
 
 ```swift
-dependencies: [
-  .package(
-    url: "https://github.com/narumij/swift-ac-collections",
-    branch: "main"),
-]
+.package(
+  url: "https://github.com/narumij/swift-ac-collections",
+  from: "0.9.2")
 ```
 
-Then add the product to your build target:
+Add the product to your target's dependencies:
 
 ```swift
-dependencies: [
-  .product(name: "AcCollections", package: "swift-ac-collections")
-]
+.product(name: "AcCollections", package: "swift-ac-collections")
 ```
 
 Import it in your source code:
@@ -73,66 +84,39 @@ Import it in your source code:
 import AcCollections
 ```
 
-`AcCollections` is the usual entry point and re-exports the permutation APIs. Direct users should
-import `NextPermutationModule`.
-
 ## Documentation
 
-API documentation hosted by Swift Package Index:
+- Introductory guides: [Set](Documentation/RedBlackTreeSet.md), [MultiSet](Documentation/RedBlackTreeMultiSet.md), [MultiMap](Documentation/RedBlackTreeMultiMap.md)
+- [Common operations](Sources/RedBlackTreeCollections/RedBlackTreeCollections.docc/CommonOperations.md)
+- [API documentation](https://swiftpackageindex.com/narumij/swift-ac-collections/documentation/redblacktreecollections)
+- C++ correspondence: [`std::set`](Documentation/Compatibility/set.md), [`std::multiset`](Documentation/Compatibility/multiset.md), [`std::map`](Documentation/Compatibility/map.md), [`std::multimap`](Documentation/Compatibility/multimap.md)
+- [Memory Safety Design](Documentation/MemorySafety.md)
 
-- [RedBlackTreeCollections](https://swiftpackageindex.com/narumij/swift-ac-collections/documentation/redblacktreecollections)
-  - [RedBlackTreeSet](https://swiftpackageindex.com/narumij/swift-ac-collections/documentation/redblacktreecollections/redblacktreeset)
-  - [RedBlackTreeMultiSet](https://swiftpackageindex.com/narumij/swift-ac-collections/documentation/redblacktreecollections/redblacktreemultiset)
-  - [RedBlackTreeDictionary](https://swiftpackageindex.com/narumij/swift-ac-collections/documentation/redblacktreecollections/redblacktreedictionary)
-  - [RedBlackTreeMultiMap](https://swiftpackageindex.com/narumij/swift-ac-collections/documentation/redblacktreecollections/redblacktreemultimap)
-- [NextPermutationModule](https://swiftpackageindex.com/narumij/swift-ac-collections/documentation/nextpermutationmodule)
-- [OptionalElementBufferModule](https://swiftpackageindex.com/narumij/swift-ac-collections/documentation/optionalelementbuffermodule)
-- [ElementBufferModule](https://swiftpackageindex.com/narumij/swift-ac-collections/documentation/elementbuffermodule)
+## Bundled Features
 
-## Branch Strategy
+Besides the four red-black tree types, the package includes [permutations](https://swiftpackageindex.com/narumij/swift-ac-collections/documentation/nextpermutationmodule) and [buffers](https://swiftpackageindex.com/narumij/swift-ac-collections/documentation/elementbuffermodule).
 
-| Branch | Recommended | Description |
-|----------|----------|----------|
-| `main` | ⭐ | Development version (Swift 6.2 or later) |
-| `compatible/AtCoder/2025` | | AtCoder 2025-compatible version |
-| `release/AtCoder/2025` | | Version deployed in the AtCoder 2025 judge environment |
+The following features are available only when their traits are enabled. They are experimental, and their APIs may change.
 
-Development continues on `main`. To stay on a particular release, specify a version rather than a branch.
-GA covers the four red-black tree types listed above. Experimental APIs may change.
-
-Use `compatible/AtCoder/2025` for AtCoder 2025 compatibility, or `release/AtCoder/2025` for the version deployed on AtCoder.
-
-## AtCoder 2025
-
-If you need the exact version used by the AtCoder 2025 judge environment, specify the following:
+- `ENABLE_OPTIONAL_ELEMENT_BUFFER`: [`OptionalElementBuffer`](https://swiftpackageindex.com/narumij/swift-ac-collections/documentation/optionalelementbuffermodule)
+- `ENABLE_EXPERIMENTAL_LRU`: the noncopyable `LRUCache<Key, Value>`
 
 ```swift
-dependencies: [
-  .package(
-    url: "https://github.com/narumij/swift-ac-collections",
-    branch: "release/AtCoder/2025"),
-]
+.package(
+  url: "https://github.com/narumij/swift-ac-collections",
+  from: "0.9.2",
+  traits: ["ENABLE_OPTIONAL_ELEMENT_BUFFER"]),
 ```
 
-## Enabling OptionalElementBuffer
+## AtCoder
 
-`OptionalElementBuffer` isn't exposed through `AcCollections` by default. To explicitly use this
-experimental low-level utility, enable the `ENABLE_OPTIONAL_ELEMENT_BUFFER` trait on the package
-dependency:
+The version used by the AtCoder 2025 judge is on the `release/AtCoder/2025` branch, and the compatible version is on the `compatible/AtCoder/2025` branch.
 
 ```swift
-dependencies: [
-  .package(
-    url: "https://github.com/narumij/swift-ac-collections",
-    branch: "main",
-    traits: ["ENABLE_OPTIONAL_ELEMENT_BUFFER"]),
-]
+.package(
+  url: "https://github.com/narumij/swift-ac-collections",
+  branch: "release/AtCoder/2025"),
 ```
-
-## Experimental LRU cache
-
-Enable the `ENABLE_EXPERIMENTAL_LRU` trait to use the noncopyable `LRUCache<Key, Value>`.
-This is an experimental feature, and its API may change.
 
 ## Other Notes
 
@@ -150,5 +134,3 @@ Licenses for third-party code, including Swift Collections and Swift Algorithms,
 ---
 
 Bug reports and feature requests are welcome via Issues or Pull Requests.
-
-[atcoder]: https://atcoder.jp/

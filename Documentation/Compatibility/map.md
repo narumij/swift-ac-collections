@@ -64,11 +64,11 @@ The ordered structure of `RedBlackTreeDictionary` is useful when you need to:
 
 | C++ `std::map` | Swift / `RedBlackTreeDictionary` | Support | Notes |
 | --- | --- | :---: | --- |
-| `find(key)` | Lookup by key | ✅ | O(log `count`) |
-| `contains(key)` | Check for a key | ✅ | O(log `count`) |
+| `find(key)` | `find(_:)` | ✅ | O(log `count`) |
+| `contains(key)` | `contains(key:)` | ✅ | O(log `count`) |
 | `count(key)` | `count(forKey:)` | ✅ | A map contains at most one matching key |
-| `lower_bound(key)` | Lower-bound lookup | ✅ | O(log `count`) |
-| `upper_bound(key)` | Upper-bound lookup | ✅ | O(log `count`) |
+| `lower_bound(key)` | `lowerBound(_:)` | ✅ | O(log `count`) |
+| `upper_bound(key)` | `upperBound(_:)` | ✅ | O(log `count`) |
 | `equal_range(key)` | `equalRange(_:)` | ✅ | A map's range contains at most one element |
 | Ordered range lookup | Range using tree indices | ✅ | No linear scan from the beginning is needed |
 
@@ -151,13 +151,14 @@ counts[key]++;
 
 | C++ `std::map` | Swift / `RedBlackTreeDictionary` | Support | Notes |
 | --- | --- | :---: | --- |
-| `insert(value)` | Equivalent insertion operation | ✅ | Inserts a new key |
-| `insert_or_assign` | Subscript / value update API | △ | The API differs |
+| `insert(value)` | `insert(_:)` / `insert(key:value:)` | ✅ | Inserts a new key |
+| `insert_or_assign` | `updateValue(_:forKey:)` / subscript assignment | △ | `updateValue(_:forKey:)` returns the previous value. The hinted form is `updateValue(_:forKey:hint:)` |
 | `try_emplace` | Construct a Value only when needed | △ | Expressed differently in Swift |
 | `emplace(...)` | Construct a value and insert it | △ | Construction semantics differ from C++ |
 | `emplace_hint(...)` | `insert(_:hint:)` | △ | Hints are available, but construction semantics differ from C++ |
 | `insert(hint, value)` | `insert(_:hint:)` | ✅ | Returns `(inserted, indexAfterInsert)` |
 | Range insertion | `Sequence`-based operations | △ | The API differs from iterator pairs |
+| `merge(source)` | `merge(_:uniquingKeysWith:)` | △ | Combines by copying elements and leaves the argument dictionary unchanged. A closure resolves values for duplicate keys. C++ leaves elements with duplicate keys in the source |
 
 ### `insert` and value updates
 
@@ -215,10 +216,10 @@ C++'s `std::map` supports insertion with an iterator hint near the intended posi
 
 | C++ `std::map` | Swift / `RedBlackTreeDictionary` | Support | Notes |
 | --- | --- | :---: | --- |
-| `erase(key)` | Removal by key | ✅ | O(log `count`) |
-| `erase(iterator)` | Removal by index | ✅ | Removes an element at a known position |
-| `erase(first, last)` | Range removal | △ | The API differs from iterator pairs |
-| `clear()` | Remove all elements | ✅ | |
+| `erase(key)` | `removeValue(forKey:)` | ✅ | O(log `count`). Returns the removed value (C++ returns the number removed) |
+| `erase(iterator)` | `erase(_:)` / `remove(at:)` | ✅ | Removes an element at a known position. `erase(_:)` returns the next index; `remove(at:)` returns the removed element |
+| `erase(first, last)` | `erase(_:)` (`IndexRange`) | ✅ | Takes a range instead of an iterator pair. Returns the index just past the removed range |
+| `clear()` | `removeAll()` | ✅ | |
 | `node_handle` | `Index` | △ | A position handle that tracks a corresponding node across CoW branches; it does not own the node |
 | `extract()` | — | ❌ | No directly corresponding public API |
 
@@ -452,14 +453,14 @@ Typical operations correspond as follows:
 | `std::map<Key, Value>` | `RedBlackTreeDictionary<Key, Value>` |
 | `map.size()` | `dictionary.count` |
 | `map.empty()` | `dictionary.isEmpty` |
-| `map.find(key)` | Lookup by key |
-| `map.contains(key)` | Check for a key |
-| `map.lower_bound(key)` | Lower-bound lookup |
-| `map.upper_bound(key)` | Upper-bound lookup |
+| `map.find(key)` | `find(_:)` |
+| `map.contains(key)` | `contains(key:)` |
+| `map.lower_bound(key)` | `lowerBound(_:)` |
+| `map.upper_bound(key)` | `upperBound(_:)` |
 | `map[key]` | Key subscript; semantics differ for missing keys |
-| `map.insert(...)` | Equivalent insertion operation |
-| `map.erase(key)` | Removal by key |
-| `map.erase(it)` | Removal by index |
+| `map.insert(...)` | `insert(_:)` |
+| `map.erase(key)` | `removeValue(forKey:)` |
+| `map.erase(it)` | `erase(_:)` |
 | `map.begin()` | `startIndex` |
 | `map.end()` | `endIndex` |
 | `++it` | `index(after:)` |

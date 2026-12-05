@@ -76,11 +76,11 @@ Swift 標準ライブラリの `Set` が適しています。
 
 | C++ `std::set` | Swift / `RedBlackTreeSet` | 対応 | 備考 |
 | --- | --- | :---: | --- |
-| `find(key)` | 値による検索 | ✅ | O(log `count`) |
-| `contains(key)` | `contains` または同等の検索 | ✅ | O(log `count`) |
+| `find(key)` | `find(_:)` | ✅ | O(log `count`) |
+| `contains(key)` | `contains(_:)` | ✅ | O(log `count`) |
 | `count(key)` | `count(of:)` | ✅ | set なので一致する要素は高々1つ |
-| `lower_bound(key)` | lower-bound 検索 | ✅ | O(log `count`) |
-| `upper_bound(key)` | upper-bound 検索 | ✅ | O(log `count`) |
+| `lower_bound(key)` | `lowerBound(_:)` | ✅ | O(log `count`) |
+| `upper_bound(key)` | `upperBound(_:)` | ✅ | O(log `count`) |
 | `equal_range(key)` | `equalRange(_:)` | ✅ | set では範囲は高々1要素 |
 | 順序付き範囲検索 | tree index による範囲 | ✅ | 先頭から線形走査する必要がない |
 
@@ -145,6 +145,7 @@ auto it = set.lower_bound(x);
 | `emplace_hint(...)` | `insert(_:hint:)` | △ | hint は利用できるが、C++ の in-place construction semantics はない |
 | `insert(hint, value)` | `insert(_:hint:)` | ✅ | 戻り値は `(inserted, indexAfterInsert)` |
 | range insertion | `Sequence` ベースの初期化 / 挿入 | △ | Swift では iterator pair より `Sequence` を使う |
+| `merge(source)` | `merge(_:)` | △ | 要素をコピーして合成し、引数は変更されない。C++ は挿入できなかった要素を source に残す |
 
 Swift 標準 `Set` と `RedBlackTreeSet` はどちらも、
 既に同値な要素が存在する場合には
@@ -191,10 +192,10 @@ C++ と同じ `emplace` API は提供しません。
 
 | C++ `std::set` | Swift / `RedBlackTreeSet` | 対応 | 備考 |
 | --- | --- | :---: | --- |
-| `erase(key)` | 値による削除 | ✅ | O(log `count`) |
-| `erase(iterator)` | index による削除 | ✅ | 既知の位置にある要素を削除 |
-| `erase(first, last)` | 範囲削除 | △ | C++ の iterator pair とは API が異なる |
-| `clear()` | 全要素削除 | ✅ | |
+| `erase(key)` | `remove(_:)` | ✅ | O(log `count`)。削除した要素を返す（C++ は削除数） |
+| `erase(iterator)` | `erase(_:)` / `remove(at:)` | ✅ | 既知の位置にある要素を削除する。`erase(_:)` は次の index を、`remove(at:)` は削除した要素を返す |
+| `erase(first, last)` | `erase(_:)`（`IndexRange`） | ✅ | iterator pair の代わりに範囲を渡す。削除範囲の直後の index を返す |
+| `clear()` | `removeAll()` | ✅ | |
 | `node_handle` | `Index` | △ | CoWで分岐した木でも対応するnodeを追跡する位置handle。nodeのownershipは持たない |
 | `extract()` | — | ❌ | 直接対応する公開 API はない |
 
@@ -596,13 +597,13 @@ storage、layout、allocation strategy を採用しているかについては�
 | `std::set<T>` | `RedBlackTreeSet<T>` |
 | `set.size()` | `set.count` |
 | `set.empty()` | `set.isEmpty` |
-| `set.find(x)` | 値による検索 |
-| `set.contains(x)` | `contains` 相当 |
-| `set.lower_bound(x)` | lower-bound 検索 |
-| `set.upper_bound(x)` | upper-bound 検索 |
-| `set.insert(x)` | `insert(x)` |
-| `set.erase(x)` | 値による削除 |
-| `set.erase(it)` | index による削除 |
+| `set.find(x)` | `find(_:)` |
+| `set.contains(x)` | `contains(_:)` |
+| `set.lower_bound(x)` | `lowerBound(_:)` |
+| `set.upper_bound(x)` | `upperBound(_:)` |
+| `set.insert(x)` | `insert(_:)` |
+| `set.erase(x)` | `remove(_:)` |
+| `set.erase(it)` | `erase(_:)` |
 | `set.begin()` | `startIndex` |
 | `set.end()` | `endIndex` |
 | `++it` | `index(after:)` |

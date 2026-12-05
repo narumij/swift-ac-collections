@@ -82,10 +82,10 @@ Ordinary insertion appends to an equal-key range; hinted insertion can place an 
 | C++ `std::multimap` | Swift / `RedBlackTreeMultiMap` | Support | Notes |
 | --- | --- | :---: | --- |
 | `find(key)` | `find(_:)` | ✅ | O(log `count`); which element of an equal-key group is returned is not part of the compatibility guarantee |
-| `contains(key)` | Check for a key | ✅ | O(log `count`) |
+| `contains(key)` | `contains(key:)` | ✅ | O(log `count`) |
 | `count(key)` | `count(forKey:)` | ✅ | O(log `count` + `m`), where `m` is the number of matching elements |
-| `lower_bound(key)` | Lower-bound lookup | ✅ | O(log `count`) |
-| `upper_bound(key)` | Upper-bound lookup | ✅ | O(log `count`) |
+| `lower_bound(key)` | `lowerBound(_:)` | ✅ | O(log `count`) |
+| `upper_bound(key)` | `upperBound(_:)` | ✅ | O(log `count`) |
 | `equal_range(key)` | `equalRange(_:)` | ✅ | Returns a half-open range of elements with the same key |
 | Key range lookup | Tree index / range | ✅ | No linear scan from the beginning is needed |
 
@@ -214,13 +214,14 @@ This is a significant feature of the `RedBlackTreeMultiMap` API.
 
 | C++ `std::multimap` | Swift / `RedBlackTreeMultiMap` | Support | Notes |
 | --- | --- | :---: | --- |
-| `insert(value)` | Element insertion | ✅ | Adds a new element even for the same key |
+| `insert(value)` | `insert(_:)` / `insert(key:value:)` | ✅ | Adds a new element even for the same key |
 | Duplicate key insertion | Insertion of the same key | ✅ | Duplicate keys are allowed |
 | Insertion at the end of an equal-key range | Preserves insertion order | ✅ | Maintains relative order within the key |
 | `emplace(...)` | Construct a value and insert it | △ | No API directly matches C++ in-place construction |
 | `emplace_hint(...)` | `insert(_:hint:)` | △ | Hints are available, but C++ in-place construction semantics are not |
 | `insert(hint, value)` | `insert(_:hint:)` | ✅ | Returns the new key-value element's index |
-| Range insertion | Initialization / insertion using a `Sequence` | △ | Swift uses `Sequence` rather than iterator pairs |
+| Range insertion | `init(keysWithValues:)` / `insert(contentsOf:)` | △ | Swift uses `Sequence` rather than iterator pairs |
+| `merge(source)` | `insert(contentsOf:)` | △ | Combines by copying elements. Nodes are not transferred, and the argument multimap is not modified |
 
 Adding an element with the same key does not replace an existing mapped value. Given:
 
@@ -263,10 +264,10 @@ Insertion serving the same purpose is possible, hence the △ rating.
 
 | C++ `std::multimap` | Swift / `RedBlackTreeMultiMap` | Support | Notes |
 | --- | --- | :---: | --- |
-| `erase(key)` | Removal of elements for a key | ✅ | Can remove the entire equal-key group |
-| `erase(iterator)` | Removal by index | ✅ | Removes only the specified element |
-| `erase(first, last)` | Range view / range removal | ✅ | Expressed differently from C++ |
-| `clear()` | Remove all elements | ✅ | |
+| `erase(key)` | `eraseMulti(_:)` | ✅ | Removes the entire equal-key group and returns the number of removed elements |
+| `erase(iterator)` | `erase(_:)` / `remove(at:)` | ✅ | Removes only the specified element. `erase(_:)` returns the next index; `remove(at:)` returns the removed element |
+| `erase(first, last)` | `erase(_:)` (`IndexRange`) | ✅ | Takes a range instead of an iterator pair. Returns the index just past the removed range |
+| `clear()` | `removeAll()` | ✅ | |
 | `extract()` | — | ❌ | Closely tied to C++'s node ownership model |
 
 Calling a mutating operation directly on the key subscript removes the corresponding group from the original multimap:
@@ -305,6 +306,7 @@ C++'s `extract()` removes an element from the tree while transferring ownership 
 | `++iterator` | `index(after:)` / iterator `next()` | ✅ | |
 | `--iterator` | `index(before:)` | ✅ | |
 | Iterator dereference | Subscript / iteration | ✅ | |
+| `it->second = value` | `updateValue(_:at:)` | ✅ | Returns the previous mapped value. The key cannot be changed |
 | `distance(first, last)` | `distance(from:to:)` | ✅ | C++ requires the end to be reachable by advancing forward; Swift also returns negative distances for reverse traversal |
 | `std::next` | `index(_:offsetBy:)` | △ | Uses Swift's index navigation API |
 | `std::prev` | Backward index navigation | △ | |

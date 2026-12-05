@@ -76,11 +76,11 @@ Swift 標準ライブラリの `Dictionary` が適しています。
 
 | C++ `std::map` | Swift / `RedBlackTreeDictionary` | 対応 | 備考 |
 | --- | --- | :---: | --- |
-| `find(key)` | キーによる検索 | ✅ | O(log `count`) |
-| `contains(key)` | キーの存在確認 | ✅ | O(log `count`) |
+| `find(key)` | `find(_:)` | ✅ | O(log `count`) |
+| `contains(key)` | `contains(key:)` | ✅ | O(log `count`) |
 | `count(key)` | `count(forKey:)` | ✅ | map なので一致するキーは高々1つ |
-| `lower_bound(key)` | lower-bound 検索 | ✅ | O(log `count`) |
-| `upper_bound(key)` | upper-bound 検索 | ✅ | O(log `count`) |
+| `lower_bound(key)` | `lowerBound(_:)` | ✅ | O(log `count`) |
+| `upper_bound(key)` | `upperBound(_:)` | ✅ | O(log `count`) |
 | `equal_range(key)` | `equalRange(_:)` | ✅ | map では範囲は高々1要素 |
 | 順序付き範囲検索 | tree index による範囲 | ✅ | 先頭から線形走査する必要がない |
 
@@ -190,13 +190,14 @@ counts[key]++;
 
 | C++ `std::map` | Swift / `RedBlackTreeDictionary` | 対応 | 備考 |
 | --- | --- | :---: | --- |
-| `insert(value)` | insert 相当 | ✅ | 新規キーを挿入する |
-| `insert_or_assign` | subscript / value 更新 API | △ | API が異なる |
+| `insert(value)` | `insert(_:)` / `insert(key:value:)` | ✅ | 新規キーを挿入する |
+| `insert_or_assign` | `updateValue(_:forKey:)` / subscript への代入 | △ | `updateValue(_:forKey:)` は以前の値を返す。hint 付きは `updateValue(_:forKey:hint:)` |
 | `try_emplace` | 必要時のみ Value を生成する操作 | △ | Swift では表現方法が異なる |
 | `emplace(...)` | 値を構築して挿入 | △ | C++ の construction semantics とは異なる |
 | `emplace_hint(...)` | `insert(_:hint:)` | △ | hint は利用できるが、C++ の construction semantics とは異なる |
 | `insert(hint, value)` | `insert(_:hint:)` | ✅ | 戻り値は `(inserted, indexAfterInsert)` |
 | range insertion | `Sequence` ベース | △ | iterator pair とは API が異なる |
+| `merge(source)` | `merge(_:uniquingKeysWith:)` | △ | 要素をコピーして合成し、引数の辞書は変更されない。重複キーの値はクロージャで決める。C++ は重複キーの要素を source に残す |
 
 ### `insert` と値の更新
 
@@ -274,10 +275,10 @@ root からの検索を省略して高速化できる場合があります。
 
 | C++ `std::map` | Swift / `RedBlackTreeDictionary` | 対応 | 備考 |
 | --- | --- | :---: | --- |
-| `erase(key)` | キーによる削除 | ✅ | O(log `count`) |
-| `erase(iterator)` | index による削除 | ✅ | 既知の位置にある要素を削除 |
-| `erase(first, last)` | 範囲削除 | △ | iterator pair とは API が異なる |
-| `clear()` | 全要素削除 | ✅ | |
+| `erase(key)` | `removeValue(forKey:)` | ✅ | O(log `count`)。削除した値を返す（C++ は削除数） |
+| `erase(iterator)` | `erase(_:)` / `remove(at:)` | ✅ | 既知の位置にある要素を削除する。`erase(_:)` は次の index を、`remove(at:)` は削除した要素を返す |
+| `erase(first, last)` | `erase(_:)`（`IndexRange`） | ✅ | iterator pair の代わりに範囲を渡す。削除範囲の直後の index を返す |
+| `clear()` | `removeAll()` | ✅ | |
 | `node_handle` | `Index` | △ | CoWで分岐した木でも対応するnodeを追跡する位置handle。nodeのownershipは持たない |
 | `extract()` | — | ❌ | 直接対応する公開 API はない |
 
@@ -587,14 +588,14 @@ storage、layout、allocation strategy などの内部実装については、
 | `std::map<Key, Value>` | `RedBlackTreeDictionary<Key, Value>` |
 | `map.size()` | `dictionary.count` |
 | `map.empty()` | `dictionary.isEmpty` |
-| `map.find(key)` | キーによる検索 |
-| `map.contains(key)` | キーの存在確認 |
-| `map.lower_bound(key)` | lower-bound 検索 |
-| `map.upper_bound(key)` | upper-bound 検索 |
+| `map.find(key)` | `find(_:)` |
+| `map.contains(key)` | `contains(key:)` |
+| `map.lower_bound(key)` | `lowerBound(_:)` |
+| `map.upper_bound(key)` | `upperBound(_:)` |
 | `map[key]` | key subscript ※不存在時の semantics は異なる |
-| `map.insert(...)` | insert 相当 |
-| `map.erase(key)` | キーによる削除 |
-| `map.erase(it)` | index による削除 |
+| `map.insert(...)` | `insert(_:)` |
+| `map.erase(key)` | `removeValue(forKey:)` |
+| `map.erase(it)` | `erase(_:)` |
 | `map.begin()` | `startIndex` |
 | `map.end()` | `endIndex` |
 | `++it` | `index(after:)` |

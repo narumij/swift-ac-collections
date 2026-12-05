@@ -22,23 +22,21 @@
 
 // 先頭ドキュメントは学習用途を想定し、実用的な使い方と誤用防止を優先して簡潔に記述する。
 
-/// # RedBlackTreeMultiSet
-///
-/// ## Declaration
-///
-/// Use `RedBlackTreeMultiSet` with `import AcCollections`.
+/// A red-black-tree multiset that stores elements in ascending order and retains duplicates.
 ///
 /// ## Overview
 ///
-/// A red-black-tree multiset that stores elements in ascending order and retains duplicates. Equivalent elements have distinct positions and appear consecutively. Ordinary insertion preserves insertion order within an equivalent group; a valid hint satisfying the ordering conditions can insert within that group. Unlike `Set` or `RedBlackTreeSet`, it retains multiplicities; unlike an `Array`, it maintains order across updates. Use `RedBlackTreeSet` when duplicates are not needed.
+/// Use `import AcCollections` to access this type.
+///
+/// Equivalent elements have distinct positions and appear consecutively. Ordinary insertion preserves insertion order within an equivalent group; a valid hint satisfying the ordering conditions can insert within that group. Unlike `Set` or `RedBlackTreeSet`, it retains multiplicities; unlike an `Array`, it maintains order across updates. Use `RedBlackTreeSet` when duplicates are not needed.
 ///
 /// ```swift
 /// var set: RedBlackTreeMultiSet<Int> = []
-/// set.insert(3) // -> [3]
-/// set.insert(1) // -> [1, 3]
-/// set.insert(4) // -> [1, 3, 4]
-/// set.insert(1) // -> [1, 1, 3, 4]
-/// set.insert(5) // -> [1, 1, 3, 4, 5]
+/// set.insert(3) // set: [3]
+/// set.insert(1) // set: [1, 3]
+/// set.insert(4) // set: [1, 3, 4]
+/// set.insert(1) // set: [1, 1, 3, 4]
+/// set.insert(5) // set: [1, 1, 3, 4, 5]
 /// ```
 ///
 /// ## Creating a Multiset
@@ -47,7 +45,21 @@
 ///
 /// ## Searching and Accessing Elements
 ///
-/// `contains(_:)` checks membership and `count(of:)` returns the number of matches. `first` / `last` and `min()` / `max()` access the endpoints. `firstIndex(of:)` returns `nil` when absent; `find(_:)` returns `endIndex`. `lowerBound(_:)` finds the first value greater than or equal to its argument, and `upperBound(_:)` the first strictly greater value; both return the end if none exists. `equalRange(_:)` returns the half-open range of all equivalent elements. Move forward or backward from search results within the endpoint preconditions; the end cannot be dereferenced as an element.
+/// `contains(_:)` checks membership and `count(of:)` returns the number of matches.
+///
+/// `first` / `last` and `min()` / `max()` access the endpoints.
+///
+/// `firstIndex(of:)` returns `nil` when absent; `find(_:)` returns `endIndex`.
+///
+/// `lowerBound(_:)` finds the first value greater than or equal to its argument, and `upperBound(_:)` the first strictly greater value; both return the end if none exists. `equalRange(_:)` returns the half-open range of all equivalent elements. Move forward or backward from search results within the endpoint preconditions; the end cannot be dereferenced as an element.
+///
+/// Start at the first element not less than a value and read the remaining elements in order.
+///
+/// ```swift
+/// let set: RedBlackTreeMultiSet<Int> = [1, 3, 3, 5, 7]
+/// let start = set.lowerBound(3)
+/// print(Array(set[start..<set.endIndex])) // Prints [3, 3, 5, 7]
+/// ```
 ///
 /// ## Insertion and Removal
 ///
@@ -57,17 +69,17 @@
 ///
 /// ```swift
 /// var set: RedBlackTreeMultiSet<Int> = [1, 1, 3, 4, 5]
-/// set.eraseUnique(3) // -> [1, 1, 4, 5]
+/// set.eraseUnique(3) // set: [1, 1, 4, 5]
 /// ```
 ///
 /// ```swift
 /// var set: RedBlackTreeMultiSet<Int> = [1, 1, 3, 4, 5]
-/// set[set.lowerBound(4)..<set.endIndex].erase() // -> [1, 1, 3]
+/// set[set.lowerBound(4)..<set.endIndex].erase() // set: [1, 1, 3]
 /// ```
 ///
 /// ```swift
 /// var set: RedBlackTreeMultiSet<Int> = [1, 1, 3, 4, 5]
-/// set.erase(set.lowerBound(4)..<set.endIndex) // -> [1, 1, 3]
+/// set.erase(set.lowerBound(4)..<set.endIndex) // set: [1, 1, 3]
 /// ```
 ///
 /// ```swift
@@ -92,7 +104,7 @@
 ///
 /// ## Indices and Bound Expressions
 ///
-/// An index represents an element position, not an integer offset. Indices support forward and backward movement within their endpoint preconditions. Inserting or deleting other elements preserves an index while its element exists. Deleting that element invalidates the index; reusing its slot does not revive it. In the normal configuration, corresponding positions can be shared across copy-on-write branches, but validity depends on the target’s generation and deletion state. Using an unrelated tree’s index violates a precondition and is not guaranteed to be detected.
+/// An index represents an element position, not an integer offset. Indices support forward and backward movement within their endpoint preconditions. Inserting or deleting other elements preserves an index while its element exists. Deleting that element invalidates the index; inserting an equivalent element does not make the old index valid again. An index may identify the corresponding position in a copy-on-write copy, but it must still be valid in the copy where it is used. Use `isElement(at:)` or `isEnd(_:)` on that copy to check the position. Using an unrelated tree’s index violates a precondition and is not guaranteed to be detected.
 ///
 /// Index-range subscripting returns a view without copying elements into an array. It uses the base’s index type but has its own range and endpoint. A view endpoint can identify an element in the base. Mutation directly through a subscript changes the base; mutation of a view stored separately is isolated through copy-on-write. `containsSubrange(_:)` checks a range, and `distance(from:to:)` accepts indices or bounds.
 ///
@@ -123,10 +135,9 @@
 /// | `insert(contentsOf:)`, `inserting(contentsOf:)` (n incoming, m existing) | O(n log(m+n)), plus storage-copy costs |
 /// | Union, intersection, difference, symmetric difference | O(n+m) |
 ///
-///
 /// ## Red-Black Tree
 ///
-/// A red-black tree is a self-balancing binary search tree that maintains logarithmic height through recoloring and rotations. Logical element order differs from physical memory layout. In duplicate-supporting types, each element still occupies its own node. Nodes are managed in grouped storage rather than requiring a separate allocation for every node.
+/// A red-black tree is a self-balancing binary search tree that maintains logarithmic height through recoloring and rotations.
 ///
 /// ## Concurrency
 ///

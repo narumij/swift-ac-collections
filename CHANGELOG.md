@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.9.2] - 2026-12-05
+
+### Changed
+- READMEの日英を再構成。赤黒木4型の一覧とMultiMapの使用例を中心に、性能・導入・文書への案内・同梱機能の説明を整理
+- C++コンテナとの対応ガイドの日英で、検索・挿入・削除の対応を具体的なAPI名で記載。範囲削除の戻り値と、mergeの動作の違いを明記
+
 ## [0.9.1] - 2026-12-05
 
 ### Added

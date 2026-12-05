@@ -289,8 +289,6 @@ Inserting or removing a different element does not invalidate an index as long a
 element it refers to still exists. Removing that element invalidates the index, and the
 index must not be reused even if the same slot is later recycled.
 
-An index can also identify the corresponding position in a collection derived through
-copy-on-write, as long as the corresponding element still exists and its generation matches.
 Using an index with an unrelated collection is a precondition violation, and detection of
 that misuse is not guaranteed.
 
@@ -392,7 +390,9 @@ Because ordering in the red-black tree is determined by keys,
 all elements with the same key form a contiguous range in sorted order.
 
 The `RedBlackTreeMappedValuesView` returned by key subscripting
-This allows it to directly traverse elements in the original red-black tree
+represents this logical range.
+
+As a result, it can directly traverse the values in the range
 without copying them into a separate array.
 
 When the view needs to be mutated, copy-on-write is applied.

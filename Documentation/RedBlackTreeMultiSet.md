@@ -130,8 +130,6 @@ Inserting or removing a different element does not invalidate an index as long a
 element it refers to still exists. Removing that element invalidates the index, and the
 index must not be reused even if the same slot is later recycled.
 
-An index can also identify the corresponding position in a collection derived through
-copy-on-write, as long as the corresponding element still exists and its generation matches.
 Using an index with an unrelated collection is a precondition violation, and detection of
 that misuse is not guaranteed.
 

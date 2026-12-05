@@ -1,6 +1,4 @@
 <!-- README.ja.md is the canonical source. README.md is its English translation. -->
-<!-- Some jokes are allowed until 1.0. -->
-
 # swift-ac-collections
 
 English | [日本語](README.ja.md)
@@ -11,10 +9,14 @@ English | [日本語](README.ja.md)
 [![Swift](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fnarumij%2Fswift-ac-collections%2Fbadge%3Ftype%3Dswift-versions)](https://swiftpackageindex.com/narumij/swift-ac-collections)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 
-## Concept
 
-swift-ac-collections is a Swift library that provides a variety of data structures, centered on
-**sorted sets and dictionaries with performance comparable to C++ `std::set` / `std::map`**.
+swift-ac-collections provides several data structures, with red-black tree containers as its centerpiece.
+
+Its red-black trees come as a full set of always-sorted containers, including a multiset and a multimap.
+
+Red-black trees are useful when you need both frequent insertions and removals and frequent queries based on sorted order. They handle such workloads in a fraction of the time it takes with standard arrays or sets.
+
+## Performance
 
 *Successful lookups: time per element (1 to 16M elements). Apple Silicon, macOS, Swift 6.4 Release. `std::set` was measured in the same environment.*
 

@@ -1,6 +1,6 @@
 # ``ElementBufferModule``
 
-Store one- to four-dimensional elements in contiguous buffers.
+Store elements in one- to four-dimensional contiguous buffers.
 
 ## Overview
 

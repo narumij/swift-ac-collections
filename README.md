@@ -46,8 +46,6 @@ print(schedule[schedule.index(before: next)])   // (key: 900, value: "Standup")
 print(schedule[schedule.index(after: next)])    // (key: 1300, value: "Lunch")
 ```
 
-Hinted insertion and reading, updating, and removing elements through range views also work the same way across all four types.
-
 ## Performance
 
 These results compare `RedBlackTreeSet<Int>` with C++'s `std::set` in the same environment.
@@ -136,5 +134,3 @@ Licenses for third-party code, including Swift Collections and Swift Algorithms,
 ---
 
 Bug reports and feature requests are welcome via Issues or Pull Requests.
-
-[atcoder]: https://atcoder.jp/

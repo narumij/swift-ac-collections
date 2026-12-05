@@ -46,8 +46,6 @@ print(schedule[schedule.index(before: next)])   // (key: 900, value: "朝会")
 print(schedule[schedule.index(after: next)])    // (key: 1300, value: "昼食")
 ```
 
-このほか、hint付き挿入、範囲ビューを通した参照・変更・削除などを、4型で共通の形で使えます。
-
 ## 性能
 
 `RedBlackTreeSet<Int>`とC++の`std::set`を同じ環境で比較した結果です。
@@ -136,5 +134,3 @@ Swift Collections・Swift Algorithmsなどの第三者由来コードのライ�
 ---
 
 不具合報告や機能追加の要望は、Issue または Pull Request でお気軽にお寄せください。  
-
-[atcoder]: https://atcoder.jp/

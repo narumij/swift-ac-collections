@@ -30,6 +30,9 @@ extension Collection where Element: Comparable {
   /// // [3, 2, 1]
   /// ```
   ///
+  /// - Precondition: Element comparisons must define a consistent total order. If the input
+  ///   contains unordered values such as NaN, or comparison operations are inconsistent,
+  ///   enumeration results and termination are not guaranteed.
   /// - Returns: A noncopyable iterator that owns a copy of this collection's elements.
   /// - Complexity: O(n), where n is the number of elements in the collection.
   @inlinable
@@ -125,7 +128,7 @@ public struct BorrowedNextPermutations<Element: Comparable>: ~Copyable {
     }
 
     var j = count - 1
-    while unsafe elements[j] <= elements[i] {
+    while j > i + 1, unsafe elements[j] <= elements[i] {
       j -= 1
     }
 

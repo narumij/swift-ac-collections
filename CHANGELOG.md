@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- 通常版・借用版の順列イテレータで、交換相手の探索に下限を追加。比較演算が整合しない要素でも、探索がバッファの先頭を越えないよう修正
+
+### Changed
+- 順列APIのDocコメントに、一貫した全順序を比較の前提として明記。NaNなど順序付けできない値や、整合しない比較演算では、列挙結果と終了性を保証しないことを追記
+
 ## [0.9.3] - 2026-12-06
 
 ### Added

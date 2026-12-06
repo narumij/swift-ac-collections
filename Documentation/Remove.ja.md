@@ -1,4 +1,8 @@
+<!-- Remove.ja.mdを正本とし、Remove.mdはその英訳とします。 -->
+
 # 要素の削除
+
+[English](Remove.md) | 日本語
 
 範囲を指定した削除には、Viewの`erase()`や`erase(where:)`を利用できる。
 

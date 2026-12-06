@@ -77,7 +77,7 @@ extension UnsafeTreeV2Buffer {
     nullptr: UnsafeMutablePointer<UnsafeNode>
   ) -> UnsafeTreeV2Buffer {
 
-    #if ENABLE_OFFSET_OVERFLOW_GUARD
+    #if !DISABLE_OFFSET_OVERFLOW_GUARD
     allocator.pairLayout._preconditionOffsetDoesNotOverflow(forCount: nodeCapacity)
     #endif
 

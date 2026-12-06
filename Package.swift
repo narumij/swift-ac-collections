@@ -24,12 +24,12 @@ var _settings: [SwiftSetting] =
     // 64bit幅ではノード数の上限が2^32 - 1になる
     // 128bit幅ではメモリ計算の都合、Int.max / pair.strideが上限となる
     .define("USE_PATH_BITMAP_64", .when(traits: ["USE_PATH_BITMAP_64"])),
-    // オフセット計算がオーバーフロー演算になっているので、Int.max / pair.stride以上のサイズでは内部計算が不正になる
-    // そこまでのメモリを積んだマシンは現実的には無いとは思うが、もしも限界付近まで利用する場合には以下が必要になる
+    // オフセット計算がオーバーフロー演算になっているので、上限を超えたサイズでは内部計算が不正になる
+    // 限界付近まで利用する場合の検査は既定で有効とし、以下で無効にできる
     // チェックコードは除算を利用していて、あくまで間に合わせ実装になっている
     .define(
-      "ENABLE_OFFSET_OVERFLOW_GUARD",
-      .when(traits: ["USE_PATH_BITMAP_64", "ENABLE_OFFSET_OVERFLOW_GUARD"])
+      "DISABLE_OFFSET_OVERFLOW_GUARD",
+      .when(traits: ["DISABLE_OFFSET_OVERFLOW_GUARD"])
     ),
     // ノードの付帯情報のビット幅を半分にするマクロ定義
     // 特定の条件の操作でパフォーマンスが改善するが、取り扱えるノード数の上限がInt32.maxとなる
@@ -56,10 +56,6 @@ var _settings: [SwiftSetting] =
             .when(traits: ["ENABLE_DEATH_TESTS"])),
     .define("ENABLE_LEGACY_TREE_LOWER_UPPER_BOUND",
             .when(traits: ["ENABLE_LEGACY_TREE_LOWER_UPPER_BOUND"])),
-
-    // 一応用意してあるが、あまり効果が無いどころか逆効果かもしれない
-    .unsafeFlags(["-Ounchecked"],
-                 .when(configuration: .release, traits: ["_O_UNCHECKED"])),
 
     .define("_TREE_ALLOCATION_COUNTER",
             .when(traits: ["ENABLE_TREE_ALLOCATION_COUNTER"])),
@@ -114,7 +110,10 @@ let package = Package(
         "Expose OptionalElementBuffer through AcCollections. This low-level competitive-programming utility is opt-in while its general-purpose Swift contract is being reconsidered."
     ), .trait(name: "GRAPHVIZ_DEBUG"),
     .trait(name: "ENABLE_LEGACY_TREE_LOWER_UPPER_BOUND"),
-    .trait(name: "ENABLE_OFFSET_OVERFLOW_GUARD"),
+    .trait(
+      name: "DISABLE_OFFSET_OVERFLOW_GUARD",
+      description: "Disable capacity overflow guards, including when path bitmap or compact metadata traits are enabled."
+    ),
     .trait(name: "NORMAL_RELEASE_TEST"), .trait(name: "NORMAL_DEBUG_TEST"),
     .trait(
       name: "CANDIDATE_DEBUG_TEST",
@@ -134,7 +133,6 @@ let package = Package(
     .trait(name: "ENABLE_TREE_ASSERT_INTERNAL"),
     .trait(name: "ENABLE_TREE_INVARIANT"),
     .trait(name: "ENABLE_UNSAFE_TREE_ASSERT_INTERNAL"),
-    .trait(name: "_O_UNCHECKED"),
     .trait(
       name: "ENABLE_DEATH_TESTS",
       description:
@@ -171,7 +169,7 @@ let package = Package(
     .target(
       name: "RedBlackTreeCollections",
       path: "Sources/RedBlackTreeCollections",
-      exclude: ["Documentation", "Implements/Index/index_stale_check.md"],
+      exclude: ["Documentation"],
       swiftSettings: _settings + [
         // .strictMemorySafety()
       ]

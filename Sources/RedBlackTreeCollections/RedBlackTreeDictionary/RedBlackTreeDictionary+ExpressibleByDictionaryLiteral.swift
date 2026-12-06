@@ -26,11 +26,15 @@ extension RedBlackTreeDictionary: ExpressibleByDictionaryLiteral {
 
   /// Creates a dictionary from a dictionary literal.
   ///
-  /// - Important: A runtime error occurs if the literal contains duplicate keys.
+  /// - Precondition: Every key in the literal is unique.
   /// - Parameter elements: The key-value pairs of the literal.
   /// - Complexity: O(*n* log *n*), where *n* is the number of literal pairs.
   @inlinable
   public init(dictionaryLiteral elements: (Key, Value)...) {
-    self.init(uniqueKeysWithValues: elements)
+    var tree = Tree.create(minimumCapacity: elements.count)
+    tree.___insert_dictionary_literal(elements) {
+      Base.__payload_($0)
+    }
+    self.init(__tree_: tree)
   }
 }

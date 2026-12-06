@@ -37,7 +37,7 @@ final class RedBlackTreeMultiSetIndexRangeTests: RedBlackTreeTestCase {
   }
 
   /// 発行元の木が解放されたIndexでも、CoWで分岐して生き残った木では対応する要素へ
-  /// 解決できること(`index_stale_check.md`のF3)。
+  /// 解決できること(`IndexValidity.md`の「デタッチ済み」行)。
   func testIndexOutlivingItsOriginResolvesInSurvivingCopy() {
     @inline(never)
     func makeSurvivingCopyAndIndex() -> (
@@ -57,7 +57,7 @@ final class RedBlackTreeMultiSetIndexRangeTests: RedBlackTreeTestCase {
   }
 
   /// 発行元の木が解放されたIndexは、生き残った木で対応するnodeが削除・再利用されて
-  /// いれば拒否されること(`index_stale_check.md`のF4)。
+  /// いれば拒否されること(`IndexValidity.md`の「デタッチ済み + 世代違い」行)。
   func testIndexOutlivingItsOriginIsRejectedAfterSurvivingCopyRecyclesItsNode()
   {
     @inline(never)

@@ -444,5 +444,39 @@ import XCTest
       buf.deinitialize(count: 1)
       memory.deallocate()
     }
+
+    #if !USE_COMPACT_NODE_METADATA
+    /// RBT-119: 容量の上限ちょうどでも、ヘッダやすき間を含めた確保バイト数がInt.maxを超えないこと。
+    /// 確保はせず、サイズ計算だけを確かめる。
+    func testAllocationSizeAtMaximumCountDoesNotOverflow() {
+      checkAllocationSizeAtMaximumCount(Int8.self)
+      checkAllocationSizeAtMaximumCount(Int.self)
+      checkAllocationSizeAtMaximumCount(Int128.self)
+      checkAllocationSizeAtMaximumCount(SIMD4<Float>.self)
+      checkAllocationSizeAtMaximumCount(SIMD16<Double>.self)
+      checkAllocationSizeAtMaximumCount(RedBlackTreePair<Int, Int>.self)
+      checkAllocationSizeAtMaximumCount(RedBlackTreePair<Int32, SIMD4<Float>>.self)
+    }
+
+    private func checkAllocationSizeAtMaximumCount<Payload>(
+      _ payloadType: Payload.Type,
+      file: StaticString = #filePath,
+      line: UInt = #line
+    ) {
+      let allocator = _BucketAllocator(valueType: Payload.self) { _,_ in }
+      let capacity = allocator.pairLayout.maximumCountByMemoryLimit
+      XCTAssertGreaterThan(
+        allocator._allocationSizeNonzero(capacity: capacity), 0,
+        "\(Payload.self): secondary bucket size overflowed", file: file, line: line)
+      XCTAssertGreaterThan(
+        allocator._headAllocationSize(capacity: capacity), 0,
+        "\(Payload.self): head bucket size overflowed", file: file, line: line)
+      #if USE_HEAD_BUCKET_PAIRING
+      XCTAssertGreaterThan(
+        allocator._pairedHeadAllocationSize(capacity: capacity), 0,
+        "\(Payload.self): paired head size overflowed", file: file, line: line)
+      #endif
+    }
+    #endif
   }
 #endif

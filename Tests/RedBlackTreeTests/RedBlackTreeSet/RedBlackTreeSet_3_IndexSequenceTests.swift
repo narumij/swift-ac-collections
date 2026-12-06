@@ -37,7 +37,7 @@ final class RedBlackTreeSetIndexRangeTests: RedBlackTreeTestCase {
   }
 
   /// 発行元の木が解放されたIndexでも、CoWで分岐して生き残った木では対応する要素へ
-  /// 解決できること(`index_stale_check.md`のF3)。
+  /// 解決できること(`IndexValidity.md`の「デタッチ済み」行)。
   func testIndexOutlivingItsOriginResolvesInSurvivingCopy() {
     @inline(never)
     func makeSurvivingCopyAndIndex() -> (
@@ -57,7 +57,7 @@ final class RedBlackTreeSetIndexRangeTests: RedBlackTreeTestCase {
   }
 
   /// 発行元の木が解放されたIndexは、生き残った木で対応するnodeが削除・再利用されて
-  /// いれば拒否されること(`index_stale_check.md`のF4)。
+  /// いれば拒否されること(`IndexValidity.md`の「デタッチ済み + 世代違い」行)。
   func testIndexOutlivingItsOriginIsRejectedAfterSurvivingCopyRecyclesItsNode()
   {
     @inline(never)
@@ -91,7 +91,7 @@ final class RedBlackTreeSetIndexRangeTests: RedBlackTreeTestCase {
 
     XCTAssertTrue(b0.isValid, "発行元(a)に対するチェックは有効を示す")
     // CoWで分岐した相手の変更は、このIndexの有効性に影響しない(`Design-RuntimeChecks.md`の
-    // 「状態ごとの結果」、`index_stale_check.md`のF列)。
+    // 「状態ごとの結果」、`IndexValidity.md`の「CoWで分岐した木」列)。
     XCTAssertTrue(a.isElement(at: b0), "直感に反するが、発行元では引き続き要素として扱われる")
     XCTAssertEqual(b.sorted(), Array(1 ..< 20))
 

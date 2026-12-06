@@ -5,7 +5,7 @@ import Testing
 
 /// 共有Viewの空での`removeFirst()` / `removeLast()`が、通常構成で停止することを確かめる。
 ///
-/// 契約検査(`preconditionFailure`)なので、`_O_UNCHECKED`では停止を保証しない
+/// 契約検査(`preconditionFailure`)なので、`-Ounchecked`では停止を保証しない
 /// (`Design-RuntimeChecks.md`)。停止せずに終わることを意味しない。
 struct RedBlackTreeViewDeathTests {
 
@@ -103,7 +103,7 @@ private func expectNoInvalidMemoryAccess(_ result: ExitTest.Result?) {
 // 止まり方は固定せず、不正メモリアクセスなしで停止することだけを確かめる。
 // View の removeFirst(_:) / removeLast(_:) は先に k >= 0 だけを検査し、k > count のときは
 // View 内を消したあと内側の removeFirst() / removeLast() で止まる。どちらも事前条件違反として扱う。
-// precondition による検査は、_O_UNCHECKED では停止を保証しない（Design-RuntimeChecks.md）。
+// precondition による検査は、`-Ounchecked` では停止を保証しない（Design-RuntimeChecks.md）。
 // 後段にも境界検査があるため、停止せずに終わることを意味しない。
 struct RedBlackTreeViewPreconditionDeathTests {
 

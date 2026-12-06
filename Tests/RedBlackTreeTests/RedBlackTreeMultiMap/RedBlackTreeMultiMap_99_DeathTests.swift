@@ -492,7 +492,7 @@ struct RedBlackTreeMultiMapRangePredicatePropagationTests {
 }
 #endif
 
-#if DEATH_TEST && ENABLE_OFFSET_OVERFLOW_GUARD
+#if DEATH_TEST && !DISABLE_OFFSET_OVERFLOW_GUARD
 extension RedBlackTreeMultiMapDeathTests {
   // RBT-076: 確保サイズが桁あふれする容量は、確保前に停止すること。
   @Test
@@ -665,10 +665,9 @@ struct RedBlackTreeMultiMapRemoveAllKeepingCapacityDeathTests {
 #if DEATH_TEST
 // RBT-117: 文書精査で、事前条件の違反を確かめるデステストが無いと分かったもの。
 // 止まり方（強制アンラップか fatalError か）は固定せず、不正メモリアクセスなしで停止することだけを確かめる。
-// erase(_:) -> Index は強制アンラップで止まり、他の Index API の fatalError(.invalidIndex) と揃っていない。
-// この不揃いは残課題として、テストでは縛らない。
+// erase(_:) -> Index は RBT-119 で、他の Index API と同じ fatalError(.invalidIndex) に揃えた。
 // removeFirst(_:) / removeLast(_:) と init(sortedKeysWithValues:) は契約検査（precondition）なので、
-// _O_UNCHECKED ではpreconditionによる停止を保証しない（Design-RuntimeChecks.md）。
+// `-Ounchecked` ではpreconditionによる停止を保証しない（Design-RuntimeChecks.md）。
 // 後段にも境界検査があるため、停止せずに終わることを意味しない。
 struct RedBlackTreeMultiMapPreconditionDeathTests {
 

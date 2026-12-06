@@ -48,7 +48,7 @@ extension UnsafeTreeV2BufferHeader {
   @inlinable
   internal mutating func grow(_ newCapacity: Int) {
     assert(freshPoolCapacity < newCapacity, "増加要求であること")
-    #if ENABLE_OFFSET_OVERFLOW_GUARD
+    #if !DISABLE_OFFSET_OVERFLOW_GUARD
       pairLayout._preconditionOffsetDoesNotOverflow(forCount: newCapacity)
     #endif
     pushFreshBucket(additionalCapacity: newCapacity &- freshPoolCapacity)

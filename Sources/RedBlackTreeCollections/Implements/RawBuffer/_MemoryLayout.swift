@@ -63,8 +63,16 @@ extension _MemoryLayout {
     // メタデータ制限の場合、CoW可能な上限を限度とする
     Int(_TrackingTag.max)
     #else
-    Int.max / stride
+    (Int.max &- _allocationOverhead) / stride
     #endif
+  }
+
+  @inlinable
+  var _allocationOverhead: Int {
+    MemoryLayout<_Bucket>.stride
+      &+ MemoryLayout<UnsafeMutablePointer<UnsafeNode>>.stride
+      &+ MemoryLayout<UnsafeNode>.stride
+      &+ (alignment &- 1) &* 2
   }
 
   // オーバーフローによるメモリ破壊を予防するための限度

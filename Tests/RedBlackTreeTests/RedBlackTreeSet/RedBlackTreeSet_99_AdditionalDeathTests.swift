@@ -138,7 +138,7 @@ struct RedBlackTreeSetAdditionalDeathTests {
     expectNoInvalidMemoryAccess(result)
   }
 
-  #if ENABLE_OFFSET_OVERFLOW_GUARD
+  #if !DISABLE_OFFSET_OVERFLOW_GUARD
   @Test
   func `オフセット計算のオーバーフロー限界を超えたサイズはトラップすること、その1`() async {
     let result = await #expect(

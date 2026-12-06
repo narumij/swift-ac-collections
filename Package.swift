@@ -24,6 +24,13 @@ var _settings: [SwiftSetting] =
     // 64bit幅ではノード数の上限が2^32 - 1になる
     // 128bit幅ではメモリ計算の都合、Int.max / pair.strideが上限となる
     .define("USE_PATH_BITMAP_64", .when(traits: ["USE_PATH_BITMAP_64"])),
+    // オフセット計算がオーバーフロー演算になっているので、上限を超えたサイズでは内部計算が不正になる
+    // 限界付近まで利用する場合の検査は既定で有効とし、以下で無効にできる
+    // チェックコードは除算を利用していて、あくまで間に合わせ実装になっている
+    .define(
+      "DISABLE_OFFSET_OVERFLOW_GUARD",
+      .when(traits: ["DISABLE_OFFSET_OVERFLOW_GUARD"])
+    ),
     // ノードの付帯情報のビット幅を半分にするマクロ定義
     // 特定の条件の操作でパフォーマンスが改善するが、取り扱えるノード数の上限がInt32.maxとなる
     // 各種ベンチマークで余り差がみられないが、removeの際のfindの速度に変化がみられる

@@ -1,56 +1,60 @@
-## 位置指定 DSL
+<!-- DSL.ja.md is the canonical source. DSL.md is its English translation. -->
 
-サブスクリプトや削除などの位置指定に利用できる。
+# Position DSL
 
-位置指定 DSL は、API の利用時に対象の木に対して評価され、
-対応する要素位置へ変換される。
+English | [日本語](DSL.ja.md)
 
-終端 (`end`) や評価失敗をどのように扱うかは、
-位置指定 DSL を利用する API によって異なる。
+Use position expressions to specify positions for subscripting, removal, and other operations.
 
-位置指定を連結した場合は左から順に評価され、
-前段で得られた位置に対して後続の相対位置指定が適用される。
+A position expression is evaluated against the target tree when the API is used,
+resolving it to an element position.
 
-### 基本位置
+How the end position (`end`) and evaluation failure are handled depends on the API
+that uses the expression.
 
-| 式 | 意味 | 該当する位置がない場合 | 評価時の計算量 |
+Chained expressions are evaluated from left to right. Each relative position is
+applied to the position obtained by the preceding expression.
+
+### Basic Positions
+
+| Expression | Meaning | If no matching position exists | Evaluation complexity |
 |---|---|---|---|
-| `.start` | 最初の要素 | `end` | O(1) |
-| `.last` | 最後の要素 | `end` | O(log `count`) |
-| `.end` | 終端 | - | O(1) |
-| `.lowerBound(k)` | `k` 以上の最初の要素 | `end` | O(log `count`) |
-| `.upperBound(k)` | `k` より大きい最初の要素 | `end` | O(log `count`) |
-| `.find(k)` | `k` と等しい要素 | `end` | O(log `count`) |
-| `.first(k)` | `k` と等しい要素のうち走査順の先頭 | `end` | O(log `count`) |
+| `.start` | First element | `end` | O(1) |
+| `.last` | Last element | `end` | O(log `count`) |
+| `.end` | End position | - | O(1) |
+| `.lowerBound(k)` | First element greater than or equal to `k` | `end` | O(log `count`) |
+| `.upperBound(k)` | First element greater than `k` | `end` | O(log `count`) |
+| `.find(k)` | An element equal to `k` | `end` | O(log `count`) |
+| `.first(k)` | First element equal to `k` in traversal order | `end` | O(log `count`) |
 
-`.first(k)` は同値要素の群の先頭を指す。`.find(k)` は同値要素の先頭を指定するものではない。
-トップレベル関数 `first(k)` も `.first(k)` と同じ境界式を作る。
+`.first(k)` selects the first element in a group of equivalent elements. `.find(k)` does not specifically select the first equivalent element.
+The top-level function `first(k)` creates the same bound expression as `.first(k)`.
 
-### 相対位置
+### Relative Positions
 
-位置指定式に対して、さらに相対的な位置指定を連結できる。
+Relative positions can be chained onto a position expression.
 
-| 式 | 意味 | 評価時の追加計算量 |
+| Expression | Meaning | Additional evaluation complexity |
 |---|---|---|
-| `.before` | 1つ前の位置 | 最悪 O(log `count`), みなし O(1) |
-| `.after` | 1つ後の位置 | 最悪 O(log `count`), みなし O(1) |
-| `.advanced(by: n)` | `n` 個移動した位置 | みなし O(`n`) |
-| `.advanced(by: n, limit: limit)` | `limit` を境界として `n` 個移動した位置 | みなし O(`n`) + `limit` の評価コスト |
+| `.before` | Previous position | Worst-case O(log `count`), amortized O(1) |
+| `.after` | Next position | Worst-case O(log `count`), amortized O(1) |
+| `.advanced(by: n)` | Position reached by moving `n` elements | Amortized O(`n`) |
+| `.advanced(by: n, limit: limit)` | Position reached by moving `n` elements with `limit` as a boundary | Amortized O(`n`) + the cost of evaluating `limit` |
 
-`.before`、`.after`、`.advanced(by:)` は、
-それまでに評価された位置を基準として処理される。
+`.before`, `.after`, and `.advanced(by:)` operate relative to the position
+obtained by evaluating the preceding expression.
 
-先頭より前、または終端より後へ移動しようとした場合は評価失敗となる。
+Attempting to move before the start or beyond the end causes evaluation to fail.
 
-`advanced(by:limit:)` の `limit` には別の位置指定 DSL を指定できる。
-`limit` は対象の木に対して独立して評価される。
+The `limit` in `advanced(by:limit:)` can be another position expression.
+It is evaluated independently against the target tree.
 
-移動処理が `limit` への到達を報告した場合、
-評価結果は `limit` の位置となる。
+If the movement operation reports that it has reached `limit`,
+the expression evaluates to the position of `limit`.
 
-位置指定式全体の計算量は、各位置指定の評価コストの合計となる。
+The complexity of an entire position expression is the sum of the evaluation costs of its components.
 
-### 例
+### Examples
 
 ```swift
 var numbers = RedBlackTreeSet<Int>(0..<10)

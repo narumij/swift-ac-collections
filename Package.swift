@@ -208,7 +208,6 @@ let package = Package(
     ),
     .target(
       name: "OptionalElementBufferModule",
-      exclude: ["Documentation"],
       swiftSettings: [
         .enableExperimentalFeature("Lifetimes"),
       ]
@@ -220,7 +219,6 @@ let package = Package(
     ),
     .target(
       name: "ElementBufferModule",
-      exclude: ["Documentation"],
       swiftSettings: [
         .enableExperimentalFeature("Lifetimes"),
       ]
@@ -233,7 +231,6 @@ let package = Package(
     .target(
       name: "NextPermutationModule",
       dependencies: [],
-      exclude: ["Documentation"],
       swiftSettings: _settings + [
         .enableExperimentalFeature("Lifetimes"),
 //        .strictMemorySafety(),

@@ -4,7 +4,7 @@
 
 Indexを解決するときの検査と、最適化設定ごとの契約をまとめた設計方針です。CoW由来の別の木と、無関係な木を区別します。
 
--Ouncheckedで事前条件違反後の安全を保証しません。現行の防御的検査を維持しつつ、1.0前に再審査する事項が本文に残っています。
+-Ouncheckedで事前条件違反後の安全を保証しません。現行の防御的検査を維持しつつ、1.0前の再審査は別途タスクで管理します。
 
 <!-- OPS-133: 2026-10-19 / Astra。本文を読む入口。決定・状態の正本を置き換えない。本文の結論や境界を変えたときに一緒に見直す。 -->
 
@@ -240,37 +240,6 @@ RBT:    Index ──> identity / generation ──> 再利用されるslot ─�
 - 現行の`fatalError`実装は、契約を上回る防御として維持する。
 - 案Eは誤りとして棄却せず、安価で実装・試験済みの有力な代替として残す。
 - 契約と実装の差は意図的であり、約45箇所を機械的に変換しない。
-
-### 1.0前の再審査
-
-1. Index解決のfailure branchについて、interleaved A/B測定とmachine code比較を行う。
-2. 各failure siteを、Index契約、内部破損の防壁、allocation境界、到達不能状態へ分類する。
-3. README、DocC、利用者向けguide、Adoption Readinessの安全性表明を照合する。
-4. その時点のSwift標準ライブラリ、特に`Dictionary`のIndex検査を再確認する。
-5. `-Ounchecked`を正式対応する構成とするか、許容するだけの構成とするかを決める。
-   - 手がかり: `Package.swift`の`_O_UNCHECKED` traitには、ユーザーが2026-05-30に
-     「一応用意してあるが、あまり効果が無いどころか逆効果かもしれない」とコメントしている。
-   - この所感を、1.の測定で確かめる。
-6. AtCoderの実際のコンパイルフラグと、`_O_UNCHECKED` Death Testが確認する範囲を照合する。
-
-再審査の責任者はユーザーである。1.0を宣言するとき、または`-Ounchecked`が主要な
-deployment構成だと判明した時点で再開する。標準ライブラリの前例や性能測定は判断材料であり、
-製品と利用者の責任分界を自動的に決めるものではない。
-
-## 未決事項
-
-- `_MemoryLayout.swift`の`precondition(count <= maximumCount)`と、`unsafe_node+pointer.swift`
-  の`precondition(prefix >= 0)` / `precondition(capacity >= 0)`は、確保サイズの計算に関わる。
-  - 呼び出し側の契約か、内部破損の防壁かを確認する。
-  - 後者なら常時検査へ変えるかを判断する。
-- `UnsafeTreeV2+InsertRange.swift`の重複キーによる停止は、現在`fatalError`である。
-  - 標準ライブラリの`Dictionary(uniqueKeysWithValues:)`は、文書に「Precondition: The sequence
-    must not have duplicate keys.」と明記している。
-  - 呼び出し側の契約に当たるので、契約検査へ寄せる根拠は強い。
-  - 寄せる前に、`-Ounchecked`で重複キーが通ったとき木がmemory-unsafeにならないかを確認する。
-- 4型の`+RangeExpression.swift`は`fatalError("\(error)")`で停止する。
-  - Index解決の安全性の分類に入る。
-  - メッセージを他の箇所と揃えるかは別途判断する。
 
 ## 関連文書
 

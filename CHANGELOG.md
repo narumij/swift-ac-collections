@@ -7,11 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- 通常版・借用版の順列イテレータで、比較演算が整合しない入力でも探索がバッファ外へ出ないことを確認する回帰テストを追加
+
 ### Fixed
 - 通常版・借用版の順列イテレータで、交換相手の探索に下限を追加。比較演算が整合しない要素でも、探索がバッファの先頭を越えないよう修正
+- メモリ計算による容量上限で、バケットのヘッダとアラインメント調整の余白を差し引くよう修正
+- 赤黒木4型の`erase(_:)`で要素を指さないIndexを解決した場合、強制アンラップに頼らず`remove(at:)`と同じエラーで停止するよう修正
+- `Package.swift`から、リポジトリに存在しない`Documentation`フォルダの除外指定を削除
 
 ### Changed
 - 順列APIのDocコメントに、一貫した全順序を比較の前提として明記。NaNなど順序付けできない値や、整合しない比較演算では、列挙結果と終了性を保証しないことを追記
+- Dictionaryの辞書リテラル・配列リテラルの重複キー検査を専用の`precondition`経路へ変更。`init(uniqueKeysWithValues:)`の常時検査は維持
+- 容量ガードを既定で有効化し、無効化用の`DISABLE_OFFSET_OVERFLOW_GUARD` traitを追加。`USE_PATH_BITMAP_64`・`USE_COMPACT_NODE_METADATA`との併用時も無効化指定を優先。検査は`precondition`のため、`-Ounchecked`での停止は保証しない
+- 赤黒木4型のDocC導入文・Topicsを整理。Indexの有効性に関する文書を統合し、実行時検査の設計文書とテストコメントを現行の契約・実装に合わせて更新
+- DSL・削除操作のガイドをルートの`Documentation`へ移し、日本語版・英語版を用意
+
+### Removed
+- `_O_UNCHECKED` traitを削除。コンパイラの`-Ounchecked`を指定する場合は`-Xswiftc -Ounchecked`を使用
+- 容量ガードの既定有効化に伴い、旧`ENABLE_OFFSET_OVERFLOW_GUARD` traitを削除
+- 不要になったAtCoder 2025互換APIの比較文書を削除
 
 ## [0.9.3] - 2026-12-06
 

@@ -125,7 +125,7 @@ public struct BorrowedNextPermutations<Element: Comparable>: ~Copyable {
     }
 
     var j = count - 1
-    while unsafe elements[j] <= elements[i] {
+    while j > i + 1, unsafe elements[j] <= elements[i] {
       j -= 1
     }
 

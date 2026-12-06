@@ -605,7 +605,10 @@ extension RedBlackTreeDictionary {
   @inlinable
   public mutating func erase(_ ptr: Index) -> Index {
     __tree_.ensureUnique()
-    return ___index(__tree_.erase(__tree_.__purified_(ptr).accessible.pointer!))
+    guard let __p = __tree_.__purified_(ptr).accessible.pointer else {
+      fatalError(.invalidIndex)
+    }
+    return ___index(__tree_.erase(__p))
   }
 }
 

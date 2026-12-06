@@ -15,8 +15,6 @@ of [Task Rules](Maintanance/ProgressV2/TASK_RULES_V2.md).
 Do not read all maintenance or Archived documents at startup.
 For the authority of historical records, follow
 [AGENTS.md — 現在の仕事と正本](AGENTS.md#現在の仕事と正本).
-For work under `Tests/`, use [Tests/CLAUDE.md](Tests/CLAUDE.md) as the entry point
-to the necessary test procedures.
 
 # Task Selection and Start Authority
 

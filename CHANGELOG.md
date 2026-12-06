@@ -5,12 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.9.4] - 2026-12-07
 
 ### Added
 - 通常版・借用版の順列イテレータで、比較演算が整合しない入力でも探索がバッファ外へ出ないことを確認する回帰テストを追加
 
 ### Fixed
+- 終端制限付きのIndex移動で、同じ移動処理を二重に実行せず、取得済みの結果を再利用するよう修正
 - 通常版・借用版の順列イテレータで、交換相手の探索に下限を追加。比較演算が整合しない要素でも、探索がバッファの先頭を越えないよう修正
 - メモリ計算による容量上限で、バケットのヘッダとアラインメント調整の余白を差し引くよう修正
 - 赤黒木4型の`erase(_:)`で要素を指さないIndexを解決した場合、強制アンラップに頼らず`remove(at:)`と同じエラーで停止するよう修正

@@ -26,20 +26,23 @@ extension RedBlackTreeDictionary: ExpressibleByArrayLiteral {
 
   /// Creates a dictionary from a literal in the form `[("key", value), ...]`.
   ///
-  /// - Important: If duplicate keys are present,
-  ///   a **runtime error** occurs, just like `Dictionary(uniqueKeysWithValues:)`.
-  ///   To combine duplicate values during initialization, use
-  ///   ``init(_:uniquingKeysWith:)``.
+  /// To combine duplicate values during initialization, use
+  /// ``init(_:uniquingKeysWith:)``.
   ///
   /// Example:
   /// ```swift
   /// let d: RedBlackTreeDictionary = [("a", 1), ("b", 2)]
   /// ```
   ///
+  /// - Precondition: Every key in the literal is unique.
   /// - Parameter elements: The key-value pairs of the literal.
   /// - Complexity: O(*n* log *n*), where *n* is the number of literal pairs.
   @inlinable
   public init(arrayLiteral elements: (Key, Value)...) {
-    self.init(uniqueKeysWithValues: elements)
+    var tree = Tree.create(minimumCapacity: elements.count)
+    tree.___insert_dictionary_literal(elements) {
+      Base.__payload_($0)
+    }
+    self.init(__tree_: tree)
   }
 }

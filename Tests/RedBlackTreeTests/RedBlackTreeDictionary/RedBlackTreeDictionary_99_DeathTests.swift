@@ -21,6 +21,22 @@ struct RedBlackTreeDictionaryDeathTests {
   }
 
   @Test
+  func duplicateKeysInDictionaryLiteral_terminateProcess() async {
+    await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
+      let dictionary: RedBlackTreeDictionary<Int, Int> = [1: 1, 1: 2]
+      _ = dictionary
+    }
+  }
+
+  @Test
+  func duplicateKeysInArrayLiteral_terminateProcess() async {
+    await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
+      let dictionary: RedBlackTreeDictionary<Int, Int> = [(1, 1), (1, 2)]
+      _ = dictionary
+    }
+  }
+
+  @Test
   func duplicateKeysInUniqueKeysInitializer_terminateProcess() async {
     await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
       _ = RedBlackTreeDictionary<Int, Int>(uniqueKeysWithValues: [

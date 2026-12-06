@@ -169,7 +169,7 @@ let package = Package(
     .target(
       name: "RedBlackTreeCollections",
       path: "Sources/RedBlackTreeCollections",
-      exclude: ["Documentation", "Implements/Index/index_stale_check.md"],
+      exclude: ["Documentation"],
       swiftSettings: _settings + [
         // .strictMemorySafety()
       ]

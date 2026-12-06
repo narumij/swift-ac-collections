@@ -11,7 +11,7 @@ Indexを解決するときの検査と、最適化設定ごとの契約をまと
 
 > 状態: 2026-12-06の棚卸し・実装変更を反映。公開契約と現行の防御的検査を区別する。
 > 基礎資料:
-> - `Implements/Index/index_stale_check.md`(構成と状態ごとのIndex解決表。ユーザー作成)
+> - [IndexValidity.md](../IndexValidity.md)(Indexと範囲の妥当性判定。ユーザー作成のIndex解決表を含む)
 
 ## 中心となる考え方
 
@@ -284,4 +284,4 @@ RBT:    Index ──> identity / generation ──> 再利用されるslot ─�
 ## 関連文書
 
 - `Design-MemorySafety.md`: Indexの世代、storage同一性、detached検出の仕組み
-- `Implements/Index/index_stale_check.md`: 構成と状態ごとのIndex解決表
+- [IndexValidity.md](../IndexValidity.md): Indexと範囲の妥当性判定、Index解決の状態表

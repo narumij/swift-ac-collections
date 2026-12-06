@@ -9,7 +9,7 @@ Indexを解決するときの検査と、最適化設定ごとの契約をまと
 <!-- OPS-133: 2026-10-19 / Astra。本文を読む入口。決定・状態の正本を置き換えない。本文の結論や境界を変えたときに一緒に見直す。 -->
 
 
-> 状態: 現行方針(2026-10-05)。1.0リリース判定前に再審査する。
+> 状態: 2026-12-06の棚卸し・実装変更を反映。公開契約と現行の防御的検査を区別する。
 > 基礎資料:
 > - `Implements/Index/index_stale_check.md`(構成と状態ごとのIndex解決表。ユーザー作成)
 
@@ -109,7 +109,8 @@ CoWで分岐した木は、Indexの解決では「別の木」として扱われ
 | 無関係な木のIndex | 事前条件違反。検出は保証しない | — | 「CoWで分岐した木と無関係な木」 |
 | 内部の不変条件 | 開発時検査(`assert`、DEBUG専用の検証) | 外れる | 赤黒木の構造検査、`isUnique()`の確認 |
 | 内部破損の防壁 | 常時検査(現在は`fatalError`) | 残る | 範囲削除中のpayload有無の確認 |
-| 資源の上限・到達不能 | 常時検査(現在は`fatalError`) | 残る | アラインメント異常、compact metadataの上限 |
+| 容量の上限 | 契約検査(`precondition`、既定で有効) | 外れる | 生成・拡張・コピー時の容量ガード |
+| 資源の上限・到達不能 | 常時検査(現在は`fatalError`) | 残る | アラインメント異常、compact metadataのコピー時の上限 |
 
 ### 呼び出し側の契約
 
@@ -135,6 +136,37 @@ IndexがAPI上で意味的に正しいことは、呼び出し側が満たす事
 
 `precondition`の後の強制アンラップを、安全性の防壁として扱ってはならない。
 `-Ounchecked`では、nilに対する強制アンラップが安全な停止を提供することを前提にできない。
+
+### 辞書の重複キー
+
+`RedBlackTreeDictionary`の辞書リテラルと配列リテラルは、重複キーを
+`precondition`で検査する専用の挿入経路を使う。`-Ounchecked`では停止を保証しない。
+`init(uniqueKeysWithValues:)`は従来の`fatalError`による重複検査を維持する。
+
+### Indexによる単要素削除
+
+4型の`erase(_:)`は、解決結果から要素のpointerを取得できない場合、
+`remove(at:)`と同じ`fatalError(.invalidIndex)`で停止する。
+強制アンラップによる停止には頼らない。これは現行実装の上乗せ防御であり、
+無関係な木のIndexなど、すべての事前条件違反の検出を保証するものではない。
+
+### 容量ガード
+
+`create`・`grow`・`copyBuffer`の3か所では、容量が`maximumCount`以下かを
+`precondition`で検査する。検査は既定で有効である。
+
+- `DISABLE_OFFSET_OVERFLOW_GUARD` traitを指定すると、この3か所の検査を外す。
+- `USE_PATH_BITMAP_64`・`USE_COMPACT_NODE_METADATA`との併用時もDISABLEが優先する。
+  これら2つのtraitは上限値を変えるが、検査を強制的に有効にはしない。
+- 旧`ENABLE_OFFSET_OVERFLOW_GUARD` traitは削除した。
+- ガードが有効でも、`-Ounchecked`での停止は保証しない。
+- COMPACTのコピー時にある別の`fatalError`は、このDISABLEの対象外である。
+
+上限は、メモリ計算による上限とパスビットマップによる上限の小さい方を使う。
+非COMPACTのメモリ上限は`(Int.max &- _allocationOverhead) / stride`で、
+ヘッダとアラインメント調整の余白を先に差し引く。COMPACTは`Int(_TrackingTag.max)`、
+PATH64は`2^32 - 1`をそれぞれの上限とする。
+容量ガードを外しても、これらの上限値や確保サイズの計算式は変わらない。
 
 ### 内部の不変条件
 
@@ -178,10 +210,18 @@ RBT:    Index ──> identity / generation ──> 再利用されるslot ─�
 
 ## `-Ounchecked`での挙動とテスト
 
-- 空の削除のDeath Testは、`_O_UNCHECKED`では停止せずに終わる。これは仕様どおりである。
+- `_O_UNCHECKED` traitは削除済みである。コンパイラの`-Ounchecked`を確認するときは、
+  SwiftPMに`-Xswiftc -Ounchecked`を渡す。
+- `precondition`で検査する操作は、`-Ounchecked`では停止を保証しない。
+  検査が外れることから、事前条件違反の操作が正常終了すると推論してはならない。
 - Index解決のDeath Testは現行実装の上乗せ防御を記録する。公開契約上の必須要件とはしない。
-- CIは`_O_UNCHECKED` traitを使わない。この構成の確認は、必要時に範囲を絞って行う。
-  そのため、`_O_UNCHECKED`で全件を流すと、空の削除のDeath Testは失敗として報告される。
+- 現行CIは`-Ounchecked`を指定しない。この構成を確認する場合は対象を絞り、
+  通常構成での停止を期待するDeath Test全件をそのまま実行しない。
+
+### 過去の確認記録
+
+以下は旧traitが存在した時点の観測であり、現行実装の再検証結果でも、
+事前条件違反後の動作保証でもない。
 
 空の削除の確認結果(2026-10-05):
 
@@ -193,11 +233,11 @@ RBT:    Index ──> identity / generation ──> 再利用されるslot ─�
   - `swift test -c release --filter 'removing(First|Last)FromEmpty'`: 8件
   - `swift test -c release --filter 'RedBlackTreeViewDeathTests'`: 8件
 - Release + `_O_UNCHECKED`: 同じ16件とも`EXIT_SUCCESS`で終わる。
-  - 停止の原因が、外される契約検査そのものであることも、これで確かめられる。
 
-## 決定: 契約は標準に揃え、実装変更は1.0前に再審査する
+## 決定の経緯: 契約は標準に揃え、実装変更は1.0前に再審査する
 
 > 2026-10-05、ユーザー承認。CodexとClaudeによる独立レビューおよび再レビューを経て決定。
+> 以下の比較は当時の判断記録。2026-12-06の変更は上記の各節に記載する。
 
 ### 2つの案
 

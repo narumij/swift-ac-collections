@@ -274,7 +274,7 @@ extension RedBlackTreeSetRemoveTests {
   /// - Note: 実際にはエラーを投げず、事前条件違反としてプロセスを停止する。XCTestでは停止を
   ///   検証できないため、本文は空のままにしてある。停止の検証は
   ///   `RedBlackTreeSet_99_DeathTests.swift`の`removingFirstFromEmptySet_terminatesProcess`が行う。
-  ///   `-Ounchecked`では停止しないのが仕様である(`Design-RuntimeChecks.md`)。
+  ///   `-Ounchecked`では停止を保証しない(`Design-RuntimeChecks.md`)。
   func test_removeFirst_throws_whenEmpty() {
     //    var set = RedBlackTreeSet<Int>()
     //    XCTAssertThrowsError({
@@ -303,7 +303,7 @@ extension RedBlackTreeSetRemoveTests {
   /// - Note: 実際にはエラーを投げず、事前条件違反としてプロセスを停止する。XCTestでは停止を
   ///   検証できないため、本文は空のままにしてある。停止の検証は
   ///   `RedBlackTreeSet_99_DeathTests.swift`の`removingLastFromEmptySet_terminatesProcess`が行う。
-  ///   `-Ounchecked`では停止しないのが仕様である(`Design-RuntimeChecks.md`)。
+  ///   `-Ounchecked`では停止を保証しない(`Design-RuntimeChecks.md`)。
   func test_removeLast_throws_whenEmpty() {
     //    var set = RedBlackTreeSet<Int>()
     //    XCTAssertThrowsError({

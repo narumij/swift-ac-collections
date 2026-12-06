@@ -154,7 +154,7 @@ extension UnsafeTreeV2 {
     -> Bool
   {
     let advanced = adv_iter(i, offsetBy: distance, limitedBy: limit)
-    switch adv_iter(i, offsetBy: distance, limitedBy: limit) {
+    switch advanced {
     case .success:
       if case .success(let index) = advanced {
         i = index

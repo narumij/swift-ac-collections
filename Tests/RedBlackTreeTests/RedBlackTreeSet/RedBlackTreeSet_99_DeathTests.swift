@@ -322,7 +322,7 @@ struct RedBlackTreeSetRangePredicatePropagationTests {
 }
 #endif
 
-#if DEATH_TEST && ENABLE_OFFSET_OVERFLOW_GUARD
+#if DEATH_TEST && !DISABLE_OFFSET_OVERFLOW_GUARD
 extension RedBlackTreeSetDeathTests {
   // RBT-076: 確保サイズが桁あふれする容量は、確保前に停止すること。
   @Test

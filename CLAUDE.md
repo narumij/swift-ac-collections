@@ -6,11 +6,16 @@
 
 # Session Startup
 
-Use [Progress V2](Maintanance/ProgressV2/PROGRESS_OVERVIEW_V2.md) as the entry point
-for each session. Read the [Task Registry](Maintanance/ProgressV2/TASK_REGISTRY_V2.md)
-rows relevant to the current request and their detailed canonical documents.
+Use [Progress V2](http://localhost:8088/documents/129) as the entry point
+for each session. Read the current task state with
+`Maintanance/Studio/registry task show <task-id>` and its canonical document with
+`Maintanance/Studio/registry doc show <task-id>`. Historical tables are not the current task state.
 Before an operation requiring procedural rules, consult only the necessary sections
-of [Task Rules](Maintanance/ProgressV2/TASK_RULES_V2.md).
+of [Task Rules](http://localhost:8088/documents/136).
+
+Maintenance documents linked below are stored in Studio. Read `/documents/N`
+with `Maintanance/Studio/registry doc show /documents/N`; do not recreate their
+former local files. The local CLI is available without opening the browser.
 
 Do not read all maintenance or Archived documents at startup.
 For the authority of historical records, follow
@@ -29,21 +34,21 @@ the user's latest instructions or authorize resuming frozen work.
 ## Request routing for Claude and Fable
 
 For a direct user request to import a Studio Inbox save or refresh judgment caches,
-use the bounded [maintenance role](Maintanance/Current/MAINTENANCE_ROLE.md).
+use the bounded [maintenance role](http://localhost:8088/documents/513).
 It authorizes the requested canonical/Registry reconciliation without appointing
 a general coordinator or requiring a second coordinator to repeat the import.
 This user-authorized exception applies to the ordinary return/reconciliation rules
 below; ownership, protected documents, judgment boundaries and commit approval remain.
 
 For the user-authorized temporary Fable coordinator role, consult
-[the deputy delegation](Maintanance/Current/FABLE_COORDINATOR_DEPUTY.md). It explicitly
+[the deputy delegation](http://localhost:8088/documents/27). It explicitly
 includes Registry updates and cleanup, and defines runtime-model identification.
 Its bounded exception applies to the ordinary routing/acceptance rules below.
 
 Use the participant explicitly designated by the current user assignment; do not infer
 an identity or role from this file. Fable assignments and returns use
-[FABLE_TASK.md](Maintanance/FABLE_TASK.md), and Fable's unregistered direct work uses
-[FABLE_PENDING_TASKS.md](Maintanance/FABLE_PENDING_TASKS.md) with FP- temporary IDs.
+[FABLE_TASK.md](http://localhost:8088/documents/592), and Fable's unregistered direct work uses
+[FABLE_PENDING_TASKS.md](http://localhost:8088/documents/591) with FP- temporary IDs.
 For Fable, these replace the CLAUDE_TASK / CLAUDE_PENDING_TASKS paths below, including
 the request-file communication rule. Other shared rules remain applicable. A bounded
 management assignment grants only its stated operations, not another participant's
@@ -51,10 +56,10 @@ ownership or final acceptance authority.
 
 ## Coordinator Assignments
 
-Follow the current request route in the [shared entry point](Maintanance/ProgressV2/PROGRESS_OVERVIEW_V2.md#現在の依頼を受け取る).
+Follow the current request route in the [shared entry point](http://localhost:8088/documents/129#現在の依頼を受け取る).
 For DB assignments, read the addressed inbox and selected letter, then its task and
 canonical document. Use a request-file assignment only when explicitly designated.
-The occupancy and handoff rules in [CLAUDE_TASK.md](Maintanance/CLAUDE_TASK.md)
+The occupancy and handoff rules in [CLAUDE_TASK.md](http://localhost:8088/documents/398)
 still apply; its historical requests do not restart work or continuous waiting.
 
 The coordinator must register the task in the Task Registry before issuing the request
@@ -72,7 +77,7 @@ A request only to record, discuss, or prepare a candidate is not execution autho
 
 # Work Awaiting a Registry ID
 
-[CLAUDE_PENDING_TASKS.md](Maintanance/CLAUDE_PENDING_TASKS.md) is a temporary handoff
+[CLAUDE_PENDING_TASKS.md](http://localhost:8088/documents/397) is a temporary handoff
 queue for merging unregistered direct user requests and candidates discovered in
 discussion into the formal task record. Its use is not limited to the coordinator's
 absence.
@@ -111,7 +116,7 @@ to select work autonomously.
 ## Work Managed Through the Communication DB
 
 Use the selected letter for receipt and return, following the
-[communication procedure](Maintanance/RegistryApp/README.md#communication-db).
+[communication procedure](http://localhost:8088/documents/689#communication-db).
 Keep results, evidence, specifications and decisions in the referenced canonical document.
 Do not duplicate a DB assignment into a request file or the old notification route.
 
@@ -148,7 +153,7 @@ This does not authorize manual modification or cleanup of shared caches, SDKs,
 dependencies, or other projects' output.
 
 For temporary work creation, handoff, and end-of-day cleanup, consult the relevant
-sections of [COMMONS.md](Maintanance/ProgressV2/COMMONS.md). These rules are shared
+sections of [COMMONS.md](http://localhost:8088/documents/127). These rules are shared
 by all agents and are not mandatory startup reading.
 
 Put intentionally retained fixtures, benchmark sources, and raw validation evidence

@@ -57,10 +57,6 @@ var _settings: [SwiftSetting] =
     .define("ENABLE_LEGACY_TREE_LOWER_UPPER_BOUND",
             .when(traits: ["ENABLE_LEGACY_TREE_LOWER_UPPER_BOUND"])),
 
-    // 一応用意してあるが、あまり効果が無いどころか逆効果かもしれない
-    .unsafeFlags(["-Ounchecked"],
-                 .when(configuration: .release, traits: ["_O_UNCHECKED"])),
-
     .define("_TREE_ALLOCATION_COUNTER",
             .when(traits: ["ENABLE_TREE_ALLOCATION_COUNTER"])),
 
@@ -134,7 +130,6 @@ let package = Package(
     .trait(name: "ENABLE_TREE_ASSERT_INTERNAL"),
     .trait(name: "ENABLE_TREE_INVARIANT"),
     .trait(name: "ENABLE_UNSAFE_TREE_ASSERT_INTERNAL"),
-    .trait(name: "_O_UNCHECKED"),
     .trait(
       name: "ENABLE_DEATH_TESTS",
       description:

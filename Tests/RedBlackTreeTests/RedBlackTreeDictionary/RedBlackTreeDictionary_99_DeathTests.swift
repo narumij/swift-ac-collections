@@ -657,7 +657,7 @@ struct RedBlackTreeDictionaryRemoveAllKeepingCapacityDeathTests {
 // 止まり方（強制アンラップか fatalError か）は固定せず、不正メモリアクセスなしで停止することだけを確かめる。
 // erase(_:) -> Index は強制アンラップで止まり、他の Index API の fatalError(.invalidIndex) と揃っていない。
 // この不揃いは残課題として、テストでは縛らない。
-// precondition による検査は、_O_UNCHECKED では停止を保証しない（Design-RuntimeChecks.md）。
+// precondition による検査は、`-Ounchecked` では停止を保証しない（Design-RuntimeChecks.md）。
 // 後段にも境界検査があるため、停止せずに終わることを意味しない。
 struct RedBlackTreeDictionaryPreconditionDeathTests {
 

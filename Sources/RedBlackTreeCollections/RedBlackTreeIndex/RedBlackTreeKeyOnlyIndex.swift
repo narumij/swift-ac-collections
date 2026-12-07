@@ -20,7 +20,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-public struct RedBlackTreeScalarIndex<Element> {
+public struct RedBlackTreeKeyOnlyIndex<Element> {
   @usableFromInline
   internal var _index: UnsafeIndexV3
   
@@ -31,5 +31,5 @@ public struct RedBlackTreeScalarIndex<Element> {
   }
 }
 
-extension RedBlackTreeScalarIndex: Equatable { }
-extension RedBlackTreeScalarIndex: @unchecked Sendable where Element: Sendable { }
+extension RedBlackTreeKeyOnlyIndex: Equatable { }
+extension RedBlackTreeKeyOnlyIndex: @unchecked Sendable where Element: Sendable { }

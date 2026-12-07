@@ -5,7 +5,7 @@
 //  Created by narumij on 2026/02/14.
 //
 
-@testable import RedBlackTreeCollections
+import RedBlackTreeCollections
 import XCTest
 
 final class RedBlackTreeSetRangeViewTests: RedBlackTreeTestCase {

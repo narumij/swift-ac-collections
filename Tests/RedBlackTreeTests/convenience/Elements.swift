@@ -1,4 +1,4 @@
-@testable import RedBlackTreeCollections
+import RedBlackTreeCollections
 
 extension RedBlackTreeSet {
   subscript(bounds: Range<Element>) -> RedBlackTreeKeyOnlyRangeView<Self> {

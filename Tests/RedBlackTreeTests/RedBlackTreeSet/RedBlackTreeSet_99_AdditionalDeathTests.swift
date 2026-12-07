@@ -6,7 +6,7 @@
 //
 
 #if DEATH_TEST
-@testable import RedBlackTreeCollections
+import RedBlackTreeCollections
 import Testing
 
 #if canImport(Darwin)

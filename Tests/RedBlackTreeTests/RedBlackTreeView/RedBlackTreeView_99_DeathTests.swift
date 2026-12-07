@@ -1,6 +1,6 @@
 #if DEATH_TEST
 import Foundation
-@testable import RedBlackTreeCollections
+import RedBlackTreeCollections
 import Testing
 
 /// 共有Viewの空での`removeFirst()` / `removeLast()`が、通常構成で停止することを確かめる。

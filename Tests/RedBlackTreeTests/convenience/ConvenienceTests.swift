@@ -5,7 +5,7 @@
 //  Created by narumij on 2024/09/16.
 //
 
-@testable import RedBlackTreeCollections
+import RedBlackTreeCollections
 import XCTest
 
 final class ConvenienceTests: RedBlackTreeTestCase {

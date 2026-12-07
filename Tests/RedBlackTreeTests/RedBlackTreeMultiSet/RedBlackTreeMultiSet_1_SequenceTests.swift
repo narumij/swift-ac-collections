@@ -1,5 +1,5 @@
 import XCTest
-@testable import RedBlackTreeCollections
+import RedBlackTreeCollections
 
 final class RedBlackTreeMultiSetSequenceTests: RedBlackTreeTestCase {
 
@@ -228,7 +228,7 @@ final class RedBlackTreeMultiSetTraversalComparisonCountTests:
   }
 }
 
-@testable import RedBlackTreeCollections
+import RedBlackTreeCollections
 import XCTest
 
 final class RedBlackTreeMultiSetReversedTests: RedBlackTreeTestCase {
@@ -243,7 +243,7 @@ final class RedBlackTreeMultiSetReversedTests: RedBlackTreeTestCase {
   }
 }
 
-@testable import RedBlackTreeCollections
+import RedBlackTreeCollections
 import XCTest
 
 final class RedBlackTreeMultiSetFilterTests: RedBlackTreeTestCase {

@@ -14,7 +14,7 @@
 //   stopping before passing an end.
 // - Only memory safety is guaranteed; the correctness of results is not.
 
-@testable import RedBlackTreeCollections
+import RedBlackTreeCollections
 import XCTest
 
 private typealias BE = RedBlackTreeBoundExpression

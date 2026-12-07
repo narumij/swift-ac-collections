@@ -1,4 +1,4 @@
-@testable import RedBlackTreeCollections
+import RedBlackTreeCollections
 import XCTest
 
 final class RedBlackTreeMultiSetRemovalTests: RedBlackTreeTestCase {

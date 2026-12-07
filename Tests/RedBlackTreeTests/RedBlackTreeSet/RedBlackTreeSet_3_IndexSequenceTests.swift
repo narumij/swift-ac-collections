@@ -188,8 +188,8 @@ extension RedBlackTreeSetIndexRangeTests {
 
     let indices = [index, container.startIndex, container.endIndex]
     for index in indices {
-      XCTAssertFalse(index._index.description.isEmpty)
-      XCTAssertFalse(index._index.debugDescription.isEmpty)
+      XCTAssertFalse(index.description.isEmpty)
+      XCTAssertFalse(index.debugDescription.isEmpty)
     }
 
     let ranges = [container.equalRange(3), container.equalRange(9)]
@@ -211,13 +211,13 @@ extension RedBlackTreeSetIndexRangeTests {
     }
 
     _ = container.remove(at: index)
-    XCTAssertFalse(index._index.description.isEmpty)
+    XCTAssertFalse(index.description.isEmpty)
 
     var orphan: RedBlackTreeSet<Int>.Index
     do {
       let temporary: RedBlackTreeSet<Int> = [1, 3, 5]
       orphan = temporary.startIndex
     }
-    XCTAssertFalse(orphan._index.description.isEmpty)
+    XCTAssertFalse(orphan.description.isEmpty)
   }
 }

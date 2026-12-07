@@ -145,7 +145,7 @@ final class RedBlackTreeComparatorsTests: RedBlackTreeTestCase {
     typealias SUT = _NodeKey<RedBlackTreeSet<Int>.Base>
     let set: RedBlackTreeSet = [0, 1, 2, 3, 4]
     let nodes = (0 ... 4)
-      .map { set.__tree_.__purified_(set.find($0)._index).accessible.pointer! }
+      .map { set.__tree_.__purified_(set.find($0)).accessible.pointer! }
 
     func contains(
       outerFirst: Int,

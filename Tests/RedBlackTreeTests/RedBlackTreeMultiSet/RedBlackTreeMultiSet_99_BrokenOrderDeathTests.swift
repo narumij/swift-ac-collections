@@ -15,7 +15,7 @@
 // - Only memory safety is guaranteed; the correctness of results is not.
 
 #if DEATH_TEST
-@testable import RedBlackTreeCollections
+import RedBlackTreeCollections
 import Testing
 
 private typealias BE = RedBlackTreeBoundExpression

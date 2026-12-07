@@ -9,6 +9,8 @@
 @_documentation(visibility: internal)
 public struct RedBlackTreeKeyOnlyIndexRangeExpression<Base: _ScalarBaseType> {
 
+  public typealias Element = Base._Key
+
   @usableFromInline
   internal var rangeExpression: _RawRangeExpression<UnsafeIndexV3>
 
@@ -17,6 +19,8 @@ public struct RedBlackTreeKeyOnlyIndexRangeExpression<Base: _ScalarBaseType> {
     self.rangeExpression = rangeExpression
   }
 }
+
+extension RedBlackTreeKeyOnlyIndexRangeExpression: Sendable where Element: Sendable {}
 
 // 削除の悩みがつきまとうので、Sequence適合せず、ループはできないようにする
 

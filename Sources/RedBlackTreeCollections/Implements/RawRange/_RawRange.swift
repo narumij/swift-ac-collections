@@ -35,6 +35,8 @@ public struct _RawRange<Bound> {
   }
 }
 
+extension _RawRange: Sendable where Bound: Sendable {}
+
 extension _RawRange {
 
   @inlinable
@@ -47,8 +49,6 @@ extension _RawRange {
     try f(lowerBound, upperBound)
   }
 }
-
-extension _RawRange: Sendable where Bound: Sendable {}
 
 @inlinable
 func sequence<T, E>(

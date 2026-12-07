@@ -35,6 +35,8 @@ public enum _RawRangeExpression<Bound> {
   case unboundedRange
 }
 
+extension _RawRangeExpression: Sendable where Bound: Sendable {}
+
 extension _RawRangeExpression: Equatable where Bound: Equatable {
   
   @inlinable
@@ -76,8 +78,6 @@ extension _RawRangeExpression {
     __tree_.__end_node.unchecked
   }
 }
-
-extension _RawRangeExpression: Sendable where Bound: Sendable {}
 
 // つまり_SafeRangeExpressionに対する拡張
 extension Result where Success == _NodeRangeExpression, Failure == SealError {

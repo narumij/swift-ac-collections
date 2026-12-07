@@ -6,8 +6,7 @@
 
 - ``RedBlackTreeDictionary/init()``
 - ``RedBlackTreeDictionary/init(keysWithValues:)-61tc6``
-- ``RedBlackTreeDictionary/init(sortedKeysWithValues:)-4dos2``
-- ``RedBlackTreeDictionary/init(sortedKeysWithValues:)-53pk6``
+- ``RedBlackTreeDictionary/init(sortedKeysWithValues:)``
 - ``RedBlackTreeDictionary/init(uniqueKeysWithValues:)-665i5``
 - ``RedBlackTreeDictionary/init(uniqueKeysWithValues:)-73px3``
 - ``RedBlackTreeDictionary/init(_:uniquingKeysWith:)``

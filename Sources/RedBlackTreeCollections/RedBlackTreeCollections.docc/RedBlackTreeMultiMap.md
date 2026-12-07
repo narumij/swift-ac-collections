@@ -7,8 +7,7 @@
 - ``RedBlackTreeMultiMap/init()``
 - ``RedBlackTreeMultiMap/init(keysWithValues:)-7p6fq``
 - ``RedBlackTreeMultiMap/init(keysWithValues:)-59806``
-- ``RedBlackTreeMultiMap/init(sortedKeysWithValues:)-7qbur``
-- ``RedBlackTreeMultiMap/init(sortedKeysWithValues:)-5ga8j``
+- ``RedBlackTreeMultiMap/init(sortedKeysWithValues:)``
 - ``RedBlackTreeMultiMap/init(grouping:by:)``
 - ``RedBlackTreeMultiMap/init(minimumCapacity:)``
 - ``RedBlackTreeMultiMap/init(arrayLiteral:)``

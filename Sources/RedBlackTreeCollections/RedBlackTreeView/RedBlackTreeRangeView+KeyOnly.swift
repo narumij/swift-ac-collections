@@ -51,16 +51,12 @@ where Container: ___Root, Container.Base: ___TreeBase & ScalarValueTrait {
   /// Equal to `endIndex` when the view is empty.
   ///
   /// - Complexity: O(1)
-  public var startIndex: Index {
-    .init(___index(_sealed_start.pointer!))
-  }
+  public var startIndex: Index { ___index(_sealed_start.pointer!) }
 
   /// The view's “past the end” position.
   ///
   /// - Complexity: O(1)
-  public var endIndex: Index {
-    .init(___index(_sealed_end.pointer!))
-  }
+  public var endIndex: Index { ___index(_sealed_end.pointer!) }
 
   @usableFromInline
   var _sealed_start: _SealedPtr
@@ -117,7 +113,7 @@ extension RedBlackTreeKeyOnlyRangeView {
 extension RedBlackTreeKeyOnlyRangeView {
 
   @inlinable
-  func ___index(_ p: _NodePtr) -> _LazyTiedPtrV2 { __tree_.index(p) }
+  func ___index(_ p: _NodePtr) -> Index { .init(__tree_.index(p)) }
 }
 
 
@@ -288,13 +284,13 @@ extension RedBlackTreeKeyOnlyRangeView {
   @inlinable
   @discardableResult
   public mutating func erase() -> Index {
-    guard _raw_range.0 != _raw_range.1 else { return .init(___index(_raw_range.1)) }
+    guard _raw_range.0 != _raw_range.1 else { return ___index(_raw_range.1) }
     _ensureUnique()
     let (_start, _end) = _raw_range
     // ややチェックが甘いので末端チェック付き削除が必要
     let next = try! __tree_.___erase_range(_start, _end).get()
     _sealed_start = next.uncheckedSeal
-    return .init(___index(next))
+    return ___index(next)
   }
 
   /// Removes the elements in the view that satisfy `shouldBeRemoved`.

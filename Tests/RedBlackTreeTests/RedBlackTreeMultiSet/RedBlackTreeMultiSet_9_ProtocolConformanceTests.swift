@@ -1,5 +1,5 @@
 import Foundation
-@testable import RedBlackTreeCollections
+import RedBlackTreeCollections
 import XCTest
 
 final class RedBlackTreeMultiSetProtocolConformanceTests: RedBlackTreeTestCase {

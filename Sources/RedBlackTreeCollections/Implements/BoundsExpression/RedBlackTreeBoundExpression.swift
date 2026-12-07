@@ -51,7 +51,9 @@ public struct RedBlackTreeBoundExpression<Key> {
   var _internal: Internal
 }
 
-//extension RedBlackTreeBoundExpression: Sendable where Key: Sendable {}
+// 安直にSendable適合しにくい
+// 使い方としてSendableに無理にする必要が無いので
+// 一旦Sendable適合は見送る
 
 extension RedBlackTreeBoundExpression {
 

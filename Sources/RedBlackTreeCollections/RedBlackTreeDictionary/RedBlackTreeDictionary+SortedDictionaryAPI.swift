@@ -37,6 +37,9 @@ extension RedBlackTreeDictionary {
     self.init(__tree_: tree)
   }
 
+  #if false
+  // 曖昧エラーになるので、提供しない
+  
   /// Creates a dictionary, keeping the last key-value pair for each equivalent key.
   @inlinable
   public init<S: Sequence>(keysWithValues pairs: S) where S.Element == (key: Key, value: Value) {
@@ -46,6 +49,7 @@ extension RedBlackTreeDictionary {
     }
     self.init(__tree_: tree)
   }
+  #endif
 
   /// Creates a dictionary from strictly ascending, unique keys in linear time.
   /// - Precondition: Each key is strictly greater than its predecessor.

@@ -191,3 +191,22 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
   #endif
 
 }
+
+// 無関係なジェネリック範囲演算子があると、下の初期化が曖昧になる再現例。
+private struct AmbiguousRangeDummy<Element> {}
+
+private func ..< <Element>(
+  _ lhs: AmbiguousRangeDummy<Element>, _ rhs: AmbiguousRangeDummy<Element>
+) -> AmbiguousRangeDummy<Element> {
+  fatalError()
+}
+
+extension EtcTests {
+  func testDictionaryInitializationWithGenericRangeOperator() {
+    let dictionary = RedBlackTreeDictionary(
+      keysWithValues: (0..<10).map { ($0, $0) }
+    )
+    XCTAssertEqual(dictionary.count, 10)
+    XCTAssertEqual(dictionary[9], 9)
+  }
+}

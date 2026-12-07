@@ -118,11 +118,15 @@ extension RedBlackTreeMultiMap {
 }
 extension RedBlackTreeMultiMap {
 
+  #if false
+  // 曖昧エラーになるので、提供しない
+
   /// Creates a multimap retaining every labeled key-value pair, including duplicate keys.
   @inlinable
   public init<S: Sequence>(keysWithValues pairs: S) where S.Element == (key: Key, value: Value) {
     self.init(keysWithValues: pairs.lazy.map { ($0.key, $0.value) })
   }
+  #endif
 
   /// Creates a multimap from nondecreasing keys in linear time, retaining duplicates.
   /// - Precondition: No key compares less than its predecessor.

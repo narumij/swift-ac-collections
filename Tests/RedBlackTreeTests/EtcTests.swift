@@ -210,3 +210,45 @@ extension EtcTests {
     XCTAssertEqual(dictionary[9], 9)
   }
 }
+
+// TSan用：Indexを別スレッドへ渡したときに競合しうる箇所の確認。
+// `swift test --sanitize=thread --filter EtcTests/testIndex` で流す想定。
+private final class SetBox: @unchecked Sendable {
+  var set: RedBlackTreeSet<Int>?
+}
+
+extension EtcTests {
+
+  // 木の解放（isDetachedの書込み）と、別スレッドでのIndex.description（isDetachedとノードの読込み）
+  func testIndexDescriptionWhileTreeIsReleased() {
+    for _ in 0..<100 {
+      let box = SetBox()
+      box.set = RedBlackTreeSet(0..<16)
+      let index = box.set!.startIndex
+      DispatchQueue.concurrentPerform(iterations: 2) { i in
+        if i == 0 {
+          box.set = nil
+        } else {
+          _ = index.description
+        }
+      }
+    }
+  }
+
+  // 木の解放と、別スレッドで別の木に対してそのIndexを検証する操作
+  func testIndexValidationWhileOriginalTreeIsReleased() {
+    let other = RedBlackTreeSet(0..<16)
+    for _ in 0..<100 {
+      let box = SetBox()
+      box.set = RedBlackTreeSet(0..<16)
+      let index = box.set!.startIndex
+      DispatchQueue.concurrentPerform(iterations: 2) { i in
+        if i == 0 {
+          box.set = nil
+        } else {
+          _ = other.isElement(at: index)
+        }
+      }
+    }
+  }
+}

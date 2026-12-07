@@ -140,12 +140,12 @@ where Base: _BaseNode_KeyInterface, Base._Key: Comparable {
   public subscript(position: Index) -> Element {
     @inline(__always)
     unsafeAddress {
-      Base.__mapped_value_ptr(__tree_._unsafeAddress(position._index))
+      Base.__mapped_value_ptr(__tree_._unsafeAddress(position))
     }
     @inline(__always)
     unsafeMutableAddress {
       _ensureUnique()
-      return Base.__mapped_value_ptr(__tree_._unsafeMutableAddress(position._index))
+      return Base.__mapped_value_ptr(__tree_._unsafeMutableAddress(position))
     }
   }
 }

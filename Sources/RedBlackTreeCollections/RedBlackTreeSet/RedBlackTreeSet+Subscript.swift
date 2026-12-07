@@ -31,6 +31,6 @@ extension RedBlackTreeSet {
   public subscript(position: Index) -> Element {
     @inline(__always)
     @_transparent
-    unsafeAddress { __tree_._unsafeAddress(position._index) }
+    unsafeAddress { __tree_._unsafeAddress(position) }
   }
 }

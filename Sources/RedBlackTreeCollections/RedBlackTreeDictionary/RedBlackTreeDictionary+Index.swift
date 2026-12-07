@@ -99,7 +99,7 @@ extension RedBlackTreeDictionary {
     public func distance(from start: Index, to end: Index)
     -> Int
   {
-    __tree_.distance(from: start._index, to: end._index).unsafeGet()
+    __tree_.distance(from: start, to: end).unsafeGet()
   }
 }
 

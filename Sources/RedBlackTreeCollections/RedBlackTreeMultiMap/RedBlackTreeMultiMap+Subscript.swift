@@ -56,7 +56,7 @@ extension RedBlackTreeMultiMap {
   public subscript(position: Index) -> Element {
     @inline(__always)
     unsafeAddress {
-      Base.__element_ptr(__tree_._unsafeAddress(position._index))
+      Base.__element_ptr(__tree_._unsafeAddress(position))
     }
   }
 }

@@ -92,6 +92,26 @@ extension UnsafeTreeV2 where Base: _UnsafeNodePtrType & _BaseNode_SignedDistance
   }
 }
 
+extension UnsafeTreeV2 where Base: _ScalarBaseType & _UnsafeNodePtrType & _BaseNode_SignedDistanceInterface {
+
+  @inlinable
+  internal func distance(
+    from start: RedBlackTreeKeyOnlyIndex<Base>, to end: RedBlackTreeKeyOnlyIndex<Base>
+  ) -> Result<Int, SealError> {
+    distance(from: start._index, to: end._index)
+  }
+}
+
+extension UnsafeTreeV2 where Base: _KeyValueBaseType & _UnsafeNodePtrType & _BaseNode_SignedDistanceInterface {
+
+  @inlinable
+  internal func distance(
+    from start: RedBlackTreeKeyValueIndex<Base>, to end: RedBlackTreeKeyValueIndex<Base>
+  ) -> Result<Int, SealError> {
+    distance(from: start._index, to: end._index)
+  }
+}
+
 extension UnsafeTreeV2 {
 
   @inlinable
@@ -131,6 +151,7 @@ extension UnsafeTreeV2 {
       }
   }
 
+  // なんだこのメソッド名
   @inlinable
   func index_or_nil(
     _ i: _LazyTiedPtrV2, offsetBy distance: Int, limitedBy limit: _LazyTiedPtrV2

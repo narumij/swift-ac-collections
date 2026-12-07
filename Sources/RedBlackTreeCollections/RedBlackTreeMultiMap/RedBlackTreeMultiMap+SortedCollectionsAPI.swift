@@ -141,10 +141,14 @@ extension RedBlackTreeMultiMap {
     self.init(keysWithValues: checked)
   }
 
+  #if false
+  // 曖昧エラーになるので、提供しない
+
   /// Creates a multimap from nondecreasing keys in linear time, retaining every labeled pair.
   /// - Precondition: No key compares less than its predecessor.
   @inlinable
   public init<S: Sequence>(sortedKeysWithValues pairs: S) where S.Element == (key: Key, value: Value) {
     self.init(sortedKeysWithValues: pairs.lazy.map { ($0.key, $0.value) })
   }
+  #endif
 }

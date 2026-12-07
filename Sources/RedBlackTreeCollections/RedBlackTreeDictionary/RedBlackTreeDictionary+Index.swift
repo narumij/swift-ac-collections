@@ -283,7 +283,7 @@ extension RedBlackTreeDictionary {
   /// - Complexity: O(1)
   @inlinable
   public func isElement(at index: Index) -> Bool {
-    __tree_.__purified_(index._index).accessible.error == nil
+    __tree_.__purified_(index).accessible.error == nil
   }
 
   /// Returns whether the given index is this dictionary's valid end position.
@@ -295,7 +295,7 @@ extension RedBlackTreeDictionary {
   /// - Complexity: O(1)
   @inlinable
   public func isEnd(_ index: Index) -> Bool {
-    __tree_.__purified_(index._index).pointer?.___is_end == true
+    __tree_.__purified_(index).pointer?.___is_end == true
   }
 }
 
@@ -338,7 +338,7 @@ extension RedBlackTreeDictionary {
   @inlinable
   @discardableResult
   public mutating func erase(exactly index: Index) -> Index? {
-    guard let __p = __tree_.__purified_(index._index).accessible.pointer else {
+    guard let __p = __tree_.__purified_(index).accessible.pointer else {
       return nil
     }
     let __r = __tree_.___erase_with_many_care(__p)

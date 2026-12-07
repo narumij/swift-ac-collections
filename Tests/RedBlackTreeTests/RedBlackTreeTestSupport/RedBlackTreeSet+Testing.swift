@@ -97,7 +97,7 @@ extension RedBlackTreeSet {
 
   @inlinable
   package func ___is_garbaged(_ index: Index) -> Bool {
-    switch __tree_.__purified_(index._index).purified {
+    switch __tree_.__purified_(index).purified {
     case .failure: return true
     default: return false
     }
@@ -112,7 +112,7 @@ extension RedBlackTreeSet {
   @inlinable
   package subscript(_result position: Index) -> Result<Element, SealError> {
     // なぜpublicにしたのか思い出せない
-    __tree_.__purified_(position._index).map { $0.pointer.__value_().pointee }
+    __tree_.__purified_(position).map { $0.pointer.__value_().pointee }
   }
 }
 #endif

@@ -41,7 +41,7 @@ final class PurifiedTests: RedBlackTreeTestCase {
     let i0 = a.find(5)
     XCTAssertEqual(i0._index.__recycle_count, 0)
     XCTAssertEqual(i0._index.seal, 0)
-    XCTAssertNil(a.__tree_.__purified_(i0._index).error)
+    XCTAssertNil(a.__tree_.__purified_(i0).error)
     a.remove(5)
     XCTAssertEqual(i0._index.__recycle_count, 1)
     XCTAssertEqual(i0._index.seal, 0)
@@ -51,7 +51,7 @@ final class PurifiedTests: RedBlackTreeTestCase {
     a.remove(5)
     XCTAssertEqual(i0._index.__recycle_count, 2)
     XCTAssertEqual(i0._index.seal, 0)
-    XCTAssertEqual(a.__tree_.__purified_(i0._index).error, .garbaged)
+    XCTAssertEqual(a.__tree_.__purified_(i0).error, .garbaged)
     var b = a
     b.insert(5)
     let i1 = b.find(5)
@@ -59,7 +59,7 @@ final class PurifiedTests: RedBlackTreeTestCase {
     XCTAssertEqual(i0._index.__recycle_count, 2)
     XCTAssertEqual(i1._index.__recycle_count, 2)
 
-    XCTAssertEqual(b.__tree_.__purified_(i0._index).error, .unsealed)
+    XCTAssertEqual(b.__tree_.__purified_(i0).error, .unsealed)
   }
 
   func testExample1() throws {
@@ -67,31 +67,31 @@ final class PurifiedTests: RedBlackTreeTestCase {
 
     let i0 = a.find(5)
     XCTAssertEqual(i0._index.__recycle_count, 0)
-    XCTAssertNil(a.__tree_.__purified_(i0._index).error)
+    XCTAssertNil(a.__tree_.__purified_(i0).error)
 
     var b = a
     b.remove(5)
     XCTAssertEqual(i0._index.__recycle_count, 0)
     // 同じtracking tagのノードがCoW先で削除済み(payload破棄済み)のため、
     // Design-MemorySafety.mdの定義通り.garbagedになる。意図した挙動。
-    XCTAssertEqual(b.__tree_.__purified_(i0._index).error, .garbaged)
+    XCTAssertEqual(b.__tree_.__purified_(i0).error, .garbaged)
     b.insert(5)
 
     let i1 = b.find(5)
     XCTAssertEqual(i0._index.___tracking_tag, i1._index.___tracking_tag)
     XCTAssertEqual(i0._index.__recycle_count, 0)
     XCTAssertEqual(i1._index.__recycle_count, 1)
-    XCTAssertEqual(b.__tree_.__purified_(i0._index).error, .unsealed)
+    XCTAssertEqual(b.__tree_.__purified_(i0).error, .unsealed)
   }
 
   func testExample2() throws {
     let a = RedBlackTreeSet<Int>()
     XCTAssertEqual(
-      a.__tree_.__purified_(a.startIndex._index).accessible.error,
+      a.__tree_.__purified_(a.startIndex).accessible.error,
       .garbaged
     )
     XCTAssertEqual(
-      a.__tree_.__purified_(a.endIndex._index).accessible.error,
+      a.__tree_.__purified_(a.endIndex).accessible.error,
       .garbaged
     )
   }

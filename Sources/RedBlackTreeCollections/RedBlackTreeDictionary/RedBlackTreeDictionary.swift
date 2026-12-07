@@ -369,7 +369,7 @@ extension RedBlackTreeDictionary {
   public mutating func insert(_ newMember: Element, hint: Index)
     -> (inserted: Bool, indexAfterInsert: Index)
   {
-    guard let __p = __tree_.__purified_(hint._index).pointer else {
+    guard let __p = __tree_.__purified_(hint).pointer else {
       fatalError(.invalidIndex)
     }
     let (__r, __inserted) = __tree_.__emplace_hint_unique_if_not_present(
@@ -395,7 +395,7 @@ extension RedBlackTreeDictionary {
     -> Element?
   {
     __tree_.ensureUniqueAndCapacity()
-    let p = __tree_.__purified_(hint._index)
+    let p = __tree_.__purified_(hint)
     guard let __p = p.pointer else {
       fatalError(.invalidIndex)
     }
@@ -453,7 +453,7 @@ extension RedBlackTreeDictionary {
     hint: Index
   ) -> Value? {
     __tree_.ensureUniqueAndCapacity()
-    let p = __tree_.__purified_(hint._index)
+    let p = __tree_.__purified_(hint)
     guard let __p = p.pointer else {
       fatalError(.invalidIndex)
     }
@@ -547,7 +547,7 @@ extension RedBlackTreeDictionary {
   @discardableResult
   public mutating func remove(at index: Index) -> Element {
     __tree_.ensureUnique()
-    guard case .success(let __p) = __tree_.__purified_(index._index).accessible else {
+    guard case .success(let __p) = __tree_.__purified_(index).accessible else {
       fatalError(.invalidIndex)
     }
     return Base.__element_(__tree_.___unchecked_remove(at: __p.pointer).payload)
@@ -605,7 +605,7 @@ extension RedBlackTreeDictionary {
   @inlinable
   public mutating func erase(_ ptr: Index) -> Index {
     __tree_.ensureUnique()
-    guard let __p = __tree_.__purified_(ptr._index).accessible.pointer else {
+    guard let __p = __tree_.__purified_(ptr).accessible.pointer else {
       fatalError(.invalidIndex)
     }
     return ___index(__tree_.erase(__p))

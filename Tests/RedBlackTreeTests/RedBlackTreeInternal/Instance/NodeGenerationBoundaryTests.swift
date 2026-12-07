@@ -14,7 +14,7 @@ final class NodeGenerationBoundaryTests: RedBlackTreeTestCase {
     XCTAssertEqual(set.remove(2), 2)
     XCTAssertEqual(NodeGenerationFixture.generation(at: stale._index), 0)
     // sealは再び一致する。それでも回収済みノードを移動経路へ通してはいけない。
-    XCTAssertEqual(set.__tree_.__purified_(stale._index).error, .garbaged)
+    XCTAssertEqual(set.__tree_.__purified_(stale).error, .garbaged)
     XCTAssertFalse(set.isElement(at: stale))
 
     set.insert(4)
@@ -56,7 +56,7 @@ final class NodeGenerationBoundaryTests: RedBlackTreeTestCase {
     clear(&dictionary[2])
 
     XCTAssertEqual(NodeGenerationFixture.generation(at: stale._index), 0)
-    XCTAssertEqual(dictionary.__tree_.__purified_(stale._index).error, .garbaged)
+    XCTAssertEqual(dictionary.__tree_.__purified_(stale).error, .garbaged)
     XCTAssertFalse(dictionary.isElement(at: stale))
     XCTAssertNil(dictionary[2])
     XCTAssertEqual(dictionary.count, 2)

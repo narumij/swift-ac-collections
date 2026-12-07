@@ -161,8 +161,8 @@ where Base: _BaseNode_KeyInterface, Base._Key: Comparable {
   /// - Precondition: Both indices identify elements inside the view.
   /// - Complexity: O(1).
   public mutating func swapAt(_ i: Index, _ j: Index) {
-    let __i = __tree_.__purified_(i._index)
-    let __j = __tree_.__purified_(j._index)
+    let __i = __tree_.__purified_(i)
+    let __j = __tree_.__purified_(j)
     guard var i = __i.accessible.pointer, var j = __j.accessible.pointer else {
       fatalError(.invalidIndex)
     }
@@ -432,7 +432,7 @@ where Base: _BaseNode_KeyInterface, Base._Key: Comparable {
   /// - Complexity: O(log *n*) in the worst case, where *n* is the base collection’s count.
   @inlinable
   public func isElement(at index: Index) -> Bool {
-    guard let index = __tree_.__purified_(index._index).accessible.pointer,
+    guard let index = __tree_.__purified_(index).accessible.pointer,
       let start = _sealed_start.purified.pointer,
       let end = _sealed_end.purified.pointer
     else { return false }
@@ -459,7 +459,7 @@ extension RedBlackTreeMappedValuesView {
   /// - Complexity: O(1)
   @inlinable
   public func isEnd(_ index: Index) -> Bool {
-    guard let index = __tree_.__purified_(index._index).pointer,
+    guard let index = __tree_.__purified_(index).pointer,
       let end = _sealed_end.purified.pointer
     else { return false }
     return index == end

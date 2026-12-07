@@ -43,9 +43,9 @@ final class RedBlackTreeComparatorsTests: RedBlackTreeTestCase {
 
   func testLessThanGeneratesMissingNodePathBitmaps() {
     let set: RedBlackTreeSet = [0, 1]
-    let lhs = set.__tree_.__purified_(set.startIndex._index).accessible.pointer!
+    let lhs = set.__tree_.__purified_(set.startIndex).accessible.pointer!
     let rhsIndex = set.index(after: set.startIndex)
-    let rhs = set.__tree_.__purified_(rhsIndex._index).accessible.pointer!
+    let rhs = set.__tree_.__purified_(rhsIndex).accessible.pointer!
 
     let result = _NodePathBitmap.lessThan(
       lhs: (node: lhs, bitmap: nil),
@@ -59,9 +59,9 @@ final class RedBlackTreeComparatorsTests: RedBlackTreeTestCase {
 
   func testLessThanReusesProvidedNodePathBitmaps() {
     let set: RedBlackTreeSet = [0, 1]
-    let lhs = set.__tree_.__purified_(set.startIndex._index).accessible.pointer!
+    let lhs = set.__tree_.__purified_(set.startIndex).accessible.pointer!
     let rhsIndex = set.index(after: set.startIndex)
-    let rhs = set.__tree_.__purified_(rhsIndex._index).accessible.pointer!
+    let rhs = set.__tree_.__purified_(rhsIndex).accessible.pointer!
     let lhsBitmap = _NodePathBitmap.path(.max)
     let rhsBitmap = _NodePathBitmap.path(.min)
 
@@ -78,7 +78,7 @@ final class RedBlackTreeComparatorsTests: RedBlackTreeTestCase {
   func testNodeKeyLessThanTreatsIdenticalPointersAsEqual() {
     typealias SUT = _NodeKey<RedBlackTreeSet<Int>.Base>
     let set: RedBlackTreeSet = [0]
-    let node = set.__tree_.__purified_(set.startIndex._index).accessible.pointer!
+    let node = set.__tree_.__purified_(set.startIndex).accessible.pointer!
 
     let result = SUT.lessThan(
       lhs: (node: node, bitmap: nil),
@@ -96,9 +96,9 @@ final class RedBlackTreeComparatorsTests: RedBlackTreeTestCase {
     let firstIndex = set.startIndex
     let positionIndex = set.index(after: firstIndex)
     let lastIndex = set.index(after: positionIndex)
-    let first = set.__tree_.__purified_(firstIndex._index).accessible.pointer!
-    let position = set.__tree_.__purified_(positionIndex._index).accessible.pointer!
-    let last = set.__tree_.__purified_(lastIndex._index).accessible.pointer!
+    let first = set.__tree_.__purified_(firstIndex).accessible.pointer!
+    let position = set.__tree_.__purified_(positionIndex).accessible.pointer!
+    let last = set.__tree_.__purified_(lastIndex).accessible.pointer!
 
     let atFirst = SUT.isInHalfOpenRange(
       first: (first, nil),
@@ -127,9 +127,9 @@ final class RedBlackTreeComparatorsTests: RedBlackTreeTestCase {
     let positionIndex = set.startIndex
     let firstIndex = set.index(after: positionIndex)
     let lastIndex = set.index(after: firstIndex)
-    let position = set.__tree_.__purified_(positionIndex._index).accessible.pointer!
-    let first = set.__tree_.__purified_(firstIndex._index).accessible.pointer!
-    let last = set.__tree_.__purified_(lastIndex._index).accessible.pointer!
+    let position = set.__tree_.__purified_(positionIndex).accessible.pointer!
+    let first = set.__tree_.__purified_(firstIndex).accessible.pointer!
+    let last = set.__tree_.__purified_(lastIndex).accessible.pointer!
 
     let result = SUT.isInHalfOpenRange(
       first: (first, nil),

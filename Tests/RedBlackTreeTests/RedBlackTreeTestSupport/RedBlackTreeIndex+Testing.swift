@@ -1,4 +1,3 @@
-#if DEBUG
 @testable import RedBlackTreeCollections
 
 extension RedBlackTreeKeyOnlyIndex {
@@ -13,6 +12,7 @@ extension RedBlackTreeKeyValueIndex {
   var rawValue: _NodePtrSealing { _index.rawValue }
 }
 
+#if DEBUG
 extension RedBlackTreeBoundExpression {
   static func index<Base: _ScalarBaseType>(_ index: RedBlackTreeKeyOnlyIndex<Base>) -> Self
   where Key == Base._Key {

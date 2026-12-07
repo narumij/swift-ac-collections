@@ -43,7 +43,7 @@
 
 - ``RedBlackTreeMultiSet/startIndex``
 - ``RedBlackTreeMultiSet/endIndex``
-- ``RedBlackTreeMultiSet/subscript(_:)-(Index)``
+- ``RedBlackTreeMultiSet/subscript(_:)-(RedBlackTreeMultiSet<Element>.Index)``
 - ``RedBlackTreeMultiSet/isElement(at:)``
 - ``RedBlackTreeMultiSet/isEnd(_:)``
 - ``RedBlackTreeMultiSet/index(after:)``
@@ -61,16 +61,16 @@
 - ``RedBlackTreeMultiSet/IndexRangeExpression``
 - ``RedBlackTreeMultiSet/Bound``
 - ``RedBlackTreeMultiSet/BoundRangeExpression``
-- ``RedBlackTreeMultiSet/containsSubrange(_:)-31gzi``
+- ``RedBlackTreeMultiSet/containsSubrange(_:)-(RedBlackTreeMultiSet<Element>.IndexRange)``
 - ``RedBlackTreeMultiSet/containsSubrange(_:)-3zqnk``
-- ``RedBlackTreeMultiSet/containsSubrange(_:)-4sw2l``
-- ``RedBlackTreeMultiSet/distance(from:to:)-(Index,_)``
+- ``RedBlackTreeMultiSet/containsSubrange(_:)-(RedBlackTreeMultiSet<Element>.IndexRangeExpression)``
+- ``RedBlackTreeMultiSet/distance(from:to:)-(RedBlackTreeMultiSet<Element>.Index,_)``
 - ``RedBlackTreeMultiSet/distance(from:to:)-7t789``
 - ``RedBlackTreeMultiSet/subscript(_:)-2vp1w``
 - ``RedBlackTreeMultiSet/subscript(_:)-2ye3t``
 - ``RedBlackTreeMultiSet/subscript(_:)-22jv6``
-- ``RedBlackTreeMultiSet/subscript(_:)-3vyco``
-- ``RedBlackTreeMultiSet/subscript(_:)-7ck0s``
+- ``RedBlackTreeMultiSet/subscript(_:)-(RedBlackTreeMultiSet<Element>.IndexRange)``
+- ``RedBlackTreeMultiSet/subscript(_:)-(RedBlackTreeMultiSet<Element>.IndexRangeExpression)``
 
 ### Adding and Updating Elements
 
@@ -96,22 +96,22 @@
 - ``RedBlackTreeMultiSet/remove(at:)``
 - ``RedBlackTreeMultiSet/removeAll(keepingCapacity:)``
 - ``RedBlackTreeMultiSet/removeAll(where:)``
-- ``RedBlackTreeMultiSet/removeSubrange(_:)-(IndexRange)``
-- ``RedBlackTreeMultiSet/removeSubrange(_:)-(IndexRangeExpression)``
+- ``RedBlackTreeMultiSet/removeSubrange(_:)-(RedBlackTreeMultiSet<Element>.IndexRange)``
+- ``RedBlackTreeMultiSet/removeSubrange(_:)-(RedBlackTreeMultiSet<Element>.IndexRangeExpression)``
 - ``RedBlackTreeMultiSet/removeSubrange(_:)-(UnboundedRange)``
 - ``RedBlackTreeMultiSet/erase(where:)``
-- ``RedBlackTreeMultiSet/erase(_:)-(IndexRange)``
+- ``RedBlackTreeMultiSet/erase(_:)-(RedBlackTreeMultiSet<Element>.IndexRange)``
 - ``RedBlackTreeMultiSet/erase(exactly:)``
 - ``RedBlackTreeMultiSet/eraseUnique(_:)``
 - ``RedBlackTreeMultiSet/eraseMulti(_:)``
 - ``RedBlackTreeMultiSet/erase(_:)-(UnboundedRange)``
 - ``RedBlackTreeMultiSet/erase(_:)-2t2ok``
-- ``RedBlackTreeMultiSet/erase(_:)-(IndexRangeExpression)``
+- ``RedBlackTreeMultiSet/erase(_:)-(RedBlackTreeMultiSet<Element>.IndexRangeExpression)``
 - ``RedBlackTreeMultiSet/erase(_:)-6lojn``
-- ``RedBlackTreeMultiSet/erase(_:)-(Index)``
-- ``RedBlackTreeMultiSet/erase(_:where:)-2oa8h``
+- ``RedBlackTreeMultiSet/erase(_:)-(RedBlackTreeMultiSet<Element>.Index)``
+- ``RedBlackTreeMultiSet/erase(_:where:)-(RedBlackTreeMultiSet<Element>.IndexRange,_)``
 - ``RedBlackTreeMultiSet/erase(_:where:)-4g5kr``
-- ``RedBlackTreeMultiSet/erase(_:where:)-88guz``
+- ``RedBlackTreeMultiSet/erase(_:where:)-(RedBlackTreeMultiSet<Element>.IndexRangeExpression,_)``
 
 ### Traversing a MultiSet
 

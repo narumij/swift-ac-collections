@@ -1,4 +1,8 @@
+#if DEBUG
 @testable import RedBlackTreeCollections
+#else
+import RedBlackTreeCollections
+#endif
 
 extension RedBlackTreeKeyOnlyIndex {
   var isValid: Bool { _index.isValid }

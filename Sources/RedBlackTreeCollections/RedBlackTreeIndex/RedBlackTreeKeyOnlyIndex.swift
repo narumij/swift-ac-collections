@@ -34,7 +34,13 @@ public struct RedBlackTreeKeyOnlyIndex<Base: _ScalarBaseType> {
   }
 }
 
-extension RedBlackTreeKeyOnlyIndex: Equatable { }
+extension RedBlackTreeKeyOnlyIndex: Equatable {
+  
+  @inlinable
+  public static func == (lhs: Self, rhs: Self) -> Bool {
+    lhs._index == rhs._index
+  }
+}
 extension RedBlackTreeKeyOnlyIndex: Hashable { }
 extension RedBlackTreeKeyOnlyIndex: @unchecked Sendable where Element: Sendable { }
 

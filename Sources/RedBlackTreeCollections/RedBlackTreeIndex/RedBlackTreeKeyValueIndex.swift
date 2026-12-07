@@ -35,7 +35,14 @@ public struct RedBlackTreeKeyValueIndex<Base: _KeyValueBaseType> {
   }
 }
 
-extension RedBlackTreeKeyValueIndex: Equatable { }
+extension RedBlackTreeKeyValueIndex: Equatable {
+  
+  @inlinable
+  public static func == (lhs: Self, rhs: Self) -> Bool {
+    lhs._index == rhs._index
+  }
+}
+
 extension RedBlackTreeKeyValueIndex: Hashable { }
 extension RedBlackTreeKeyValueIndex: @unchecked Sendable where Key: Sendable, Value: Sendable { }
 

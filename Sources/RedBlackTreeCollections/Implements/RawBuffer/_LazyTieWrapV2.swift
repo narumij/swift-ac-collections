@@ -40,6 +40,8 @@ public struct _LazyTieWrapV2 {
   }
 }
 
+extension _LazyTieWrapV2: @unchecked Sendable {}
+
 public typealias _LazyTiedPtrV2 = _LazyTieWrapV2
 
 extension _LazyTieWrapV2: Equatable {
@@ -56,7 +58,6 @@ extension _LazyTieWrapV2: Hashable {
   public func hash(into hasher: inout Hasher) { rawValue.hash(into: &hasher) }
 }
 
-extension _LazyTieWrapV2: @unchecked Sendable {}
 
 extension _LazyTieWrapV2 {
 

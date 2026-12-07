@@ -44,3 +44,18 @@ public typealias RedBlackTreeIndex = UnsafeIndexV3
 // 今はその点に関して気にならないコストとなっているので、Copyable & Escapableで問題が無い（わけでもない）
 // https://github.com/apple/swift-collections/blob/main/Documentation/Container-design.md
 
+// IndexのSendable未対応の問題を発見したが、見送ることにした
+// 本来的にはElementやKeyやValueがSendableな場合に限定したいが、
+// そうすると、..<演算子に片引き数がつき、結果、..<に曖昧エラーが発生してしまう。
+// （以下のコードを有効にしただけで、テストに曖昧エラーが混じる）
+#if false
+struct Dummy<Element> { }
+
+func ..< <Element>(_ l: Dummy<Element>,_ r: Dummy<Element>) -> Dummy<Element> {
+  fatalError()
+}
+#endif
+// 波及範囲が広いので、Rangeの範囲チェック迂回方法がみつかり実装方法が変わるか、
+// この問題自体が解消するまで、難しい
+// 無理に保証して縛られるより、のちのちの課題とするほうが健全そう
+// 対応するときはメジャーアップデートになると思う

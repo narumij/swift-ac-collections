@@ -25,7 +25,7 @@ extension RedBlackTreeMultiSet {
   /// - Important:
   ///   When an element or its corresponding node is removed, any related index becomes invalid.
   ///   Using an invalid index may result in a runtime error or undefined behavior.
-  public typealias Index = RedBlackTreeKeyOnlyIndex<Element>
+  public typealias Index = RedBlackTreeKeyOnlyIndex<Base>
 }
 
 extension RedBlackTreeMultiSet {
@@ -174,7 +174,7 @@ extension RedBlackTreeMultiSet {
   /// - Returns: A half-open range from `lowerBound(element)` to `upperBound(element)`.
   /// - Complexity: O(log *n*), where *n* is the number of elements.
   @inlinable
-  public func equalRange(_ element: Element) -> RedBlackTreeIndexRange {
+  public func equalRange(_ element: Element) -> IndexRange {
     let (lower, upper) = __tree_.__equal_range_multi(element)
     return .init(.init(lowerBound: ___index(lower), upperBound: ___index(upper)))
   }

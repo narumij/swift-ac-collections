@@ -111,7 +111,7 @@ final class RedBlackTreeSetRemoveTests: RedBlackTreeTestCase {
     var set = RedBlackTreeSet([1, 2, 3, 4, 5])
     let start = set.index(after: set.startIndex)
     let end = set.index(start, offsetBy: 3)
-    set.erase(start._index ..< end._index)
+    set.erase(start ..< end)
     XCTAssertEqual(set.sorted(), [1, 5], "指定範囲の要素を削除すること")
   }
 
@@ -129,7 +129,7 @@ final class RedBlackTreeSetRemoveTests: RedBlackTreeTestCase {
     for lowerBound in 0 ..< 10 {
       for upperBound in lowerBound ... 10 {
         var set = RedBlackTreeSet(source)
-        set.erase(set.lowerBound(lowerBound)._index ..< set.upperBound(upperBound)._index)
+        set.erase(set.lowerBound(lowerBound) ..< set.upperBound(upperBound))
 
         XCTAssertEqual(
           set + [],
@@ -413,7 +413,7 @@ extension RedBlackTreeSetRemoveTests {
     var shared = original
     let i = shared.index(after: shared.startIndex)
 
-    shared.erase(i._index ..< i._index)
+    shared.erase(i ..< i)
 
     XCTAssertEqual(Array(shared), [1, 2, 3])
     XCTAssertTrue(
@@ -479,7 +479,7 @@ extension RedBlackTreeSetRemoveTests {
     let hi = shared.index(lo, offsetBy: 3)
     var visited: [Int] = []
 
-    shared.erase(lo._index ..< hi._index) {
+    shared.erase(lo ..< hi) {
       visited.append($0);
       return false
     }
@@ -500,7 +500,7 @@ extension RedBlackTreeSetRemoveTests {
     let hi = shared.index(lo, offsetBy: 3)
     var visited: [Int] = []
 
-    shared.erase(lo._index ..< hi._index) {
+    shared.erase(lo ..< hi) {
       visited.append($0);
       return $0 % 2 == 0
     }
@@ -517,7 +517,7 @@ extension RedBlackTreeSetRemoveTests {
     let lo = shared.index(after: shared.startIndex)
     var visited: [Int] = []
 
-    shared.erase(lo._index...) {
+    shared.erase(lo...) {
       visited.append($0);
       return false
     }
@@ -539,7 +539,7 @@ extension RedBlackTreeSetRemoveTests {
     let lo = shared.index(after: shared.startIndex)
     var visited: [Int] = []
 
-    shared.erase(lo._index...) {
+    shared.erase(lo...) {
       visited.append($0);
       return $0 % 2 == 0
     }
@@ -600,7 +600,7 @@ extension RedBlackTreeSetRemoveTests {
     var visited: [Int] = []
 
     XCTAssertThrowsError(
-      try set.erase(lo._index ..< hi._index) { element in
+      try set.erase(lo ..< hi) { element in
         visited.append(element)
         if element == 4 { throw StopError() }
         return element == 2
@@ -622,7 +622,7 @@ extension RedBlackTreeSetRemoveTests {
     let hi = set.index(lo, offsetBy: 3)
     var visited: [Int] = []
 
-    set.erase(lo._index ..< hi._index) {
+    set.erase(lo ..< hi) {
       visited.append($0);
       return true
     }
@@ -644,7 +644,7 @@ extension RedBlackTreeSetRemoveTests {
     var visited: [Int] = []
 
     XCTAssertThrowsError(
-      try set.erase(lo._index...) { element in
+      try set.erase(lo...) { element in
         visited.append(element)
         if element == 4 { throw StopError() }
         return element == 2
@@ -664,7 +664,7 @@ extension RedBlackTreeSetRemoveTests {
     let lo = set.index(after: set.startIndex)
     var visited: [Int] = []
 
-    set.erase(lo._index...) {
+    set.erase(lo...) {
       visited.append($0);
       return true
     }

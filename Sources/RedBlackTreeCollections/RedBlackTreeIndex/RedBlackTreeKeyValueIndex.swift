@@ -20,7 +20,11 @@
 //
 //===----------------------------------------------------------------------===//
 
-public struct RedBlackTreeKeyValueIndex<Key,Value> {
+public struct RedBlackTreeKeyValueIndex<Base: _KeyValueBaseType> {
+  
+  public typealias Key = Base._Key
+  public typealias Value = Base._MappedValue
+
   @usableFromInline
   internal var _index: UnsafeIndexV3
   
@@ -33,3 +37,14 @@ public struct RedBlackTreeKeyValueIndex<Key,Value> {
 
 extension RedBlackTreeKeyValueIndex: Equatable { }
 extension RedBlackTreeKeyValueIndex: @unchecked Sendable where Key: Sendable, Value: Sendable { }
+
+extension RedBlackTreeKeyValueIndex: CustomStringConvertible {
+  
+  public var description: String {
+    _index.description
+  }
+}
+
+extension RedBlackTreeKeyValueIndex: CustomDebugStringConvertible {
+  public var debugDescription: String { description }
+}

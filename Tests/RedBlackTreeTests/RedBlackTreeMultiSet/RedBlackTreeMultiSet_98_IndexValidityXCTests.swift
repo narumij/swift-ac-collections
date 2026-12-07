@@ -39,21 +39,21 @@ final class RedBlackTreeMultiSetIndexValidityXCTests: RedBlackTreeTestCase {
 
     XCTAssertFalse(
       range.isValid(
-        index: .unsafe(tree: range.__tree_, rawTag: .nullptr as _TrackingTag)
+        index: .init(.unsafe(tree: range.__tree_, rawTag: .nullptr as _TrackingTag))
       )
     )
     XCTAssertFalse(
-      range.isValid(index: .unsafe(tree: range.__tree_, rawTag: 0))
+      range.isValid(index: .init(.unsafe(tree: range.__tree_, rawTag: 0)))
     )
     for rawTag in 1 ... 5 {
       XCTAssertTrue(
         range.isValid(
-          index: .unsafe(tree: range.__tree_, rawTag: _TrackingTag(rawTag))
+          index: .init(.unsafe(tree: range.__tree_, rawTag: _TrackingTag(rawTag)))
         )
       )
     }
     XCTAssertFalse(
-      range.isValid(index: .unsafe(tree: range.__tree_, rawTag: 6))
+      range.isValid(index: .init(.unsafe(tree: range.__tree_, rawTag: 6)))
     )
   }
 
@@ -118,7 +118,7 @@ final class RedBlackTreeMultiSetIndexValidityXCTests: RedBlackTreeTestCase {
     throws
   {
     let base = RedBlackTreeMultiSet<Int>(0 ..< 20)
-    let a = base[base.startIndex._index ..< base.endIndex._index]
+    let a = base[base.startIndex ..< base.endIndex]
     var b = a
 
     XCTAssertTrue(b.isValid(index: a.startIndex))
@@ -128,7 +128,7 @@ final class RedBlackTreeMultiSetIndexValidityXCTests: RedBlackTreeTestCase {
     let b0 = b.startIndex
     b.removeFirst()  // この時点でCoWが発生する
 
-    XCTAssertTrue(b0.isValid, "発行元(a)に対するチェックは有効を示す")
+    XCTAssertTrue(b0._index.isValid, "発行元(a)に対するチェックは有効を示す")
     XCTAssertTrue(a.isValid(index: b0), "直感に反するが、発行元では引き続き要素として扱われる")
     XCTAssertEqual(b.sorted(), Array(1 ..< 20))
 
@@ -142,7 +142,7 @@ final class RedBlackTreeMultiSetIndexValidityXCTests: RedBlackTreeTestCase {
     throws
   {
     let base = RedBlackTreeMultiSet<Int>(0 ..< 20)
-    let a = base[base.startIndex._index ..< base.endIndex._index]
+    let a = base[base.startIndex ..< base.endIndex]
     var b = a
 
     XCTAssertTrue(b.isValid(index: a.startIndex))
@@ -154,7 +154,7 @@ final class RedBlackTreeMultiSetIndexValidityXCTests: RedBlackTreeTestCase {
     XCTAssertNotEqual(a.startIndex, b.startIndex, "CoW発生時にインデックスも変わっている")
     b.removeFirst()  // CoWは発生しない
 
-    XCTAssertFalse(b0.isValid, "bでは削除しているので不適格となる")
+    XCTAssertFalse(b0._index.isValid, "bでは削除しているので不適格となる")
     XCTAssertFalse(b.isValid(index: b0), "すでに解放されているインデックスなので不適格")
     XCTAssertTrue(a.isValid(index: b0), "ソース側世代チェックが省略されているため")
     XCTAssertEqual(b.sorted(), Array(1 ..< 19), "先頭と末尾が削除された残りとなる")

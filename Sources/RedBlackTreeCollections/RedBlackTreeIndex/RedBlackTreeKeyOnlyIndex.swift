@@ -20,7 +20,10 @@
 //
 //===----------------------------------------------------------------------===//
 
-public struct RedBlackTreeKeyOnlyIndex<Element> {
+public struct RedBlackTreeKeyOnlyIndex<Base: _ScalarBaseType> {
+  
+  public typealias Element = Base._Key
+  
   @usableFromInline
   internal var _index: UnsafeIndexV3
   
@@ -33,3 +36,14 @@ public struct RedBlackTreeKeyOnlyIndex<Element> {
 
 extension RedBlackTreeKeyOnlyIndex: Equatable { }
 extension RedBlackTreeKeyOnlyIndex: @unchecked Sendable where Element: Sendable { }
+
+extension RedBlackTreeKeyOnlyIndex: CustomStringConvertible {
+  
+  public var description: String {
+    _index.description
+  }
+}
+
+extension RedBlackTreeKeyOnlyIndex: CustomDebugStringConvertible {
+  public var debugDescription: String { description }
+}

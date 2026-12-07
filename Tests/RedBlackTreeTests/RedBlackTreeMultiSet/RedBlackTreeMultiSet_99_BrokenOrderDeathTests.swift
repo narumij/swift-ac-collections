@@ -78,8 +78,8 @@ struct RedBlackTreeMultiSetBrokenOrderDeathTests {
       await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
         let t = make()
         for x in t[
-          t.lowerBound(BrokenOrderElement(1))._index
-            ..< t.upperBound(BrokenOrderElement(2))._index
+          t.lowerBound(BrokenOrderElement(1))
+            ..< t.upperBound(BrokenOrderElement(2))
         ] { _ = x.s.count }
       }
     case .keyRange:
@@ -172,21 +172,21 @@ struct RedBlackTreeMultiSetBrokenOrderDeathTests {
         var t = make()
         let i = t.lowerBound(BrokenOrderElement(1))
         let j = t.upperBound(BrokenOrderElement(2))
-        _ = t.erase(i._index ..< j._index)
+        _ = t.erase(i ..< j)
       }
     case .eraseIndexRangeWhere:
       await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
         var t = make()
         let i = t.lowerBound(BrokenOrderElement(1))
         let j = t.upperBound(BrokenOrderElement(2))
-        t.erase(i._index ..< j._index, where: { _ in true })
+        t.erase(i ..< j, where: { _ in true })
       }
     case .removeSubrange:
       await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
         var t = make()
         let i = t.lowerBound(BrokenOrderElement(1))
         let j = t.upperBound(BrokenOrderElement(2))
-        t.removeSubrange(i._index ..< j._index)
+        t.removeSubrange(i ..< j)
       }
     }
   }
@@ -224,7 +224,7 @@ struct RedBlackTreeMultiSetBrokenOrderDeathTests {
       var t = RedBlackTreeMultiSet<Double>()
       for x in [10.0, .nan, 20.0, 1.0] { t.insert(x) }
       let a = t.index(t.startIndex, offsetBy: 2)
-      for x in t[a._index ..< t.startIndex._index] { _ = x }
+      for x in t[a ..< t.startIndex] { _ = x }
     }
   }
 
@@ -244,14 +244,14 @@ struct RedBlackTreeMultiSetBrokenOrderDeathTests {
         let j = t.upperBound(
           BrokenOrderElement(Int.random(in: 0 ... 200, using: &g))
         )
-        _ = t.erase(i._index ..< j._index)
+        _ = t.erase(i ..< j)
         for x in t { _ = x }
         if t.isEmpty { t = make(seededValues(60, seed: g.next())) }
       }
       var last = make()
       _ = last.erase(
-        last.lowerBound(BrokenOrderElement(1))._index
-          ..< last.upperBound(BrokenOrderElement(2))._index
+        last.lowerBound(BrokenOrderElement(1))
+          ..< last.upperBound(BrokenOrderElement(2))
       )
     }
   }

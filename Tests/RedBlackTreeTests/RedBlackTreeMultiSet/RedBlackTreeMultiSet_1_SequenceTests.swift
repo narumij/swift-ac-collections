@@ -217,7 +217,7 @@ final class RedBlackTreeMultiSetTraversalComparisonCountTests:
     while i != c.startIndex { c.formIndex(before: &i) }
     XCTAssertEqual(CountingKey.count, 0, "Indexによる前後の走査はキー比較を行わないはず")
 
-    let view = c[lower._index ..< upper._index]
+    let view = c[lower ..< upper]
     let afterViewCreation = CountingKey.count
     XCTAssertLessThanOrEqual(afterViewCreation, 1, "範囲の作成は定数回の比較に収まるはず")
 

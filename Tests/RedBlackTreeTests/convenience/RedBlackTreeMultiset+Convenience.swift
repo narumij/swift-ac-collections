@@ -9,11 +9,11 @@ extension RedBlackTreeMultiSet {
 
   @inlinable
   public mutating func removeSubrange(_ range: Range<Element>) {
-    _ = erase(lowerBound(range.lowerBound)._index ..< lowerBound(range.upperBound)._index)
+    _ = erase(lowerBound(range.lowerBound) ..< lowerBound(range.upperBound))
   }
 
   @inlinable
   public mutating func removeSubrange(_ range: ClosedRange<Element>) {
-    _ = erase(lowerBound(range.lowerBound)._index ..< upperBound(range.upperBound)._index)
+    _ = erase(lowerBound(range.lowerBound) ..< upperBound(range.upperBound))
   }
 }

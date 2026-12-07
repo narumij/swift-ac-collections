@@ -34,7 +34,7 @@ struct RedBlackTreeViewDeathTests {
     await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
       var set: RedBlackTreeSet = [1, 2, 3]
       let start = set.startIndex
-      set[start._index ..< start._index].removeFirst()
+      set[start ..< start].removeFirst()
     }
   }
 
@@ -115,7 +115,7 @@ struct RedBlackTreeViewPreconditionDeathTests {
     ) {
       var set: RedBlackTreeSet = [1, 2, 3, 4, 5]
       let lower = set.firstIndex(of: 2)!, upper = set.firstIndex(of: 5)!
-      set[lower._index ..< upper._index].removeFirst(-1)
+      set[lower ..< upper].removeFirst(-1)
     }
     expectNoInvalidMemoryAccess(result)
   }
@@ -128,7 +128,7 @@ struct RedBlackTreeViewPreconditionDeathTests {
     ) {
       var set: RedBlackTreeSet = [1, 2, 3, 4, 5]
       let lower = set.firstIndex(of: 2)!, upper = set.firstIndex(of: 5)!
-      set[lower._index ..< upper._index].removeLast(-1)
+      set[lower ..< upper].removeLast(-1)
     }
     expectNoInvalidMemoryAccess(result)
   }
@@ -193,7 +193,7 @@ struct RedBlackTreeViewPreconditionDeathTests {
     ) {
       var set: RedBlackTreeSet = [1, 2, 3, 4, 5]
       let lower = set.firstIndex(of: 2)!, upper = set.firstIndex(of: 5)!
-      set[lower._index ..< upper._index].removeFirst(4)
+      set[lower ..< upper].removeFirst(4)
     }
     expectNoInvalidMemoryAccess(result)
   }
@@ -206,7 +206,7 @@ struct RedBlackTreeViewPreconditionDeathTests {
     ) {
       var set: RedBlackTreeSet = [1, 2, 3, 4, 5]
       let lower = set.firstIndex(of: 2)!, upper = set.firstIndex(of: 5)!
-      set[lower._index ..< upper._index].removeLast(4)
+      set[lower ..< upper].removeLast(4)
     }
     expectNoInvalidMemoryAccess(result)
   }
@@ -271,7 +271,7 @@ struct RedBlackTreeViewPreconditionDeathTests {
     ) {
       var set: RedBlackTreeSet = [1, 2, 3]
       let start = set.startIndex
-      set[start._index ..< start._index].removeLast()
+      set[start ..< start].removeLast()
     }
     expectNoInvalidMemoryAccess(result)
   }
@@ -297,7 +297,7 @@ struct RedBlackTreeViewPreconditionDeathTests {
     ) {
       var set: RedBlackTreeMultiSet = [1, 2, 2, 3]
       let start = set.startIndex
-      set[start._index ..< start._index].removeFirst()
+      set[start ..< start].removeFirst()
     }
     expectNoInvalidMemoryAccess(result)
   }
@@ -310,7 +310,7 @@ struct RedBlackTreeViewPreconditionDeathTests {
     ) {
       var set: RedBlackTreeMultiSet = [1, 2, 2, 3]
       let start = set.startIndex
-      set[start._index ..< start._index].removeLast()
+      set[start ..< start].removeLast()
     }
     expectNoInvalidMemoryAccess(result)
   }

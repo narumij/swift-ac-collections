@@ -139,11 +139,11 @@ extension RedBlackTreeMultiSetIndexRangeTests {
     }
 
     let expressions = [
-      container.startIndex._index ..< container.endIndex._index,
-      container.startIndex._index ... index._index,
-      ..<container.endIndex._index,
-      ...index._index,
-      index._index...,
+      container.startIndex ..< container.endIndex,
+      container.startIndex ... index,
+      ..<container.endIndex,
+      ...index,
+      index...,
     ]
     for expression in expressions {
       XCTAssertFalse(expression.description.isEmpty)

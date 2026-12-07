@@ -57,7 +57,7 @@ extension RedBlackTreeMultiSet {
     precondition(k >= 0 && k <= count, "Invalid removal count")
     guard k > 0 else { return }
     let end = index(startIndex, offsetBy: k)
-    erase(startIndex._index..<end._index)
+    erase(startIndex..<end)
   }
 
   /// Removes the last `k` elements in ascending order.
@@ -68,7 +68,7 @@ extension RedBlackTreeMultiSet {
     precondition(k >= 0 && k <= count, "Invalid removal count")
     guard k > 0 else { return }
     let start = index(endIndex, offsetBy: -k)
-    erase(start._index..<endIndex._index)
+    erase(start..<endIndex)
   }
 
   /// Returns the position of the first member strictly greater than `element`.

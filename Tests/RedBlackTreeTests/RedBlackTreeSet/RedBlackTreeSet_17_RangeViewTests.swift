@@ -27,29 +27,29 @@ final class RedBlackTreeSetRangeViewTests: RedBlackTreeTestCase {
     let lower = set.index(set.startIndex, offsetBy: 2)
     let upper = set.index(set.startIndex, offsetBy: 6)
 
-    XCTAssertTrue(set.containsSubrange(lower._index ..< upper._index))
+    XCTAssertTrue(set.containsSubrange(lower ..< upper))
 
-    let view = set[lower._index ..< upper._index]
+    let view = set[lower ..< upper]
     XCTAssertEqual(view.count, 4)
     XCTAssertEqual(view.first, 2)
     XCTAssertEqual(view.last, 5)
     XCTAssertEqual(Array(view), [2, 3, 4, 5])
-    XCTAssertTrue(view.isElement(at: lower._index))
-    XCTAssertTrue(view.isElement(at: set.index(before: upper)._index))
-    XCTAssertFalse(view.isElement(at: set.startIndex._index))
-    XCTAssertFalse(view.isElement(at: upper._index))
-    XCTAssertFalse(view.isElement(at: set.endIndex._index))
+    XCTAssertTrue(view.isElement(at: lower))
+    XCTAssertTrue(view.isElement(at: set.index(before: upper)))
+    XCTAssertFalse(view.isElement(at: set.startIndex))
+    XCTAssertFalse(view.isElement(at: upper))
+    XCTAssertFalse(view.isElement(at: set.endIndex))
     XCTAssertFalse(view.isEnd(view.startIndex))
     XCTAssertTrue(view.isEnd(view.endIndex))
-    XCTAssertFalse(view.isEnd(set.endIndex._index))
+    XCTAssertFalse(view.isEnd(set.endIndex))
   }
 
   func testEmptyViewRecognizesItsEndIndex() {
     let set = RedBlackTreeSet(0 ..< 5)
     let index = set.index(set.startIndex, offsetBy: 2)
-    let view = set[index._index ..< index._index]
+    let view = set[index ..< index]
 
-    XCTAssertFalse(view.isElement(at: index._index))
+    XCTAssertFalse(view.isElement(at: index))
     XCTAssertTrue(view.isEnd(view.startIndex))
     XCTAssertTrue(view.isEnd(view.endIndex))
   }
@@ -59,7 +59,7 @@ final class RedBlackTreeSetRangeViewTests: RedBlackTreeTestCase {
     let lower = set.index(set.startIndex, offsetBy: 2)
     let upper = set.index(set.startIndex, offsetBy: 5)
 
-    let view = set[lower._index ... upper._index]
+    let view = set[lower ... upper]
     XCTAssertEqual(view.count, 4)
     XCTAssertEqual(view.first, 2)
     XCTAssertEqual(view.last, 5)
@@ -71,13 +71,13 @@ final class RedBlackTreeSetRangeViewTests: RedBlackTreeTestCase {
     let upper = set.index(set.startIndex, offsetBy: 3)
     let lower = set.index(set.startIndex, offsetBy: 3)
 
-    let toView = set[..<upper._index]
+    let toView = set[..<upper]
     XCTAssertEqual(Array(toView), [0, 1, 2])
 
-    let throughView = set[...upper._index]
+    let throughView = set[...upper]
     XCTAssertEqual(Array(throughView), [0, 1, 2, 3])
 
-    let fromView = set[lower._index...]
+    let fromView = set[lower...]
     XCTAssertEqual(Array(fromView), [3, 4, 5])
   }
 
@@ -86,7 +86,7 @@ final class RedBlackTreeSetRangeViewTests: RedBlackTreeTestCase {
     let lower = set.index(set.startIndex, offsetBy: 1)
     let upper = set.index(set.startIndex, offsetBy: 5)
 
-    let removed = set[lower._index ..< upper._index].popFirst()
+    let removed = set[lower ..< upper].popFirst()
     XCTAssertEqual(removed, 1)
     XCTAssertEqual(Array(set), [0, 2, 3, 4, 5])
   }
@@ -96,7 +96,7 @@ final class RedBlackTreeSetRangeViewTests: RedBlackTreeTestCase {
     let lower = set.index(set.startIndex, offsetBy: 1)
     let upper = set.index(set.startIndex, offsetBy: 5)
 
-    let removed = set[lower._index ..< upper._index].removeFirst()
+    let removed = set[lower ..< upper].removeFirst()
     XCTAssertEqual(removed, 1)
     XCTAssertEqual(Array(set), [0, 2, 3, 4, 5])
   }
@@ -106,7 +106,7 @@ final class RedBlackTreeSetRangeViewTests: RedBlackTreeTestCase {
     let lower = set.index(set.startIndex, offsetBy: 1)
     let upper = set.index(set.startIndex, offsetBy: 5)
 
-    let removed = set[lower._index ..< upper._index].removeLast()
+    let removed = set[lower ..< upper].removeLast()
     XCTAssertEqual(removed, 4)
     XCTAssertEqual(Array(set), [0, 1, 2, 3, 5])
   }
@@ -116,7 +116,7 @@ final class RedBlackTreeSetRangeViewTests: RedBlackTreeTestCase {
     let lower = set.index(set.startIndex, offsetBy: 2)
     let upper = set.index(set.startIndex, offsetBy: 6)
 
-    set[lower._index ..< upper._index].erase()
+    set[lower ..< upper].erase()
     XCTAssertEqual(Array(set), [0, 1, 6, 7])
   }
 
@@ -125,7 +125,7 @@ final class RedBlackTreeSetRangeViewTests: RedBlackTreeTestCase {
     let lower = set.index(set.startIndex, offsetBy: 1)
     let upper = set.index(set.startIndex, offsetBy: 7)
 
-    set[lower._index ..< upper._index].erase { $0 % 2 == 0 }
+    set[lower ..< upper].erase { $0 % 2 == 0 }
     XCTAssertEqual(Array(set), [0, 1, 3, 5, 7])
   }
 
@@ -141,7 +141,7 @@ final class RedBlackTreeSetRangeViewTests: RedBlackTreeTestCase {
     let lower = set.index(set.startIndex, offsetBy: 1)
     let upper = set.index(set.startIndex, offsetBy: 7)
 
-    set.erase(lower._index ..< upper._index) { $0 % 2 == 0 }
+    set.erase(lower ..< upper) { $0 % 2 == 0 }
     XCTAssertEqual(Array(set), [0, 1, 3, 5, 7])
   }
 
@@ -165,7 +165,7 @@ final class RedBlackTreeSetRangeViewTests: RedBlackTreeTestCase {
     let lower = set.index(set.startIndex, offsetBy: 2)
     let upper = set.index(set.startIndex, offsetBy: 6)
 
-    set.erase(lower._index ..< upper._index)
+    set.erase(lower ..< upper)
     XCTAssertEqual(Array(set), [0, 1, 6, 7])
   }
 
@@ -174,7 +174,7 @@ final class RedBlackTreeSetRangeViewTests: RedBlackTreeTestCase {
     let lower = set.index(set.startIndex, offsetBy: 1)
     let upper = set.index(set.startIndex, offsetBy: 7)
 
-    set.erase(lower._index ..< upper._index) { $0 % 2 == 0 }
+    set.erase(lower ..< upper) { $0 % 2 == 0 }
     XCTAssertEqual(Array(set), [0, 1, 3, 5, 7])
   }
 
@@ -184,7 +184,7 @@ final class RedBlackTreeSetRangeViewTests: RedBlackTreeTestCase {
     let lower = source.index(source.startIndex, offsetBy: 2)
     let upper = source.index(source.startIndex, offsetBy: 6)
 
-    target.erase(lower._index ..< upper._index)
+    target.erase(lower ..< upper)
     // CoW救済方針の都合、これを落とすことが出来ない
 
     XCTAssertEqual(Array(source), [0, 1, 2, 3, 4, 5, 6, 7])

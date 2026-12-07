@@ -40,7 +40,7 @@ where Container: ___Root, Container.Base: ___TreeBase & ScalarValueTrait {
   }
 
   public typealias Base = Container.Base
-  public typealias Index = RedBlackTreeKeyOnlyIndex<Element>
+  public typealias Index = RedBlackTreeKeyOnlyIndex<Container.Base>
   public typealias Element = Container.Base._PayloadValue
 
   @usableFromInline

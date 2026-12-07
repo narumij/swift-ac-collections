@@ -16,23 +16,23 @@ final class RedBlackTreeMultiSetRangeViewTests: RedBlackTreeTestCase {
     let multiset = RedBlackTreeMultiSet([0, 1, 1, 1, 2, 3])
     let lower = multiset.index(multiset.startIndex, offsetBy: 2)
     let upper = multiset.index(multiset.startIndex, offsetBy: 4)
-    let view = multiset[lower._index ..< upper._index]
+    let view = multiset[lower ..< upper]
 
-    XCTAssertTrue(multiset.containsSubrange(lower._index ..< upper._index))
+    XCTAssertTrue(multiset.containsSubrange(lower ..< upper))
     XCTAssertEqual(Array(view), [1, 1])
-    XCTAssertFalse(view.isElement(at: multiset.index(before: lower)._index))
-    XCTAssertTrue(view.isElement(at: lower._index))
-    XCTAssertTrue(view.isElement(at: multiset.index(after: lower)._index))
-    XCTAssertFalse(view.isElement(at: upper._index))
+    XCTAssertFalse(view.isElement(at: multiset.index(before: lower)))
+    XCTAssertTrue(view.isElement(at: lower))
+    XCTAssertTrue(view.isElement(at: multiset.index(after: lower)))
+    XCTAssertFalse(view.isElement(at: upper))
   }
 
   func test_emptyRangeView_recognizesItsOwnEnd() {
     let multiset = RedBlackTreeMultiSet([0, 1, 1, 2])
     let index = multiset.index(multiset.startIndex, offsetBy: 2)
-    let view = multiset[index._index ..< index._index]
+    let view = multiset[index ..< index]
 
     XCTAssertTrue(view.isEmpty)
-    XCTAssertFalse(view.isElement(at: index._index))
+    XCTAssertFalse(view.isElement(at: index))
     XCTAssertTrue(view.isEnd(view.startIndex))
     XCTAssertTrue(view.isEnd(view.endIndex))
   }
@@ -42,10 +42,10 @@ final class RedBlackTreeMultiSetRangeViewTests: RedBlackTreeTestCase {
     let lower = multiset.index(multiset.startIndex, offsetBy: 1)
     let upper = multiset.index(multiset.startIndex, offsetBy: 3)
 
-    XCTAssertEqual(Array(multiset[lower._index ... upper._index]), [1, 1, 2])
-    XCTAssertEqual(Array(multiset[..<upper._index]), [0, 1, 1])
-    XCTAssertEqual(Array(multiset[...upper._index]), [0, 1, 1, 2])
-    XCTAssertEqual(Array(multiset[upper._index...]), [2, 3, 4])
+    XCTAssertEqual(Array(multiset[lower ... upper]), [1, 1, 2])
+    XCTAssertEqual(Array(multiset[..<upper]), [0, 1, 1])
+    XCTAssertEqual(Array(multiset[...upper]), [0, 1, 1, 2])
+    XCTAssertEqual(Array(multiset[upper...]), [2, 3, 4])
   }
 
   func test_mutatingRangeView_removesOnlyMemberInsideView() {
@@ -53,7 +53,7 @@ final class RedBlackTreeMultiSetRangeViewTests: RedBlackTreeTestCase {
     let lower = multiset.index(multiset.startIndex, offsetBy: 1)
     let upper = multiset.index(multiset.startIndex, offsetBy: 5)
 
-    XCTAssertEqual(multiset[lower._index ..< upper._index].popFirst(), 1)
+    XCTAssertEqual(multiset[lower ..< upper].popFirst(), 1)
 
     XCTAssertEqual(Array(multiset), [0, 1, 2, 3, 4])
   }
@@ -63,7 +63,7 @@ final class RedBlackTreeMultiSetRangeViewTests: RedBlackTreeTestCase {
     let lower = multiset.index(multiset.startIndex, offsetBy: 1)
     let upper = multiset.index(multiset.startIndex, offsetBy: 6)
 
-    multiset.erase(lower._index ..< upper._index) { $0.isMultiple(of: 2) }
+    multiset.erase(lower ..< upper) { $0.isMultiple(of: 2) }
     XCTAssertEqual(Array(multiset), [0, 1, 1, 3, 5])
 
     multiset[multiset.equalRange(1)].erase()

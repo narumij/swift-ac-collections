@@ -20,3 +20,16 @@
     }
   }
 #endif
+
+#if DEBUG
+  extension RedBlackTreeKeyOnlyIndexRange {
+
+    package var lower: UnsafeIndexV3 {
+      range.lowerBound
+    }
+
+    package var upper: UnsafeIndexV3 {
+      range.upperBound
+    }
+  }
+#endif

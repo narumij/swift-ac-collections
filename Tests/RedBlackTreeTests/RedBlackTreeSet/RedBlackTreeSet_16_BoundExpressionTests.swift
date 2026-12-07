@@ -11,7 +11,7 @@
 
 #if DEBUG
 import XCTest
-@testable import RedBlackTreeCollections
+import RedBlackTreeCollections
 
 final class RedBlackTreeSetBoundExpressionTests: RedBlackTreeTestCase {
 
@@ -362,7 +362,7 @@ final class RedBlackTreeSetBoundExpressionTests: RedBlackTreeTestCase {
 #endif
 
 import XCTest
-@testable import RedBlackTreeCollections
+import RedBlackTreeCollections
 
 /// Boundの公開動作。公開APIの結果だけで確かめるので、Releaseでも実行する（RBT-046 X1）。
 final class RedBlackTreeSetBoundPublicBehaviorTests: RedBlackTreeTestCase {
@@ -618,7 +618,7 @@ final class RedBlackTreeSetBoundPublicBehaviorTests: RedBlackTreeTestCase {
 
 }
 
-@testable import RedBlackTreeCollections
+import RedBlackTreeCollections
 import XCTest
 
 final class RedBlackTreeSetBoundDistanceTests: RedBlackTreeTestCase {

@@ -74,8 +74,8 @@ public protocol BalancedCollection: BalancedSequence {
   associatedtype _Key
 
   associatedtype Index: Equatable  // IndexのComparableは対応しない方針
-  associatedtype IndexRange = UnsafeIndexV3Range
-  associatedtype IndexRangeExpression = UnsafeIndexV3RangeExpression
+  associatedtype IndexRange
+  associatedtype IndexRangeExpression
 
   associatedtype Bound = RedBlackTreeBoundExpression<_Key>
   associatedtype BoundRangeExpression = RedBlackTreeBoundRangeExpression<_Key>

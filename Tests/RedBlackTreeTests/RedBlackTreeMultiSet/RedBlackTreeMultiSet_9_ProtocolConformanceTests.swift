@@ -199,6 +199,7 @@ extension RedBlackTreeMultiSetProtocolConformanceTests {
     func requiresSendable<T: Sendable>(_ value: T) {}
     let set: RedBlackTreeMultiSet = [1, 2, 3]
     requiresSendable(set)
+    requiresSendable(set.startIndex)
   }
 }
 #endif

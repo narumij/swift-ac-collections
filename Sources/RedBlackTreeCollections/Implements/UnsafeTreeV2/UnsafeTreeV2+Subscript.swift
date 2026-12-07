@@ -41,3 +41,33 @@ extension UnsafeTreeV2 {
     }
   }
 }
+
+extension UnsafeTreeV2 where Base: _ScalarBaseType {
+
+  @inlinable
+  @inline(__always)
+  func _unsafeAddress(_ position: RedBlackTreeKeyOnlyIndex<Base>) -> UnsafePointer<_PayloadValue> {
+    _unsafeAddress(position._index)
+  }
+
+  @inlinable
+  @inline(__always)
+  func _unsafeMutableAddress(_ position: RedBlackTreeKeyOnlyIndex<Base>) -> UnsafeMutablePointer<_PayloadValue> {
+    _unsafeMutableAddress(position._index)
+  }
+}
+
+extension UnsafeTreeV2 where Base: _KeyValueBaseType {
+
+  @inlinable
+  @inline(__always)
+  func _unsafeAddress(_ position: RedBlackTreeKeyValueIndex<Base>) -> UnsafePointer<_PayloadValue> {
+    _unsafeAddress(position._index)
+  }
+
+  @inlinable
+  @inline(__always)
+  func _unsafeMutableAddress(_ position: RedBlackTreeKeyValueIndex<Base>) -> UnsafeMutablePointer<_PayloadValue> {
+    _unsafeMutableAddress(position._index)
+  }
+}

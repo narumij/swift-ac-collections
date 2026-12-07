@@ -43,7 +43,7 @@
 
 - ``RedBlackTreeMultiSet/startIndex``
 - ``RedBlackTreeMultiSet/endIndex``
-- ``RedBlackTreeMultiSet/subscript(_:)-(Index)``
+- ``RedBlackTreeMultiSet/subscript(_:)-8g6sy``
 - ``RedBlackTreeMultiSet/isElement(at:)``
 - ``RedBlackTreeMultiSet/isEnd(_:)``
 - ``RedBlackTreeMultiSet/index(after:)``
@@ -61,16 +61,16 @@
 - ``RedBlackTreeMultiSet/IndexRangeExpression``
 - ``RedBlackTreeMultiSet/Bound``
 - ``RedBlackTreeMultiSet/BoundRangeExpression``
-- ``RedBlackTreeMultiSet/containsSubrange(_:)-31gzi``
+- ``RedBlackTreeMultiSet/containsSubrange(_:)-8i319``
 - ``RedBlackTreeMultiSet/containsSubrange(_:)-3zqnk``
-- ``RedBlackTreeMultiSet/containsSubrange(_:)-4sw2l``
-- ``RedBlackTreeMultiSet/distance(from:to:)-(Index,_)``
+- ``RedBlackTreeMultiSet/containsSubrange(_:)-3dvjd``
+- ``RedBlackTreeMultiSet/distance(from:to:)-9apdc``
 - ``RedBlackTreeMultiSet/distance(from:to:)-7t789``
 - ``RedBlackTreeMultiSet/subscript(_:)-2vp1w``
 - ``RedBlackTreeMultiSet/subscript(_:)-2ye3t``
 - ``RedBlackTreeMultiSet/subscript(_:)-22jv6``
-- ``RedBlackTreeMultiSet/subscript(_:)-3vyco``
-- ``RedBlackTreeMultiSet/subscript(_:)-7ck0s``
+- ``RedBlackTreeMultiSet/subscript(_:)-3idck``
+- ``RedBlackTreeMultiSet/subscript(_:)-10o9o``
 
 ### Adding and Updating Elements
 
@@ -96,22 +96,22 @@
 - ``RedBlackTreeMultiSet/remove(at:)``
 - ``RedBlackTreeMultiSet/removeAll(keepingCapacity:)``
 - ``RedBlackTreeMultiSet/removeAll(where:)``
-- ``RedBlackTreeMultiSet/removeSubrange(_:)-(IndexRange)``
-- ``RedBlackTreeMultiSet/removeSubrange(_:)-(IndexRangeExpression)``
+- ``RedBlackTreeMultiSet/removeSubrange(_:)-3anmk``
+- ``RedBlackTreeMultiSet/removeSubrange(_:)-7j4vc``
 - ``RedBlackTreeMultiSet/removeSubrange(_:)-(UnboundedRange)``
 - ``RedBlackTreeMultiSet/erase(where:)``
-- ``RedBlackTreeMultiSet/erase(_:)-(IndexRange)``
+- ``RedBlackTreeMultiSet/erase(_:)-9vrge``
 - ``RedBlackTreeMultiSet/erase(exactly:)``
 - ``RedBlackTreeMultiSet/eraseUnique(_:)``
 - ``RedBlackTreeMultiSet/eraseMulti(_:)``
 - ``RedBlackTreeMultiSet/erase(_:)-(UnboundedRange)``
 - ``RedBlackTreeMultiSet/erase(_:)-2t2ok``
-- ``RedBlackTreeMultiSet/erase(_:)-(IndexRangeExpression)``
+- ``RedBlackTreeMultiSet/erase(_:)-9uca5``
 - ``RedBlackTreeMultiSet/erase(_:)-6lojn``
-- ``RedBlackTreeMultiSet/erase(_:)-(Index)``
-- ``RedBlackTreeMultiSet/erase(_:where:)-2oa8h``
+- ``RedBlackTreeMultiSet/erase(_:)-63e1d``
+- ``RedBlackTreeMultiSet/erase(_:where:)-67u75``
 - ``RedBlackTreeMultiSet/erase(_:where:)-4g5kr``
-- ``RedBlackTreeMultiSet/erase(_:where:)-88guz``
+- ``RedBlackTreeMultiSet/erase(_:where:)-9n43o``
 
 ### Traversing a MultiSet
 

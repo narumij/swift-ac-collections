@@ -153,6 +153,9 @@ extension RedBlackTreeDictionaryProtocolConformanceTests {
     func requiresSendable<T: Sendable>(_ value: T) {}
     let dict: RedBlackTreeDictionary<Int, String> = [1: "a"]
     requiresSendable(dict)
+    requiresSendable(dict.startIndex)
+    requiresSendable(dict[...].startIndex)
+    requiresSendable(dict.values.startIndex)
   }
 }
 #endif

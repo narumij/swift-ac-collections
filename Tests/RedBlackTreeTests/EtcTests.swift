@@ -191,3 +191,100 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
   #endif
 
 }
+
+// 無関係なジェネリック範囲演算子があると、下の初期化が曖昧になる再現例。
+private struct AmbiguousRangeDummy<Element> {}
+
+private func ..< <Element>(
+  _ lhs: AmbiguousRangeDummy<Element>, _ rhs: AmbiguousRangeDummy<Element>
+) -> AmbiguousRangeDummy<Element> {
+  fatalError()
+}
+
+extension EtcTests {
+  func testDictionaryInitializationWithGenericRangeOperator() {
+    let dictionary = RedBlackTreeDictionary(
+      keysWithValues: (0..<10).map { ($0, $0) }
+    )
+    XCTAssertEqual(dictionary.count, 10)
+    XCTAssertEqual(dictionary[9], 9)
+  }
+}
+
+// TSan用：Indexを別スレッドへ渡したときに競合しうる箇所の確認。
+// `swift test --sanitize=thread --filter EtcTests/testIndex` で流す想定。
+private final class SetBox: @unchecked Sendable {
+  var set: RedBlackTreeSet<Int>?
+}
+
+extension EtcTests {
+
+  // 木の解放（isDetachedの書込み）と、別スレッドでのIndex.description（isDetachedとノードの読込み）
+  func testIndexDescriptionWhileTreeIsReleased() {
+    for _ in 0..<100 {
+      let box = SetBox()
+      box.set = RedBlackTreeSet(0..<16)
+      let index = box.set!.startIndex
+      DispatchQueue.concurrentPerform(iterations: 2) { i in
+        if i == 0 {
+          box.set = nil
+        } else {
+          _ = index.description
+        }
+      }
+    }
+  }
+
+  // 木の解放と、別スレッドで別の木に対してそのIndexを検証する操作
+  func testIndexValidationWhileOriginalTreeIsReleased() {
+    let other = RedBlackTreeSet(0..<16)
+    for _ in 0..<100 {
+      let box = SetBox()
+      box.set = RedBlackTreeSet(0..<16)
+      let index = box.set!.startIndex
+      DispatchQueue.concurrentPerform(iterations: 2) { i in
+        if i == 0 {
+          box.set = nil
+        } else {
+          _ = other.isElement(at: index)
+        }
+      }
+    }
+  }
+}
+
+extension EtcTests {
+
+  // 木の解放と、別スレッドでのIndexRange.description
+  // IndexRangeの説明文は内部Indexのdescription（isDetachedとノードの読込み）を経由する
+  func testIndexRangeDescriptionWhileTreeIsReleased() {
+    for _ in 0..<100 {
+      let box = SetBox()
+      box.set = RedBlackTreeSet(0..<16)
+      let range = box.set!.equalRange(8)
+      DispatchQueue.concurrentPerform(iterations: 2) { i in
+        if i == 0 {
+          box.set = nil
+        } else {
+          _ = range.description
+        }
+      }
+    }
+  }
+
+  // 木の解放と、別スレッドでのIndexRangeExpression.description
+  func testIndexRangeExpressionDescriptionWhileTreeIsReleased() {
+    for _ in 0..<100 {
+      let box = SetBox()
+      box.set = RedBlackTreeSet(0..<16)
+      let expression = box.set!.startIndex ..< box.set!.endIndex
+      DispatchQueue.concurrentPerform(iterations: 2) { i in
+        if i == 0 {
+          box.set = nil
+        } else {
+          _ = expression.description
+        }
+      }
+    }
+  }
+}

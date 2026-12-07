@@ -22,7 +22,8 @@
 
 extension UnsafeTreeV2 where Base: ___TreeIndex {
 
-  public typealias Index = RedBlackTreeIndex
+  @usableFromInline
+  package typealias Index = UnsafeIndexV3
 }
 
 extension UnsafeTreeV2 {
@@ -92,8 +93,28 @@ extension UnsafeTreeV2 where Base: _UnsafeNodePtrType & _BaseNode_SignedDistance
   }
 }
 
-extension UnsafeTreeV2 {
+extension UnsafeTreeV2 where Base: _ScalarBaseType & _UnsafeNodePtrType & _BaseNode_SignedDistanceInterface {
 
+  @inlinable
+  internal func distance(
+    from start: RedBlackTreeKeyOnlyIndex<Base>, to end: RedBlackTreeKeyOnlyIndex<Base>
+  ) -> Result<Int, SealError> {
+    distance(from: start._index, to: end._index)
+  }
+}
+
+extension UnsafeTreeV2 where Base: _KeyValueBaseType & _UnsafeNodePtrType & _BaseNode_SignedDistanceInterface {
+
+  @inlinable
+  internal func distance(
+    from start: RedBlackTreeKeyValueIndex<Base>, to end: RedBlackTreeKeyValueIndex<Base>
+  ) -> Result<Int, SealError> {
+    distance(from: start._index, to: end._index)
+  }
+}
+
+extension UnsafeTreeV2 {
+  
   @inlinable
   func prev_iter(_ i: _LazyTiedPtrV2) -> _LazyTiedPtrV2 {
     __purified_(i)
@@ -101,7 +122,7 @@ extension UnsafeTreeV2 {
       .flatMap { index($0) }
       .unsafeGet()
   }
-
+  
   @inlinable
   func next_iter(_ i: _LazyTiedPtrV2) -> _LazyTiedPtrV2 {
     __purified_(i)
@@ -109,7 +130,7 @@ extension UnsafeTreeV2 {
       .flatMap { index($0) }
       .unsafeGet()
   }
-
+  
   @inlinable
   func adv_iter(_ i: _LazyTiedPtrV2, offsetBy distance: Int) -> _LazyTiedPtrV2 {
     __purified_(i)
@@ -117,25 +138,26 @@ extension UnsafeTreeV2 {
       .flatMap { index($0) }
       .unsafeGet()
   }
-
+  
   @inlinable
   func adv_iter(
     _ i: _LazyTiedPtrV2, offsetBy distance: Int, limitedBy limit: _LazyTiedPtrV2
   )
-    -> _LazyTieWrappedPtrV2
+  -> _LazyTieWrappedPtrV2
   {
     __purified_(limit).flatMap { limit in
-        __purified_(i)
-          .flatMap { ___tree_adv_iter($0.pointer, distance, .success(limit.pointer)) }
-          .flatMap { index($0) }
-      }
+      __purified_(i)
+        .flatMap { ___tree_adv_iter($0.pointer, distance, .success(limit.pointer)) }
+        .flatMap { index($0) }
+    }
   }
-
+  
+  // なんだこのメソッド名
   @inlinable
   func index_or_nil(
     _ i: _LazyTiedPtrV2, offsetBy distance: Int, limitedBy limit: _LazyTiedPtrV2
   )
-    -> _LazyTiedPtrV2?
+  -> _LazyTiedPtrV2?
   {
     switch adv_iter(i, offsetBy: distance, limitedBy: limit) {
     case .success(let index):
@@ -146,6 +168,10 @@ extension UnsafeTreeV2 {
       fatalError(errorMessage(error))
     }
   }
+}
+
+#if false
+extension UnsafeTreeV2 {
 
   @inlinable
   func form_index(
@@ -158,6 +184,55 @@ extension UnsafeTreeV2 {
     case .success:
       if case .success(let index) = advanced {
         i = index
+      }
+      return true
+    case .failure(.limit):
+      i = limit
+      return false
+    case .failure(let error):
+      fatalError(errorMessage(error))
+    }
+  }
+}
+#endif
+
+extension UnsafeTreeV2 where Base: _ScalarBaseType {
+  
+  @inlinable
+  func form_index(
+    _ i: inout RedBlackTreeKeyOnlyIndex<Base>, offsetBy distance: Int, limitedBy limit: RedBlackTreeKeyOnlyIndex<Base>
+  )
+    -> Bool
+  {
+    let advanced = adv_iter(i._index, offsetBy: distance, limitedBy: limit._index)
+    switch advanced {
+    case .success:
+      if case .success(let index) = advanced {
+        i = .init(index)
+      }
+      return true
+    case .failure(.limit):
+      i = limit
+      return false
+    case .failure(let error):
+      fatalError(errorMessage(error))
+    }
+  }
+}
+
+extension UnsafeTreeV2 where Base: _KeyValueBaseType {
+  
+  @inlinable
+  func form_index(
+    _ i: inout RedBlackTreeKeyValueIndex<Base>, offsetBy distance: Int, limitedBy limit: RedBlackTreeKeyValueIndex<Base>
+  )
+    -> Bool
+  {
+    let advanced = adv_iter(i._index, offsetBy: distance, limitedBy: limit._index)
+    switch advanced {
+    case .success:
+      if case .success(let index) = advanced {
+        i = .init(index)
       }
       return true
     case .failure(.limit):

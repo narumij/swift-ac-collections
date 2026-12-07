@@ -31,9 +31,9 @@ extension RedBlackTreeSet {
 extension RedBlackTreeSet {
 
   /// A concrete half-open range of red-black-tree indices.
-  public typealias IndexRange = RedBlackTreeIndexRange
+  public typealias IndexRange = RedBlackTreeKeyOnlyIndexRange<Base>
   /// A range expression whose bounds are resolved against a red-black tree.
-  public typealias IndexRangeExpression = RedBlackTreeIndexRangeExpression
+  public typealias IndexRangeExpression = RedBlackTreeKeyOnlyIndexRangeExpression<Base>
 }
 
 extension RedBlackTreeSet {
@@ -309,7 +309,7 @@ extension RedBlackTreeSet {
   /// - Returns: A half-open range from `lowerBound(element)` to `upperBound(element)`.
   /// - Complexity: O(log *n*), where *n* is the number of elements.
   @inlinable
-  public func equalRange(_ element: Element) -> RedBlackTreeIndexRange {
+  public func equalRange(_ element: Element) -> IndexRange {
     let (lower, upper) = __tree_.__equal_range_unique(element)
     return .init(.init(lowerBound: ___index(lower), upperBound: ___index(upper)))
   }

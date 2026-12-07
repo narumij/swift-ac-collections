@@ -7,9 +7,7 @@
 - ``RedBlackTreeMultiMap/init()``
 - ``RedBlackTreeMultiMap/init(keysWithValues:)-7p6fq``
 - ``RedBlackTreeMultiMap/init(keysWithValues:)-59806``
-- ``RedBlackTreeMultiMap/init(keysWithValues:)-1n3gn``
-- ``RedBlackTreeMultiMap/init(sortedKeysWithValues:)-7qbur``
-- ``RedBlackTreeMultiMap/init(sortedKeysWithValues:)-5ga8j``
+- ``RedBlackTreeMultiMap/init(sortedKeysWithValues:)``
 - ``RedBlackTreeMultiMap/init(grouping:by:)``
 - ``RedBlackTreeMultiMap/init(minimumCapacity:)``
 - ``RedBlackTreeMultiMap/init(arrayLiteral:)``
@@ -34,7 +32,7 @@
 - ``RedBlackTreeMultiMap/keys``
 - ``RedBlackTreeMultiMap/values``
 - ``RedBlackTreeMultiMap/subscript(_:)-4080a``
-- ``RedBlackTreeMultiMap/subscript(_:)-(Index)``
+- ``RedBlackTreeMultiMap/subscript(_:)-6th5l``
 
 ### Finding Keys
 
@@ -69,15 +67,15 @@
 - ``RedBlackTreeMultiMap/Bound``
 - ``RedBlackTreeMultiMap/BoundRangeExpression``
 - ``RedBlackTreeMultiMap/containsSubrange(_:)-279lo``
-- ``RedBlackTreeMultiMap/containsSubrange(_:)-37mam``
-- ``RedBlackTreeMultiMap/containsSubrange(_:)-8a6je``
+- ``RedBlackTreeMultiMap/containsSubrange(_:)-8adq5``
+- ``RedBlackTreeMultiMap/containsSubrange(_:)-3t130``
 - ``RedBlackTreeMultiMap/distance(from:to:)-20v5u``
-- ``RedBlackTreeMultiMap/distance(from:to:)-(Index,_)``
+- ``RedBlackTreeMultiMap/distance(from:to:)-2v3jk``
 - ``RedBlackTreeMultiMap/subscript(_:)-4lurb``
 - ``RedBlackTreeMultiMap/subscript(_:)-7d1jh``
 - ``RedBlackTreeMultiMap/subscript(_:)-1d5vr``
-- ``RedBlackTreeMultiMap/subscript(_:)-4yk91``
-- ``RedBlackTreeMultiMap/subscript(_:)-2sn27``
+- ``RedBlackTreeMultiMap/subscript(_:)-63m0b``
+- ``RedBlackTreeMultiMap/subscript(_:)-2cm4z``
 
 ### Adding and Updating Keys and Values
 
@@ -102,21 +100,21 @@
 - ``RedBlackTreeMultiMap/remove(at:)``
 - ``RedBlackTreeMultiMap/removeAll(keepingCapacity:)``
 - ``RedBlackTreeMultiMap/removeAll(where:)``
-- ``RedBlackTreeMultiMap/removeSubrange(_:)-(IndexRange)``
-- ``RedBlackTreeMultiMap/removeSubrange(_:)-(IndexRangeExpression)``
+- ``RedBlackTreeMultiMap/removeSubrange(_:)-8f41s``
+- ``RedBlackTreeMultiMap/removeSubrange(_:)-5x3u5``
 - ``RedBlackTreeMultiMap/removeSubrange(_:)-(UnboundedRange)``
 - ``RedBlackTreeMultiMap/erase(where:)``
-- ``RedBlackTreeMultiMap/erase(_:)-(IndexRangeExpression)``
+- ``RedBlackTreeMultiMap/erase(_:)-93qzf``
 - ``RedBlackTreeMultiMap/eraseUnique(_:)``
 - ``RedBlackTreeMultiMap/eraseMulti(_:)``
 - ``RedBlackTreeMultiMap/erase(exactly:)``
 - ``RedBlackTreeMultiMap/erase(_:)-(UnboundedRange)``
 - ``RedBlackTreeMultiMap/erase(_:)-1at5``
 - ``RedBlackTreeMultiMap/erase(_:)-4mzti``
-- ``RedBlackTreeMultiMap/erase(_:)-(IndexRange)``
-- ``RedBlackTreeMultiMap/erase(_:)-(Index)``
-- ``RedBlackTreeMultiMap/erase(_:where:)-4fung``
-- ``RedBlackTreeMultiMap/erase(_:where:)-52ee4``
+- ``RedBlackTreeMultiMap/erase(_:)-1f6k0``
+- ``RedBlackTreeMultiMap/erase(_:)-56xbp``
+- ``RedBlackTreeMultiMap/erase(_:where:)-3a7t3``
+- ``RedBlackTreeMultiMap/erase(_:where:)-3txns``
 - ``RedBlackTreeMultiMap/erase(_:where:)-87l6w``
 
 ### Traversing a MultiMap

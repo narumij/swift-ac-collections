@@ -26,9 +26,9 @@ extension RedBlackTreeMultiSet {
   /// A mutable view over a contiguous range of this multiset.
   public typealias View = RedBlackTreeKeyOnlyRangeView<Self>
   /// A concrete half-open range of red-black-tree indices.
-  public typealias IndexRange = RedBlackTreeIndexRange
+  public typealias IndexRange = RedBlackTreeKeyOnlyIndexRange<Base>
   /// A range expression whose bounds are resolved against a red-black tree.
-  public typealias IndexRangeExpression = RedBlackTreeIndexRangeExpression
+  public typealias IndexRangeExpression = RedBlackTreeKeyOnlyIndexRangeExpression<Base>
 }
 
 extension RedBlackTreeMultiSet {

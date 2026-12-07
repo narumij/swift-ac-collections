@@ -568,7 +568,7 @@ private func expectNoInvalidMemoryAccess(_ result: ExitTest.Result?) {
 private func dictionaryAfterRemoveAllKeepingCapacity() -> (
   tree: RedBlackTreeDictionary<String, String>,
   stale: RedBlackTreeDictionary<String, String>.Index,
-  staleRange: RedBlackTreeIndexRange
+  staleRange: RedBlackTreeDictionary<String, String>.IndexRange
 ) {
   var t = RedBlackTreeDictionary<String, String>()
   for c in "abc" { t[freshElement(c)] = freshElement(c) }

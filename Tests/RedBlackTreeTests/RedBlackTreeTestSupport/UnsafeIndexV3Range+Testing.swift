@@ -7,16 +7,30 @@
 
 #if DEBUG
   @testable import RedBlackTreeCollections
+
   // 互換維持の為のコード。互換廃止の際に削ること
 
-  extension UnsafeIndexV3Range {
+  extension RedBlackTreeKeyValueIndexRange {
 
-    package var lower: UnsafeIndexV3 {
-      range.lowerBound
+    package var lower: RedBlackTreeKeyValueIndex<Base> {
+      .init(range.lowerBound)
     }
 
-    package var upper: UnsafeIndexV3 {
-      range.upperBound
+    package var upper: RedBlackTreeKeyValueIndex<Base> {
+      .init(range.upperBound)
+    }
+  }
+#endif
+
+#if DEBUG
+  extension RedBlackTreeKeyOnlyIndexRange {
+
+    package var lower: RedBlackTreeKeyOnlyIndex<Base> {
+      .init(range.lowerBound)
+    }
+
+    package var upper: RedBlackTreeKeyOnlyIndex<Base> {
+      .init(range.upperBound)
     }
   }
 #endif

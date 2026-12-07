@@ -6,9 +6,7 @@
 
 - ``RedBlackTreeDictionary/init()``
 - ``RedBlackTreeDictionary/init(keysWithValues:)-61tc6``
-- ``RedBlackTreeDictionary/init(keysWithValues:)-9j5kr``
-- ``RedBlackTreeDictionary/init(sortedKeysWithValues:)-4dos2``
-- ``RedBlackTreeDictionary/init(sortedKeysWithValues:)-53pk6``
+- ``RedBlackTreeDictionary/init(sortedKeysWithValues:)``
 - ``RedBlackTreeDictionary/init(uniqueKeysWithValues:)-665i5``
 - ``RedBlackTreeDictionary/init(uniqueKeysWithValues:)-73px3``
 - ``RedBlackTreeDictionary/init(_:uniquingKeysWith:)``
@@ -52,7 +50,7 @@
 
 - ``RedBlackTreeDictionary/startIndex``
 - ``RedBlackTreeDictionary/endIndex``
-- ``RedBlackTreeDictionary/subscript(_:)-(Index)``
+- ``RedBlackTreeDictionary/subscript(_:)-3s68p``
 - ``RedBlackTreeDictionary/isElement(at:)``
 - ``RedBlackTreeDictionary/isEnd(_:)``
 - ``RedBlackTreeDictionary/index(after:)``
@@ -70,14 +68,14 @@
 - ``RedBlackTreeDictionary/IndexRangeExpression``
 - ``RedBlackTreeDictionary/Bound``
 - ``RedBlackTreeDictionary/BoundRangeExpression``
-- ``RedBlackTreeDictionary/containsSubrange(_:)-14pff``
+- ``RedBlackTreeDictionary/containsSubrange(_:)-3bpzh``
 - ``RedBlackTreeDictionary/containsSubrange(_:)-6et6n``
-- ``RedBlackTreeDictionary/containsSubrange(_:)-ecvx``
+- ``RedBlackTreeDictionary/containsSubrange(_:)-5g9ek``
 - ``RedBlackTreeDictionary/distance(from:to:)-1agrj``
-- ``RedBlackTreeDictionary/distance(from:to:)-(Index,_)``
+- ``RedBlackTreeDictionary/distance(from:to:)-7u3il``
 - ``RedBlackTreeDictionary/subscript(_:)-7ie0l``
-- ``RedBlackTreeDictionary/subscript(_:)-7tevl``
-- ``RedBlackTreeDictionary/subscript(_:)-98ou3``
+- ``RedBlackTreeDictionary/subscript(_:)-8wh4i``
+- ``RedBlackTreeDictionary/subscript(_:)-bnbk``
 - ``RedBlackTreeDictionary/subscript(_:)-6p6pp``
 - ``RedBlackTreeDictionary/subscript(_:)-8iwtm``
 
@@ -106,20 +104,20 @@
 - ``RedBlackTreeDictionary/removeValue(forKey:)``
 - ``RedBlackTreeDictionary/removeAll(keepingCapacity:)``
 - ``RedBlackTreeDictionary/removeAll(where:)``
-- ``RedBlackTreeDictionary/removeSubrange(_:)-(IndexRange)``
-- ``RedBlackTreeDictionary/removeSubrange(_:)-(IndexRangeExpression)``
+- ``RedBlackTreeDictionary/removeSubrange(_:)-8c6y9``
+- ``RedBlackTreeDictionary/removeSubrange(_:)-5n9n3``
 - ``RedBlackTreeDictionary/removeSubrange(_:)-(UnboundedRange)``
 - ``RedBlackTreeDictionary/erase(where:)``
-- ``RedBlackTreeDictionary/erase(_:)-(IndexRangeExpression)``
+- ``RedBlackTreeDictionary/erase(_:)-27wxx``
 - ``RedBlackTreeDictionary/erase(exactly:)``
 - ``RedBlackTreeDictionary/erase(_:)-(UnboundedRange)``
-- ``RedBlackTreeDictionary/erase(_:)-(Index)``
+- ``RedBlackTreeDictionary/erase(_:)-83p23``
 - ``RedBlackTreeDictionary/erase(_:)-2quii``
 - ``RedBlackTreeDictionary/erase(_:)-4l2hq``
-- ``RedBlackTreeDictionary/erase(_:)-(IndexRange)``
-- ``RedBlackTreeDictionary/erase(_:where:)-18oym``
+- ``RedBlackTreeDictionary/erase(_:)-4on8e``
+- ``RedBlackTreeDictionary/erase(_:where:)-1l9x6``
 - ``RedBlackTreeDictionary/erase(_:where:)-4atb3``
-- ``RedBlackTreeDictionary/erase(_:where:)-806jw``
+- ``RedBlackTreeDictionary/erase(_:where:)-7igea``
 
 ### Merging Dictionaries
 

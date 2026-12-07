@@ -25,7 +25,7 @@ extension RedBlackTreeSet {
   /// - Important:
   ///   When an element or its corresponding node is removed, any related index becomes invalid.
   ///   Using an invalid index may result in a runtime error or undefined behavior.
-  public typealias Index = RedBlackTreeIndex
+  public typealias Index = RedBlackTreeKeyOnlyIndex<Base>
 }
 
 // MARK: -
@@ -117,7 +117,7 @@ extension RedBlackTreeSet {
   /// - Complexity: O(log n) in the worst case, where n is the collection’s count.
   @inlinable
   public func index(before i: Index) -> Index {
-    __tree_.prev_iter(i)
+    .init(__tree_.prev_iter(i._index))
   }
 
   /// Returns the position immediately after the given index.
@@ -126,7 +126,7 @@ extension RedBlackTreeSet {
   /// - Complexity: O(log n) in the worst case, where n is the collection’s count.
   @inlinable
   public func index(after i: Index) -> Index {
-    __tree_.next_iter(i)
+    .init(__tree_.next_iter(i._index))
   }
 
   /// Returns an index that is the specified distance from the given index.
@@ -136,7 +136,7 @@ extension RedBlackTreeSet {
   ///   and *n* is the collection’s count.
   @inlinable
   public func index(_ i: Index, offsetBy distance: Int) -> Index {
-    __tree_.adv_iter(i, offsetBy: distance)
+    .init(__tree_.adv_iter(i._index, offsetBy: distance))
   }
 
   /// Returns an index at the specified distance, unless movement would pass `limit`.
@@ -154,7 +154,7 @@ extension RedBlackTreeSet {
   )
     -> Index?
   {
-    __tree_.index_or_nil(i, offsetBy: distance, limitedBy: limit)
+    __tree_.index_or_nil(i._index, offsetBy: distance, limitedBy: limit._index).map { .init($0) }
   }
 }
 
@@ -166,7 +166,7 @@ extension RedBlackTreeSet {
   /// - Complexity: O(log n) in the worst case, where n is the collection’s count.
   @inlinable
   public func formIndex(before i: inout Index) {
-    i = __tree_.prev_iter(i)
+    i = .init(__tree_.prev_iter(i._index))
   }
 
   /// Replaces the given index with its successor.
@@ -175,7 +175,7 @@ extension RedBlackTreeSet {
   /// - Complexity: O(log n) in the worst case, where n is the collection’s count.
   @inlinable
   public func formIndex(after i: inout Index) {
-    i = __tree_.next_iter(i)
+    i = .init(__tree_.next_iter(i._index))
   }
 
   /// Offsets the given index by the specified distance.
@@ -185,7 +185,7 @@ extension RedBlackTreeSet {
   ///   and *n* is the collection’s count.
   @inlinable
   public func formIndex(_ i: inout Index, offsetBy distance: Int) {
-    i = __tree_.adv_iter(i, offsetBy: distance)
+    i = .init(__tree_.adv_iter(i._index, offsetBy: distance))
   }
 
   /// Offsets the given index unless movement would pass `limit`.
@@ -336,5 +336,18 @@ extension RedBlackTreeSet {
     #else
     __tree_.withMutableHeader { $0.index_or_nil(p) }
     #endif
+  }
+}
+
+extension RedBlackTreeSet {
+
+  @inlinable
+  func ___index(_ p: _NodePtr) -> Index {
+    .init(___index(p))
+  }
+
+  @inlinable
+  func ___index_or_nil(_ p: _NodePtr) -> Index? {
+    ___index_or_nil(p).map{ .init($0) }
   }
 }

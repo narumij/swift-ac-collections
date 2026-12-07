@@ -26,9 +26,9 @@ extension RedBlackTreeDictionary {
   /// A mutable view over a contiguous range of this dictionary.
   public typealias View = RedBlackTreeKeyValueRangeView<Self>
   /// A concrete half-open range of red-black-tree indices.
-  public typealias IndexRange = RedBlackTreeIndexRange
+  public typealias IndexRange = RedBlackTreeKeyValueIndexRange<Base>
   /// A range expression whose bounds are resolved against a red-black tree.
-  public typealias IndexRangeExpression = RedBlackTreeIndexRangeExpression
+  public typealias IndexRangeExpression = RedBlackTreeKeyValueIndexRangeExpression<Base>
 }
 
 extension RedBlackTreeDictionary {

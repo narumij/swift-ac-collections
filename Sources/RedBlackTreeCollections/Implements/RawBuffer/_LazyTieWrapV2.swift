@@ -124,6 +124,24 @@ extension _LazyTieWrapV2 {
 extension _LazyTieWrapV2: CustomStringConvertible {
   
   public var description: String {
+    unsafeDescription
+  }
+}
+
+extension _LazyTieWrapV2: CustomDebugStringConvertible {
+  
+  public var debugDescription: String {
+    unsafeDescription
+  }
+}
+
+extension _LazyTieWrapV2 {
+  
+  public var safeDescription: String {
+    "success(node: \(rawValue.pointer), tag: \(rawValue.trackingTag), seal: \(rawValue.seal))"
+  }
+  
+  public var unsafeDescription: String {
     if lazyDetach.isDetached {
       return "\(_SafePtr.failure(.detached))"
     } else {
@@ -135,8 +153,4 @@ extension _LazyTieWrapV2: CustomStringConvertible {
       }
     }
   }
-}
-
-extension _LazyTieWrapV2: CustomDebugStringConvertible {
-  public var debugDescription: String { description }
 }

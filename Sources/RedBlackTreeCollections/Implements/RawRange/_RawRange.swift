@@ -35,6 +35,8 @@ public struct _RawRange<Bound> {
   }
 }
 
+extension _RawRange: Sendable where Bound: Sendable {}
+
 extension _RawRange {
 
   @inlinable

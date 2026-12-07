@@ -42,7 +42,7 @@ where Container: ___Root, Container.Base: ___TreeBase & PairValueTrait {
   }
 
   public typealias Base = Container.Base
-  public typealias Index = RedBlackTreeIndex
+  public typealias Index = RedBlackTreeKeyValueIndex<Container.Base>
   public typealias Element = Container.Base._MappedValue
   public typealias Key = Container.Base._Key
   public typealias Value = Container.Base._MappedValue
@@ -108,7 +108,7 @@ extension RedBlackTreeMappedValuesView {
 extension RedBlackTreeMappedValuesView {
 
   @inlinable
-  func ___index(_ p: _NodePtr) -> _LazyTiedPtrV2 { __tree_.index(p) }
+  func ___index(_ p: _NodePtr) -> Index { .init(__tree_.index(p)) }
 }
 
 

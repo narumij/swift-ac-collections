@@ -581,7 +581,7 @@ private func freshElement(_ c: Character) -> String {
 /// 容量を保ったまま全削除したMultiSetと、削除前に取ったIndex・IndexRange。
 private func multiSetAfterRemoveAllKeepingCapacity() -> (
   tree: RedBlackTreeMultiSet<String>, stale: RedBlackTreeMultiSet<String>.Index,
-  staleRange: RedBlackTreeIndexRange
+  staleRange: RedBlackTreeMultiSet<String>.IndexRange
 ) {
   var t = RedBlackTreeMultiSet<String>()
   for c in "abc" { t.insert(freshElement(c)) }

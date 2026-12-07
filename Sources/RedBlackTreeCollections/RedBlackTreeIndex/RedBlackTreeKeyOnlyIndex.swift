@@ -20,22 +20,37 @@
 //
 //===----------------------------------------------------------------------===//
 
-// MARK: - CustomStringConvertible
-
-extension UnsafeIndexV3Range: CustomStringConvertible {
-
-  /// A string that shows the lower and upper bounds of the range.
-  public var description: String {
-    "\(range.lowerBound) ..< \(range.upperBound)"
+public struct RedBlackTreeKeyOnlyIndex<Base: _ScalarBaseType> {
+  
+  public typealias Element = Base._Key
+  
+  @usableFromInline
+  package let _index: UnsafeIndexV3
+  
+  @inlinable
+  @inline(__always)
+  internal init(_ _index: UnsafeIndexV3) {
+    self._index = _index
   }
 }
 
-// MARK: - CustomDebugStringConvertible
-
-extension UnsafeIndexV3Range: CustomDebugStringConvertible {
-
-  /// A string that shows the lower and upper bounds of the range, suitable for debugging.
-  public var debugDescription: String {
-    description
+extension RedBlackTreeKeyOnlyIndex: Equatable {
+  
+  @inlinable
+  public static func == (lhs: Self, rhs: Self) -> Bool {
+    lhs._index == rhs._index
   }
+}
+extension RedBlackTreeKeyOnlyIndex: Hashable { }
+extension RedBlackTreeKeyOnlyIndex: @unchecked Sendable where Element: Sendable { }
+
+extension RedBlackTreeKeyOnlyIndex: CustomStringConvertible {
+  
+  public var description: String {
+    _index.safeDescription
+  }
+}
+
+extension RedBlackTreeKeyOnlyIndex: CustomDebugStringConvertible {
+  public var debugDescription: String { description }
 }

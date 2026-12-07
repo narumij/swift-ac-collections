@@ -28,7 +28,7 @@
       _UnsafeNodePtrType,
       IteratorProtocol,
       Sequence
-    where Base: ___TreeBase {
+    where Base: ___TreeBase & _KeyValueBaseType {
       public typealias Tree = UnsafeTreeV2<Base>
 
       @usableFromInline
@@ -44,10 +44,10 @@
       var source: _Obverse4
 
       @inlinable
-      public mutating func next() -> UnsafeIndexV3? {
+      public mutating func next() -> RedBlackTreeKeyValueIndex<Base>? {
         switch source.next() {
         case .some(let p):
-          tree.index(p)
+          .init(tree.index(p))
         case .none:
           nil
         }

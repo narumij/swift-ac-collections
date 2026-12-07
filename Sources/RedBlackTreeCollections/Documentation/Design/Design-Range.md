@@ -39,12 +39,14 @@ N要素の走査は期待する O(N) ではなく O(N log N) になる。範囲�
 
 ## 独自の範囲表現
 
-### `UnsafeIndexV3RangeExpression`
+各コンテナの `IndexRange`・`IndexRangeExpression` は、KeyOnly系またはKeyValue系の型付き範囲型を指す。
 
-`UnsafeIndexV3RangeExpression` は、標準のIndex範囲表現に代わる型である。
+### `IndexRangeExpression`
+
+`IndexRangeExpression` は、標準のIndex範囲表現に代わる型である。
 
 次の演算子はBoundを赤黒木のIndexとする標準の `Range` ではなく、
-`UnsafeIndexV3RangeExpression` を生成する。
+`IndexRangeExpression` を生成する。
 
 ```swift
 lowerIndex..<upperIndex
@@ -58,7 +60,7 @@ lowerIndex...
 検査しない。範囲式の生成は O(1) である。端点の解決と範囲の検査は、その式を
 受け取る操作が対象の木に対して行う。
 
-`UnsafeIndexV3RangeExpression` は次の形式を保持できる。
+`IndexRangeExpression` は次の形式を保持できる。
 
 - 半開範囲
 - 閉範囲
@@ -69,15 +71,15 @@ lowerIndex...
 範囲式を木に対する操作へ渡す際に、必要な端点を木の先頭または終端から補い、
 内部の半開範囲へ正規化する。閉範囲では上端の次のノードを排他的な終端とする。
 
-### `UnsafeIndexV3Range`
+### `IndexRange`
 
-`UnsafeIndexV3Range` は、`equalRange` などが返す解決済みのIndex範囲である。
+`IndexRange` は、`equalRange` などが返す解決済みのIndex範囲である。
 内部では `_RawRange<UnsafeIndexV3>` を保持する。
 
-この型と `UnsafeIndexV3RangeExpression` は役割が異なる。
+この型と `IndexRangeExpression` は役割が異なる。
 
-- `UnsafeIndexV3RangeExpression`: 演算子で作られる範囲指定
-- `UnsafeIndexV3Range`: 木の操作結果として得られる解決済み範囲
+- `IndexRangeExpression`: 演算子で作られる範囲指定
+- `IndexRange`: 木の操作結果として得られる解決済み範囲
 
 いずれも、Boundを赤黒木のIndexとする標準の `Range` へ置き換えることを
 目的としない。標準Rangeへの置き換えは、生成時の端点比較とループ継続判定ごとの

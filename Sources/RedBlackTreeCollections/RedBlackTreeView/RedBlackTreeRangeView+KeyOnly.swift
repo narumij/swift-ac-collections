@@ -40,7 +40,7 @@ where Container: ___Root, Container.Base: ___TreeBase & ScalarValueTrait {
   }
 
   public typealias Base = Container.Base
-  public typealias Index = RedBlackTreeIndex
+  public typealias Index = RedBlackTreeKeyOnlyIndex<Container.Base>
   public typealias Element = Container.Base._PayloadValue
 
   @usableFromInline
@@ -113,7 +113,7 @@ extension RedBlackTreeKeyOnlyRangeView {
 extension RedBlackTreeKeyOnlyRangeView {
 
   @inlinable
-  func ___index(_ p: _NodePtr) -> _LazyTiedPtrV2 { __tree_.index(p) }
+  func ___index(_ p: _NodePtr) -> Index { .init(__tree_.index(p)) }
 }
 
 

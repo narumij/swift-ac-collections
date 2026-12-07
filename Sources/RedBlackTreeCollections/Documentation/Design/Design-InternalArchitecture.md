@@ -231,8 +231,8 @@ CoWによるコピー直後はtracking tagから O(1) で解決できるよう�
 - `UnsafeIterator`: 現行経路では木のスナップショットを保持してCoW共有する走査実装の名前空間
 - `_RawRange`: 解決済みの内部半開範囲
 - `_RawRangeExpression`: 半開・閉・部分・非有界の内部表現
-- `UnsafeIndexV3Range`: 公開側の解決済みIndex範囲
-- `UnsafeIndexV3RangeExpression`: Index演算子から作る独自範囲式
+- `RedBlackTreeKeyOnlyIndexRange` / `RedBlackTreeKeyValueIndexRange`: 公開側の解決済みIndex範囲
+- `RedBlackTreeKeyOnlyIndexRangeExpression` / `RedBlackTreeKeyValueIndexRangeExpression`: Index演算子から作る独自範囲式
 - `RedBlackTreeBoundExpression`: 値やstart/endから位置を解決する安全側の式
 - `RedBlackTreeBoundRangeExpression`: BoundExpressionの範囲
 

@@ -15,4 +15,22 @@ enum NodeGenerationFixture {
     index.rawValue.pointer.pointee.___recycle_count
   }
 }
+
+extension NodeGenerationFixture {
+  static func set<Base: _ScalarBaseType>(_ generation: UnsafeNode.Seal, at index: RedBlackTreeKeyOnlyIndex<Base>) {
+    set(generation, at: index._index)
+  }
+
+  static func generation<Base: _ScalarBaseType>(at index: RedBlackTreeKeyOnlyIndex<Base>) -> UnsafeNode.Seal {
+    generation(at: index._index)
+  }
+
+  static func set<Base: _KeyValueBaseType>(_ generation: UnsafeNode.Seal, at index: RedBlackTreeKeyValueIndex<Base>) {
+    set(generation, at: index._index)
+  }
+
+  static func generation<Base: _KeyValueBaseType>(at index: RedBlackTreeKeyValueIndex<Base>) -> UnsafeNode.Seal {
+    generation(at: index._index)
+  }
+}
 #endif

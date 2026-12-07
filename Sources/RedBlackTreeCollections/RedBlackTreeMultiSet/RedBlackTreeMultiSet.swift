@@ -354,7 +354,7 @@ extension RedBlackTreeMultiSet {
       fatalError(.invalidIndex)
     }
     let __r = __tree_.__emplace_hint_multi(__p, newMember)
-    return __tree_.index(__r)
+    return ___index(__r)
   }
 }
 

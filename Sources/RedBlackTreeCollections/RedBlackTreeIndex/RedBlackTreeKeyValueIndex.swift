@@ -20,25 +20,39 @@
 //
 //===----------------------------------------------------------------------===//
 
-// equalRangeの結果オブジェクト
-//
-// 本当は作りたくなかったが、lowerBoundやupperBoundがオプショナルになるのもいまいちなので、しかたなく。
-@frozen
-@_documentation(visibility: internal)
-public struct UnsafeIndexV3Range {
+public struct RedBlackTreeKeyValueIndex<Base: _KeyValueBaseType> {
+  
+  public typealias Key = Base._Key
+  public typealias Value = Base._MappedValue
 
   @usableFromInline
-  internal var range: _RawRange<UnsafeIndexV3>
-
+  package let _index: UnsafeIndexV3
+  
   @inlinable
-  internal init(_ range: _RawRange<UnsafeIndexV3>) {
-    self.range = range
+  @inline(__always)
+  internal init(_ _index: UnsafeIndexV3) {
+    self._index = _index
   }
 }
 
-/// A pair of indices delimiting a range in a red-black-tree collection.
-public typealias RedBlackTreeIndexRange = UnsafeIndexV3Range
+extension RedBlackTreeKeyValueIndex: Equatable {
+  
+  @inlinable
+  public static func == (lhs: Self, rhs: Self) -> Bool {
+    lhs._index == rhs._index
+  }
+}
 
-// 削除の悩みがつきまとうので、Sequence適合せず、ループはできないようにする
-// 当然RangeExpressionなんかには適合しない
-// CoW発生を極力抑えることが赤黒木を活かすカギなので、Copyが多発するような使い方への誘導を減らす方針
+extension RedBlackTreeKeyValueIndex: Hashable { }
+extension RedBlackTreeKeyValueIndex: @unchecked Sendable where Key: Sendable, Value: Sendable { }
+
+extension RedBlackTreeKeyValueIndex: CustomStringConvertible {
+  
+  public var description: String {
+    _index.safeDescription
+  }
+}
+
+extension RedBlackTreeKeyValueIndex: CustomDebugStringConvertible {
+  public var debugDescription: String { description }
+}

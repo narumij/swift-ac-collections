@@ -35,6 +35,8 @@ public enum _RawRangeExpression<Bound> {
   case unboundedRange
 }
 
+extension _RawRangeExpression: Sendable where Bound: Sendable {}
+
 extension _RawRangeExpression: Equatable where Bound: Equatable {
   
   @inlinable

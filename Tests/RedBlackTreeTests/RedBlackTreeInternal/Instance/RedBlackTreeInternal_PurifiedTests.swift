@@ -34,6 +34,12 @@ extension _LazyTieWrapV2 {
   }
 }
 
+extension RedBlackTreeKeyOnlyIndex {
+  var __recycle_count: UnsafeNode.Seal? { _index.__recycle_count }
+  var seal: UnsafeNode.Seal? { _index.seal }
+  var ___tracking_tag: _TrackingTag? { _index.___tracking_tag }
+}
+
 final class PurifiedTests: RedBlackTreeTestCase {
 
   func testExample0() throws {

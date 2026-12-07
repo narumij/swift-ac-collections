@@ -20,13 +20,13 @@ final class RedBlackTreeMultiSetIndexValidityXCTests: RedBlackTreeTestCase {
     )
     XCTAssertFalse(
       multiset.isElement(
-        at: .init(.unsafe(tree: multiset.__tree_, rawTag: .nullptr as _TrackingTag))
+        at: .unsafe(tree: multiset.__tree_, rawTag: .nullptr)
       )
     )
     for rawTag in 0 ..< 5 {
       XCTAssertTrue(
         multiset.isElement(
-          at: .init(.unsafe(tree: multiset.__tree_, rawTag: _TrackingTag(rawTag)))
+          at: .unsafe(tree: multiset.__tree_, rawTag: _TrackingTag(rawTag))
         )
       )
     }
@@ -39,21 +39,21 @@ final class RedBlackTreeMultiSetIndexValidityXCTests: RedBlackTreeTestCase {
 
     XCTAssertFalse(
       range.isValid(
-        index: .init(.unsafe(tree: range.__tree_, rawTag: .nullptr as _TrackingTag))
+        index: .unsafe(tree: range.__tree_, rawTag: .nullptr)
       )
     )
     XCTAssertFalse(
-      range.isValid(index: .init(.unsafe(tree: range.__tree_, rawTag: 0)))
+      range.isValid(index: .unsafe(tree: range.__tree_, rawTag: 0))
     )
     for rawTag in 1 ... 5 {
       XCTAssertTrue(
         range.isValid(
-          index: .init(.unsafe(tree: range.__tree_, rawTag: _TrackingTag(rawTag)))
+          index: .unsafe(tree: range.__tree_, rawTag: _TrackingTag(rawTag))
         )
       )
     }
     XCTAssertFalse(
-      range.isValid(index: .init(.unsafe(tree: range.__tree_, rawTag: 6)))
+      range.isValid(index: .unsafe(tree: range.__tree_, rawTag: 6))
     )
   }
 

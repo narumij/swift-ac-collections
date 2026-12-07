@@ -32,18 +32,18 @@ final class RedBlackTreeMultiMapIndexValidityXCTests: RedBlackTreeTestCase {
     )
     XCTAssertFalse(
       multiMap.isElement(
-        at: .init(.unsafe(tree: multiMap.__tree_, rawTag: .nullptr as _TrackingTag))
+        at: .unsafe(tree: multiMap.__tree_, rawTag: .nullptr)
       )
     )
     for rawTag in 0 ..< 5 {
       XCTAssertTrue(
         multiMap.isElement(
-          at: .init(.unsafe(tree: multiMap.__tree_, rawTag: _TrackingTag(rawTag)))
+          at: .unsafe(tree: multiMap.__tree_, rawTag: _TrackingTag(rawTag))
         )
       )
     }
     XCTAssertFalse(
-      multiMap.isElement(at: .init(.unsafe(tree: multiMap.__tree_, rawTag: 5)))
+      multiMap.isElement(at: .unsafe(tree: multiMap.__tree_, rawTag: 5))
     )
   }
 
@@ -58,21 +58,21 @@ final class RedBlackTreeMultiMapIndexValidityXCTests: RedBlackTreeTestCase {
     XCTAssertEqual(UnsafeIndexV3.unsafe(tree: range.__tree_, rawTag: 5).value, 5)
     XCTAssertFalse(
       range.isValid(
-        index: .init(.unsafe(tree: range.__tree_, rawTag: .nullptr as _TrackingTag))
+        index: .unsafe(tree: range.__tree_, rawTag: .nullptr)
       )
     )
     XCTAssertFalse(
-      range.isValid(index: .init(.unsafe(tree: range.__tree_, rawTag: 0)))
+      range.isValid(index: .unsafe(tree: range.__tree_, rawTag: 0))
     )
     for rawTag in 1 ... 5 {
       XCTAssertTrue(
         range.isValid(
-          index: .init(.unsafe(tree: range.__tree_, rawTag: _TrackingTag(rawTag)))
+          index: .unsafe(tree: range.__tree_, rawTag: _TrackingTag(rawTag))
         )
       )
     }
     XCTAssertFalse(
-      range.isValid(index: .init(.unsafe(tree: range.__tree_, rawTag: 6)))
+      range.isValid(index: .unsafe(tree: range.__tree_, rawTag: 6))
     )
   }
 

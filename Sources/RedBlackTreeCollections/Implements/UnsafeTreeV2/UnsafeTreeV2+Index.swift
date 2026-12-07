@@ -22,7 +22,7 @@
 
 extension UnsafeTreeV2 where Base: ___TreeIndex {
 
-  public typealias Index = RedBlackTreeIndex
+  public typealias Index = UnsafeIndexV3
 }
 
 extension UnsafeTreeV2 {

@@ -89,7 +89,7 @@ final class RedBlackTreeSetIndexRangeTests: RedBlackTreeTestCase {
     let b0 = b.startIndex
     b.removeFirst()  // この時点でCoWが発生する
 
-    XCTAssertTrue(b0._index.isValid, "発行元(a)に対するチェックは有効を示す")
+    XCTAssertTrue(b0.isValid, "発行元(a)に対するチェックは有効を示す")
     // CoWで分岐した相手の変更は、このIndexの有効性に影響しない(`Design-RuntimeChecks.md`の
     // 「状態ごとの結果」、`IndexValidity.md`の「CoWで分岐した木」列)。
     XCTAssertTrue(a.isElement(at: b0), "直感に反するが、発行元では引き続き要素として扱われる")
@@ -112,7 +112,7 @@ final class RedBlackTreeSetIndexRangeTests: RedBlackTreeTestCase {
     let b0 = b.startIndex
     b.removeFirst()  // CoWは発生しない(既にユニーク)
 
-    XCTAssertFalse(b0._index.isValid)
+    XCTAssertFalse(b0.isValid)
     XCTAssertFalse(b.isElement(at: b0))
     // Indexは受け取り側の木のnodeとだけ照合する(`Design-RuntimeChecks.md`の「状態ごとの結果」)。
     XCTAssertTrue(a.isElement(at: b0), "ソース側世代チェックが省略されているため")

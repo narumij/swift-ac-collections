@@ -10,8 +10,8 @@ struct RedBlackTreeDictionaryInternalTests {
       uniqueKeysWithValues: (0 ..< 10).map { ($0, $0 + 3) }
     )
 
-    #expect(dictionary.isValid(.index(dictionary.startIndex._index)))
-    #expect(!dictionary.isValid(.index(dictionary.endIndex._index)))
+    #expect(dictionary.isValid(.index(dictionary.startIndex)))
+    #expect(!dictionary.isValid(.index(dictionary.endIndex)))
     #expect(!dictionary.isValid(.index(.nullptr)))
   }
 }

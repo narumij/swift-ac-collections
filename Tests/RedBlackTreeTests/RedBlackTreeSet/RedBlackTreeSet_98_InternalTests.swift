@@ -8,8 +8,8 @@ struct RedBlackTreeSetInternalTests {
   func boundExpressionIndexValidity() {
     let set = RedBlackTreeSet<Int>(0 ..< 10)
 
-    #expect(set.isValid(.index(set.startIndex._index)))
-    #expect(!set.isValid(.index(set.endIndex._index)))
+    #expect(set.isValid(.index(set.startIndex)))
+    #expect(!set.isValid(.index(set.endIndex)))
     #expect(!set.isValid(.index(.nullptr)))
   }
 }

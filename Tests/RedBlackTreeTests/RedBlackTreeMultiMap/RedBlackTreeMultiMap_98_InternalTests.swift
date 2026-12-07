@@ -10,8 +10,8 @@ struct RedBlackTreeMultiMapInternalTests {
       keysWithValues: (0 ..< 10).map { ($0, $0 + 3) }
     )
 
-    #expect(map.isValid(.index(map.startIndex._index)))
-    #expect(!map.isValid(.index(map.endIndex._index)))
+    #expect(map.isValid(.index(map.startIndex)))
+    #expect(!map.isValid(.index(map.endIndex)))
     #expect(!map.isValid(.index(.nullptr)))
   }
 }

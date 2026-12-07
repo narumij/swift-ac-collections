@@ -79,13 +79,13 @@ final class RedBlackTreeMultiSetIndexValidityXCTests: RedBlackTreeTestCase {
       var copy = source
       copy.insert(3)
       let index = source.firstIndex(of: 1)!
-      XCTAssertFalse(index._index.lazyDetach.isDetached, "発行元が生きている間はdetachedではない")
+      XCTAssertFalse(index.lazyDetach.isDetached, "発行元が生きている間はdetachedではない")
       return (copy, index)
     }
 
     let (copy, index) = makeSurvivingCopyAndIndex()
 
-    XCTAssertTrue(index._index.lazyDetach.isDetached)
+    XCTAssertTrue(index.lazyDetach.isDetached)
     XCTAssertTrue(copy.isElement(at: index))
   }
 
@@ -107,7 +107,7 @@ final class RedBlackTreeMultiSetIndexValidityXCTests: RedBlackTreeTestCase {
 
     let (copy, index) = makeSurvivingCopyAndIndex()
 
-    XCTAssertTrue(index._index.lazyDetach.isDetached)
+    XCTAssertTrue(index.lazyDetach.isDetached)
     XCTAssertEqual(copy.count, 4, "削除したslotは再利用され、copyの要素数は元と同じ")
     XCTAssertFalse(copy.isElement(at: index))
   }
@@ -128,7 +128,7 @@ final class RedBlackTreeMultiSetIndexValidityXCTests: RedBlackTreeTestCase {
     let b0 = b.startIndex
     b.removeFirst()  // この時点でCoWが発生する
 
-    XCTAssertTrue(b0._index.isValid, "発行元(a)に対するチェックは有効を示す")
+    XCTAssertTrue(b0.isValid, "発行元(a)に対するチェックは有効を示す")
     XCTAssertTrue(a.isValid(index: b0), "直感に反するが、発行元では引き続き要素として扱われる")
     XCTAssertEqual(b.sorted(), Array(1 ..< 20))
 
@@ -154,7 +154,7 @@ final class RedBlackTreeMultiSetIndexValidityXCTests: RedBlackTreeTestCase {
     XCTAssertNotEqual(a.startIndex, b.startIndex, "CoW発生時にインデックスも変わっている")
     b.removeFirst()  // CoWは発生しない
 
-    XCTAssertFalse(b0._index.isValid, "bでは削除しているので不適格となる")
+    XCTAssertFalse(b0.isValid, "bでは削除しているので不適格となる")
     XCTAssertFalse(b.isValid(index: b0), "すでに解放されているインデックスなので不適格")
     XCTAssertTrue(a.isValid(index: b0), "ソース側世代チェックが省略されているため")
     XCTAssertEqual(b.sorted(), Array(1 ..< 19), "先頭と末尾が削除された残りとなる")

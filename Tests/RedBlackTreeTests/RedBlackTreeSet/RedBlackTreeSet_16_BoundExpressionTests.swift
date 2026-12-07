@@ -352,7 +352,7 @@ final class RedBlackTreeSetBoundExpressionTests: RedBlackTreeTestCase {
 
     for i in 0 ..< 3 {
       let otherBound = RedBlackTreeBoundExpression<Int>
-        .index(other.index(other.startIndex, offsetBy: i)._index)
+        .index(other.index(other.startIndex, offsetBy: i))
 
       XCTAssertNotNil(a[otherBound])
     }

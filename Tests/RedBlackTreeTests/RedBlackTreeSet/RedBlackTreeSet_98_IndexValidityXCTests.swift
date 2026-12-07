@@ -72,7 +72,7 @@ final class RedBlackTreeSetIndexValidityXCTests: RedBlackTreeTestCase {
     let detached = makeIndex()
     let receiver = RedBlackTreeSet<Int>()
 
-    XCTAssertTrue(detached._index.lazyDetach.isDetached)
+    XCTAssertTrue(detached.lazyDetach.isDetached)
     XCTAssertFalse(receiver.isElement(at: detached))
     XCTAssertFalse(receiver.isEnd(detached))
   }
@@ -89,13 +89,13 @@ final class RedBlackTreeSetIndexValidityXCTests: RedBlackTreeTestCase {
       var copy = source
       copy.insert(3)
       let index = source.find(1)
-      XCTAssertFalse(index._index.lazyDetach.isDetached, "発行元が生きている間はdetachedではない")
+      XCTAssertFalse(index.lazyDetach.isDetached, "発行元が生きている間はdetachedではない")
       return (copy, index)
     }
 
     let (copy, index) = makeSurvivingCopyAndIndex()
 
-    XCTAssertTrue(index._index.lazyDetach.isDetached)
+    XCTAssertTrue(index.lazyDetach.isDetached)
     XCTAssertTrue(copy.isElement(at: index))
   }
 
@@ -117,7 +117,7 @@ final class RedBlackTreeSetIndexValidityXCTests: RedBlackTreeTestCase {
 
     let (copy, index) = makeSurvivingCopyAndIndex()
 
-    XCTAssertTrue(index._index.lazyDetach.isDetached)
+    XCTAssertTrue(index.lazyDetach.isDetached)
     XCTAssertEqual(copy.count, 3, "削除したslotは再利用され、copyは3要素を持つ")
     XCTAssertFalse(copy.isElement(at: index))
   }
@@ -137,7 +137,7 @@ final class RedBlackTreeSetIndexValidityXCTests: RedBlackTreeTestCase {
     let b0 = b.startIndex
     b.removeFirst()  // この時点でCoWが発生する
 
-    XCTAssertTrue(b0._index.isValid, "発行元(a)に対するチェックは有効を示す")
+    XCTAssertTrue(b0.isValid, "発行元(a)に対するチェックは有効を示す")
     XCTAssertTrue(a.isValid(index: b0), "直感に反するが、発行元では引き続き要素として扱われる")
     XCTAssertEqual(b.sorted(), Array(1 ..< 20))
 
@@ -162,7 +162,7 @@ final class RedBlackTreeSetIndexValidityXCTests: RedBlackTreeTestCase {
     XCTAssertNotEqual(a.startIndex, b.startIndex, "CoW発生時にインデックスも変わっている")
     b.removeFirst()  // CoWは発生しない
 
-    XCTAssertFalse(b0._index.isValid, "bでは削除しているので不適格となる")
+    XCTAssertFalse(b0.isValid, "bでは削除しているので不適格となる")
     XCTAssertFalse(b.isValid(index: b0), "すでに解放されているインデックスなので不適格")
     XCTAssertTrue(a.isValid(index: b0), "ソース側世代チェックが省略されているため")
     XCTAssertEqual(b.sorted(), Array(1 ..< 19), "先頭と末尾が削除された残りとなる")
@@ -199,9 +199,9 @@ extension RedBlackTreeSetIndexValidityXCTests {
   func testStorageReleaseMarksOutstandingIndicesDetached() {
     var tree: RedBlackTreeSet<Int>? = [1, 2]
     let index = tree!.startIndex
-    XCTAssertFalse(index._index.lazyDetach.isDetached)
+    XCTAssertFalse(index.lazyDetach.isDetached)
     tree = nil
-    XCTAssertTrue(index._index.lazyDetach.isDetached)
+    XCTAssertTrue(index.lazyDetach.isDetached)
   }
 
   /// 容量を保ったまま全削除したあと、削除前のIndexは要素を指さないこと（RBT-104）。
@@ -220,11 +220,11 @@ extension RedBlackTreeSetIndexValidityXCTests {
     var tree: RedBlackTreeSet<Int> = [1, 2]
     let old = tree.startIndex
     tree.removeAll(keepingCapacity: true)
-    XCTAssertTrue(old._index.lazyDetach.isDetached)
+    XCTAssertTrue(old.lazyDetach.isDetached)
     tree.insert(3)
     withExtendedLifetime(tree) {
-      XCTAssertFalse(tree.startIndex._index.lazyDetach.isDetached)
-      XCTAssertTrue(tree.startIndex._index < tree.endIndex._index)
+      XCTAssertFalse(tree.startIndex.lazyDetach.isDetached)
+      XCTAssertTrue(tree.startIndex < tree.endIndex)
     }
   }
 }

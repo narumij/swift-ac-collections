@@ -42,7 +42,7 @@
 
 - ``RedBlackTreeSet/startIndex``
 - ``RedBlackTreeSet/endIndex``
-- ``RedBlackTreeSet/subscript(_:)-(RedBlackTreeSet<Element>.Index)``
+- ``RedBlackTreeSet/subscript(_:)-5c5gh``
 - ``RedBlackTreeSet/isElement(at:)``
 - ``RedBlackTreeSet/isEnd(_:)``
 - ``RedBlackTreeSet/index(after:)``
@@ -61,13 +61,13 @@
 - ``RedBlackTreeSet/Bound``
 - ``RedBlackTreeSet/BoundRangeExpression``
 - ``RedBlackTreeSet/containsSubrange(_:)-2lk97``
-- ``RedBlackTreeSet/containsSubrange(_:)-(RedBlackTreeSet<Element>.IndexRange)``
-- ``RedBlackTreeSet/containsSubrange(_:)-(RedBlackTreeSet<Element>.IndexRangeExpression)``
+- ``RedBlackTreeSet/containsSubrange(_:)-5nl0g``
+- ``RedBlackTreeSet/containsSubrange(_:)-4ea0r``
 - ``RedBlackTreeSet/distance(from:to:)-5lep8``
-- ``RedBlackTreeSet/distance(from:to:)-(RedBlackTreeSet<Element>.Index,_)``
+- ``RedBlackTreeSet/distance(from:to:)-22o34``
 - ``RedBlackTreeSet/subscript(_:)-91gxs``
-- ``RedBlackTreeSet/subscript(_:)-(RedBlackTreeSet<Element>.IndexRange)``
-- ``RedBlackTreeSet/subscript(_:)-(RedBlackTreeSet<Element>.IndexRangeExpression)``
+- ``RedBlackTreeSet/subscript(_:)-38ap5``
+- ``RedBlackTreeSet/subscript(_:)-3jwla``
 - ``RedBlackTreeSet/subscript(_:)-7inrl``
 - ``RedBlackTreeSet/subscript(_:)-7yn04``
 
@@ -91,20 +91,20 @@
 - ``RedBlackTreeSet/remove(at:)``
 - ``RedBlackTreeSet/removeAll(keepingCapacity:)``
 - ``RedBlackTreeSet/removeAll(where:)``
-- ``RedBlackTreeSet/removeSubrange(_:)-(RedBlackTreeSet<Element>.IndexRange)``
-- ``RedBlackTreeSet/removeSubrange(_:)-(RedBlackTreeSet<Element>.IndexRangeExpression)``
+- ``RedBlackTreeSet/removeSubrange(_:)-25hx7``
+- ``RedBlackTreeSet/removeSubrange(_:)-449tp``
 - ``RedBlackTreeSet/removeSubrange(_:)-(UnboundedRange)``
 - ``RedBlackTreeSet/erase(where:)``
-- ``RedBlackTreeSet/erase(_:)-(RedBlackTreeSet<Element>.Index)``
+- ``RedBlackTreeSet/erase(_:)-7fqe1``
 - ``RedBlackTreeSet/erase(exactly:)``
 - ``RedBlackTreeSet/erase(_:)-(UnboundedRange)``
-- ``RedBlackTreeSet/erase(_:)-(RedBlackTreeSet<Element>.IndexRangeExpression)``
+- ``RedBlackTreeSet/erase(_:)-8378v``
 - ``RedBlackTreeSet/erase(_:)-3oq3k``
 - ``RedBlackTreeSet/erase(_:)-4nsu4``
-- ``RedBlackTreeSet/erase(_:)-(RedBlackTreeSet<Element>.IndexRange)``
-- ``RedBlackTreeSet/erase(_:where:)-(RedBlackTreeSet<Element>.IndexRange,_)``
+- ``RedBlackTreeSet/erase(_:)-7rvgt``
+- ``RedBlackTreeSet/erase(_:where:)-6t27q``
 - ``RedBlackTreeSet/erase(_:where:)-4vhkk``
-- ``RedBlackTreeSet/erase(_:where:)-(RedBlackTreeSet<Element>.IndexRangeExpression,_)``
+- ``RedBlackTreeSet/erase(_:where:)-2pe1n``
 
 ### Traversing a Set
 

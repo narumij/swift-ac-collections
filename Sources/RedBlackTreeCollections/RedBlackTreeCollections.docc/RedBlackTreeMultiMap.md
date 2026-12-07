@@ -33,7 +33,7 @@
 - ``RedBlackTreeMultiMap/keys``
 - ``RedBlackTreeMultiMap/values``
 - ``RedBlackTreeMultiMap/subscript(_:)-4080a``
-- ``RedBlackTreeMultiMap/subscript(_:)-(RedBlackTreeMultiMap<Key,Value>.Index)``
+- ``RedBlackTreeMultiMap/subscript(_:)-6th5l``
 
 ### Finding Keys
 
@@ -68,15 +68,15 @@
 - ``RedBlackTreeMultiMap/Bound``
 - ``RedBlackTreeMultiMap/BoundRangeExpression``
 - ``RedBlackTreeMultiMap/containsSubrange(_:)-279lo``
-- ``RedBlackTreeMultiMap/containsSubrange(_:)-(RedBlackTreeMultiMap<Key,Value>.IndexRange)``
-- ``RedBlackTreeMultiMap/containsSubrange(_:)-(RedBlackTreeMultiMap<Key,Value>.IndexRangeExpression)``
+- ``RedBlackTreeMultiMap/containsSubrange(_:)-8adq5``
+- ``RedBlackTreeMultiMap/containsSubrange(_:)-3t130``
 - ``RedBlackTreeMultiMap/distance(from:to:)-20v5u``
-- ``RedBlackTreeMultiMap/distance(from:to:)-(RedBlackTreeMultiMap<Key,Value>.Index,_)``
+- ``RedBlackTreeMultiMap/distance(from:to:)-2v3jk``
 - ``RedBlackTreeMultiMap/subscript(_:)-4lurb``
 - ``RedBlackTreeMultiMap/subscript(_:)-7d1jh``
 - ``RedBlackTreeMultiMap/subscript(_:)-1d5vr``
-- ``RedBlackTreeMultiMap/subscript(_:)-(RedBlackTreeMultiMap<Key,Value>.IndexRange)``
-- ``RedBlackTreeMultiMap/subscript(_:)-(RedBlackTreeMultiMap<Key,Value>.IndexRangeExpression)``
+- ``RedBlackTreeMultiMap/subscript(_:)-63m0b``
+- ``RedBlackTreeMultiMap/subscript(_:)-2cm4z``
 
 ### Adding and Updating Keys and Values
 
@@ -101,21 +101,21 @@
 - ``RedBlackTreeMultiMap/remove(at:)``
 - ``RedBlackTreeMultiMap/removeAll(keepingCapacity:)``
 - ``RedBlackTreeMultiMap/removeAll(where:)``
-- ``RedBlackTreeMultiMap/removeSubrange(_:)-(RedBlackTreeMultiMap<Key,Value>.IndexRange)``
-- ``RedBlackTreeMultiMap/removeSubrange(_:)-(RedBlackTreeMultiMap<Key,Value>.IndexRangeExpression)``
+- ``RedBlackTreeMultiMap/removeSubrange(_:)-8f41s``
+- ``RedBlackTreeMultiMap/removeSubrange(_:)-5x3u5``
 - ``RedBlackTreeMultiMap/removeSubrange(_:)-(UnboundedRange)``
 - ``RedBlackTreeMultiMap/erase(where:)``
-- ``RedBlackTreeMultiMap/erase(_:)-(RedBlackTreeMultiMap<Key,Value>.IndexRangeExpression)``
+- ``RedBlackTreeMultiMap/erase(_:)-93qzf``
 - ``RedBlackTreeMultiMap/eraseUnique(_:)``
 - ``RedBlackTreeMultiMap/eraseMulti(_:)``
 - ``RedBlackTreeMultiMap/erase(exactly:)``
 - ``RedBlackTreeMultiMap/erase(_:)-(UnboundedRange)``
 - ``RedBlackTreeMultiMap/erase(_:)-1at5``
 - ``RedBlackTreeMultiMap/erase(_:)-4mzti``
-- ``RedBlackTreeMultiMap/erase(_:)-(RedBlackTreeMultiMap<Key,Value>.IndexRange)``
-- ``RedBlackTreeMultiMap/erase(_:)-(RedBlackTreeMultiMap<Key,Value>.Index)``
-- ``RedBlackTreeMultiMap/erase(_:where:)-(RedBlackTreeMultiMap<Key,Value>.IndexRange,_)``
-- ``RedBlackTreeMultiMap/erase(_:where:)-(RedBlackTreeMultiMap<Key,Value>.IndexRangeExpression,_)``
+- ``RedBlackTreeMultiMap/erase(_:)-1f6k0``
+- ``RedBlackTreeMultiMap/erase(_:)-56xbp``
+- ``RedBlackTreeMultiMap/erase(_:where:)-3a7t3``
+- ``RedBlackTreeMultiMap/erase(_:where:)-3txns``
 - ``RedBlackTreeMultiMap/erase(_:where:)-87l6w``
 
 ### Traversing a MultiMap

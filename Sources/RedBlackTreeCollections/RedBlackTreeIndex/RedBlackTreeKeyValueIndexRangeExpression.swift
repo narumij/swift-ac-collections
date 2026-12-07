@@ -21,7 +21,7 @@ public struct RedBlackTreeKeyValueIndexRangeExpression<Base: _KeyValueBaseType> 
   }
 }
 
-extension RedBlackTreeKeyValueIndexRangeExpression: Sendable where Key: Sendable, Value: Sendable {}
+extension RedBlackTreeKeyValueIndexRangeExpression: @unchecked Sendable where Key: Sendable, Value: Sendable {}
 
 // 削除の悩みがつきまとうので、Sequence適合せず、ループはできないようにする
 

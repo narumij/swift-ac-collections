@@ -21,7 +21,7 @@ public struct RedBlackTreeKeyOnlyIndexRange<Base: _ScalarBaseType> {
   }
 }
 
-extension RedBlackTreeKeyOnlyIndexRange: Sendable where Element: Sendable {}
+extension RedBlackTreeKeyOnlyIndexRange: @unchecked Sendable where Element: Sendable {}
 
 // MARK: - CustomStringConvertible
 

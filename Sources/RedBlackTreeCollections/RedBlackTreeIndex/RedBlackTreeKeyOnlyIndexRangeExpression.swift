@@ -20,7 +20,7 @@ public struct RedBlackTreeKeyOnlyIndexRangeExpression<Base: _ScalarBaseType> {
   }
 }
 
-extension RedBlackTreeKeyOnlyIndexRangeExpression: Sendable where Element: Sendable {}
+extension RedBlackTreeKeyOnlyIndexRangeExpression: @unchecked Sendable where Element: Sendable {}
 
 // 削除の悩みがつきまとうので、Sequence適合せず、ループはできないようにする
 

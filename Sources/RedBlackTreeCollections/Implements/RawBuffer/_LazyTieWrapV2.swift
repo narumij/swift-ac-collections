@@ -40,8 +40,6 @@ public struct _LazyTieWrapV2 {
   }
 }
 
-extension _LazyTieWrapV2: @unchecked Sendable {}
-
 public typealias _LazyTiedPtrV2 = _LazyTieWrapV2
 
 extension _LazyTieWrapV2: Equatable {

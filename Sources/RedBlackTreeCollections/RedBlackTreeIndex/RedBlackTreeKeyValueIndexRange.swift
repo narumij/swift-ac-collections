@@ -22,7 +22,7 @@ public struct RedBlackTreeKeyValueIndexRange<Base: _KeyValueBaseType> {
   }
 }
 
-extension RedBlackTreeKeyValueIndexRange: Sendable where Key: Sendable, Value: Sendable {}
+extension RedBlackTreeKeyValueIndexRange: @unchecked Sendable where Key: Sendable, Value: Sendable {}
 
 // MARK: - CustomStringConvertible
 

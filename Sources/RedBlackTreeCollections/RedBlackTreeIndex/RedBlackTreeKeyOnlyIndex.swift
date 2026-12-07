@@ -25,7 +25,7 @@ public struct RedBlackTreeKeyOnlyIndex<Base: _ScalarBaseType> {
   public typealias Element = Base._Key
   
   @usableFromInline
-  package var _index: UnsafeIndexV3
+  package let _index: UnsafeIndexV3
   
   @inlinable
   @inline(__always)

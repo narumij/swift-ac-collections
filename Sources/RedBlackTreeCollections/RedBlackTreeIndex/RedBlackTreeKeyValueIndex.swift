@@ -26,7 +26,7 @@ public struct RedBlackTreeKeyValueIndex<Base: _KeyValueBaseType> {
   public typealias Value = Base._MappedValue
 
   @usableFromInline
-  package var _index: UnsafeIndexV3
+  package let _index: UnsafeIndexV3
   
   @inlinable
   @inline(__always)

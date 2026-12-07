@@ -51,7 +51,7 @@ public struct RedBlackTreeBoundExpression<Key> {
   var _internal: Internal
 }
 
-extension RedBlackTreeBoundExpression: Sendable where Key: Sendable {}
+//extension RedBlackTreeBoundExpression: Sendable where Key: Sendable {}
 
 extension RedBlackTreeBoundExpression {
 
@@ -214,7 +214,7 @@ extension RedBlackTreeBoundExpression {
   }
 }
 
-extension RedBlackTreeBoundExpression.Op: Sendable where Key: Sendable {}
+//extension RedBlackTreeBoundExpression.Op: Sendable where Key: Sendable {}
 
 extension RedBlackTreeBoundExpression {
 
@@ -278,7 +278,7 @@ extension RedBlackTreeBoundExpression {
   }
 }
 
-extension RedBlackTreeBoundExpression.Internal: Sendable where Key: Sendable {}
+//extension RedBlackTreeBoundExpression.Internal: Sendable where Key: Sendable {}
 
 extension RedBlackTreeBoundExpression.Internal {
 

@@ -271,7 +271,7 @@ extension RedBlackTreeMultiSet {
     _ i: inout Index, offsetBy distance: Int, limitedBy limit: Index
   ) -> Bool {
 
-    __tree_.form_index(&i._index, offsetBy: distance, limitedBy: limit._index)
+    __tree_.form_index(&i, offsetBy: distance, limitedBy: limit)
   }
 }
 

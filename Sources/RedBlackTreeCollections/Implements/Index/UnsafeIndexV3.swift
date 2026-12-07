@@ -46,7 +46,7 @@ public typealias RedBlackTreeIndex = UnsafeIndexV3
 
 // IndexのSendable未対応の問題を発見したが、見送ることにした
 // 本来的にはElementやKeyやValueがSendableな場合に限定したいが、
-// そうすると、..<演算子に片引き数がつき、結果、..<に曖昧エラーが発生してしまう。
+// そうすると、..<演算子に型引き数がつき、結果、..<に曖昧エラーが発生してしまう。
 // （以下のコードを有効にしただけで、テストに曖昧エラーが混じる）
 #if false
 struct Dummy<Element> { }

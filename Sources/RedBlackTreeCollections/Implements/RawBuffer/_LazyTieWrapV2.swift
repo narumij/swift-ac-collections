@@ -56,6 +56,8 @@ extension _LazyTieWrapV2: Hashable {
   public func hash(into hasher: inout Hasher) { rawValue.hash(into: &hasher) }
 }
 
+extension _LazyTieWrapV2: @unchecked Sendable {}
+
 extension _LazyTieWrapV2 {
 
   @inlinable

@@ -9,6 +9,8 @@
 @frozen
 @_documentation(visibility: internal)
 public struct RedBlackTreeKeyOnlyIndexRange<Base: _ScalarBaseType> {
+  
+  public typealias Element = Base._Key
 
   @usableFromInline
   internal var range: _RawRange<UnsafeIndexV3>
@@ -18,6 +20,8 @@ public struct RedBlackTreeKeyOnlyIndexRange<Base: _ScalarBaseType> {
     self.range = range
   }
 }
+
+extension RedBlackTreeKeyOnlyIndexRange: Sendable where Element: Sendable {}
 
 // MARK: - CustomStringConvertible
 

@@ -48,6 +48,8 @@ extension _RawRange {
   }
 }
 
+extension _RawRange: Sendable where Bound: Sendable {}
+
 @inlinable
 func sequence<T, E>(
   _ range: _RawRange<Result<T, E>>

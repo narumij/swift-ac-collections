@@ -10,6 +10,9 @@
 @_documentation(visibility: internal)
 public struct RedBlackTreeKeyValueIndexRange<Base: _KeyValueBaseType> {
 
+  public typealias Key = Base._Key
+  public typealias Value = Base._MappedValue
+
   @usableFromInline
   internal var range: _RawRange<UnsafeIndexV3>
 
@@ -18,6 +21,8 @@ public struct RedBlackTreeKeyValueIndexRange<Base: _KeyValueBaseType> {
     self.range = range
   }
 }
+
+extension RedBlackTreeKeyValueIndexRange: Sendable where Key: Sendable, Value: Sendable {}
 
 // MARK: - CustomStringConvertible
 

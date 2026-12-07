@@ -77,6 +77,8 @@ extension _RawRangeExpression {
   }
 }
 
+extension _RawRangeExpression: Sendable where Bound: Sendable {}
+
 // つまり_SafeRangeExpressionに対する拡張
 extension Result where Success == _NodeRangeExpression, Failure == SealError {
 

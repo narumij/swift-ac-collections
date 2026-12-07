@@ -140,3 +140,10 @@ extension _LazyTieWrapV2: CustomStringConvertible {
 extension _LazyTieWrapV2: CustomDebugStringConvertible {
   public var debugDescription: String { description }
 }
+
+extension _LazyTieWrapV2 {
+  
+  public var safeDescription: String {
+    "success(node: \(rawValue.pointer), tag: \(rawValue.trackingTag), seal: \(rawValue.seal))"
+  }
+}

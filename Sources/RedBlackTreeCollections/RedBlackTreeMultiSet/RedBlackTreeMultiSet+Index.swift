@@ -25,20 +25,8 @@ extension RedBlackTreeMultiSet {
   /// - Important:
   ///   When an element or its corresponding node is removed, any related index becomes invalid.
   ///   Using an invalid index may result in a runtime error or undefined behavior.
-  public struct Index {
-    @usableFromInline
-    internal var _index: UnsafeIndexV3
-
-    @inlinable
-    @inline(__always)
-    internal init(_ _index: UnsafeIndexV3) {
-      self._index = _index
-    }
-  }
+  public typealias Index = RedBlackTreeScalarIndex<Element>
 }
-
-extension RedBlackTreeMultiSet.Index: Equatable { }
-extension RedBlackTreeMultiSet.Index: @unchecked Sendable where Element: Sendable { }
 
 extension RedBlackTreeMultiSet {
 

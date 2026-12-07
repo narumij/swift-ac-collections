@@ -252,3 +252,39 @@ extension EtcTests {
     }
   }
 }
+
+extension EtcTests {
+
+  // 木の解放と、別スレッドでのIndexRange.description
+  // IndexRangeの説明文は内部Indexのdescription（isDetachedとノードの読込み）を経由する
+  func testIndexRangeDescriptionWhileTreeIsReleased() {
+    for _ in 0..<100 {
+      let box = SetBox()
+      box.set = RedBlackTreeSet(0..<16)
+      let range = box.set!.equalRange(8)
+      DispatchQueue.concurrentPerform(iterations: 2) { i in
+        if i == 0 {
+          box.set = nil
+        } else {
+          _ = range.description
+        }
+      }
+    }
+  }
+
+  // 木の解放と、別スレッドでのIndexRangeExpression.description
+  func testIndexRangeExpressionDescriptionWhileTreeIsReleased() {
+    for _ in 0..<100 {
+      let box = SetBox()
+      box.set = RedBlackTreeSet(0..<16)
+      let expression = box.set!.startIndex ..< box.set!.endIndex
+      DispatchQueue.concurrentPerform(iterations: 2) { i in
+        if i == 0 {
+          box.set = nil
+        } else {
+          _ = expression.description
+        }
+      }
+    }
+  }
+}

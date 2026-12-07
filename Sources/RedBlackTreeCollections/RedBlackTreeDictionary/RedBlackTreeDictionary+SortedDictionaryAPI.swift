@@ -64,6 +64,8 @@ extension RedBlackTreeDictionary {
   }
 
   #if false
+  // 曖昧エラーになるので、使用停止
+  
   /// Creates a dictionary from strictly ascending, unique keys in linear time.
   /// - Precondition: Each key is strictly greater than its predecessor.
   @inlinable

@@ -263,7 +263,7 @@ This comparison is based on public APIs and their semantics. Support is not infe
 | `distance(first, last)` | `distance(from:to:)` | ✅ | C++ requires the end to be reachable by advancing forward; Swift also returns negative distances for reverse traversal |
 | `std::next` | `index(_:offsetBy:)` | △ | Uses Swift's index navigation API |
 | `std::prev` | Backward index navigation | △ | |
-| Iterator pair `[first, last)` | `IndexRange` (`RedBlackTreeIndexRange`) / range view | △ | Both represent a half-open interval |
+| Iterator pair `[first, last)` | `IndexRange` / range view | △ | Both represent a half-open interval |
 
 Swift's `Index` and C++ iterators are different abstractions, but their roles overlap:
 

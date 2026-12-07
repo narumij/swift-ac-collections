@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+- 赤黒木4型とViewのIndex・IndexRange・IndexRangeExpressionを型付きの公開型へ変更。Set/MultiSet系は`Element: Sendable`、Dictionary/MultiMap系は`Key: Sendable, Value: Sendable`の条件で`@unchecked Sendable`に適合
+- 型付きIndexとIndex範囲の文字列化は、保持する情報だけを表示し、元の木の解放状態やノードの現在の世代を読み取らないよう変更
+
+### Removed
+- Dictionary/MultiMapの`init(keysWithValues:)`・`init(sortedKeysWithValues:)`から、ラベル付きタプル列を受け取るオーバーロードを無効化。範囲演算子を含む式での曖昧エラーを避け、`(Key, Value)`を受け取る版を維持
+
+### Fixed
+- 型付きIndexと初期化子の変更に合わせてDocCのシンボルリンクを修正
+
 ## [0.9.4] - 2026-12-07
 
 ### Added

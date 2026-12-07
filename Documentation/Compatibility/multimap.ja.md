@@ -389,7 +389,7 @@ nodeのownershipを保持したり、別のコンテナへnodeを移送したり
 | `distance(first, last)` | `distance(from:to:)` | ✅ | C++では終点へ前方に到達できる順序が前提。Swiftでは逆方向の距離も負数で返す |
 | `std::next` | `index(_:offsetBy:)` | △ | Swift の index navigation API を使う |
 | `std::prev` | backward index navigation | △ | |
-| iterator pair `[first, last)` | `IndexRange` (`RedBlackTreeIndexRange`) / range view | △ | Swift では範囲自体を型として扱える |
+| iterator pair `[first, last)` | `IndexRange` / range view | △ | Swift では範囲自体を型として扱える |
 
 キー subscript が返す `RedBlackTreeMappedValuesView` も
 元の multimap と同じ index 型を使用します。

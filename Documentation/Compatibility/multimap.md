@@ -310,7 +310,7 @@ C++'s `extract()` removes an element from the tree while transferring ownership 
 | `distance(first, last)` | `distance(from:to:)` | ✅ | C++ requires the end to be reachable by advancing forward; Swift also returns negative distances for reverse traversal |
 | `std::next` | `index(_:offsetBy:)` | △ | Uses Swift's index navigation API |
 | `std::prev` | Backward index navigation | △ | |
-| Iterator pair `[first, last)` | `IndexRange` (`RedBlackTreeIndexRange`) / range view | △ | Swift can represent the range itself as a type |
+| Iterator pair `[first, last)` | `IndexRange` / range view | △ | Swift can represent the range itself as a type |
 
 The `RedBlackTreeMappedValuesView` returned by the key subscript uses the same index type as the original multimap. The original collection and the view can therefore represent the same element positions.
 

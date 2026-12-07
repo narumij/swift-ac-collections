@@ -53,7 +53,7 @@ extension RedBlackTreeSet {
   /// - Returns: `true` if both bounds belong to this set and are in ascending order; otherwise, `false`.
   @inlinable
   public func containsSubrange(_ bounds: IndexRange) -> Bool {
-    let range = __tree_.__purified_safe_(bounds.range)
+    let range = __tree_.__purified_safe_(bounds)
     return __tree_.isValid(range: range)
   }
 
@@ -63,7 +63,7 @@ extension RedBlackTreeSet {
   /// - Returns: `true` if the resolved bounds belong to this set and are in ascending order; otherwise, `false`.
   @inlinable
   public func containsSubrange(_ bounds: IndexRangeExpression) -> Bool {
-    let range: _SafeRange = __tree_.__purified_safe_(bounds.rangeExpression).relative(to: __tree_)
+    let range: _SafeRange = __tree_.__purified_safe_(bounds).relative(to: __tree_)
     return __tree_.isValid(range: range)
   }
 
@@ -92,11 +92,11 @@ extension RedBlackTreeSet {
   @inlinable
   public subscript(bounds: IndexRange) -> View {
     @inline(__always) get {
-      let range = __tree_.__purified_safe_(bounds.range)
+      let range = __tree_.__purified_safe_(bounds)
       return self[_validate: range]
     }
     @inline(__always) _modify {
-      let range = __tree_.__purified_safe_(bounds.range)
+      let range = __tree_.__purified_safe_(bounds)
       yield &self[_validate: range]
     }
   }
@@ -109,11 +109,11 @@ extension RedBlackTreeSet {
   @inlinable
   public subscript(bounds: IndexRangeExpression) -> View {
     @inline(__always) get {
-      let range = __tree_.__purified_safe_(bounds.rangeExpression).relative(to: __tree_)
+      let range = __tree_.__purified_safe_(bounds).relative(to: __tree_)
       return self[_validate: range]
     }
     @inline(__always) _modify {
-      let range = __tree_.__purified_safe_(bounds.rangeExpression).relative(to: __tree_)
+      let range = __tree_.__purified_safe_(bounds).relative(to: __tree_)
       yield &self[_validate: range]
     }
   }
@@ -143,7 +143,7 @@ extension RedBlackTreeSet {
   @inlinable
   @discardableResult
   public mutating func erase(_ bounds: IndexRange) -> Index {
-    let range = __tree_.__purified_safe_(bounds.range)
+    let range = __tree_.__purified_safe_(bounds)
     return erase(_range: range)
   }
 
@@ -157,7 +157,7 @@ extension RedBlackTreeSet {
   @inlinable
   @discardableResult
   public mutating func erase(_ bounds: IndexRangeExpression) -> Index {
-    let range = __tree_.__purified_safe_(bounds.rangeExpression).relative(to: __tree_)
+    let range = __tree_.__purified_safe_(bounds).relative(to: __tree_)
     return erase(_range: range)
   }
 }
@@ -178,7 +178,7 @@ extension RedBlackTreeSet {
   )
     rethrows
   {
-    let range = __tree_.__purified_safe_(bounds.range)
+    let range = __tree_.__purified_safe_(bounds)
     return try erase(_safeRange: range, where: shouldBeRemoved)
   }
 
@@ -196,7 +196,7 @@ extension RedBlackTreeSet {
   )
     rethrows
   {
-    let range = __tree_.__purified_safe_(bounds.rangeExpression).relative(to: __tree_)
+    let range = __tree_.__purified_safe_(bounds).relative(to: __tree_)
     return try erase(_safeRange: range, where: shouldBeRemoved)
   }
 }

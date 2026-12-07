@@ -208,6 +208,22 @@ extension UnsafeTreeV2 {
   }
 }
 
+extension UnsafeTreeV2 where Base: _ScalarBaseType {
+
+  @inlinable
+  package func __purified_(_ arrival: RedBlackTreeKeyOnlyIndex<Base>) -> _SealedPtr {
+    __purified_(arrival._index)
+  }
+}
+
+extension UnsafeTreeV2 where Base: _KeyValueBaseType {
+
+  @inlinable
+  package func __purified_(_ arrival: RedBlackTreeKeyValueIndex<Base>) -> _SealedPtr {
+    __purified_(arrival._index)
+  }
+}
+
 extension UnsafeTreeV2 {
   
   @inlinable

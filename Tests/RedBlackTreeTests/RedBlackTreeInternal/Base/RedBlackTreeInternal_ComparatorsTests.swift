@@ -204,8 +204,8 @@ final class RedBlackTreeComparatorsTests: RedBlackTreeTestCase {
     let set: RedBlackTreeSet = [1, 2, 3, 4, 5]
     let r = set.equalRange(3)
     let (lo, hi) = (r.lower, r.upper)
-    XCTAssertEqual(set[.init(lo)], 3)
-    XCTAssertEqual(set.distance(from: .init(lo), to: .init(hi)), 1)
+    XCTAssertEqual(set[lo], 3)
+    XCTAssertEqual(set.distance(from: lo, to: hi), 1)
   }
 
   func testMultisetEqualRange() {
@@ -216,9 +216,9 @@ final class RedBlackTreeComparatorsTests: RedBlackTreeTestCase {
     var count = 0
     var idx = lo
     while idx != hi {
-      XCTAssertEqual(multi[.init(idx)], 2)
+      XCTAssertEqual(multi[idx], 2)
       count += 1
-      idx = multi.index(after: .init(idx))._index
+      idx = multi.index(after: idx)
     }
     XCTAssertEqual(count, 3)
   }
@@ -252,8 +252,8 @@ final class RedBlackTreeComparatorsTests: RedBlackTreeTestCase {
 
     let r = dict.equalRange("b")
     let (lo, hi) = (r.lower, r.upper)
-    XCTAssertEqual(dict[.init(lo)].key, "b")
-    XCTAssertEqual(dict.distance(from: .init(lo), to: .init(hi)), 1)
+    XCTAssertEqual(dict[lo].key, "b")
+    XCTAssertEqual(dict.distance(from: lo, to: hi), 1)
   }
 
   func testMultiMapKeyValueCompAndEqualRange() {
@@ -270,8 +270,8 @@ final class RedBlackTreeComparatorsTests: RedBlackTreeTestCase {
 
     let r = dict.equalRange("b")
     let (lo, hi) = (r.lower, r.upper)
-    XCTAssertEqual(dict[.init(lo)].key, "b")
-    XCTAssertEqual(dict.distance(from: .init(lo), to: .init(hi)), 1)
+    XCTAssertEqual(dict[lo].key, "b")
+    XCTAssertEqual(dict.distance(from: lo, to: hi), 1)
   }
   #endif
 }

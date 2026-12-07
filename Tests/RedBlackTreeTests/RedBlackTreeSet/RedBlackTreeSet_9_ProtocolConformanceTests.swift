@@ -70,7 +70,7 @@ extension RedBlackTreeSetProtocolConformanceTests {
   #if DEBUG
   func test_index_comparable() {
     let set = RedBlackTreeSet<Int>(0 ..< 10)
-    XCTAssertLessThan(set.startIndex._index, set.endIndex._index)
+    XCTAssertLessThan(set.startIndex, set.endIndex)
   }
   #endif
 

@@ -57,6 +57,25 @@ extension _LazyTieWrapV2: Comparable {
     precondition(!lhs.lazyDetach.isDetached, .invalidIndex)
     return lhs.rawValue < rhs.rawValue
   }
+  
+  // TODO: なんか無駄にテストされてるので、削る必要がある
 }
 
+extension RedBlackTreeKeyOnlyIndex: Comparable {
+
+  public static func < (lhs: RedBlackTreeKeyOnlyIndex, rhs: RedBlackTreeKeyOnlyIndex) -> Bool {
+    return lhs._index < rhs._index
+  }
+  
+  // TODO: なんか無駄にテストされてるので、削る必要がある
+}
+
+extension RedBlackTreeKeyValueIndex: Comparable {
+
+  public static func < (lhs: RedBlackTreeKeyValueIndex, rhs: RedBlackTreeKeyValueIndex) -> Bool {
+    return lhs._index < rhs._index
+  }
+  
+  // TODO: なんか無駄にテストされてるので、削る必要がある
+}
 #endif

@@ -45,8 +45,8 @@ final class RedBlackTreeSetSearchTests: RedBlackTreeTestCase {
 
     let r = set.equalRange(3)
     let (lower, upper) = (r.lower, r.upper)
-    XCTAssertEqual(set[.init(lower)], 3)
-    XCTAssertEqual(upper, set.index(after: .init(lower))._index)
+    XCTAssertEqual(set[lower], 3)
+    XCTAssertEqual(upper, set.index(after: lower))
   }
   #endif
 

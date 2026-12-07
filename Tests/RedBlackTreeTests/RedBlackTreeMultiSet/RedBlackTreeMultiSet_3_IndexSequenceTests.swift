@@ -108,7 +108,7 @@ extension RedBlackTreeMultiSetIndexRangeTests {
     withExtendedLifetime(tree) {
       for i in indices.indices {
         for j in indices.indices {
-          XCTAssertEqual(indices[i]._index < indices[j]._index, i < j)
+          XCTAssertEqual(indices[i] < indices[j], i < j)
         }
       }
     }

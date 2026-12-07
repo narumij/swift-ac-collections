@@ -95,7 +95,7 @@ extension RedBlackTreeInternalPointerDeathTests {
       let last = tree.index(before: tree.endIndex)
       withExtendedLifetime(tree) {
         first._index.lazyDetach.isDetached = true
-        _ = first._index < last._index
+        _ = first < last
       }
     }
   }

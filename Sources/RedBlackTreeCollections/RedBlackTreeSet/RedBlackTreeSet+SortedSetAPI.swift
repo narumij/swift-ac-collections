@@ -65,7 +65,8 @@ extension RedBlackTreeSet {
     precondition(k >= 0 && k <= count, "Invalid removal count")
     guard k > 0 else { return }
     let start = index(endIndex, offsetBy: -k)
-    erase(start..<endIndex)
+    erase(start..<endIndex) // この実装は内部でpurifiedしていて横着が気になる
+    // 類似箇所の残りも同様
   }
 
   /// Returns the position of the smallest member strictly greater than `element`.

@@ -39,59 +39,59 @@ final class PurifiedTests: RedBlackTreeTestCase {
   func testExample0() throws {
     var a = RedBlackTreeSet<Int>(0 ..< 10)
     let i0 = a.find(5)
-    XCTAssertEqual(i0.__recycle_count, 0)
-    XCTAssertEqual(i0.seal, 0)
-    XCTAssertNil(a.__tree_.__purified_(i0).error)
+    XCTAssertEqual(i0._index.__recycle_count, 0)
+    XCTAssertEqual(i0._index.seal, 0)
+    XCTAssertNil(a.__tree_.__purified_(i0._index).error)
     a.remove(5)
-    XCTAssertEqual(i0.__recycle_count, 1)
-    XCTAssertEqual(i0.seal, 0)
+    XCTAssertEqual(i0._index.__recycle_count, 1)
+    XCTAssertEqual(i0._index.seal, 0)
     a.insert(5)
-    XCTAssertEqual(i0.__recycle_count, 1)
-    XCTAssertEqual(i0.seal, 0)
+    XCTAssertEqual(i0._index.__recycle_count, 1)
+    XCTAssertEqual(i0._index.seal, 0)
     a.remove(5)
-    XCTAssertEqual(i0.__recycle_count, 2)
-    XCTAssertEqual(i0.seal, 0)
-    XCTAssertEqual(a.__tree_.__purified_(i0).error, .garbaged)
+    XCTAssertEqual(i0._index.__recycle_count, 2)
+    XCTAssertEqual(i0._index.seal, 0)
+    XCTAssertEqual(a.__tree_.__purified_(i0._index).error, .garbaged)
     var b = a
     b.insert(5)
     let i1 = b.find(5)
-    XCTAssertEqual(i0.___tracking_tag, i1.___tracking_tag)
-    XCTAssertEqual(i0.__recycle_count, 2)
-    XCTAssertEqual(i1.__recycle_count, 2)
+    XCTAssertEqual(i0._index.___tracking_tag, i1._index.___tracking_tag)
+    XCTAssertEqual(i0._index.__recycle_count, 2)
+    XCTAssertEqual(i1._index.__recycle_count, 2)
 
-    XCTAssertEqual(b.__tree_.__purified_(i0).error, .unsealed)
+    XCTAssertEqual(b.__tree_.__purified_(i0._index).error, .unsealed)
   }
 
   func testExample1() throws {
     let a = RedBlackTreeSet<Int>(0 ..< 10)
 
     let i0 = a.find(5)
-    XCTAssertEqual(i0.__recycle_count, 0)
-    XCTAssertNil(a.__tree_.__purified_(i0).error)
+    XCTAssertEqual(i0._index.__recycle_count, 0)
+    XCTAssertNil(a.__tree_.__purified_(i0._index).error)
 
     var b = a
     b.remove(5)
-    XCTAssertEqual(i0.__recycle_count, 0)
+    XCTAssertEqual(i0._index.__recycle_count, 0)
     // 同じtracking tagのノードがCoW先で削除済み(payload破棄済み)のため、
     // Design-MemorySafety.mdの定義通り.garbagedになる。意図した挙動。
-    XCTAssertEqual(b.__tree_.__purified_(i0).error, .garbaged)
+    XCTAssertEqual(b.__tree_.__purified_(i0._index).error, .garbaged)
     b.insert(5)
 
     let i1 = b.find(5)
-    XCTAssertEqual(i0.___tracking_tag, i1.___tracking_tag)
-    XCTAssertEqual(i0.__recycle_count, 0)
-    XCTAssertEqual(i1.__recycle_count, 1)
-    XCTAssertEqual(b.__tree_.__purified_(i0).error, .unsealed)
+    XCTAssertEqual(i0._index.___tracking_tag, i1._index.___tracking_tag)
+    XCTAssertEqual(i0._index.__recycle_count, 0)
+    XCTAssertEqual(i1._index.__recycle_count, 1)
+    XCTAssertEqual(b.__tree_.__purified_(i0._index).error, .unsealed)
   }
 
   func testExample2() throws {
     let a = RedBlackTreeSet<Int>()
     XCTAssertEqual(
-      a.__tree_.__purified_(a.startIndex).accessible.error,
+      a.__tree_.__purified_(a.startIndex._index).accessible.error,
       .garbaged
     )
     XCTAssertEqual(
-      a.__tree_.__purified_(a.endIndex).accessible.error,
+      a.__tree_.__purified_(a.endIndex._index).accessible.error,
       .garbaged
     )
   }

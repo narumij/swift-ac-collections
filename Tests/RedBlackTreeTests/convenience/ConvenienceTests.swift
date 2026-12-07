@@ -5,7 +5,7 @@
 //  Created by narumij on 2024/09/16.
 //
 
-import RedBlackTreeCollections
+@testable import RedBlackTreeCollections
 import XCTest
 
 final class ConvenienceTests: RedBlackTreeTestCase {
@@ -58,25 +58,25 @@ final class ConvenienceTests: RedBlackTreeTestCase {
   func testSetIndexRange0() throws {
     let set: RedBlackTreeSet<Int> = [1, 2, 3, 4, 5, 6]
     XCTAssertFalse(set.startIndex == set.endIndex)
-    _ = set.startIndex ..< set.endIndex
-    XCTAssertNotEqual(set[set.startIndex ..< set.endIndex] + [], [])
+    _ = set.startIndex._index ..< set.endIndex._index
+    XCTAssertNotEqual(set[set.startIndex._index ..< set.endIndex._index] + [], [])
 
     XCTAssertFalse(set.lowerBound(2) == set.upperBound(4))
-    _ = set.lowerBound(2) ..< set.upperBound(4)
+    _ = set.lowerBound(2)._index ..< set.upperBound(4)._index
   }
 
   func testSetIndexRange() throws {
     let set: RedBlackTreeSet<Int> = [1, 2, 3, 4, 5, 6]
     XCTAssertEqual(
-      set[set.startIndex ..< set.endIndex] + [],
+      set[set.startIndex._index ..< set.endIndex._index] + [],
       [1, 2, 3, 4, 5, 6]
     )
     XCTAssertEqual(
-      set[set.lowerBound(2) ..< set.upperBound(4)].map { $0 },
+      set[set.lowerBound(2)._index ..< set.upperBound(4)._index].map { $0 },
       [2, 3, 4]
     )
-    XCTAssertEqual(set[set.startIndex ..< set.startIndex].map { $0 }, [])
-    XCTAssertEqual(set[set.endIndex ..< set.endIndex].map { $0 }, [])
+    XCTAssertEqual(set[set.startIndex._index ..< set.startIndex._index].map { $0 }, [])
+    XCTAssertEqual(set[set.endIndex._index ..< set.endIndex._index].map { $0 }, [])
     //    XCTAssertNotEqual((set[set.startIndex ..< set.endIndex] as RedBlackTreeSet<Int>.ElementSequence ).map{ $0 }, [])
 
     //    XCTAssertNotEqual((set[set.startIndex ..< set.endIndex] as RedBlackTreeSet<Int>.UnfoldElementSequence ).map{ $0 }, [])

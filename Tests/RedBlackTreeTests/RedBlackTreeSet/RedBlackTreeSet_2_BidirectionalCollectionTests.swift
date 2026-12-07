@@ -1,4 +1,4 @@
-import RedBlackTreeCollections
+@testable import RedBlackTreeCollections
 import XCTest
 
 final class RedBlackTreeSetBidirectionalCollectionTests: RedBlackTreeTestCase {
@@ -94,7 +94,7 @@ final class RedBlackTreeSetBidirectionalCollectionTests: RedBlackTreeTestCase {
     let end = set.index(before: set.endIndex)
 
     // 実行: subscriptアクセス
-    let slice = set[start ..< end]
+    let slice = set[start._index ..< end._index]
 
     // 事後条件:
     // - slice.map { $0 } == [2,3,4]
@@ -164,7 +164,7 @@ extension RedBlackTreeSetBidirectionalCollectionTests {
     // 事前条件: 集合に[1,2,3,4,5]を用意すること
     let set = RedBlackTreeSet([1, 2, 3, 4, 5])
     let sub = set[
-      set.index(after: set.startIndex) ..< set.index(before: set.endIndex)
+      set.index(after: set.startIndex)._index ..< set.index(before: set.endIndex)._index
     ]  // [2,3,4]
 
     // 実行: sub.forEachにより要素を列挙すること
@@ -181,7 +181,7 @@ extension RedBlackTreeSetBidirectionalCollectionTests {
     // 事前条件: 集合に[10,20,30,40,50]を用意すること
     let set = RedBlackTreeSet([10, 20, 30, 40, 50])
     let sub = set[
-      set.index(after: set.startIndex) ..< set.index(before: set.endIndex)
+      set.index(after: set.startIndex)._index ..< set.index(before: set.endIndex)._index
     ]  // [20,30,40]
 
     // 実行: makeIteratorを使用して要素を列挙すること

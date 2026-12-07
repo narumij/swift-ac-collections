@@ -6,21 +6,21 @@ final class NodeGenerationBoundaryTests: RedBlackTreeTestCase {
   func testRemoveWrapsGenerationAndRejectsRecycledNodeWithMatchingSeal() {
     var set = RedBlackTreeSet([1, 2, 3])
     let stale = set.firstIndex(of: 2)!
-    XCTAssertEqual(NodeGenerationFixture.generation(at: stale), 0)
-    NodeGenerationFixture.set(.max, at: stale)
+    XCTAssertEqual(NodeGenerationFixture.generation(at: stale._index), 0)
+    NodeGenerationFixture.set(.max, at: stale._index)
     let beforeWrap = set.firstIndex(of: 2)!
     XCTAssertTrue(set.isElement(at: beforeWrap))
 
     XCTAssertEqual(set.remove(2), 2)
-    XCTAssertEqual(NodeGenerationFixture.generation(at: stale), 0)
+    XCTAssertEqual(NodeGenerationFixture.generation(at: stale._index), 0)
     // sealは再び一致する。それでも回収済みノードを移動経路へ通してはいけない。
-    XCTAssertEqual(set.__tree_.__purified_(stale).error, .garbaged)
+    XCTAssertEqual(set.__tree_.__purified_(stale._index).error, .garbaged)
     XCTAssertFalse(set.isElement(at: stale))
 
     set.insert(4)
     let fresh = set.firstIndex(of: 4)!
-    XCTAssertEqual(fresh.rawValue.pointer, stale.rawValue.pointer)
-    XCTAssertEqual(NodeGenerationFixture.generation(at: fresh), 0)
+    XCTAssertEqual(fresh._index.rawValue.pointer, stale._index.rawValue.pointer)
+    XCTAssertEqual(NodeGenerationFixture.generation(at: fresh._index), 0)
     XCTAssertTrue(set.isElement(at: fresh))
     XCTAssertFalse(set.isElement(at: beforeWrap))
     XCTAssertEqual(set[fresh], 4)
@@ -32,13 +32,13 @@ final class NodeGenerationBoundaryTests: RedBlackTreeTestCase {
   func testGenerationContinuesThroughMaxAndZero() {
     var set = RedBlackTreeSet([1, 2, 3])
     let slot = set.firstIndex(of: 2)!
-    NodeGenerationFixture.set(.max - 1, at: slot)
+    NodeGenerationFixture.set(.max - 1, at: slot._index)
     for expected: UnsafeNode.Seal in [.max, 0, 1] {
       XCTAssertEqual(set.remove(2), 2)
-      XCTAssertEqual(NodeGenerationFixture.generation(at: slot), expected)
+      XCTAssertEqual(NodeGenerationFixture.generation(at: slot._index), expected)
       set.insert(2)
       let fresh = set.firstIndex(of: 2)!
-      XCTAssertEqual(fresh.rawValue.pointer, slot.rawValue.pointer)
+      XCTAssertEqual(fresh._index.rawValue.pointer, slot._index.rawValue.pointer)
       XCTAssertTrue(set.isElement(at: fresh))
       XCTAssertEqual(set[fresh], 2)
     }
@@ -73,7 +73,7 @@ final class NodeGenerationBoundaryTests: RedBlackTreeTestCase {
   func testKeepingCapacityClearAtMaxRejectsOldIndexAndAllowsReuse() {
     var set = RedBlackTreeSet([1, 2, 3])
     let stale = set.firstIndex(of: 2)!
-    NodeGenerationFixture.set(.max, at: stale)
+    NodeGenerationFixture.set(.max, at: stale._index)
     let capacity = set.capacity
     set.removeAll(keepingCapacity: true)
 

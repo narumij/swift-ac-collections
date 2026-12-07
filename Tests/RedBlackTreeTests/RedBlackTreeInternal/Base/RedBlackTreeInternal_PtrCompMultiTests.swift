@@ -19,10 +19,10 @@ final class RedBlackTreeInternalPtrCompMultiTests: RedBlackTreeTestCase {
     var nodes: [P] = []
     var i = set.startIndex
     while i != set.endIndex {
-      nodes.append(i.rawValue.pointer)
+      nodes.append(i._index.rawValue.pointer)
       i = set.index(after: i)
     }
-    nodes.append(set.endIndex.rawValue.pointer)
+    nodes.append(set.endIndex._index.rawValue.pointer)
     var position: [P: Int] = [:]
     for (k, p) in nodes.enumerated() { position[p] = k }
     return (nodes, position)

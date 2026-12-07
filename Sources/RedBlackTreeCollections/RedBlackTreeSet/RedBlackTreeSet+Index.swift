@@ -22,14 +22,9 @@
 
 extension RedBlackTreeSet {
 
-  #if false
   /// - Important:
   ///   When an element or its corresponding node is removed, any related index becomes invalid.
   ///   Using an invalid index may result in a runtime error or undefined behavior.
-  public typealias Index = RedBlackTreeIndex
-  #endif
-  
-  #if true
   public struct Index {
     @usableFromInline
     internal var _index: UnsafeIndexV3
@@ -40,7 +35,6 @@ extension RedBlackTreeSet {
       self._index = _index
     }
   }
-  #endif
 }
 
 extension RedBlackTreeSet.Index: Equatable { }

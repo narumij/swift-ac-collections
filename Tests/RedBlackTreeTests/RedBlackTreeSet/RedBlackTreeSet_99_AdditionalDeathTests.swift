@@ -6,7 +6,7 @@
 //
 
 #if DEATH_TEST
-import RedBlackTreeCollections
+@testable import RedBlackTreeCollections
 import Testing
 
 #if canImport(Darwin)
@@ -109,7 +109,7 @@ struct RedBlackTreeSetAdditionalDeathTests {
       observing: [\.standardErrorContent]
     ) {
       let a = RedBlackTreeSet<Int>(0 ..< 100)
-      _ = a[a.lowerBound(50) ... a.lowerBound(10)] + [] == []
+      _ = a[a.lowerBound(50)._index ... a.lowerBound(10)._index] + [] == []
     }
     expectNoInvalidMemoryAccess(result)
   }
@@ -121,7 +121,7 @@ struct RedBlackTreeSetAdditionalDeathTests {
       observing: [\.standardErrorContent]
     ) {
       let a = RedBlackTreeSet<Int>(0 ..< 100)
-      _ = a[a.endIndex ... a.startIndex] + [] == []
+      _ = a[a.endIndex._index ... a.startIndex._index] + [] == []
     }
     expectNoInvalidMemoryAccess(result)
   }
@@ -133,7 +133,7 @@ struct RedBlackTreeSetAdditionalDeathTests {
       observing: [\.standardErrorContent]
     ) {
       let a = RedBlackTreeSet<Int>(0 ..< 100)
-      _ = a[a.startIndex ... a.endIndex] + [] == []
+      _ = a[a.startIndex._index ... a.endIndex._index] + [] == []
     }
     expectNoInvalidMemoryAccess(result)
   }

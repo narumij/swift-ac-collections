@@ -1,4 +1,4 @@
-import RedBlackTreeCollections
+@testable import RedBlackTreeCollections
 import XCTest
 
 final class RedBlackTreeSetSearchTests: RedBlackTreeTestCase {
@@ -45,8 +45,8 @@ final class RedBlackTreeSetSearchTests: RedBlackTreeTestCase {
 
     let r = set.equalRange(3)
     let (lower, upper) = (r.lower, r.upper)
-    XCTAssertEqual(set[lower], 3)
-    XCTAssertEqual(upper, set.index(after: lower))
+    XCTAssertEqual(set[.init(lower)], 3)
+    XCTAssertEqual(upper, set.index(after: .init(lower))._index)
   }
   #endif
 
@@ -138,7 +138,7 @@ extension RedBlackTreeSetSearchTests {
   }
 }
 
-import RedBlackTreeCollections
+@testable import RedBlackTreeCollections
 import XCTest
 
 final class RedBlackTreeSetCountOfTests: RedBlackTreeTestCase {

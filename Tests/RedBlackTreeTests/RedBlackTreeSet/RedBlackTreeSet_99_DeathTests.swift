@@ -7,7 +7,7 @@
 
 #if DEATH_TEST
 import Foundation
-import RedBlackTreeCollections
+@testable import RedBlackTreeCollections
 import Testing
 
 #if canImport(Darwin)
@@ -49,7 +49,7 @@ struct RedBlackTreeSetDeathTests {
       var target = RedBlackTreeSet<Int>()
       let lower = source.index(source.startIndex, offsetBy: 2)
       let upper = source.index(source.startIndex, offsetBy: 6)
-      target.erase(lower ..< upper)
+      target.erase(lower._index ..< upper._index)
     }
   }
 
@@ -151,7 +151,7 @@ struct RedBlackTreeSetDeathTests {
       let set = RedBlackTreeSet<Int>(0 ..< 10)
       let lower = set.index(set.startIndex, offsetBy: 6)
       let upper = set.index(set.startIndex, offsetBy: 2)
-      _ = set[lower ..< upper]
+      _ = set[lower._index ..< upper._index]
     }
 
     expectNoInvalidMemoryAccess(result)
@@ -166,7 +166,7 @@ struct RedBlackTreeSetDeathTests {
       var set = RedBlackTreeSet<Int>(0 ..< 10)
       let lower = set.index(set.startIndex, offsetBy: 6)
       let upper = set.index(set.startIndex, offsetBy: 2)
-      set[lower ..< upper].erase()
+      set[lower._index ..< upper._index].erase()
     }
 
     expectNoInvalidMemoryAccess(result)
@@ -181,7 +181,7 @@ struct RedBlackTreeSetDeathTests {
       var set = RedBlackTreeSet<Int>(0 ..< 10)
       let lower = set.index(set.startIndex, offsetBy: 3)
       set.remove(at: lower)
-      _ = set[lower...]
+      _ = set[lower._index...]
     }
 
     expectNoInvalidMemoryAccess(result)
@@ -196,7 +196,7 @@ struct RedBlackTreeSetDeathTests {
       var set = RedBlackTreeSet<Int>(0 ..< 10)
       let lower = set.index(set.startIndex, offsetBy: 3)
       set.remove(at: lower)
-      set[lower...].erase()
+      set[lower._index...].erase()
     }
 
     expectNoInvalidMemoryAccess(result)
@@ -214,7 +214,7 @@ struct RedBlackTreeSetDeathTests {
       var set = RedBlackTreeSet<Int>(0 ..< 10)
       let lower = set.index(set.startIndex, offsetBy: 6)
       let upper = set.index(set.startIndex, offsetBy: 2)
-      set[lower ..< upper].erase(where: { _ in false })
+      set[lower._index ..< upper._index].erase(where: { _ in false })
     }
 
     expectNoInvalidMemoryAccess(result)
@@ -231,7 +231,7 @@ struct RedBlackTreeSetDeathTests {
       var set = RedBlackTreeSet<Int>(0 ..< 10)
       let lower = set.index(set.startIndex, offsetBy: 6)
       let upper = set.index(set.startIndex, offsetBy: 2)
-      set.erase(lower ..< upper) { _ in false }
+      set.erase(lower._index ..< upper._index) { _ in false }
     }
 
     expectNoInvalidMemoryAccess(result)
@@ -246,7 +246,7 @@ struct RedBlackTreeSetDeathTests {
       var set = RedBlackTreeSet<Int>(0 ..< 10)
       let lower = set.index(set.startIndex, offsetBy: 6)
       let upper = set.index(set.startIndex, offsetBy: 2)
-      set.erase(lower ..< upper)
+      set.erase(lower._index ..< upper._index)
     }
 
     expectNoInvalidMemoryAccess(result)
@@ -255,7 +255,7 @@ struct RedBlackTreeSetDeathTests {
 #endif  // DEATH_TEST
 
 #if DEATH_TEST
-import RedBlackTreeCollections
+@testable import RedBlackTreeCollections
 import Testing
 #if canImport(Darwin)
 import Darwin
@@ -276,7 +276,7 @@ struct RedBlackTreeSetRangePredicatePropagationTests {
       var calls = 0
       do {
         try receiver.erase(
-          lo ..< hi,
+          lo._index ..< hi._index,
           where: { _ in
             calls += 1
             if calls == 2 { throw PredicateFailure() }
@@ -303,7 +303,7 @@ struct RedBlackTreeSetRangePredicatePropagationTests {
       var calls = 0
       do {
         try receiver.erase(
-          lo...,
+          lo._index...,
           where: { _ in
             calls += 1
             if calls == 2 { throw PredicateFailure() }
@@ -374,7 +374,7 @@ struct RedBlackTreeSetRemoveAllKeepingCapacityDeathTests {
   @Test
   func containsSubrangeExpression_returnsFalse() {
     let (t, stale, _) = setAfterRemoveAllKeepingCapacity()
-    #expect(!t.containsSubrange(stale ..< t.endIndex))
+    #expect(!t.containsSubrange(stale._index ..< t.endIndex._index))
   }
 
   @Test
@@ -468,7 +468,7 @@ struct RedBlackTreeSetRemoveAllKeepingCapacityDeathTests {
       observing: [\.standardErrorContent]
     ) {
       let (t, stale, _) = setAfterRemoveAllKeepingCapacity()
-      _ = t[stale ..< t.endIndex].first
+      _ = t[stale._index ..< t.endIndex._index].first
     }
     expectNoInvalidMemoryAccess(result)
   }
@@ -492,7 +492,7 @@ struct RedBlackTreeSetRemoveAllKeepingCapacityDeathTests {
       observing: [\.standardErrorContent]
     ) {
       var (t, stale, _) = setAfterRemoveAllKeepingCapacity()
-      _ = t.erase(stale ..< t.endIndex)
+      _ = t.erase(stale._index ..< t.endIndex._index)
     }
     expectNoInvalidMemoryAccess(result)
   }
@@ -516,7 +516,7 @@ struct RedBlackTreeSetRemoveAllKeepingCapacityDeathTests {
       observing: [\.standardErrorContent]
     ) {
       var (t, stale, _) = setAfterRemoveAllKeepingCapacity()
-      t.erase(stale ..< t.endIndex, where: { _ in true })
+      t.erase(stale._index ..< t.endIndex._index, where: { _ in true })
     }
     expectNoInvalidMemoryAccess(result)
   }

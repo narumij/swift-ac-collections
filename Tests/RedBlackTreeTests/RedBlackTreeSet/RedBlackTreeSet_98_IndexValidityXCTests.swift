@@ -14,13 +14,13 @@ final class RedBlackTreeSetIndexValidityXCTests: RedBlackTreeTestCase {
     let set: RedBlackTreeSet = [1, 2, 3, 4, 5]
     typealias Index = RedBlackTreeSet<Int>.Index
 
-    XCTAssertEqual(Index.unsafe(tree: set.__tree_, rawTag: .end).value, .end)
+    XCTAssertEqual(UnsafeIndexV3.unsafe(tree: set.__tree_, rawTag: .end).value, .end)
     XCTAssertFalse(
-      set.isValid(.unsafe(tree: set.__tree_, rawTag: .nullptr as _TrackingTag))
+      set.isValid(.init(.unsafe(tree: set.__tree_, rawTag: .nullptr as _TrackingTag)))
     )
     for rawTag in 0 ..< 5 {
       XCTAssertTrue(
-        set.isValid(.unsafe(tree: set.__tree_, rawTag: _TrackingTag(rawTag)))
+        set.isValid(.init(.unsafe(tree: set.__tree_, rawTag: _TrackingTag(rawTag))))
       )
     }
   }
@@ -72,7 +72,7 @@ final class RedBlackTreeSetIndexValidityXCTests: RedBlackTreeTestCase {
     let detached = makeIndex()
     let receiver = RedBlackTreeSet<Int>()
 
-    XCTAssertTrue(detached.lazyDetach.isDetached)
+    XCTAssertTrue(detached._index.lazyDetach.isDetached)
     XCTAssertFalse(receiver.isElement(at: detached))
     XCTAssertFalse(receiver.isEnd(detached))
   }
@@ -89,13 +89,13 @@ final class RedBlackTreeSetIndexValidityXCTests: RedBlackTreeTestCase {
       var copy = source
       copy.insert(3)
       let index = source.find(1)
-      XCTAssertFalse(index.lazyDetach.isDetached, "発行元が生きている間はdetachedではない")
+      XCTAssertFalse(index._index.lazyDetach.isDetached, "発行元が生きている間はdetachedではない")
       return (copy, index)
     }
 
     let (copy, index) = makeSurvivingCopyAndIndex()
 
-    XCTAssertTrue(index.lazyDetach.isDetached)
+    XCTAssertTrue(index._index.lazyDetach.isDetached)
     XCTAssertTrue(copy.isElement(at: index))
   }
 
@@ -117,7 +117,7 @@ final class RedBlackTreeSetIndexValidityXCTests: RedBlackTreeTestCase {
 
     let (copy, index) = makeSurvivingCopyAndIndex()
 
-    XCTAssertTrue(index.lazyDetach.isDetached)
+    XCTAssertTrue(index._index.lazyDetach.isDetached)
     XCTAssertEqual(copy.count, 3, "削除したslotは再利用され、copyは3要素を持つ")
     XCTAssertFalse(copy.isElement(at: index))
   }
@@ -127,7 +127,7 @@ final class RedBlackTreeSetIndexValidityXCTests: RedBlackTreeTestCase {
     throws
   {
     let base = RedBlackTreeSet<Int>(0 ..< 20)
-    let a = base[base.startIndex ..< base.endIndex]
+    let a = base[base.startIndex._index ..< base.endIndex._index]
     var b = a
 
     XCTAssertTrue(b.isValid(index: a.startIndex))
@@ -150,7 +150,7 @@ final class RedBlackTreeSetIndexValidityXCTests: RedBlackTreeTestCase {
     throws
   {
     let base = RedBlackTreeSet<Int>(0 ..< 20)
-    let a = base[base.startIndex ..< base.endIndex]
+    let a = base[base.startIndex._index ..< base.endIndex._index]
     var b = a
 
     XCTAssertTrue(b.isValid(index: a.startIndex))
@@ -199,9 +199,9 @@ extension RedBlackTreeSetIndexValidityXCTests {
   func testStorageReleaseMarksOutstandingIndicesDetached() {
     var tree: RedBlackTreeSet<Int>? = [1, 2]
     let index = tree!.startIndex
-    XCTAssertFalse(index.lazyDetach.isDetached)
+    XCTAssertFalse(index._index.lazyDetach.isDetached)
     tree = nil
-    XCTAssertTrue(index.lazyDetach.isDetached)
+    XCTAssertTrue(index._index.lazyDetach.isDetached)
   }
 
   /// 容量を保ったまま全削除したあと、削除前のIndexは要素を指さないこと（RBT-104）。
@@ -220,11 +220,11 @@ extension RedBlackTreeSetIndexValidityXCTests {
     var tree: RedBlackTreeSet<Int> = [1, 2]
     let old = tree.startIndex
     tree.removeAll(keepingCapacity: true)
-    XCTAssertTrue(old.lazyDetach.isDetached)
+    XCTAssertTrue(old._index.lazyDetach.isDetached)
     tree.insert(3)
     withExtendedLifetime(tree) {
-      XCTAssertFalse(tree.startIndex.lazyDetach.isDetached)
-      XCTAssertTrue(tree.startIndex < tree.endIndex)
+      XCTAssertFalse(tree.startIndex._index.lazyDetach.isDetached)
+      XCTAssertTrue(tree.startIndex._index < tree.endIndex._index)
     }
   }
 }

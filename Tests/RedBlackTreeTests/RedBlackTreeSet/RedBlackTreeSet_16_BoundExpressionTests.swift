@@ -11,7 +11,7 @@
 
 #if DEBUG
 import XCTest
-import RedBlackTreeCollections
+@testable import RedBlackTreeCollections
 
 final class RedBlackTreeSetBoundExpressionTests: RedBlackTreeTestCase {
 
@@ -352,7 +352,7 @@ final class RedBlackTreeSetBoundExpressionTests: RedBlackTreeTestCase {
 
     for i in 0 ..< 3 {
       let otherBound = RedBlackTreeBoundExpression<Int>
-        .index(other.index(other.startIndex, offsetBy: i))
+        .index(other.index(other.startIndex, offsetBy: i)._index)
 
       XCTAssertNotNil(a[otherBound])
     }
@@ -362,7 +362,7 @@ final class RedBlackTreeSetBoundExpressionTests: RedBlackTreeTestCase {
 #endif
 
 import XCTest
-import RedBlackTreeCollections
+@testable import RedBlackTreeCollections
 
 /// Boundの公開動作。公開APIの結果だけで確かめるので、Releaseでも実行する（RBT-046 X1）。
 final class RedBlackTreeSetBoundPublicBehaviorTests: RedBlackTreeTestCase {
@@ -618,7 +618,7 @@ final class RedBlackTreeSetBoundPublicBehaviorTests: RedBlackTreeTestCase {
 
 }
 
-import RedBlackTreeCollections
+@testable import RedBlackTreeCollections
 import XCTest
 
 final class RedBlackTreeSetBoundDistanceTests: RedBlackTreeTestCase {

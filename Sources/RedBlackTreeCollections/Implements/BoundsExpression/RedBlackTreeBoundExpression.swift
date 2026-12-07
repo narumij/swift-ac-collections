@@ -51,6 +51,8 @@ public struct RedBlackTreeBoundExpression<Key> {
   var _internal: Internal
 }
 
+extension RedBlackTreeBoundExpression: Sendable where Key: Sendable {}
+
 extension RedBlackTreeBoundExpression {
 
   /// Represents the first element.
@@ -193,6 +195,30 @@ extension RedBlackTreeBoundExpression {
 extension RedBlackTreeBoundExpression {
 
   @usableFromInline
+  enum Op {
+    case start
+    case last
+    case end
+    case lowerBound(Key)
+    case upperBound(Key)
+    case find(Key)
+    case first(Key)
+    indirect case advanced(offset: Int, limit: Internal? = nil)
+    case before
+    case after
+    #if DEBUG
+      // 性能問題が発生したので、デバッグ便利ケース落ち
+      case index(UnsafeIndexV3)
+      case debug(SealError)
+    #endif
+  }
+}
+
+extension RedBlackTreeBoundExpression.Op: Sendable where Key: Sendable {}
+
+extension RedBlackTreeBoundExpression {
+
+  @usableFromInline
   struct Internal {
 
     @usableFromInline
@@ -250,26 +276,9 @@ extension RedBlackTreeBoundExpression {
       count &+= 1
     }
   }
-
-  @usableFromInline
-  enum Op {
-    case start
-    case last
-    case end
-    case lowerBound(Key)
-    case upperBound(Key)
-    case find(Key)
-    case first(Key)
-    indirect case advanced(offset: Int, limit: Internal? = nil)
-    case before
-    case after
-    #if DEBUG
-      // 性能問題が発生したので、デバッグ便利ケース落ち
-      case index(UnsafeIndexV3)
-      case debug(SealError)
-    #endif
-  }
 }
+
+extension RedBlackTreeBoundExpression.Internal: Sendable where Key: Sendable {}
 
 extension RedBlackTreeBoundExpression.Internal {
 

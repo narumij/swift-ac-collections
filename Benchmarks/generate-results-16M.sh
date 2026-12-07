@@ -9,7 +9,7 @@ swift run -c release benchmark library run \
   --library ./Libraries/RedBlackTreeSet.json \
   ./Results/16M/RedBlackTreeSet/results-${ID}.json \
   --max-size 16M \
-  --cycles 3 \
+  --cycles 1 \
   --mode replace-all
 
 swift run -c release benchmark library render \
@@ -24,7 +24,7 @@ swift run -c release benchmark library run \
   --library ./Libraries/RedBlackTreeDictionary.json \
   ./Results/16M/RedBlackTreeDictionary/results-${ID}.json \
   --max-size 16M \
-  --cycles 3 \
+  --cycles 1 \
   --mode replace-all
 
 swift run -c release benchmark library render \

@@ -29,7 +29,7 @@ extension RedBlackTreeKeyOnlyIndexRange: CustomStringConvertible {
 
   /// A string that shows the lower and upper bounds of the range.
   public var description: String {
-    "\(range.lowerBound) ..< \(range.upperBound)"
+    "\(range.lowerBound.safeDescription) ..< \(range.upperBound.safeDescription)"
   }
 }
 

@@ -24,7 +24,8 @@
 //
 // - Important: 生成元以外の木での使用は未定義。
 @_documentation(visibility: internal)
-public typealias UnsafeIndexV3 = _LazyTiedPtrV2
+@usableFromInline
+package typealias UnsafeIndexV3 = _LazyTiedPtrV2
 
 // 内部実装では CoW 由来の差異を救済することがある。
 // その結果として異なる木でも使えてしまう可能性があるが、仕様上は未定義。

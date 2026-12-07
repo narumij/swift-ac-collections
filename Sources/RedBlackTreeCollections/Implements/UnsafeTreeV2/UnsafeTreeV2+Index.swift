@@ -22,7 +22,8 @@
 
 extension UnsafeTreeV2 where Base: ___TreeIndex {
 
-  public typealias Index = UnsafeIndexV3
+  @usableFromInline
+  package typealias Index = UnsafeIndexV3
 }
 
 extension UnsafeTreeV2 {

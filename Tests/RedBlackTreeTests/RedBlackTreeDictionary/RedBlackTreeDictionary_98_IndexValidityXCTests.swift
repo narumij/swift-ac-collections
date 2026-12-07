@@ -23,7 +23,7 @@ final class RedBlackTreeDictionaryIndexValidityXCTests: RedBlackTreeTestCase {
     typealias Index = RedBlackTreeDictionary<Int, String>.Index
 
     XCTAssertEqual(
-      UnsafeIndexV3.unsafe(tree: dictionary.__tree_, rawTag: .end).value,
+      Index.unsafe(tree: dictionary.__tree_, rawTag: .end).value,
       .end
     )
     XCTAssertFalse(
@@ -47,7 +47,7 @@ final class RedBlackTreeDictionaryIndexValidityXCTests: RedBlackTreeTestCase {
     let range = base[2 ..< 6]
     typealias Index = RedBlackTreeDictionary<Int, String>.Index
 
-    XCTAssertEqual(UnsafeIndexV3.unsafe(tree: range.__tree_, rawTag: .end).value, .end)
+    XCTAssertEqual(Index.unsafe(tree: range.__tree_, rawTag: .end).value, .end)
     XCTAssertFalse(
       range.isValid(
         index: .unsafe(tree: range.__tree_, rawTag: .nullptr)

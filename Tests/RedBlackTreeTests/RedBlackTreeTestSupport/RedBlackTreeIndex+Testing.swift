@@ -18,12 +18,16 @@ extension RedBlackTreeKeyValueIndex {
 
 #if DEBUG
 extension RedBlackTreeKeyOnlyIndex where Base: ___TreeBase {
+  var value: _TrackingTag { _index.value }
+
   static func unsafe(tree: UnsafeTreeV2<Base>, rawTag: _TrackingTag) -> Self {
     .init(.unsafe(tree: tree, rawTag: rawTag))
   }
 }
 
 extension RedBlackTreeKeyValueIndex where Base: ___TreeBase {
+  var value: _TrackingTag { _index.value }
+
   static func unsafe(tree: UnsafeTreeV2<Base>, rawTag: _TrackingTag) -> Self {
     .init(.unsafe(tree: tree, rawTag: rawTag))
   }

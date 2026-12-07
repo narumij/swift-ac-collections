@@ -14,7 +14,7 @@ final class RedBlackTreeSetIndexValidityXCTests: RedBlackTreeTestCase {
     let set: RedBlackTreeSet = [1, 2, 3, 4, 5]
     typealias Index = RedBlackTreeSet<Int>.Index
 
-    XCTAssertEqual(UnsafeIndexV3.unsafe(tree: set.__tree_, rawTag: .end).value, .end)
+    XCTAssertEqual(Index.unsafe(tree: set.__tree_, rawTag: .end).value, .end)
     XCTAssertFalse(
       set.isValid(.unsafe(tree: set.__tree_, rawTag: .nullptr))
     )

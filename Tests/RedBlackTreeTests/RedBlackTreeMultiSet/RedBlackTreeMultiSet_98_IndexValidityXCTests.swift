@@ -15,7 +15,7 @@ final class RedBlackTreeMultiSetIndexValidityXCTests: RedBlackTreeTestCase {
     typealias Index = RedBlackTreeMultiSet<Int>.Index
 
     XCTAssertEqual(
-      UnsafeIndexV3.unsafe(tree: multiset.__tree_, rawTag: .end).value,
+      Index.unsafe(tree: multiset.__tree_, rawTag: .end).value,
       .end
     )
     XCTAssertFalse(

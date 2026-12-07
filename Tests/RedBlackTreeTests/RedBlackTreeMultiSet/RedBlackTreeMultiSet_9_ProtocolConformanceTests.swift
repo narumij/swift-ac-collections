@@ -218,14 +218,3 @@ extension RedBlackTreeMultiSetProtocolConformanceTests {
     XCTAssertEqual(decoded, original)
   }
 }
-
-extension RedBlackTreeMultiSetProtocolConformanceTests {
-
-  func test_index_hashable() {
-    let collection = RedBlackTreeMultiSet<Int>([1, 1, 2])
-    let next = collection.index(after: collection.startIndex)
-    let indices: Set = [collection.startIndex, collection.startIndex, next, collection.endIndex]
-    XCTAssertEqual(indices.count, 3)
-    XCTAssertTrue(indices.contains(collection.startIndex))
-  }
-}

@@ -23,11 +23,11 @@ final class RedBlackTreeMultiMapIndexValidityXCTests: RedBlackTreeTestCase {
     typealias Index = RedBlackTreeMultiMap<Int, String>.Index
 
     XCTAssertEqual(
-      UnsafeIndexV3.unsafe(tree: multiMap.__tree_, rawTag: .end).value,
+      Index.unsafe(tree: multiMap.__tree_, rawTag: .end).value,
       .end
     )
     XCTAssertEqual(
-      UnsafeIndexV3.unsafe(tree: multiMap.__tree_, rawTag: 5).value,
+      Index.unsafe(tree: multiMap.__tree_, rawTag: 5).value,
       .nullptr
     )
     XCTAssertFalse(
@@ -54,8 +54,8 @@ final class RedBlackTreeMultiMapIndexValidityXCTests: RedBlackTreeTestCase {
     let range = base.elements(in: 2 ..< 6)
     typealias Index = RedBlackTreeMultiMap<Int, String>.Index
 
-    XCTAssertEqual(UnsafeIndexV3.unsafe(tree: range.__tree_, rawTag: .end).value, .end)
-    XCTAssertEqual(UnsafeIndexV3.unsafe(tree: range.__tree_, rawTag: 5).value, 5)
+    XCTAssertEqual(Index.unsafe(tree: range.__tree_, rawTag: .end).value, .end)
+    XCTAssertEqual(Index.unsafe(tree: range.__tree_, rawTag: 5).value, 5)
     XCTAssertFalse(
       range.isValid(
         index: .unsafe(tree: range.__tree_, rawTag: .nullptr)

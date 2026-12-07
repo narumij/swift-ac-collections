@@ -63,12 +63,14 @@ extension RedBlackTreeDictionary {
     })
   }
 
+  #if false
   /// Creates a dictionary from strictly ascending, unique keys in linear time.
   /// - Precondition: Each key is strictly greater than its predecessor.
   @inlinable
   public init<S: Sequence>(sortedKeysWithValues pairs: S) where S.Element == (key: Key, value: Value) {
     self.init(sortedKeysWithValues: pairs.lazy.map { ($0.key, $0.value) })
   }
+  #endif
 
   /// Updates a value in place and returns the closure's result.
   /// The default is evaluated only for a missing key. If the closure throws,

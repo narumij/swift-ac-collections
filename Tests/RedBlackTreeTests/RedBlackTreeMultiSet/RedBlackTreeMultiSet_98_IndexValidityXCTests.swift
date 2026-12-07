@@ -15,18 +15,18 @@ final class RedBlackTreeMultiSetIndexValidityXCTests: RedBlackTreeTestCase {
     typealias Index = RedBlackTreeMultiSet<Int>.Index
 
     XCTAssertEqual(
-      Index.unsafe(tree: multiset.__tree_, rawTag: .end).value,
+      UnsafeIndexV3.unsafe(tree: multiset.__tree_, rawTag: .end).value,
       .end
     )
     XCTAssertFalse(
       multiset.isElement(
-        at: .unsafe(tree: multiset.__tree_, rawTag: .nullptr as _TrackingTag)
+        at: .init(.unsafe(tree: multiset.__tree_, rawTag: .nullptr as _TrackingTag))
       )
     )
     for rawTag in 0 ..< 5 {
       XCTAssertTrue(
         multiset.isElement(
-          at: .unsafe(tree: multiset.__tree_, rawTag: _TrackingTag(rawTag))
+          at: .init(.unsafe(tree: multiset.__tree_, rawTag: _TrackingTag(rawTag)))
         )
       )
     }
@@ -79,13 +79,13 @@ final class RedBlackTreeMultiSetIndexValidityXCTests: RedBlackTreeTestCase {
       var copy = source
       copy.insert(3)
       let index = source.firstIndex(of: 1)!
-      XCTAssertFalse(index.lazyDetach.isDetached, "発行元が生きている間はdetachedではない")
+      XCTAssertFalse(index._index.lazyDetach.isDetached, "発行元が生きている間はdetachedではない")
       return (copy, index)
     }
 
     let (copy, index) = makeSurvivingCopyAndIndex()
 
-    XCTAssertTrue(index.lazyDetach.isDetached)
+    XCTAssertTrue(index._index.lazyDetach.isDetached)
     XCTAssertTrue(copy.isElement(at: index))
   }
 
@@ -107,7 +107,7 @@ final class RedBlackTreeMultiSetIndexValidityXCTests: RedBlackTreeTestCase {
 
     let (copy, index) = makeSurvivingCopyAndIndex()
 
-    XCTAssertTrue(index.lazyDetach.isDetached)
+    XCTAssertTrue(index._index.lazyDetach.isDetached)
     XCTAssertEqual(copy.count, 4, "削除したslotは再利用され、copyの要素数は元と同じ")
     XCTAssertFalse(copy.isElement(at: index))
   }
@@ -118,7 +118,7 @@ final class RedBlackTreeMultiSetIndexValidityXCTests: RedBlackTreeTestCase {
     throws
   {
     let base = RedBlackTreeMultiSet<Int>(0 ..< 20)
-    let a = base[base.startIndex ..< base.endIndex]
+    let a = base[base.startIndex._index ..< base.endIndex._index]
     var b = a
 
     XCTAssertTrue(b.isValid(index: a.startIndex))
@@ -142,7 +142,7 @@ final class RedBlackTreeMultiSetIndexValidityXCTests: RedBlackTreeTestCase {
     throws
   {
     let base = RedBlackTreeMultiSet<Int>(0 ..< 20)
-    let a = base[base.startIndex ..< base.endIndex]
+    let a = base[base.startIndex._index ..< base.endIndex._index]
     var b = a
 
     XCTAssertTrue(b.isValid(index: a.startIndex))

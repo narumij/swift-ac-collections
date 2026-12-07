@@ -1,4 +1,4 @@
-import RedBlackTreeCollections
+@testable import RedBlackTreeCollections
 import XCTest
 
 // RedBlackTreeMultiSet_N_* の連番テスト群は、現行の公開APIについての Test as Spec の正本。
@@ -28,8 +28,8 @@ final class RedBlackTreeMultiSetSearchTests: RedBlackTreeTestCase {
     let range = multiset.equalRange(2)
 
     #if DEBUG
-    XCTAssertEqual(multiset.distance(from: range.lower, to: range.upper), 3)
-    XCTAssertEqual(multiset[range.lower], 2)
+    XCTAssertEqual(multiset.distance(from: .init(range.lower), to: .init(range.upper)), 3)
+    XCTAssertEqual(multiset[.init(range.lower)], 2)
     #endif
   }
 
@@ -55,7 +55,7 @@ final class RedBlackTreeMultiSetSearchTests: RedBlackTreeTestCase {
   }
 }
 
-import RedBlackTreeCollections
+@testable import RedBlackTreeCollections
 import XCTest
 
 final class RedBlackTreeMultiSetFindTests: RedBlackTreeTestCase {

@@ -26,10 +26,10 @@ extension RedBlackTreeMultiSet {
 }
 extension RedBlackTreeMultiSet {
   func elements(in range: Range<Element>) -> SubSequence {
-    self[lowerBound(range.lowerBound) ..< lowerBound(range.upperBound)]
+    self[lowerBound(range.lowerBound)._index ..< lowerBound(range.upperBound)._index]
   }
   func elements(in range: ClosedRange<Element>) -> SubSequence {
-    self[lowerBound(range.lowerBound) ..< upperBound(range.upperBound)]
+    self[lowerBound(range.lowerBound)._index ..< upperBound(range.upperBound)._index]
   }
 }
 

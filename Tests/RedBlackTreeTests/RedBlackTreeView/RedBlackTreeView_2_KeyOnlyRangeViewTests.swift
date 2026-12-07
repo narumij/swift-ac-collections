@@ -180,7 +180,7 @@ extension RedBlackTreeKeyOnlyRangeViewTests {
     XCTAssertEqual(view.count, 4)
 
     let multiSet = RedBlackTreeMultiSet(0 ..< 10)
-    var multiView = multiSet[multiSet.lowerBound(3) ..< multiSet.lowerBound(8)]
+    var multiView = multiSet[multiSet.lowerBound(3)._index ..< multiSet.lowerBound(8)._index]
     multiView.erase(where: { $0 == 3 })
     XCTAssertEqual(Array(multiView), [4, 5, 6, 7])
   }
@@ -290,11 +290,11 @@ extension RedBlackTreeKeyOnlyRangeViewTests {
   /// MultiSetでも、erase()やpopLast()で空にした範囲ビューはstartIndexとendIndexが一致すること。
   func test_viewEmptiedByEraseOrPopLast_hasEqualBounds_multiSet() {
     let multiSet = RedBlackTreeMultiSet(0 ..< 10)
-    var erased = multiSet[multiSet.lowerBound(3) ..< multiSet.lowerBound(8)]
+    var erased = multiSet[multiSet.lowerBound(3)._index ..< multiSet.lowerBound(8)._index]
     _ = erased.erase()
     XCTAssertTrue(erased.isEmpty)
     XCTAssertEqual(erased.startIndex, erased.endIndex)
-    var popped = multiSet[multiSet.lowerBound(3) ..< multiSet.lowerBound(4)]
+    var popped = multiSet[multiSet.lowerBound(3)._index ..< multiSet.lowerBound(4)._index]
     _ = popped.popLast()
     XCTAssertTrue(popped.isEmpty)
     XCTAssertEqual(popped.startIndex, popped.endIndex)

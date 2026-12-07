@@ -1,5 +1,5 @@
 import Foundation
-import RedBlackTreeCollections
+@testable import RedBlackTreeCollections
 import XCTest
 
 final class RedBlackTreeMultiSetProtocolConformanceTests: RedBlackTreeTestCase {
@@ -139,12 +139,12 @@ extension RedBlackTreeMultiSetProtocolConformanceTests {
     let bb = RedBlackTreeMultiSet<Int>([3, 4, 5, 6, 7, 8])
 
     XCTAssertEqual(
-      aa[aa.lowerBound(3) ..< aa.lowerBound(6)],
-      bb[bb.lowerBound(3) ..< bb.lowerBound(6)]
+      aa[aa.lowerBound(3)._index ..< aa.lowerBound(6)._index],
+      bb[bb.lowerBound(3)._index ..< bb.lowerBound(6)._index]
     )
     XCTAssertNotEqual(
-      aa[aa.lowerBound(2) ..< aa.lowerBound(6)],
-      bb[bb.lowerBound(3) ..< bb.lowerBound(6)]
+      aa[aa.lowerBound(2)._index ..< aa.lowerBound(6)._index],
+      bb[bb.lowerBound(3)._index ..< bb.lowerBound(6)._index]
     )
   }
 }
@@ -165,12 +165,12 @@ extension RedBlackTreeMultiSetProtocolConformanceTests {
     let bb = RedBlackTreeMultiSet<Int>([3, 4, 5, 6, 7, 8])
 
     XCTAssertTrue(
-      aa[aa.lowerBound(2) ..< aa.lowerBound(6)]
-        < bb[bb.lowerBound(3) ..< bb.lowerBound(6)]
+      aa[aa.lowerBound(2)._index ..< aa.lowerBound(6)._index]
+        < bb[bb.lowerBound(3)._index ..< bb.lowerBound(6)._index]
     )
     XCTAssertFalse(
-      bb[bb.lowerBound(3) ..< bb.lowerBound(6)]
-        < aa[aa.lowerBound(2) ..< aa.lowerBound(6)]
+      bb[bb.lowerBound(3)._index ..< bb.lowerBound(6)._index]
+        < aa[aa.lowerBound(2)._index ..< aa.lowerBound(6)._index]
     )
   }
 }
@@ -199,6 +199,7 @@ extension RedBlackTreeMultiSetProtocolConformanceTests {
     func requiresSendable<T: Sendable>(_ value: T) {}
     let set: RedBlackTreeMultiSet = [1, 2, 3]
     requiresSendable(set)
+    requiresSendable(set.startIndex)
   }
 }
 #endif

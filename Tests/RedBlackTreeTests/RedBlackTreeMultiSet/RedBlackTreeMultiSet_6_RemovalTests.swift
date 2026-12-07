@@ -1,4 +1,4 @@
-import RedBlackTreeCollections
+@testable import RedBlackTreeCollections
 import XCTest
 
 final class RedBlackTreeMultiSetRemovalTests: RedBlackTreeTestCase {
@@ -205,7 +205,7 @@ final class RedBlackTreeMultiSetRemovalTests: RedBlackTreeTestCase {
     let lower = multiset.lowerBound(2)
     let upper = multiset.upperBound(2)
 
-    _ = multiset.erase(lower ..< upper)
+    _ = multiset.erase(lower._index ..< upper._index)
 
     XCTAssertEqual(Array(multiset), [0, 1, 3, 4])
   }
@@ -289,7 +289,7 @@ extension RedBlackTreeMultiSetRemovalTests {
     var shared = original
     let i = shared.index(after: shared.startIndex)
 
-    shared.erase(i ..< i)
+    shared.erase(i._index ..< i._index)
 
     XCTAssertEqual(Array(shared), [1, 2, 2, 3])
     XCTAssertTrue(
@@ -341,7 +341,7 @@ extension RedBlackTreeMultiSetRemovalTests {
     let hi = shared.index(lo, offsetBy: 3)
     var visited: [Int] = []
 
-    shared.erase(lo ..< hi) {
+    shared.erase(lo._index ..< hi._index) {
       visited.append($0);
       return false
     }
@@ -361,7 +361,7 @@ extension RedBlackTreeMultiSetRemovalTests {
     let lo = shared.index(after: shared.startIndex)
     var visited: [Int] = []
 
-    shared.erase(lo...) {
+    shared.erase(lo._index...) {
       visited.append($0);
       return false
     }
@@ -425,7 +425,7 @@ extension RedBlackTreeMultiSetRemovalTests {
     var visited: [Int] = []
 
     XCTAssertThrowsError(
-      try multiset.erase(lo ..< hi) { element in
+      try multiset.erase(lo._index ..< hi._index) { element in
         visited.append(element)
         if element == 3 { throw StopError() }
         return element == 2
@@ -447,7 +447,7 @@ extension RedBlackTreeMultiSetRemovalTests {
     let hi = multiset.index(lo, offsetBy: 3)
     var visited: [Int] = []
 
-    multiset.erase(lo ..< hi) {
+    multiset.erase(lo._index ..< hi._index) {
       visited.append($0);
       return true
     }
@@ -469,7 +469,7 @@ extension RedBlackTreeMultiSetRemovalTests {
     var visited: [Int] = []
 
     XCTAssertThrowsError(
-      try multiset.erase(lo...) { element in
+      try multiset.erase(lo._index...) { element in
         visited.append(element)
         if element == 3 { throw StopError() }
         return element == 2
@@ -489,7 +489,7 @@ extension RedBlackTreeMultiSetRemovalTests {
     let lo = multiset.index(after: multiset.startIndex)
     var visited: [Int] = []
 
-    multiset.erase(lo...) {
+    multiset.erase(lo._index...) {
       visited.append($0);
       return true
     }

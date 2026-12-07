@@ -1,4 +1,4 @@
-import RedBlackTreeCollections
+@testable import RedBlackTreeCollections
 import XCTest
 
 final class RedBlackTreeMultiSetUtilityTests: RedBlackTreeTestCase {
@@ -19,9 +19,9 @@ final class RedBlackTreeMultiSetUtilityTests: RedBlackTreeTestCase {
     let lower = multiset.lowerBound(2)
     let upper = multiset.upperBound(4)
 
-    XCTAssertEqual(Array(multiset[lower ..< upper]), [2, 2, 3, 4, 4])
-    XCTAssertEqual(Array(multiset[..<lower]), [1])
-    XCTAssertEqual(Array(multiset[upper...]), [5])
+    XCTAssertEqual(Array(multiset[lower._index ..< upper._index]), [2, 2, 3, 4, 4])
+    XCTAssertEqual(Array(multiset[..<lower._index]), [1])
+    XCTAssertEqual(Array(multiset[upper._index...]), [5])
   }
 
   func test_copyOnWrite_mutatingCopyPreservesOriginal() {

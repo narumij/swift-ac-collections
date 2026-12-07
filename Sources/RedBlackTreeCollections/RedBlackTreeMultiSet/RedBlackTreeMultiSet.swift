@@ -314,7 +314,7 @@ extension RedBlackTreeMultiSet {
   @discardableResult
   public mutating func update(_ newMember: Element, at i: Index) -> Element {
     __tree_.ensureUnique()
-    let __i = __tree_.__purified_(i)
+    let __i = __tree_.__purified_(i._index)
     guard
       __i.accessible.error == nil,
       let i = __i.pointer
@@ -349,12 +349,12 @@ extension RedBlackTreeMultiSet {
   @discardableResult
   public mutating func insert(_ newMember: Element, hint: Index) -> Index {
     __tree_.ensureUniqueAndCapacity()
-    let p = __tree_.__purified_(hint)
+    let p = __tree_.__purified_(hint._index)
     guard let __p = p.pointer else {
       fatalError(.invalidIndex)
     }
     let __r = __tree_.__emplace_hint_multi(__p, newMember)
-    return __tree_.index(__r)
+    return ___index(__r)
   }
 }
 
@@ -447,7 +447,7 @@ extension RedBlackTreeMultiSet {
   @discardableResult
   public mutating func remove(at index: Index) -> Element {
     __tree_.ensureUnique()
-    guard let __p = __tree_.__purified_(index).accessible.pointer else {
+    guard let __p = __tree_.__purified_(index._index).accessible.pointer else {
       fatalError(.invalidIndex)
     }
     return __tree_.___unchecked_remove(at: __p).payload
@@ -492,7 +492,7 @@ extension RedBlackTreeMultiSet {
   @inlinable
   public mutating func erase(_ ptr: Index) -> Index {
     __tree_.ensureUnique()
-    guard let __p = __tree_.__purified_(ptr).accessible.pointer else {
+    guard let __p = __tree_.__purified_(ptr._index).accessible.pointer else {
       fatalError(.invalidIndex)
     }
     return ___index(__tree_.erase(__p))

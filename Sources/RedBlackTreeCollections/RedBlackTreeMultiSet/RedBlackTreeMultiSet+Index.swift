@@ -25,8 +25,20 @@ extension RedBlackTreeMultiSet {
   /// - Important:
   ///   When an element or its corresponding node is removed, any related index becomes invalid.
   ///   Using an invalid index may result in a runtime error or undefined behavior.
-  public typealias Index = RedBlackTreeIndex
+  public struct Index {
+    @usableFromInline
+    internal var _index: UnsafeIndexV3
+
+    @inlinable
+    @inline(__always)
+    internal init(_ _index: UnsafeIndexV3) {
+      self._index = _index
+    }
+  }
 }
+
+extension RedBlackTreeMultiSet.Index: Equatable { }
+extension RedBlackTreeMultiSet.Index: @unchecked Sendable where Element: Sendable { }
 
 extension RedBlackTreeMultiSet {
 
@@ -40,7 +52,7 @@ extension RedBlackTreeMultiSet {
   /// - Complexity: O(1)
   @inlinable
   public func isElement(at index: Index) -> Bool {
-    __tree_.__purified_(index).accessible.error == nil
+    __tree_.__purified_(index._index).accessible.error == nil
   }
 
   /// Returns whether the given index is this multiset's valid end position.
@@ -52,7 +64,7 @@ extension RedBlackTreeMultiSet {
   /// - Complexity: O(1)
   @inlinable
   public func isEnd(_ index: Index) -> Bool {
-    __tree_.__purified_(index).pointer?.___is_end == true
+    __tree_.__purified_(index._index).pointer?.___is_end == true
   }
 }
 
@@ -101,7 +113,7 @@ extension RedBlackTreeMultiSet {
   public func distance(from start: Index, to end: Index)
     -> Int
   {
-    __tree_.distance(from: start, to: end).unsafeGet()
+    __tree_.distance(from: start._index, to: end._index).unsafeGet()
   }
 }
 
@@ -188,7 +200,7 @@ extension RedBlackTreeMultiSet {
   /// - Complexity: O(log n) in the worst case, where n is the collection’s count.
   @inlinable
   public func index(before i: Index) -> Index {
-    __tree_.prev_iter(i)
+    .init(__tree_.prev_iter(i._index))
   }
 
   /// Returns the position immediately after the given index.
@@ -197,7 +209,7 @@ extension RedBlackTreeMultiSet {
   /// - Complexity: O(log n) in the worst case, where n is the collection’s count.
   @inlinable
   public func index(after i: Index) -> Index {
-    __tree_.next_iter(i)
+    .init(__tree_.next_iter(i._index))
   }
 
   /// Returns an index that is the specified distance from the given index.
@@ -207,7 +219,7 @@ extension RedBlackTreeMultiSet {
   ///   and *n* is the collection’s count.
   @inlinable
   public func index(_ i: Index, offsetBy distance: Int) -> Index {
-    __tree_.adv_iter(i, offsetBy: distance)
+    .init(__tree_.adv_iter(i._index, offsetBy: distance))
   }
 
   /// Returns an index at the specified distance, unless movement would pass `limit`.
@@ -223,7 +235,7 @@ extension RedBlackTreeMultiSet {
   public func index(
     _ i: Index, offsetBy distance: Int, limitedBy limit: Index
   ) -> Index? {
-    __tree_.index_or_nil(i, offsetBy: distance, limitedBy: limit)
+    __tree_.index_or_nil(i._index, offsetBy: distance, limitedBy: limit._index).map { .init($0) }
   }
 }
 
@@ -235,7 +247,7 @@ extension RedBlackTreeMultiSet {
   /// - Complexity: O(log n) in the worst case, where n is the collection’s count.
   @inlinable
   public func formIndex(before i: inout Index) {
-    i = __tree_.prev_iter(i)
+    i = .init(__tree_.prev_iter(i._index))
   }
 
   /// Replaces the given index with its successor.
@@ -244,7 +256,7 @@ extension RedBlackTreeMultiSet {
   /// - Complexity: O(log n) in the worst case, where n is the collection’s count.
   @inlinable
   public func formIndex(after i: inout Index) {
-    i = __tree_.next_iter(i)
+    i = .init(__tree_.next_iter(i._index))
   }
 
   /// Offsets the given index by the specified distance.
@@ -254,7 +266,7 @@ extension RedBlackTreeMultiSet {
   ///   and *n* is the collection’s count.
   @inlinable
   public func formIndex(_ i: inout Index, offsetBy distance: Int) {
-    i = __tree_.adv_iter(i, offsetBy: distance)
+    i = .init(__tree_.adv_iter(i._index, offsetBy: distance))
   }
 
   /// Offsets the given index unless movement would pass `limit`.
@@ -271,7 +283,7 @@ extension RedBlackTreeMultiSet {
     _ i: inout Index, offsetBy distance: Int, limitedBy limit: Index
   ) -> Bool {
 
-    __tree_.form_index(&i, offsetBy: distance, limitedBy: limit)
+    __tree_.form_index(&i._index, offsetBy: distance, limitedBy: limit._index)
   }
 }
 
@@ -316,7 +328,7 @@ extension RedBlackTreeMultiSet {
   @inlinable
   @discardableResult
   public mutating func erase(exactly index: Index) -> Index? {
-    guard let __p = __tree_.__purified_(index).accessible.pointer else {
+    guard let __p = __tree_.__purified_(index._index).accessible.pointer else {
       return nil
     }
     let __r = __tree_.___erase_with_many_care(__p)
@@ -335,5 +347,18 @@ extension RedBlackTreeMultiSet {
   @inlinable
   func ___index_or_nil(_ p: _NodePtr) -> _LazyTiedPtrV2? {
     __tree_.index_or_nil(p)
+  }
+}
+
+extension RedBlackTreeMultiSet {
+
+  @inlinable
+  func ___index(_ p: _NodePtr) -> Index {
+    .init(___index(p))
+  }
+
+  @inlinable
+  func ___index_or_nil(_ p: _NodePtr) -> Index? {
+    ___index_or_nil(p).map{ .init($0) }
   }
 }

@@ -216,9 +216,9 @@ final class RedBlackTreeComparatorsTests: RedBlackTreeTestCase {
     var count = 0
     var idx = lo
     while idx != hi {
-      XCTAssertEqual(multi[idx], 2)
+      XCTAssertEqual(multi[.init(idx)], 2)
       count += 1
-      idx = multi.index(after: idx)
+      idx = multi.index(after: .init(idx))._index
     }
     XCTAssertEqual(count, 3)
   }

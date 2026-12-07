@@ -7,7 +7,7 @@
 
 #if DEATH_TEST
 import Foundation
-import RedBlackTreeCollections
+@testable import RedBlackTreeCollections
 import Testing
 
 private func expectNoInvalidMemoryAccess(_ result: ExitTest.Result?) {
@@ -72,7 +72,7 @@ struct RedBlackTreeMultiSetDeathTests {
       var target = RedBlackTreeMultiSet<Int>()
       let lower = source.index(source.startIndex, offsetBy: 2)
       let upper = source.index(source.startIndex, offsetBy: 6)
-      target.erase(lower ..< upper)
+      target.erase(lower._index ..< upper._index)
     }
   }
 
@@ -125,7 +125,7 @@ struct RedBlackTreeMultiSetDeathTests {
       let set = RedBlackTreeMultiSet<Int>([0, 1, 2, 3, 4, 5, 6, 7, 8, 9])
       let lower = set.index(set.startIndex, offsetBy: 6)
       let upper = set.index(set.startIndex, offsetBy: 2)
-      _ = set[lower ..< upper]
+      _ = set[lower._index ..< upper._index]
     }
 
     expectNoInvalidMemoryAccess(result)
@@ -140,7 +140,7 @@ struct RedBlackTreeMultiSetDeathTests {
       var set = RedBlackTreeMultiSet<Int>([0, 1, 2, 3, 4, 5, 6, 7, 8, 9])
       let lower = set.index(set.startIndex, offsetBy: 3)
       set.remove(at: lower)
-      _ = set[lower...]
+      _ = set[lower._index...]
     }
 
     expectNoInvalidMemoryAccess(result)
@@ -157,7 +157,7 @@ struct RedBlackTreeMultiSetDeathTests {
       var set = RedBlackTreeMultiSet<Int>([0, 1, 2, 3, 4, 5, 6, 7, 8, 9])
       let lower = set.index(set.startIndex, offsetBy: 6)
       let upper = set.index(set.startIndex, offsetBy: 2)
-      set[lower ..< upper].erase(where: { _ in false })
+      set[lower._index ..< upper._index].erase(where: { _ in false })
     }
 
     expectNoInvalidMemoryAccess(result)
@@ -173,7 +173,7 @@ struct RedBlackTreeMultiSetDeathTests {
       var set = RedBlackTreeMultiSet<Int>([0, 1, 2, 3, 4, 5, 6, 7, 8, 9])
       let lower = set.index(set.startIndex, offsetBy: 6)
       let upper = set.index(set.startIndex, offsetBy: 2)
-      set.erase(lower ..< upper) { _ in false }
+      set.erase(lower._index ..< upper._index) { _ in false }
     }
 
     expectNoInvalidMemoryAccess(result)
@@ -188,7 +188,7 @@ struct RedBlackTreeMultiSetDeathTests {
       var set = RedBlackTreeMultiSet<Int>([0, 1, 2, 3, 4, 5, 6, 7, 8, 9])
       let lower = set.index(set.startIndex, offsetBy: 6)
       let upper = set.index(set.startIndex, offsetBy: 2)
-      _ = set.erase(lower ..< upper)
+      _ = set.erase(lower._index ..< upper._index)
     }
 
     expectNoInvalidMemoryAccess(result)
@@ -318,7 +318,7 @@ struct RedBlackTreeMultiSetDeathTests {
       observing: [\.standardErrorContent]
     ) {
       let set = RedBlackTreeMultiSet<Int>([0, 1, 2])
-      _ = set[set.endIndex ... set.startIndex]
+      _ = set[set.endIndex._index ... set.startIndex._index]
     }
 
     expectNoInvalidMemoryAccess(result)
@@ -331,7 +331,7 @@ struct RedBlackTreeMultiSetDeathTests {
       observing: [\.standardErrorContent]
     ) {
       let set = RedBlackTreeMultiSet<Int>([0, 1, 2])
-      _ = set[set.startIndex ... set.endIndex]
+      _ = set[set.startIndex._index ... set.endIndex._index]
     }
 
     expectNoInvalidMemoryAccess(result)
@@ -442,7 +442,7 @@ struct RedBlackTreeMultiSetDeathTests {
 #endif  // DEATH_TEST
 
 #if DEATH_TEST
-import RedBlackTreeCollections
+@testable import RedBlackTreeCollections
 import Testing
 #if canImport(Darwin)
 import Darwin
@@ -463,7 +463,7 @@ struct RedBlackTreeMultiSetRangePredicatePropagationTests {
       var calls = 0
       do {
         try receiver.erase(
-          lo ..< hi,
+          lo._index ..< hi._index,
           where: { _ in
             calls += 1
             if calls == 2 { throw PredicateFailure() }
@@ -490,7 +490,7 @@ struct RedBlackTreeMultiSetRangePredicatePropagationTests {
       var calls = 0
       do {
         try receiver.erase(
-          lo...,
+          lo._index...,
           where: { _ in
             calls += 1
             if calls == 2 { throw PredicateFailure() }
@@ -530,7 +530,7 @@ extension RedBlackTreeMultiSetDeathTests {
       let multiset: RedBlackTreeMultiSet = [0, 1, 1, 1, 2]
       let first = multiset.index(after: multiset.startIndex)
       let second = multiset.index(after: first)
-      _ = multiset[second ..< first]
+      _ = multiset[second._index ..< first._index]
     }
   }
 }
@@ -604,7 +604,7 @@ struct RedBlackTreeMultiSetRemoveAllKeepingCapacityDeathTests {
   @Test
   func containsSubrangeExpression_returnsFalse() {
     let (t, stale, _) = multiSetAfterRemoveAllKeepingCapacity()
-    #expect(!t.containsSubrange(stale ..< t.endIndex))
+    #expect(!t.containsSubrange(stale._index ..< t.endIndex._index))
   }
 
   @Test
@@ -626,7 +626,7 @@ struct RedBlackTreeMultiSetRemoveAllKeepingCapacityDeathTests {
       observing: [\.standardErrorContent]
     ) {
       let (t, stale, _) = multiSetAfterRemoveAllKeepingCapacity()
-      _ = t[stale ..< t.endIndex].first
+      _ = t[stale._index ..< t.endIndex._index].first
     }
     expectNoInvalidMemoryAccess(result)
   }
@@ -650,7 +650,7 @@ struct RedBlackTreeMultiSetRemoveAllKeepingCapacityDeathTests {
       observing: [\.standardErrorContent]
     ) {
       var (t, stale, _) = multiSetAfterRemoveAllKeepingCapacity()
-      _ = t.erase(stale ..< t.endIndex)
+      _ = t.erase(stale._index ..< t.endIndex._index)
     }
     expectNoInvalidMemoryAccess(result)
   }
@@ -674,7 +674,7 @@ struct RedBlackTreeMultiSetRemoveAllKeepingCapacityDeathTests {
       observing: [\.standardErrorContent]
     ) {
       var (t, stale, _) = multiSetAfterRemoveAllKeepingCapacity()
-      t.erase(stale ..< t.endIndex, where: { _ in true })
+      t.erase(stale._index ..< t.endIndex._index, where: { _ in true })
     }
     expectNoInvalidMemoryAccess(result)
   }

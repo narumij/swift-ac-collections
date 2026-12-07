@@ -1,4 +1,4 @@
-import RedBlackTreeCollections
+@testable import RedBlackTreeCollections
 import XCTest
 
 final class RedBlackTreeMultiSetIndexRangeTests: RedBlackTreeTestCase {
@@ -79,7 +79,7 @@ final class RedBlackTreeMultiSetIndexRangeTests: RedBlackTreeTestCase {
   }
 }
 
-import RedBlackTreeCollections
+@testable import RedBlackTreeCollections
 import XCTest
 
 final class RedBlackTreeMultiSetFormIndexLimitedTests: RedBlackTreeTestCase {
@@ -108,7 +108,7 @@ extension RedBlackTreeMultiSetIndexRangeTests {
     withExtendedLifetime(tree) {
       for i in indices.indices {
         for j in indices.indices {
-          XCTAssertEqual(indices[i] < indices[j], i < j)
+          XCTAssertEqual(indices[i]._index < indices[j]._index, i < j)
         }
       }
     }
@@ -128,8 +128,8 @@ extension RedBlackTreeMultiSetIndexRangeTests {
 
     let indices = [index, container.startIndex, container.endIndex]
     for index in indices {
-      XCTAssertFalse(index.description.isEmpty)
-      XCTAssertFalse(index.debugDescription.isEmpty)
+      XCTAssertFalse(index._index.description.isEmpty)
+      XCTAssertFalse(index._index.debugDescription.isEmpty)
     }
 
     let ranges = [container.equalRange(3), container.equalRange(9)]
@@ -139,11 +139,11 @@ extension RedBlackTreeMultiSetIndexRangeTests {
     }
 
     let expressions = [
-      container.startIndex ..< container.endIndex,
-      container.startIndex ... index,
-      ..<container.endIndex,
-      ...index,
-      index...,
+      container.startIndex._index ..< container.endIndex._index,
+      container.startIndex._index ... index._index,
+      ..<container.endIndex._index,
+      ...index._index,
+      index._index...,
     ]
     for expression in expressions {
       XCTAssertFalse(expression.description.isEmpty)
@@ -151,13 +151,13 @@ extension RedBlackTreeMultiSetIndexRangeTests {
     }
 
     _ = container.remove(at: index)
-    XCTAssertFalse(index.description.isEmpty)
+    XCTAssertFalse(index._index.description.isEmpty)
 
     var orphan: RedBlackTreeMultiSet<Int>.Index
     do {
       let temporary: RedBlackTreeMultiSet<Int> = [1, 3, 3, 5]
       orphan = temporary.startIndex
     }
-    XCTAssertFalse(orphan.description.isEmpty)
+    XCTAssertFalse(orphan._index.description.isEmpty)
   }
 }

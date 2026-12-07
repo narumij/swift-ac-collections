@@ -14,7 +14,7 @@
 //   stopping before passing an end.
 // - Only memory safety is guaranteed; the correctness of results is not.
 
-import RedBlackTreeCollections
+@testable import RedBlackTreeCollections
 import XCTest
 
 private typealias BE = RedBlackTreeBoundExpression
@@ -53,7 +53,7 @@ final class RedBlackTreeMultiSetBrokenOrderTests: RedBlackTreeTestCase {
 
     let i = tree.lowerBound(BrokenOrderElement(1))
     let j = tree.upperBound(BrokenOrderElement(2))
-    var indexView = tree[i ..< j]
+    var indexView = tree[i._index ..< j._index]
     XCTAssertNil(indexView.popLast())
 
     var keyView = tree[BrokenOrderElement(1) ..< BrokenOrderElement(2)]
@@ -101,7 +101,7 @@ final class RedBlackTreeMultiSetBrokenOrderTests: RedBlackTreeTestCase {
     tree = make()
     let i = tree.lowerBound(BrokenOrderElement(1))
     let j = tree.upperBound(BrokenOrderElement(2))
-    var indexView = tree[i ..< j]
+    var indexView = tree[i._index ..< j._index]
     XCTAssertNotNil(drain(&indexView))
 
     tree = make()
@@ -148,8 +148,8 @@ final class RedBlackTreeMultiSetBrokenOrderTests: RedBlackTreeTestCase {
   func test_reversedIndexRange_containsSubrangeReturns() {
     let tree = make()
     _ = tree.containsSubrange(
-      tree.lowerBound(BrokenOrderElement(1))
-        ..< tree.upperBound(BrokenOrderElement(2))
+      tree.lowerBound(BrokenOrderElement(1))._index
+        ..< tree.upperBound(BrokenOrderElement(2))._index
     )
   }
 
@@ -472,7 +472,7 @@ final class RedBlackTreeMultiSetBrokenOrderTests: RedBlackTreeTestCase {
     let tree = make()
     let i0 = tree.index(after: tree.startIndex)
     let i2 = tree.endIndex
-    let view = tree[i0 ..< i2]
+    let view = tree[i0._index ..< i2._index]
 
     var visited = 0
     for x in view {
@@ -493,36 +493,36 @@ final class RedBlackTreeMultiSetBrokenOrderTests: RedBlackTreeTestCase {
     XCTAssertFalse(view.isEmpty)
     XCTAssertEqual(Array(tree[...]).count, 3)
     XCTAssertEqual(
-      Array(tree[tree.startIndex ..< tree.index(after: tree.startIndex)]).count,
+      Array(tree[tree.startIndex._index ..< tree.index(after: tree.startIndex)._index]).count,
       1
     )
 
-    var popping = tree[i0 ..< i2]
+    var popping = tree[i0._index ..< i2._index]
     var n = 0
     while popping.popFirst() != nil { n += 1 }
     XCTAssertEqual(n, 2)
-    popping = tree[i0 ..< i2]
+    popping = tree[i0._index ..< i2._index]
     n = 0
     while popping.popLast() != nil { n += 1 }
     XCTAssertEqual(n, 2)
-    var removing = tree[i0 ..< i2]
+    var removing = tree[i0._index ..< i2._index]
     _ = removing.removeFirst()
     _ = removing.removeLast()
     XCTAssertTrue(removing.isEmpty)
-    removing = tree[i0 ..< i2]
+    removing = tree[i0._index ..< i2._index]
     removing.removeFirst(1)
     removing.removeLast(1)
     XCTAssertTrue(removing.isEmpty)
-    var erasing = tree[i0 ..< i2]
+    var erasing = tree[i0._index ..< i2._index]
     _ = erasing.erase()
     XCTAssertTrue(erasing.isEmpty)
-    erasing = tree[i0 ..< i2]
+    erasing = tree[i0._index ..< i2._index]
     erasing.erase(where: { _ in true })
     XCTAssertTrue(erasing.isEmpty)
-    erasing = tree[i0 ..< i2]
+    erasing = tree[i0._index ..< i2._index]
     erasing.removeAll()
     XCTAssertTrue(erasing.isEmpty)
-    erasing = tree[i0 ..< i2]
+    erasing = tree[i0._index ..< i2._index]
     erasing.removeAll(where: { _ in true })
     XCTAssertTrue(erasing.isEmpty)
 
@@ -530,25 +530,25 @@ final class RedBlackTreeMultiSetBrokenOrderTests: RedBlackTreeTestCase {
     XCTAssertEqual(tree.distance(from: i2, to: i0), -2)
     XCTAssertEqual(tree.index(i0, offsetBy: 2, limitedBy: tree.endIndex), i2)
     XCTAssertEqual(tree.index(i2, offsetBy: -2, limitedBy: i0), i0)
-    XCTAssertTrue(tree.containsSubrange(i0 ..< i2))
+    XCTAssertTrue(tree.containsSubrange(i0._index ..< i2._index))
     XCTAssertEqual(tree.distance(from: BE.start, to: BE.end), 3)
 
     var erasingTree = make()
     _ = erasingTree.erase(
-      erasingTree.startIndex
-        ..< erasingTree.index(after: erasingTree.startIndex)
+      erasingTree.startIndex._index
+        ..< erasingTree.index(after: erasingTree.startIndex)._index
     )
     XCTAssertEqual(erasingTree.count, 2)
     erasingTree = make()
     erasingTree.erase(
-      erasingTree.startIndex ..< erasingTree.endIndex,
+      erasingTree.startIndex._index ..< erasingTree.endIndex._index,
       where: { _ in true }
     )
     XCTAssertEqual(erasingTree.count, 0)
     var removingSub = make()
     removingSub.removeSubrange(
-      removingSub.startIndex
-        ..< removingSub.index(after: removingSub.startIndex)
+      removingSub.startIndex._index
+        ..< removingSub.index(after: removingSub.startIndex)._index
     )
     XCTAssertEqual(removingSub.count, 2)
 

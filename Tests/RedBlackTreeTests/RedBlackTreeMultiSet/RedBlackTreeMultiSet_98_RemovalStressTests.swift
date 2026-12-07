@@ -1,4 +1,4 @@
-import RedBlackTreeCollections
+@testable import RedBlackTreeCollections
 import XCTest
 
 final class RedBlackTreeMultiSetRemovalStressTests: RedBlackTreeTestCase {
@@ -17,7 +17,7 @@ final class RedBlackTreeMultiSetRemovalStressTests: RedBlackTreeTestCase {
     var multiset: RedBlackTreeMultiSet<Int> = .init(
       (0 ..< 2_000).flatMap { [$0, $0] }
     )
-    let range = multiset[multiset.lowerBound(0) ..< multiset.endIndex]
+    let range = multiset[multiset.lowerBound(0)._index ..< multiset.endIndex._index]
 
     for element in range { multiset.eraseMulti(element) }
 
@@ -28,7 +28,7 @@ final class RedBlackTreeMultiSetRemovalStressTests: RedBlackTreeTestCase {
     var multiset: RedBlackTreeMultiSet<Int> = .init(
       (0 ..< 2_000).flatMap { [$0, $0] }
     )
-    let range = multiset[multiset.lowerBound(0) ..< multiset.endIndex]
+    let range = multiset[multiset.lowerBound(0)._index ..< multiset.endIndex._index]
 
     for element in range + [] { multiset.eraseMulti(element) }
 
@@ -41,7 +41,7 @@ final class RedBlackTreeMultiSetRemovalStressTests: RedBlackTreeTestCase {
     for l in 0 ..< 10 {
       for h in l ... 10 {
         var members = RedBlackTreeMultiSet(source)
-        _ = members.erase(members.lowerBound(l) ..< members.upperBound(h))
+        _ = members.erase(members.lowerBound(l)._index ..< members.upperBound(h)._index)
         XCTAssertEqual(
           Array(members),
           source.filter { !(l ... h).contains($0) }

@@ -1,4 +1,4 @@
-import RedBlackTreeCollections
+@testable import RedBlackTreeCollections
 
 // 以下を参考にした便利メソッド群
 // https://github.com/tatyam-prime/SortedSet
@@ -9,11 +9,11 @@ extension RedBlackTreeMultiSet {
 
   @inlinable
   public mutating func removeSubrange(_ range: Range<Element>) {
-    _ = erase(lowerBound(range.lowerBound) ..< lowerBound(range.upperBound))
+    _ = erase(lowerBound(range.lowerBound)._index ..< lowerBound(range.upperBound)._index)
   }
 
   @inlinable
   public mutating func removeSubrange(_ range: ClosedRange<Element>) {
-    _ = erase(lowerBound(range.lowerBound) ..< upperBound(range.upperBound))
+    _ = erase(lowerBound(range.lowerBound)._index ..< upperBound(range.upperBound)._index)
   }
 }

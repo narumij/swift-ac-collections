@@ -25,7 +25,7 @@ extension RedBlackTreeDictionary {
   /// - Important:
   ///   When an element or its corresponding node is removed, any related index becomes invalid.
   ///   Using an invalid index may result in a runtime error or undefined behavior.
-  public typealias Index = RedBlackTreeIndex
+  public typealias Index = RedBlackTreeKeyValueIndex<Base>
 }
 
 
@@ -99,7 +99,7 @@ extension RedBlackTreeDictionary {
     public func distance(from start: Index, to end: Index)
     -> Int
   {
-    __tree_.distance(from: start, to: end).unsafeGet()
+    __tree_.distance(from: start._index, to: end._index).unsafeGet()
   }
 }
 
@@ -168,7 +168,7 @@ extension RedBlackTreeDictionary {
   /// - Returns: A half-open range from `lowerBound(key)` to `upperBound(key)`.
   /// - Complexity: O(log *n*), where *n* is the number of elements.
   @inlinable
-  public func equalRange(_ key: Key) -> RedBlackTreeIndexRange {
+  public func equalRange(_ key: Key) -> IndexRange {
     let (lower, upper) = __tree_.__equal_range_unique(key)
     return .init(.init(lowerBound: ___index(lower), upperBound: ___index(upper)))
   }
@@ -182,7 +182,7 @@ extension RedBlackTreeDictionary {
   /// - Complexity: O(log n) in the worst case, where n is the collection’s count.
   @inlinable
   public func index(before i: Index) -> Index {
-    __tree_.prev_iter(i)
+    .init(__tree_.prev_iter(i._index))
   }
 
   /// Returns the position immediately after the given index.
@@ -191,7 +191,7 @@ extension RedBlackTreeDictionary {
   /// - Complexity: O(log n) in the worst case, where n is the collection’s count.
   @inlinable
   public func index(after i: Index) -> Index {
-    __tree_.next_iter(i)
+    .init(__tree_.next_iter(i._index))
   }
 
   /// Returns an index that is the specified distance from the given index.
@@ -201,7 +201,7 @@ extension RedBlackTreeDictionary {
   ///   and *n* is the collection’s count.
   @inlinable
   public func index(_ i: Index, offsetBy distance: Int) -> Index {
-    __tree_.adv_iter(i, offsetBy: distance)
+    .init(__tree_.adv_iter(i._index, offsetBy: distance))
   }
 
   /// Returns an index at the specified distance, unless movement would pass `limit`.
@@ -217,7 +217,7 @@ extension RedBlackTreeDictionary {
   public func index(
       _ i: Index, offsetBy distance: Int, limitedBy limit: Index
   ) -> Index? {
-    __tree_.index_or_nil(i, offsetBy: distance, limitedBy: limit)
+    __tree_.index_or_nil(i._index, offsetBy: distance, limitedBy: limit._index).map { .init($0) }
   }
 }
 
@@ -229,7 +229,7 @@ extension RedBlackTreeDictionary {
   /// - Complexity: O(log n) in the worst case, where n is the collection’s count.
   @inlinable
   public func formIndex(before i: inout Index) {
-    i = __tree_.prev_iter(i)
+    i = .init(__tree_.prev_iter(i._index))
   }
 
   /// Replaces the given index with its successor.
@@ -238,7 +238,7 @@ extension RedBlackTreeDictionary {
   /// - Complexity: O(log n) in the worst case, where n is the collection’s count.
   @inlinable
   public func formIndex(after i: inout Index) {
-    i = __tree_.next_iter(i)
+    i = .init(__tree_.next_iter(i._index))
   }
 
   /// Offsets the given index by the specified distance.
@@ -248,7 +248,7 @@ extension RedBlackTreeDictionary {
   ///   and *n* is the collection’s count.
   @inlinable
   public func formIndex(_ i: inout Index, offsetBy distance: Int) {
-    i = __tree_.adv_iter(i, offsetBy: distance)
+    i = .init(__tree_.adv_iter(i._index, offsetBy: distance))
   }
 
   /// Offsets the given index unless movement would pass `limit`.
@@ -265,7 +265,7 @@ extension RedBlackTreeDictionary {
       _ i: inout Index, offsetBy distance: Int, limitedBy limit: Index
   ) -> Bool {
 
-    __tree_.form_index(&i, offsetBy: distance, limitedBy: limit)
+    __tree_.form_index(&i._index, offsetBy: distance, limitedBy: limit._index)
   }
 }
 
@@ -283,7 +283,7 @@ extension RedBlackTreeDictionary {
   /// - Complexity: O(1)
   @inlinable
   public func isElement(at index: Index) -> Bool {
-    __tree_.__purified_(index).accessible.error == nil
+    __tree_.__purified_(index._index).accessible.error == nil
   }
 
   /// Returns whether the given index is this dictionary's valid end position.
@@ -295,7 +295,7 @@ extension RedBlackTreeDictionary {
   /// - Complexity: O(1)
   @inlinable
   public func isEnd(_ index: Index) -> Bool {
-    __tree_.__purified_(index).pointer?.___is_end == true
+    __tree_.__purified_(index._index).pointer?.___is_end == true
   }
 }
 
@@ -338,10 +338,22 @@ extension RedBlackTreeDictionary {
   @inlinable
   @discardableResult
   public mutating func erase(exactly index: Index) -> Index? {
-    guard let __p = __tree_.__purified_(index).accessible.pointer else {
+    guard let __p = __tree_.__purified_(index._index).accessible.pointer else {
       return nil
     }
     let __r = __tree_.___erase_with_many_care(__p)
     return ___index(__r)
+  }
+}
+
+extension RedBlackTreeDictionary {
+  @inlinable
+  func ___index(_ p: _NodePtr) -> Index {
+    .init(___index(p))
+  }
+
+  @inlinable
+  func ___index_or_nil(_ p: _NodePtr) -> Index? {
+    ___index_or_nil(p).map { .init($0) }
   }
 }

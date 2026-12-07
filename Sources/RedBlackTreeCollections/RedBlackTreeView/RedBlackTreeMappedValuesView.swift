@@ -42,7 +42,7 @@ where Container: ___Root, Container.Base: ___TreeBase & PairValueTrait {
   }
 
   public typealias Base = Container.Base
-  public typealias Index = RedBlackTreeIndex
+  public typealias Index = RedBlackTreeKeyValueIndex<Container.Base>
   public typealias Element = Container.Base._MappedValue
   public typealias Key = Container.Base._Key
   public typealias Value = Container.Base._MappedValue
@@ -55,12 +55,12 @@ where Container: ___Root, Container.Base: ___TreeBase & PairValueTrait {
   /// Equal to `endIndex` when the view is empty.
   ///
   /// - Complexity: O(1)
-  public var startIndex: Index { ___index(_sealed_start.pointer!) }
+  public var startIndex: Index { .init(___index(_sealed_start.pointer!)) }
 
   /// The view's “past the end” position.
   ///
   /// - Complexity: O(1)
-  public var endIndex: Index { ___index(_sealed_end.pointer!) }
+  public var endIndex: Index { .init(___index(_sealed_end.pointer!)) }
 
   @usableFromInline
   var _sealed_start: _SealedPtr
@@ -140,12 +140,12 @@ where Base: _BaseNode_KeyInterface, Base._Key: Comparable {
   public subscript(position: Index) -> Element {
     @inline(__always)
     unsafeAddress {
-      Base.__mapped_value_ptr(__tree_._unsafeAddress(position))
+      Base.__mapped_value_ptr(__tree_._unsafeAddress(position._index))
     }
     @inline(__always)
     unsafeMutableAddress {
       _ensureUnique()
-      return Base.__mapped_value_ptr(__tree_._unsafeMutableAddress(position))
+      return Base.__mapped_value_ptr(__tree_._unsafeMutableAddress(position._index))
     }
   }
 }
@@ -161,8 +161,8 @@ where Base: _BaseNode_KeyInterface, Base._Key: Comparable {
   /// - Precondition: Both indices identify elements inside the view.
   /// - Complexity: O(1).
   public mutating func swapAt(_ i: Index, _ j: Index) {
-    let __i = __tree_.__purified_(i)
-    let __j = __tree_.__purified_(j)
+    let __i = __tree_.__purified_(i._index)
+    let __j = __tree_.__purified_(j._index)
     guard var i = __i.accessible.pointer, var j = __j.accessible.pointer else {
       fatalError(.invalidIndex)
     }
@@ -304,13 +304,13 @@ extension RedBlackTreeMappedValuesView {
   @inlinable
   @discardableResult
   public mutating func erase() -> Index {
-    guard _raw_range.0 != _raw_range.1 else { return ___index(_raw_range.1) }
+    guard _raw_range.0 != _raw_range.1 else { return .init(___index(_raw_range.1)) }
     _ensureUnique()
     let (_start, _end) = _raw_range
     // ややチェックが甘いので末端チェック付き削除が必要
     let next = try! __tree_.___erase_range(_start, _end).get()
     _sealed_start = next.uncheckedSeal
-    return ___index(next)
+    return .init(___index(next))
   }
 
   /// Removes pairs whose mapped values satisfy `shouldBeRemoved`.
@@ -432,7 +432,7 @@ where Base: _BaseNode_KeyInterface, Base._Key: Comparable {
   /// - Complexity: O(log *n*) in the worst case, where *n* is the base collection’s count.
   @inlinable
   public func isElement(at index: Index) -> Bool {
-    guard let index = __tree_.__purified_(index).accessible.pointer,
+    guard let index = __tree_.__purified_(index._index).accessible.pointer,
       let start = _sealed_start.purified.pointer,
       let end = _sealed_end.purified.pointer
     else { return false }
@@ -459,7 +459,7 @@ extension RedBlackTreeMappedValuesView {
   /// - Complexity: O(1)
   @inlinable
   public func isEnd(_ index: Index) -> Bool {
-    guard let index = __tree_.__purified_(index).pointer,
+    guard let index = __tree_.__purified_(index._index).pointer,
       let end = _sealed_end.purified.pointer
     else { return false }
     return index == end

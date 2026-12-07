@@ -562,7 +562,7 @@ private func freshElement(_ c: Character) -> String {
 private func multiMapAfterRemoveAllKeepingCapacity() -> (
   tree: RedBlackTreeMultiMap<String, String>,
   stale: RedBlackTreeMultiMap<String, String>.Index,
-  staleRange: RedBlackTreeIndexRange
+  staleRange: RedBlackTreeMultiMap<String, String>.IndexRange
 ) {
   var t = RedBlackTreeMultiMap<String, String>()
   for c in "abc" { t.insert(key: freshElement(c), value: freshElement(c)) }

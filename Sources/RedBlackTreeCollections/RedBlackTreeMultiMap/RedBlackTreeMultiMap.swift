@@ -360,7 +360,7 @@ extension RedBlackTreeMultiMap {
   @discardableResult
   public mutating func updateValue(_ newValue: Value, at ptr: Index) -> Value {
     __tree_.ensureUnique()
-    let unsealed = __tree_.__purified_(ptr).accessible
+    let unsealed = __tree_.__purified_(ptr._index).accessible
     guard let p = unsealed.pointer
     else { fatalError(.invalidIndex) }
     let old = Base.__mapped_value_(p)
@@ -387,12 +387,12 @@ extension RedBlackTreeMultiMap {
   @discardableResult
   public mutating func insert(_ newMember: Element, hint: Index) -> Index {
     __tree_.ensureUniqueAndCapacity()
-    let p = __tree_.__purified_(hint)
+    let p = __tree_.__purified_(hint._index)
     guard let __p = p.pointer else {
       fatalError(.invalidIndex)
     }
     let __r = __tree_.__emplace_hint_multi(__p, Base.__payload_(newMember))
-    return __tree_.index(__r)
+    return ___index(__r)
   }
 }
 
@@ -485,7 +485,7 @@ extension RedBlackTreeMultiMap {
   @discardableResult
   public mutating func remove(at index: Index) -> Element {
     __tree_.ensureUnique()
-    guard case .success(let __p) = __tree_.__purified_(index).accessible else {
+    guard case .success(let __p) = __tree_.__purified_(index._index).accessible else {
       fatalError(.invalidIndex)
     }
     return Base.__element_(__tree_.___unchecked_remove(at: __p.pointer).payload)
@@ -528,7 +528,7 @@ extension RedBlackTreeMultiMap {
   @inlinable
   public mutating func erase(_ ptr: Index) -> Index {
     __tree_.ensureUnique()
-    guard let __p = __tree_.__purified_(ptr).accessible.pointer else {
+    guard let __p = __tree_.__purified_(ptr._index).accessible.pointer else {
       fatalError(.invalidIndex)
     }
     return ___index(__tree_.erase(__p))

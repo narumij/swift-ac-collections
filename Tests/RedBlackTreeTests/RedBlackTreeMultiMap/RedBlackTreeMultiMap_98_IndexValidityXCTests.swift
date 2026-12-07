@@ -23,27 +23,27 @@ final class RedBlackTreeMultiMapIndexValidityXCTests: RedBlackTreeTestCase {
     typealias Index = RedBlackTreeMultiMap<Int, String>.Index
 
     XCTAssertEqual(
-      Index.unsafe(tree: multiMap.__tree_, rawTag: .end).value,
+      UnsafeIndexV3.unsafe(tree: multiMap.__tree_, rawTag: .end).value,
       .end
     )
     XCTAssertEqual(
-      Index.unsafe(tree: multiMap.__tree_, rawTag: 5).value,
+      UnsafeIndexV3.unsafe(tree: multiMap.__tree_, rawTag: 5).value,
       .nullptr
     )
     XCTAssertFalse(
       multiMap.isElement(
-        at: .unsafe(tree: multiMap.__tree_, rawTag: .nullptr as _TrackingTag)
+        at: .init(.unsafe(tree: multiMap.__tree_, rawTag: .nullptr as _TrackingTag))
       )
     )
     for rawTag in 0 ..< 5 {
       XCTAssertTrue(
         multiMap.isElement(
-          at: .unsafe(tree: multiMap.__tree_, rawTag: _TrackingTag(rawTag))
+          at: .init(.unsafe(tree: multiMap.__tree_, rawTag: _TrackingTag(rawTag)))
         )
       )
     }
     XCTAssertFalse(
-      multiMap.isElement(at: .unsafe(tree: multiMap.__tree_, rawTag: 5))
+      multiMap.isElement(at: .init(.unsafe(tree: multiMap.__tree_, rawTag: 5)))
     )
   }
 
@@ -54,25 +54,25 @@ final class RedBlackTreeMultiMapIndexValidityXCTests: RedBlackTreeTestCase {
     let range = base.elements(in: 2 ..< 6)
     typealias Index = RedBlackTreeMultiMap<Int, String>.Index
 
-    XCTAssertEqual(Index.unsafe(tree: range.__tree_, rawTag: .end).value, .end)
-    XCTAssertEqual(Index.unsafe(tree: range.__tree_, rawTag: 5).value, 5)
+    XCTAssertEqual(UnsafeIndexV3.unsafe(tree: range.__tree_, rawTag: .end).value, .end)
+    XCTAssertEqual(UnsafeIndexV3.unsafe(tree: range.__tree_, rawTag: 5).value, 5)
     XCTAssertFalse(
       range.isValid(
-        index: .unsafe(tree: range.__tree_, rawTag: .nullptr as _TrackingTag)
+        index: .init(.unsafe(tree: range.__tree_, rawTag: .nullptr as _TrackingTag))
       )
     )
     XCTAssertFalse(
-      range.isValid(index: .unsafe(tree: range.__tree_, rawTag: 0))
+      range.isValid(index: .init(.unsafe(tree: range.__tree_, rawTag: 0)))
     )
     for rawTag in 1 ... 5 {
       XCTAssertTrue(
         range.isValid(
-          index: .unsafe(tree: range.__tree_, rawTag: _TrackingTag(rawTag))
+          index: .init(.unsafe(tree: range.__tree_, rawTag: _TrackingTag(rawTag)))
         )
       )
     }
     XCTAssertFalse(
-      range.isValid(index: .unsafe(tree: range.__tree_, rawTag: 6))
+      range.isValid(index: .init(.unsafe(tree: range.__tree_, rawTag: 6)))
     )
   }
 
@@ -100,13 +100,13 @@ final class RedBlackTreeMultiMapIndexValidityXCTests: RedBlackTreeTestCase {
       var copy = source
       copy.insert((3, "e"))
       let index = source.firstIndex(of: 1)!
-      XCTAssertFalse(index.lazyDetach.isDetached, "発行元が生きている間はdetachedではない")
+      XCTAssertFalse(index._index.lazyDetach.isDetached, "発行元が生きている間はdetachedではない")
       return (copy, index)
     }
 
     let (copy, index) = makeSurvivingCopyAndIndex()
 
-    XCTAssertTrue(index.lazyDetach.isDetached)
+    XCTAssertTrue(index._index.lazyDetach.isDetached)
     XCTAssertTrue(copy.isElement(at: index))
   }
 
@@ -128,7 +128,7 @@ final class RedBlackTreeMultiMapIndexValidityXCTests: RedBlackTreeTestCase {
 
     let (copy, index) = makeSurvivingCopyAndIndex()
 
-    XCTAssertTrue(index.lazyDetach.isDetached)
+    XCTAssertTrue(index._index.lazyDetach.isDetached)
     XCTAssertEqual(copy.count, 4, "削除したslotは再利用され、copyの要素数は元と同じ")
     XCTAssertFalse(copy.isElement(at: index))
   }

@@ -345,7 +345,7 @@ private func freshElement(_ c: Character) -> String {
 /// 容量を保ったまま全削除したSetと、削除前に取ったIndex・IndexRange。
 private func setAfterRemoveAllKeepingCapacity() -> (
   tree: RedBlackTreeSet<String>, stale: RedBlackTreeSet<String>.Index,
-  staleRange: RedBlackTreeIndexRange
+  staleRange: RedBlackTreeSet<String>.IndexRange
 ) {
   var t = RedBlackTreeSet<String>()
   for c in "abc" { t.insert(freshElement(c)) }

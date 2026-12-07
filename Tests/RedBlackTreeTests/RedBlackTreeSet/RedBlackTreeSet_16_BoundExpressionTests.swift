@@ -312,7 +312,7 @@ final class RedBlackTreeSetBoundExpressionTests: RedBlackTreeTestCase {
   func testEraseIndexRangeOnEmptySetDoesNotCopy() throws {
     var b = RedBlackTreeSet<Int>()
     XCTAssertEqual(b._copyCount, 0)
-    let range: RedBlackTreeIndexRange = b.equalRange(0)
+    let range = b.equalRange(0)
     XCTAssertEqual(b.erase(range), b.endIndex)
     XCTAssertEqual(b._copyCount, 0, "空の削除はバッファのコピーを発生させないはず")
     b.erase(range) { _ in true }

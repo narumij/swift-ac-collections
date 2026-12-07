@@ -51,20 +51,20 @@ final class NodeGenerationBoundaryTests: RedBlackTreeTestCase {
       1: "a", 2: "b", 3: "c",
     ]
     let stale = dictionary.firstIndex(of: 2)!
-    XCTAssertEqual(NodeGenerationFixture.generation(at: stale), 0)
-    NodeGenerationFixture.set(.max, at: stale)
+    XCTAssertEqual(NodeGenerationFixture.generation(at: stale._index), 0)
+    NodeGenerationFixture.set(.max, at: stale._index)
     clear(&dictionary[2])
 
-    XCTAssertEqual(NodeGenerationFixture.generation(at: stale), 0)
-    XCTAssertEqual(dictionary.__tree_.__purified_(stale).error, .garbaged)
+    XCTAssertEqual(NodeGenerationFixture.generation(at: stale._index), 0)
+    XCTAssertEqual(dictionary.__tree_.__purified_(stale._index).error, .garbaged)
     XCTAssertFalse(dictionary.isElement(at: stale))
     XCTAssertNil(dictionary[2])
     XCTAssertEqual(dictionary.count, 2)
 
     dictionary[4] = "d"
     let fresh = dictionary.firstIndex(of: 4)!
-    XCTAssertEqual(fresh.rawValue.pointer, stale.rawValue.pointer)
-    XCTAssertEqual(NodeGenerationFixture.generation(at: fresh), 0)
+    XCTAssertEqual(fresh._index.rawValue.pointer, stale._index.rawValue.pointer)
+    XCTAssertEqual(NodeGenerationFixture.generation(at: fresh._index), 0)
     XCTAssertTrue(dictionary.isElement(at: fresh))
     XCTAssertEqual(dictionary[4], "d")
     XCTAssertEqual(dictionary.index(after: fresh), dictionary.endIndex)

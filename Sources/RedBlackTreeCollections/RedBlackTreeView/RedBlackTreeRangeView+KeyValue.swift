@@ -40,7 +40,7 @@ where Container: ___Root, Container.Base: ___TreeBase & PairValueTrait {
   }
 
   public typealias Base = Container.Base
-  public typealias Index = RedBlackTreeIndex
+  public typealias Index = RedBlackTreeKeyValueIndex<Container.Base>
   public typealias Element = Container.Base.Element
   public typealias Key = Container.Base._Key
   public typealias Value = Container.Base._MappedValue
@@ -53,12 +53,12 @@ where Container: ___Root, Container.Base: ___TreeBase & PairValueTrait {
   /// Equal to `endIndex` when the view is empty.
   ///
   /// - Complexity: O(1)
-  public var startIndex: Index { ___index(_sealed_start.pointer!) }
+  public var startIndex: Index { .init(___index(_sealed_start.pointer!)) }
 
   /// The view's “past the end” position.
   ///
   /// - Complexity: O(1)
-  public var endIndex: Index { ___index(_sealed_end.pointer!) }
+  public var endIndex: Index { .init(___index(_sealed_end.pointer!)) }
 
   @usableFromInline
   var _sealed_start: _SealedPtr
@@ -329,13 +329,13 @@ extension RedBlackTreeKeyValueRangeView {
   @inlinable
   @discardableResult
   public mutating func erase() -> Index {
-    guard _raw_range.0 != _raw_range.1 else { return ___index(_raw_range.1) }
+    guard _raw_range.0 != _raw_range.1 else { return .init(___index(_raw_range.1)) }
     _ensureUnique()
     let (_start, _end) = _raw_range
     // ややチェックが甘いので末端チェック付き削除が必要
     let next = try! __tree_.___erase_range(_start, _end).get()
     _sealed_start = next.uncheckedSeal
-    return ___index(next)
+    return .init(___index(next))
   }
 
   /// Removes the key-value pairs in the view that satisfy `shouldBeRemoved`.
@@ -455,7 +455,7 @@ where Base: _BaseNode_KeyInterface, Base._Key: Comparable {
   /// - Complexity: O(log *n*) in the worst case, where *n* is the base collection’s count.
   @inlinable
   public func isElement(at index: Index) -> Bool {
-    guard let index = __tree_.__purified_(index).accessible.pointer,
+    guard let index = __tree_.__purified_(index._index).accessible.pointer,
       let start = _sealed_start.purified.pointer,
       let end = _sealed_end.purified.pointer
     else { return false }
@@ -482,7 +482,7 @@ extension RedBlackTreeKeyValueRangeView {
   /// - Complexity: O(1)
   @inlinable
   public func isEnd(_ index: Index) -> Bool {
-    guard let index = __tree_.__purified_(index).pointer,
+    guard let index = __tree_.__purified_(index._index).pointer,
       let end = _sealed_end.purified.pointer
     else { return false }
     return index == end

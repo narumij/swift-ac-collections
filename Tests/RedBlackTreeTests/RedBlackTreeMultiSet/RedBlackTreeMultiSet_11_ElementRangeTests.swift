@@ -33,8 +33,8 @@ final class RedBlackTreeMultisetSubSequenceTests: RedBlackTreeTestCase {
     let multiset = RedBlackTreeMultiSet([1, 1, 2, 2, 2, 3, 4])
     let elements = multiset.elements(in: 2..<3)
 
-    XCTAssertEqual(elements.startIndex, multiset.lowerBound(2)._index)
-    XCTAssertEqual(elements.endIndex, multiset.lowerBound(3)._index)
+    XCTAssertEqual(elements.startIndex, multiset.lowerBound(2))
+    XCTAssertEqual(elements.endIndex, multiset.lowerBound(3))
     XCTAssertEqual(elements.map { $0 }, [2, 2, 2])
   }
 
@@ -43,7 +43,7 @@ final class RedBlackTreeMultisetSubSequenceTests: RedBlackTreeTestCase {
     let elements = multiset.elements(in: 2...2)
 
     XCTAssertEqual(Array(elements), [2, 2, 2])
-    XCTAssertEqual(elements.startIndex, multiset.lowerBound(2)._index)
-    XCTAssertEqual(elements.endIndex, multiset.upperBound(2)._index)
+    XCTAssertEqual(elements.startIndex, multiset.lowerBound(2))
+    XCTAssertEqual(elements.endIndex, multiset.upperBound(2))
   }
 }

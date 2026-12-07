@@ -26,9 +26,9 @@ extension RedBlackTreeMultiMap {
   /// A mutable view over a contiguous range of this multimap.
   public typealias View = RedBlackTreeKeyValueRangeView<Self>
   /// A concrete half-open range of red-black-tree indices.
-  public typealias IndexRange = RedBlackTreeIndexRange
+  public typealias IndexRange = RedBlackTreeKeyValueIndexRange<Base>
   /// A range expression whose bounds are resolved against a red-black tree.
-  public typealias IndexRangeExpression = RedBlackTreeIndexRangeExpression
+  public typealias IndexRangeExpression = RedBlackTreeKeyValueIndexRangeExpression<Base>
 }
 
 extension RedBlackTreeMultiMap {
@@ -48,7 +48,7 @@ extension RedBlackTreeMultiMap {
   /// - Returns: `true` if both bounds belong to this multimap and are in ascending order; otherwise, `false`.
   @inlinable
   public func containsSubrange(_ bounds: IndexRange) -> Bool {
-    let range = __tree_.__purified_safe_(bounds)
+    let range = __tree_.__purified_safe_(bounds.range)
     return __tree_.isValid(range: range)
   }
 
@@ -58,7 +58,7 @@ extension RedBlackTreeMultiMap {
   /// - Returns: `true` if the resolved bounds belong to this multimap and are in ascending order; otherwise, `false`.
   @inlinable
   public func containsSubrange(_ bounds: IndexRangeExpression) -> Bool {
-    let range = __tree_.__purified_safe_(bounds).relative(to: __tree_)
+    let range = __tree_.__purified_safe_(bounds.rangeExpression).relative(to: __tree_)
     return __tree_.isValid(range: range)
   }
 
@@ -87,11 +87,11 @@ extension RedBlackTreeMultiMap {
   @inlinable
   public subscript(bounds: IndexRange) -> View {
     @inline(__always) get {
-      let range = __tree_.__purified_safe_(bounds)
+      let range = __tree_.__purified_safe_(bounds.range)
       return self[_safeRange: range]
     }
     @inline(__always) _modify {
-      let range = __tree_.__purified_safe_(bounds)
+      let range = __tree_.__purified_safe_(bounds.range)
       yield &self[_safeRange: range]
     }
   }
@@ -104,11 +104,11 @@ extension RedBlackTreeMultiMap {
   @inlinable
   public subscript(bounds: IndexRangeExpression) -> View {
     @inline(__always) get {
-      let range = __tree_.__purified_safe_(bounds).relative(to: __tree_)
+      let range = __tree_.__purified_safe_(bounds.rangeExpression).relative(to: __tree_)
       return self[_safeRange: range]
     }
     @inline(__always) _modify {
-      let range = __tree_.__purified_safe_(bounds).relative(to: __tree_)
+      let range = __tree_.__purified_safe_(bounds.rangeExpression).relative(to: __tree_)
       yield &self[_safeRange: range]
     }
   }
@@ -138,7 +138,7 @@ extension RedBlackTreeMultiMap {
   @inlinable
   @discardableResult
   public mutating func erase(_ bounds: IndexRange) -> Index {
-    let range = __tree_.__purified_safe_(bounds)
+    let range = __tree_.__purified_safe_(bounds.range)
     return erase(_range: range)
   }
 
@@ -152,7 +152,7 @@ extension RedBlackTreeMultiMap {
   @inlinable
   @discardableResult
   public mutating func erase(_ bounds: IndexRangeExpression) -> Index {
-    let range = __tree_.__purified_safe_(bounds).relative(to: __tree_)
+    let range = __tree_.__purified_safe_(bounds.rangeExpression).relative(to: __tree_)
     return erase(_range: range)
   }
 }
@@ -173,7 +173,7 @@ extension RedBlackTreeMultiMap {
   )
     rethrows
   {
-    let range = __tree_.__purified_safe_(bounds)
+    let range = __tree_.__purified_safe_(bounds.range)
     return try erase(_safeRange: range, where: shouldBeRemoved)
   }
 
@@ -191,7 +191,7 @@ extension RedBlackTreeMultiMap {
   )
     rethrows
   {
-    let range = __tree_.__purified_safe_(bounds).relative(to: __tree_)
+    let range = __tree_.__purified_safe_(bounds.rangeExpression).relative(to: __tree_)
     return try erase(_safeRange: range, where: shouldBeRemoved)
   }
 }

@@ -16,7 +16,7 @@ final class RedBlackTreeSetIndexValidityXCTests: RedBlackTreeTestCase {
 
     XCTAssertEqual(Index.unsafe(tree: set.__tree_, rawTag: .end).value, .end)
     XCTAssertFalse(
-      set.isValid(.unsafe(tree: set.__tree_, rawTag: .nullptr))
+      set.isValid(.unsafe(tree: set.__tree_, rawTag: .nullptr as _TrackingTag))
     )
     for rawTag in 0 ..< 5 {
       XCTAssertTrue(
@@ -32,7 +32,7 @@ final class RedBlackTreeSetIndexValidityXCTests: RedBlackTreeTestCase {
 
     XCTAssertFalse(
       range.isValid(
-        index: .unsafe(tree: range.__tree_, rawTag: .nullptr)
+        index: .unsafe(tree: range.__tree_, rawTag: .nullptr as _TrackingTag)
       )
     )
     XCTAssertFalse(

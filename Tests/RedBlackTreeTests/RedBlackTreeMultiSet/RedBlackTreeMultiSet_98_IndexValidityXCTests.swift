@@ -20,7 +20,7 @@ final class RedBlackTreeMultiSetIndexValidityXCTests: RedBlackTreeTestCase {
     )
     XCTAssertFalse(
       multiset.isElement(
-        at: .unsafe(tree: multiset.__tree_, rawTag: .nullptr)
+        at: .unsafe(tree: multiset.__tree_, rawTag: .nullptr as _TrackingTag)
       )
     )
     for rawTag in 0 ..< 5 {
@@ -39,7 +39,7 @@ final class RedBlackTreeMultiSetIndexValidityXCTests: RedBlackTreeTestCase {
 
     XCTAssertFalse(
       range.isValid(
-        index: .unsafe(tree: range.__tree_, rawTag: .nullptr)
+        index: .unsafe(tree: range.__tree_, rawTag: .nullptr as _TrackingTag)
       )
     )
     XCTAssertFalse(

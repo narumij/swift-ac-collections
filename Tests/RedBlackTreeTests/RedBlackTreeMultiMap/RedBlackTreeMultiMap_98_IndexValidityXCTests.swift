@@ -32,7 +32,7 @@ final class RedBlackTreeMultiMapIndexValidityXCTests: RedBlackTreeTestCase {
     )
     XCTAssertFalse(
       multiMap.isElement(
-        at: .unsafe(tree: multiMap.__tree_, rawTag: .nullptr)
+        at: .unsafe(tree: multiMap.__tree_, rawTag: .nullptr as _TrackingTag)
       )
     )
     for rawTag in 0 ..< 5 {
@@ -58,7 +58,7 @@ final class RedBlackTreeMultiMapIndexValidityXCTests: RedBlackTreeTestCase {
     XCTAssertEqual(Index.unsafe(tree: range.__tree_, rawTag: 5).value, 5)
     XCTAssertFalse(
       range.isValid(
-        index: .unsafe(tree: range.__tree_, rawTag: .nullptr)
+        index: .unsafe(tree: range.__tree_, rawTag: .nullptr as _TrackingTag)
       )
     )
     XCTAssertFalse(

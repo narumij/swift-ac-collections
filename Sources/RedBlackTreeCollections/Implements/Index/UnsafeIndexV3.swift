@@ -60,3 +60,20 @@ func ..< <Element>(_ l: Dummy<Element>,_ r: Dummy<Element>) -> Dummy<Element> {
 
 // Swiftランタイムと赤黒木とのミスマッチをかなり押さえ込めた方だと思っているが、
 // この部分については泣くしかない
+
+// その後の調査と結論（2026-12-08）:
+// 曖昧エラーは、ジェネリックな..<演算子だけで必ず起こるわけではなく、
+// keysWithValuesのラベル付き／ラベルなしタプルを受ける初期化子の併存との組み合わせで再現した。
+// 判断の決め手は、こちらのIndexを型付きにしなくても、SortedDictionaryで同様の曖昧エラーが
+// 再現したことだった。型付きIndex固有の問題ではなく、型消去版を維持しても避けられないため、
+// この問題を理由に条件付きSendable対応を見送る必要はないと判断した。
+// 両方の再現例をコンパイラの問題として報告した。
+// こちらではDictionary／MultiMapのラベル付きタプル版を提供しないことで回避した。
+// コンパイラ側の問題が解消したという意味ではない。
+//
+// 型消去版とのtrait切り替えも検討したが、型付きIndexへ一本化することにした。
+// 公開IndexはKeyOnly／KeyValueの型付きラッパーとし、内部のUnsafeIndexV3は維持する。
+// Element、またはKeyとValueがSendableの場合に限り、Indexを@unchecked Sendableに適合させる。
+// IndexRange／IndexRangeExpressionも同じ条件でSendableに適合させる。
+// 標準Rangeへの置き換えは行わず、範囲の解決・検査は引き続き受け取り側の木で行う。
+// 以上により、上記のSendable対応見送りは撤回した。

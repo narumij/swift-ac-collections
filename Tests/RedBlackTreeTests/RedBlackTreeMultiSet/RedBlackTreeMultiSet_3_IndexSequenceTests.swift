@@ -1,4 +1,4 @@
-@testable import RedBlackTreeCollections
+import RedBlackTreeCollections
 import XCTest
 
 final class RedBlackTreeMultiSetIndexRangeTests: RedBlackTreeTestCase {
@@ -79,7 +79,7 @@ final class RedBlackTreeMultiSetIndexRangeTests: RedBlackTreeTestCase {
   }
 }
 
-@testable import RedBlackTreeCollections
+import RedBlackTreeCollections
 import XCTest
 
 final class RedBlackTreeMultiSetFormIndexLimitedTests: RedBlackTreeTestCase {

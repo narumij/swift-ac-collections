@@ -36,6 +36,7 @@ public struct RedBlackTreeKeyValueIndex<Base: _KeyValueBaseType> {
 }
 
 extension RedBlackTreeKeyValueIndex: Equatable { }
+extension RedBlackTreeKeyValueIndex: Hashable { }
 extension RedBlackTreeKeyValueIndex: @unchecked Sendable where Key: Sendable, Value: Sendable { }
 
 extension RedBlackTreeKeyValueIndex: CustomStringConvertible {

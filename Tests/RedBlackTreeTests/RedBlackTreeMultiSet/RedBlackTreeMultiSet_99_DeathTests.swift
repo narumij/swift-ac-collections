@@ -7,7 +7,7 @@
 
 #if DEATH_TEST
 import Foundation
-@testable import RedBlackTreeCollections
+import RedBlackTreeCollections
 import Testing
 
 private func expectNoInvalidMemoryAccess(_ result: ExitTest.Result?) {
@@ -442,7 +442,7 @@ struct RedBlackTreeMultiSetDeathTests {
 #endif  // DEATH_TEST
 
 #if DEATH_TEST
-@testable import RedBlackTreeCollections
+import RedBlackTreeCollections
 import Testing
 #if canImport(Darwin)
 import Darwin

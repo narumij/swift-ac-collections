@@ -7,7 +7,7 @@
 
 #if DEATH_TEST
 import Foundation
-@testable import RedBlackTreeCollections
+import RedBlackTreeCollections
 import Testing
 
 #if canImport(Darwin)
@@ -255,7 +255,7 @@ struct RedBlackTreeSetDeathTests {
 #endif  // DEATH_TEST
 
 #if DEATH_TEST
-@testable import RedBlackTreeCollections
+import RedBlackTreeCollections
 import Testing
 #if canImport(Darwin)
 import Darwin

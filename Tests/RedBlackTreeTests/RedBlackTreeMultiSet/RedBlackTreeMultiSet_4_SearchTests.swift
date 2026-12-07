@@ -1,4 +1,4 @@
-@testable import RedBlackTreeCollections
+import RedBlackTreeCollections
 import XCTest
 
 // RedBlackTreeMultiSet_N_* の連番テスト群は、現行の公開APIについての Test as Spec の正本。
@@ -55,7 +55,7 @@ final class RedBlackTreeMultiSetSearchTests: RedBlackTreeTestCase {
   }
 }
 
-@testable import RedBlackTreeCollections
+import RedBlackTreeCollections
 import XCTest
 
 final class RedBlackTreeMultiSetFindTests: RedBlackTreeTestCase {

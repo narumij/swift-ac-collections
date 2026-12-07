@@ -1,4 +1,4 @@
-@testable import RedBlackTreeCollections
+import RedBlackTreeCollections
 import XCTest
 
 final class RedBlackTreeSetSearchTests: RedBlackTreeTestCase {
@@ -138,7 +138,7 @@ extension RedBlackTreeSetSearchTests {
   }
 }
 
-@testable import RedBlackTreeCollections
+import RedBlackTreeCollections
 import XCTest
 
 final class RedBlackTreeSetCountOfTests: RedBlackTreeTestCase {

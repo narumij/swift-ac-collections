@@ -1,4 +1,4 @@
-@testable import RedBlackTreeCollections
+import RedBlackTreeCollections
 import XCTest
 
 final class RedBlackTreeSetProtocolConformanceTests: RedBlackTreeTestCase {}
@@ -76,9 +76,9 @@ extension RedBlackTreeSetProtocolConformanceTests {
 
   func test_index_hashable() {
     let set = RedBlackTreeSet<Int>(0 ..< 10)
-    var hasher = Hasher()
-    set.startIndex._index.hash(into: &hasher)
-    _ = hasher.finalize()
+    let indices: Set = [set.startIndex, set.startIndex, set.endIndex]
+    XCTAssertEqual(indices.count, 2)
+    XCTAssertTrue(indices.contains(set.startIndex))
   }
 }
 

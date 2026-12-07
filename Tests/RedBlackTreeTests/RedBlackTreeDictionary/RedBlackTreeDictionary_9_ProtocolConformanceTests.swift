@@ -188,3 +188,14 @@ extension RedBlackTreeDictionaryProtocolConformanceTests {
     XCTAssertFalse(longer.lexicographicallyPrecedes(shorter, by: <))
   }
 }
+
+extension RedBlackTreeDictionaryProtocolConformanceTests {
+
+  func test_index_hashable() {
+    let collection: RedBlackTreeDictionary<Int, [Int]> = [(1, [1]), (2, [2])]
+    let next = collection.index(after: collection.startIndex)
+    let indices: Set = [collection.startIndex, collection.startIndex, next, collection.endIndex]
+    XCTAssertEqual(indices.count, 3)
+    XCTAssertTrue(indices.contains(collection.startIndex))
+  }
+}

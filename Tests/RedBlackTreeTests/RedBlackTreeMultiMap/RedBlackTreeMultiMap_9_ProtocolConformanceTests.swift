@@ -179,6 +179,7 @@ extension RedBlackTreeMultiMapProtocolConformanceTests {
     let map: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (1, "b")]
     requiresSendable(map.makeIterator())
     requiresSendable(map.keys.makeIterator())
+    requiresSendable(map.values)
     requiresSendable(map.values.makeIterator())
     requiresSendable(map.reversed())
   }

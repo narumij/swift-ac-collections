@@ -163,6 +163,7 @@ extension RedBlackTreeDictionaryProtocolConformanceTests {
     let dict: RedBlackTreeDictionary<Int, String> = [1: "a", 2: "b"]
     requiresSendable(dict.makeIterator())
     requiresSendable(dict.keys.makeIterator())
+    requiresSendable(dict.values)
     requiresSendable(dict.values.makeIterator())
     requiresSendable(dict.reversed())
   }

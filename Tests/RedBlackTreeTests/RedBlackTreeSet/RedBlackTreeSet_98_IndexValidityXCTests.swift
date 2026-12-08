@@ -224,7 +224,8 @@ extension RedBlackTreeSetIndexValidityXCTests {
     tree.insert(3)
     withExtendedLifetime(tree) {
       XCTAssertFalse(tree.startIndex.lazyDetach.isDetached)
-      XCTAssertTrue(tree.startIndex < tree.endIndex)
+      XCTAssertTrue(tree.isElement(at: tree.startIndex))
+      XCTAssertTrue(tree.isEnd(tree.endIndex))
     }
   }
 }

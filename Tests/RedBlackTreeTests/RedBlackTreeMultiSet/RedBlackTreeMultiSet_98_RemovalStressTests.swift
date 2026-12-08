@@ -50,3 +50,37 @@ final class RedBlackTreeMultiSetRemovalStressTests: RedBlackTreeTestCase {
     }
   }
 }
+
+#if ENABLE_PERFORMANCE_TESTING
+extension RedBlackTreeMultiSetRemovalStressTests {
+
+  func testRemovingMillionMultiSetElementsInRandomOrderMatchesRecordedCounts()
+    throws
+  {
+    let count = 1_000_000
+    var set = RedBlackTreeMultiSet<Int>(0 ..< count)
+    var expectedCounts: [Int: Int] = [:]
+    for value in 0 ..< count { expectedCounts[value, default: 0] += 1 }
+
+    var rng = SplitMix64(seed: 0)
+    let removalOrder = (0 ..< count).shuffled(using: &rng)
+    var removedCounts: [Int: Int] = [:]
+    var remainingCount = count
+    XCTAssertEqual(set.count, count)
+
+    for value in removalOrder {
+      let index = try XCTUnwrap(set.firstIndex(of: value))
+      let removed = set.remove(at: index)
+      XCTAssertEqual(removed, value)
+      removedCounts[removed, default: 0] += 1
+      remainingCount -= 1
+      XCTAssertEqual(set.count, remainingCount)
+      XCTAssertFalse(set.contains(value))
+    }
+
+    XCTAssertEqual(removedCounts, expectedCounts)
+    XCTAssertTrue(set.isEmpty)
+    XCTAssertEqual(Array(set), [])
+  }
+}
+#endif

@@ -391,8 +391,13 @@ where Element: Comparable {
 }
 
 #if swift(>=5.5)
+#if false
 extension RedBlackTreeMappedValuesView: @unchecked Sendable
 where Element: Sendable {}
+#else
+extension RedBlackTreeMappedValuesView: @unchecked Sendable
+where Key: Sendable, Value: Sendable {}
+#endif
 #endif
 
 // MARK: - Is Identical To

@@ -157,6 +157,16 @@ extension RedBlackTreeDictionaryProtocolConformanceTests {
     requiresSendable(dict[...].startIndex)
     requiresSendable(dict.values.startIndex)
   }
+
+  func test_sendable_iteratorsOfSendableKeysAndValues_compile() {
+    func requiresSendable<T: Sendable>(_ value: T) {}
+    let dict: RedBlackTreeDictionary<Int, String> = [1: "a", 2: "b"]
+    requiresSendable(dict.makeIterator())
+    requiresSendable(dict.keys.makeIterator())
+    requiresSendable(dict.values)
+    requiresSendable(dict.values.makeIterator())
+    requiresSendable(dict.reversed())
+  }
 }
 #endif
 

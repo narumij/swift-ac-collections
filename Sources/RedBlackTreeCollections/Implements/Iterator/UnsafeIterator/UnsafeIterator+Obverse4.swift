@@ -51,5 +51,3 @@ extension UnsafeIterator {
     }
   }
 }
-
-extension UnsafeIterator._Obverse4: @unchecked Sendable {}

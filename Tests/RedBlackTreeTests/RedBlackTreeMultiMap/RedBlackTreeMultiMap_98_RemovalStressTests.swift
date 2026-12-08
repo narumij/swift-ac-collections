@@ -52,3 +52,40 @@ final class RedBlackTreeMultiMapRemovalStressTests: RedBlackTreeTestCase {
     }
   }
 }
+
+#if ENABLE_PERFORMANCE_TESTING
+extension RedBlackTreeMultiMapRemovalStressTests {
+
+  func testRemovingMillionMultiMapElementsInRandomOrderMatchesRecordedCounts()
+    throws
+  {
+    let count = 1_000_000
+    var map = RedBlackTreeMultiMap<Int, Int>(
+      keysWithValues: (0 ..< count).map { ($0, $0) }
+    )
+    var expectedCounts: [Int: Int] = [:]
+    for value in 0 ..< count { expectedCounts[value, default: 0] += 1 }
+
+    var rng = SplitMix64(seed: 0)
+    let removalOrder = (0 ..< count).shuffled(using: &rng)
+    var removedCounts: [Int: Int] = [:]
+    var remainingCount = count
+    XCTAssertEqual(map.count, count)
+
+    for key in removalOrder {
+      let index = try XCTUnwrap(map.firstIndex(of: key))
+      let removed = map.remove(at: index)
+      XCTAssertEqual(removed.key, key)
+      XCTAssertEqual(removed.value, key)
+      removedCounts[removed.value, default: 0] += 1
+      remainingCount -= 1
+      XCTAssertEqual(map.count, remainingCount)
+      XCTAssertNil(map.firstIndex(of: key))
+    }
+
+    XCTAssertEqual(removedCounts, expectedCounts)
+    XCTAssertTrue(map.isEmpty)
+    XCTAssertEqual(Array(map).count, 0)
+  }
+}
+#endif

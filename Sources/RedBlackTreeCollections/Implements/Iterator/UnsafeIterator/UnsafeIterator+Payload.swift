@@ -52,4 +52,4 @@ extension UnsafeIterator {
   }
 }
 
-extension UnsafeIterator._Payload: @unchecked Sendable where Source: Sendable {}
+extension UnsafeIterator._Payload: @unchecked Sendable where Element: Sendable {}

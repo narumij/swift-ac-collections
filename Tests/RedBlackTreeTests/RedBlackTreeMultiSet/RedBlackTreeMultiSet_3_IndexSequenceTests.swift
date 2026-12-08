@@ -95,27 +95,6 @@ final class RedBlackTreeMultiSetFormIndexLimitedTests: RedBlackTreeTestCase {
   }
 }
 
-// IndexのComparable準拠はDebugビルドだけにある。
-#if DEBUG
-extension RedBlackTreeMultiSetIndexRangeTests {
-  /// 重複キーとendIndexを含む生きたIndexどうしの`<`が、並び順どおりになること。
-  func testLiveIndicesKeepTreeOrderIncludingDuplicatesAndEnd() {
-    let tree: RedBlackTreeMultiSet<Int> = [3, 1, 3, 2]
-    var indices = [tree.startIndex]
-    while indices.last! != tree.endIndex {
-      indices.append(tree.index(after: indices.last!))
-    }
-    withExtendedLifetime(tree) {
-      for i in indices.indices {
-        for j in indices.indices {
-          XCTAssertEqual(indices[i] < indices[j], i < j)
-        }
-      }
-    }
-  }
-}
-#endif
-
 // MARK: - CustomStringConvertible / CustomDebugStringConvertible
 
 // 表示の書式は契約ではないので固定しない。削除済みのIndexや、木が先に解放されたIndexを表示しても

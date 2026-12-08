@@ -133,3 +133,27 @@ extension RedBlackTreeMultiMapInitializationTests {
     XCTAssertEqual(negative.map(\.key), Array(0 ..< 20))
   }
 }
+
+// MARK: - 無関係なジェネリック範囲演算子との共存
+
+// 利用者側に無関係なジェネリックな `..<` があっても、範囲から作った組の列で初期化できること。
+private struct UnrelatedRange<Element> {}
+
+private func ..< <Element>(
+  _ lhs: UnrelatedRange<Element>, _ rhs: UnrelatedRange<Element>
+) -> UnrelatedRange<Element> {
+  fatalError()
+}
+
+extension RedBlackTreeMultiMapInitializationTests {
+
+  func test_keysWithValues_withUnrelatedGenericRangeOperator() {
+    let container = RedBlackTreeMultiMap(keysWithValues: (0..<10).map { ($0, $0) })
+    XCTAssertEqual(container.count, 10)
+  }
+
+  func test_sortedKeysWithValues_withUnrelatedGenericRangeOperator() {
+    let container = RedBlackTreeMultiMap(sortedKeysWithValues: (0..<10).map { ($0, $0) })
+    XCTAssertEqual(container.count, 10)
+  }
+}

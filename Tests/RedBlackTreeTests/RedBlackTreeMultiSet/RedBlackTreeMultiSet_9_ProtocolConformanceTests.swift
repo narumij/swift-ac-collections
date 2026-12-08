@@ -201,6 +201,13 @@ extension RedBlackTreeMultiSetProtocolConformanceTests {
     requiresSendable(set)
     requiresSendable(set.startIndex)
   }
+
+  func test_sendable_iteratorsOfSendableElements_compile() {
+    func requiresSendable<T: Sendable>(_ value: T) {}
+    let set: RedBlackTreeMultiSet = [1, 1, 2]
+    requiresSendable(set.makeIterator())
+    requiresSendable(set.reversed())
+  }
 }
 #endif
 

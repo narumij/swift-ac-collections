@@ -99,14 +99,5 @@ final class RecyclePoolTests: RedBlackTreeTestCase {
     fixture.___flushRecyclePool()
     XCTAssertEqual(fixture.recycleHead, .nullptr)
   }
-
-  #if ENABLE_PERFORMANCE_TESTING && ENABLE_HEAVY_PERFORMANCE_TEST
-  func testPerformanceExample() throws {
-    // This is an example of a performance test case.
-    self.measure {
-      // Put the code you want to measure the time of here.
-    }
-  }
-  #endif
 }
 #endif

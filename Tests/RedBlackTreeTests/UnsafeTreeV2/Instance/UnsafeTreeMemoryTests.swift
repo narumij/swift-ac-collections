@@ -18,15 +18,6 @@ final class UnsafeTreeMemoryTests: RedBlackTreeTestCase {
     // Put teardown code here. This method is called after the invocation of each test method in the class.
   }
 
-  /// XCTestのテンプレート由来の空のプレースホルダー(何も検証していない)。
-  func testExample() throws {
-    // This is an example of a functional test case.
-    // Use XCTAssert and related functions to verify your tests produce the correct results.
-    // Any test you write for XCTest can be annotated as throws and async.
-    // Mark your test throws to produce an unexpected failure when your test encounters an uncaught error.
-    // Mark your test async to allow awaiting for asynchronous code to complete. Check the results with assertions afterwards.
-  }
-
   /// `UnsafeNode`/`_Bucket`のサイズが64バイト以内であり、各`RedBlackTreePair`の
   /// 組み合わせが期待通りのサイズになること。
   func testSizes() throws {
@@ -112,13 +103,4 @@ final class UnsafeTreeMemoryTests: RedBlackTreeTestCase {
     )
     XCTAssertEqual(MemoryLayout<RedBlackTreePair<SIMD4<Int>, Int>>.stride, 48)
   }
-
-  #if ENABLE_PERFORMANCE_TESTING && ENABLE_HEAVY_PERFORMANCE_TEST
-  func testPerformanceExample() throws {
-    // This is an example of a performance test case.
-    self.measure {
-      // Put the code you want to measure the time of here.
-    }
-  }
-  #endif
 }

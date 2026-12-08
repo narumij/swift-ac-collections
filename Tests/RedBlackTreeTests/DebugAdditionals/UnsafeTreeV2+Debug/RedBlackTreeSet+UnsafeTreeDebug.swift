@@ -16,12 +16,6 @@
     }
 
     @inlinable
-    var ___elements: [Element] {
-      (0..<__tree_.initializedCount).map {
-        __tree_.__value_(_TrackingTag($0))
-      }
-    }
-    @inlinable
     var __begin_node_: _NodePtr {
       get { __tree_.__begin_node_ }
       set { __tree_.__begin_node_ = newValue }

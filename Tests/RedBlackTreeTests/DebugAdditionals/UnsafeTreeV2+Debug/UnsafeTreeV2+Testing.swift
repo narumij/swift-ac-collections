@@ -10,11 +10,6 @@
 
   extension UnsafeTreeV2 {
 
-    @usableFromInline
-    package func ___ptr_(_ p: _NodePtr) -> _TrackingTag {
-      p.pointee.___tracking_tag
-    }
-
     /// `.nullptr`/`.end`はどのノードにも紐付かない特殊タグなので、`__retrieve_`を経由せず直接解決する。
     @usableFromInline
     package func ___resolve_(_ tag: _TrackingTag) -> _NodePtr {

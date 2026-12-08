@@ -25,7 +25,7 @@
 
   extension UnsafeTreeV2 {
 
-    /// グラフビズオブジェクトを生成します
+    /// 木の状態をGraphvizのdigraphとして返します。
     public func ___graphviz() -> Graphviz.Digraph {
       buildGraphviz()
     }
@@ -33,35 +33,18 @@
 
   extension UnsafeTreeHostV2 {
 
-    /// グラフビズオブジェクトを生成します
+    /// 木の状態をGraphvizのdigraphとして返します。
     ///
-    /// デバッガで、以下のようにすると、Graphvizのソースをコンソールに出力できます。
+    /// デバッガで次のようにすると、Graphvizのソースをコンソールに出力できます。
     ///
     /// ```
     /// p print(set.___graphviz())
     /// ```
     ///
-    /// ```
-    /// digraph {
-    /// node [shape = circle style = filled fillcolor = red]; 1 4
-    /// node [shape = circle style = filled fillcolor = blue fontcolor = white]; begin stack
-    /// node [shape = circle style = filled fillcolor = black fontcolor = white];
-    /// end -> 2 [label = "left"]
-    /// begin -> 0 [label = "left"]
-    /// stack -> 1 [label = "left"]
-    /// 2 -> 0 [label = "left"]
-    /// 1 -> 1 [label = "right"]
-    /// 2 -> 3 [label = "right"]
-    /// 3 -> 4 [label = "right"]
-    /// }
-    /// ```
-    ///
-    /// 上のソースは、以下のような操作をした直後のものです。
-    /// ```
-    /// var set = RedBlackTreeSet<Int>([0, 1, 2, 3, 4])
-    /// set.remove(1)
-    /// ```
-    ///
+    /// - 要素を持つノードは赤黒の丸で、値と`#tracking tag`を表示します。
+    /// - 回収済みのノードは灰色で、世代(recycle count)を表示します。
+    ///   回収スタックは`stack`から破線でたどれます。
+    /// - 回収済みノードの子・親リンクは、`GRAPHVIZ_DEBUG`構成でなければ古い値が残るため描きません。
     public func ___graphviz() -> Graphviz.Digraph {
       __tree_.___graphviz()
     }
@@ -77,7 +60,10 @@
       var edges: [Edge] = []
     }
 
-    typealias Node = ([NodeProperty], [String])
+    struct Node {
+      var id: String
+      var properties: [NodeProperty]
+    }
 
     enum Shape: String {
       case circle
@@ -86,6 +72,7 @@
 
     enum Style: String {
       case filled
+      case dashed
     }
 
     enum Color: String {
@@ -93,7 +80,8 @@
       case black
       case red
       case blue
-      case lightYellow
+      case gray
+      case lightYellow = "lightyellow"
     }
 
     enum LabelJust: String {
@@ -110,7 +98,6 @@
       case se
       case e
       case ne
-      case none
     }
 
     enum Spline: String {
@@ -131,240 +118,204 @@
     }
 
     struct Edge {
-      var from: (String, Port)
-      var to: (String, Port)
+      var from: (id: String, port: Port?)
+      var to: (id: String, port: Port?)
       var properties: [EdgeProperty]
     }
 
     enum EdgeProperty {
       case label(String)
       case labelAngle(Double)
+      case style(Style)
+    }
+  }
+
+  extension Graphviz {
+
+    /// ノードに表示する値。`RedBlackTreePair`は型名を省き、キーと値の組だけを表示します。
+    static func valueText(_ value: Any) -> String {
+      let children = Mirror(reflecting: value).children
+      if children.count == 1, let child = children.first, child.label == "tuple" {
+        return "\(child.value)"
+      }
+      return "\(value)"
+    }
+
+    /// Graphvizのラベル文字列として安全な形に変換します。
+    static func escape(_ s: String) -> String {
+      s.reduce(into: "") { result, c in
+        switch c {
+        case "\\": result += "\\\\"
+        case "\"": result += "\\\""
+        case "\n": result += "\\n"
+        default: result.append(c)
+        }
+      }
     }
   }
 
   extension Array where Element == Graphviz.NodeProperty {
-    static var red: [Graphviz.NodeProperty] {
-      [.shape(.circle), .style(.filled), .fillColor(.red)]
+    static func circle(fill: Graphviz.Color, font: Graphviz.Color = .black) -> Self {
+      [.shape(.circle), .style(.filled), .fillColor(fill), .fontColor(font)]
     }
-    static var black: Self {
-      [.shape(.circle), .style(.filled), .fillColor(.black), .fontColor(.white)]
-    }
-    static var blue: Self {
-      [.shape(.circle), .style(.filled), .fillColor(.blue), .fontColor(.white)]
-    }
-    var description: String {
-      "[\(map(\.description).joined(separator: " "))]"
-    }
+    static var red: Self { circle(fill: .red) }
+    static var black: Self { circle(fill: .black, font: .white) }
+    static var blue: Self { circle(fill: .blue, font: .white) }
+    static var gray: Self { circle(fill: .gray, font: .white) }
   }
 
   extension Array where Element == Graphviz.EdgeProperty {
-    static var begin: [Graphviz.EdgeProperty] {
-      [.label(""), .labelAngle(45)]
-    }
-    static var left: [Graphviz.EdgeProperty] {
-      [.label("left"), .labelAngle(45)]
-    }
-    static var right: [Graphviz.EdgeProperty] {
-      [.label("right"), .labelAngle(-45)]
-    }
+    static var begin: Self { [.label(""), .labelAngle(45)] }
+    static var left: Self { [.label("left"), .labelAngle(45)] }
+    static var right: Self { [.label("right"), .labelAngle(-45)] }
+    static var next: Self { [.label("next"), .labelAngle(45), .style(.dashed)] }
   }
 
-  extension Graphviz.NodeProperty {
+  extension Graphviz.NodeProperty: CustomStringConvertible {
     var description: String {
       switch self {
-      case .shape(let shape):
-        return "shape = \(shape.rawValue)"
-      case .style(let style):
-        return "style = \(style.rawValue)"
-      case .fillColor(let color):
-        return "fillcolor = \(color.rawValue)"
-      case .fontColor(let color):
-        return "fontcolor = \(color.rawValue)"
-      case .label(let s):
-        return "label = \"\(s)\""
-      case .labelJust(let l):
-        return "labeljust = \(l)"
+      case .shape(let shape): "shape = \(shape.rawValue)"
+      case .style(let style): "style = \(style.rawValue)"
+      case .fillColor(let color): "fillcolor = \(color.rawValue)"
+      case .fontColor(let color): "fontcolor = \(color.rawValue)"
+      case .label(let s): "label = \"\(Graphviz.escape(s))\""
+      case .labelJust(let l): "labeljust = \(l.rawValue)"
       }
     }
   }
 
-  extension Graphviz.EdgeProperty {
+  extension Graphviz.EdgeProperty: CustomStringConvertible {
     var description: String {
       switch self {
-      case .label(let label):
-        return "label = \"\(label)\""
-      case .labelAngle(let angle):
-        return "labelangle = \(angle)"
+      case .label(let label): "label = \"\(Graphviz.escape(label))\""
+      case .labelAngle(let angle): "labelangle = \(angle)"
+      case .style(let style): "style = \(style.rawValue)"
       }
     }
   }
 
-  extension Graphviz.Option {
+  extension Graphviz.Option: CustomStringConvertible {
     var description: String {
       switch self {
-      case .splines(let s):
-        return "splines = \(s)"
+      case .splines(let s): "splines = \(s.rawValue)"
       }
     }
   }
 
-  extension Graphviz.Edge {
-
-    func node(_ p: (String, Graphviz.Port)) -> String {
-      if p.1 == .none {
-        return p.0
-      }
-      return "\(p.0):\(p.1)"
-    }
-
+  extension Graphviz.Node: CustomStringConvertible {
     var description: String {
-      "\(node(from)) -> \(node(to)) [\(properties.map(\.description).joined(separator: " "))]"
+      "\(id) [\(properties.map(\.description).joined(separator: " "))];"
+    }
+  }
+
+  extension Graphviz.Edge: CustomStringConvertible {
+    private func endpoint(_ p: (id: String, port: Graphviz.Port?)) -> String {
+      p.port.map { "\(p.id):\($0.rawValue)" } ?? p.id
+    }
+    var description: String {
+      "\(endpoint(from)) -> \(endpoint(to)) [\(properties.map(\.description).joined(separator: " "))];"
     }
   }
 
   extension Graphviz.Digraph: CustomStringConvertible {
     public var description: String {
-      func description(_ properties: [Graphviz.NodeProperty], _ nodes: [String]) -> String {
-        "node \(properties.description); \(nodes.joined(separator: " "))"
-      }
-      return
-        """
-        digraph {
-        \(options.map(\.description).joined(separator: ";\n"))
-        \(nodes.map(description).joined(separator: "\n"))
-        \(edges.map(\.description).joined(separator: "\n"))
-        }
-        """
+      let lines =
+        options.map { "\($0.description);" }
+        + nodes.map(\.description)
+        + edges.map(\.description)
+      return "digraph {\n" + lines.map { "  " + $0 }.joined(separator: "\n") + "\n}"
     }
   }
 
   extension UnsafeTreeV2 {
 
     func buildGraphviz() -> Graphviz.Digraph {
-      func isRed(_ i: _NodePtr) -> Bool {
-        !i.__is_black_
+      /// ノードのGraphviz上のID。特殊ノードは名前、それ以外は`n` + tracking tag。
+      func id(_ p: _NodePtr) -> String {
+        p == end ? "end" : "n\(p.pointee.___tracking_tag)"
       }
-      func isBlack(_ i: _NodePtr) -> Bool {
-        i.__is_black_
-      }
-      func hasLeft(_ i: _NodePtr) -> Bool {
-        i.__left_ != nullptr
-      }
-      func hasRight(_ i: _NodePtr) -> Bool {
-        i.__right_ != nullptr
-      }
-      func offset(_ i: _NodePtr) -> _NodePtr? {
-        switch i {
-        case end:
-          return nil
-        case nullptr:
-          return nil
-        default:
-          return i
+      func tagLabel(_ p: _NodePtr) -> String {
+        switch p {
+        case nullptr: "-"
+        case end: "end"
+        default: "#\(p.pointee.___tracking_tag)"
         }
       }
-      func leftPair(_ i: _NodePtr) -> (_NodePtr, _NodePtr) {
-        (i, offset(i.__right_) ?? end)
-      }
-      func rightPair(_ i: _NodePtr) -> (_NodePtr, _NodePtr) {
-        (i, offset(i.__right_) ?? end)
-      }
-      func node(_ i: _NodePtr) -> String {
-        switch i {
-        case end:
-          return "end"
-        default:
-          return "\(i.pointee.___tracking_tag)"
-        }
-      }
-      func nodeN(_ i: _NodePtr) -> String {
-        switch i {
-        case nullptr:
-          return "-"
-        case end:
-          return "end"
-        default:
-          return "#\(i.pointee.___tracking_tag)"
-        }
-      }
-      func nodeV(_ i: _NodePtr) -> String {
-        if i == end {
-          return "end"
-        } else {
-          let c = String(
-            "\(i.__value_(as: _PayloadValue.self).pointee)".flatMap {
-              $0 == "\n" ? ["\n", "n"] : [$0]
-            })
-          //          let l: String = "\\\"\(c)\\\"\\n#\(i)"
-          let l: String = "\(c)\\n\\n#\(i.pointee.___tracking_tag)"
-          return "\(i.pointee.___tracking_tag) [tag = \"\(l)\"];"
-        }
-      }
-      func headerNote() -> [Graphviz.NodeProperty] {
-        // let h = "\(_header)"
-        // let l = "header\\n\(String(h.flatMap{ $0 == "\n" ? ["\\","n"] : [$0] }))"
-        var ll: [String] = []
-        ll.append(contentsOf: [
-          "[Header]",
-          "capacity: \(capacity)",
-          "__left_: \(nodeN(__end_node.__left_))",
-          "__begin_node: \(nodeN(__begin_node_))",
-          "initializedCount: \(initializedCount)",
-          "destroyCount: \(_buffer.header.recycleCount)",
-          "destroyNode: \(nodeN(_buffer.header.recycleHead))",
-          "[etc]",
-          "__tree_invariant: \(__tree_invariant(__root))",
-        ])
-        #if _TREE_COPY_COUNTER
-          ll.append("- copyCount: \(_buffer.header.copyCount)")
-        #endif
 
-        let l = ll.joined(separator: "\\n")
-        return [
-          .shape(.note),
-          .label(l),
-          .labelJust(.l),
-          .style(.filled),
-          .fillColor(.lightYellow),
-          .fontColor(.black),
-        ]
+      let nodes = (0..<_buffer.header.freshPoolUsedCount).map {
+        try! __retrieve_(_TrackingTag($0)).get()
       }
-      let initializedCount = _buffer.header.freshPoolUsedCount
-      let destroyNode = _buffer.header.recycleHead
-      let reds = (0..<initializedCount).map { try! __retrieve_(_TrackingTag($0)).get() }.filter(isRed).map(nodeV)
-      let blacks = (0..<initializedCount).map { try! __retrieve_(_TrackingTag($0)).get() }.filter(isBlack).map(
-        nodeV)
-      let lefts: [(_NodePtr, _NodePtr)] = (0..<initializedCount).map { try! __retrieve_(_TrackingTag($0)).get() }
-        .filter(hasLeft).map(leftPair)
-      let rights: [(_NodePtr, _NodePtr)] = (0..<initializedCount).map { try! __retrieve_(_TrackingTag($0)).get() }
-        .filter(hasRight).map(rightPair)
+      let live = nodes.filter { $0.pointee.___has_payload_content }
+      let recycled = nodes.filter { !$0.pointee.___has_payload_content }
+
       var digraph = Graphviz.Digraph()
       digraph.options.append(.splines(.line))
-      digraph.nodes.append((.red, reds))
-      digraph.nodes.append((.blue, ["begin", "stack", "end"]))
-      digraph.nodes.append((.black, blacks))
-      digraph.nodes.append((headerNote(), ["header"]))
+
+      for p in live {
+        let value = Graphviz.valueText(p.__value_(as: _PayloadValue.self).pointee)
+        let color: [Graphviz.NodeProperty] = p.__is_black_ ? .black : .red
+        digraph.nodes.append(
+          .init(id: id(p), properties: color + [.label("\(value)\n\n\(tagLabel(p))")]))
+      }
+      for p in recycled {
+        digraph.nodes.append(
+          .init(
+            id: id(p),
+            properties: .gray + [.label("\(tagLabel(p))\ngen \(p.pointee.___recycle_count)")]))
+      }
+      for name in ["begin", "stack", "end"] {
+        digraph.nodes.append(.init(id: name, properties: .blue + [.label(name)]))
+      }
+      digraph.nodes.append(.init(id: "header", properties: headerNote(tagLabel)))
+
       if __root != nullptr {
-        digraph.edges.append(
-          .init(from: (node(end), .sw), to: (node(__root), .n), properties: .left))
+        digraph.edges.append(.init(from: ("end", .sw), to: (id(__root), .n), properties: .left))
       }
       if __begin_node_ != nullptr {
-        digraph.edges.append(
-          .init(from: ("begin", .s), to: (node(__begin_node_), .n), properties: .begin))
+        digraph.edges.append(.init(from: ("begin", .s), to: (id(__begin_node_), .n), properties: .begin))
       }
-      if destroyNode != nullptr {
-        digraph.edges.append(
-          .init(from: ("stack", .s), to: (node(destroyNode), .n), properties: .left))
+      for p in live {
+        if p.__left_ != nullptr {
+          digraph.edges.append(.init(from: (id(p), .sw), to: (id(p.__left_), .n), properties: .left))
+        }
+        if p.__right_ != nullptr {
+          digraph.edges.append(.init(from: (id(p), .se), to: (id(p.__right_), .n), properties: .right))
+        }
       }
-      digraph.edges.append(
-        contentsOf: lefts.map {
-          .init(from: (node($0), .sw), to: (node($1), .n), properties: .left)
-        })
-      digraph.edges.append(
-        contentsOf: rights.map {
-          .init(from: (node($0), .se), to: (node($1), .n), properties: .right)
-        })
+      // 回収スタックは__left_で次の回収済みノードへつながる
+      var from = "stack"
+      var p = _buffer.header.recycleHead
+      while p != nullptr {
+        digraph.edges.append(.init(from: (from, .s), to: (id(p), .n), properties: .next))
+        from = id(p)
+        p = p.__left_
+      }
       return digraph
+    }
+
+    private func headerNote(_ tagLabel: (_NodePtr) -> String) -> [Graphviz.NodeProperty] {
+      var lines = [
+        "[Header]",
+        "count: \(count)",
+        "capacity: \(capacity)",
+        "root: \(tagLabel(__root))",
+        "begin: \(tagLabel(__begin_node_))",
+        "initializedCount: \(_buffer.header.freshPoolUsedCount)",
+        "recycleCount: \(_buffer.header.recycleCount)",
+        "recycleHead: \(tagLabel(_buffer.header.recycleHead))",
+        "__tree_invariant: \(__tree_invariant(__root))",
+      ]
+      #if _TREE_COPY_COUNTER
+        lines.append("copyCount: \(_buffer.header.copyCount)")
+      #endif
+      return [
+        .shape(.note),
+        .label(lines.joined(separator: "\n")),
+        .labelJust(.l),
+        .style(.filled),
+        .fillColor(.lightYellow),
+        .fontColor(.black),
+      ]
     }
   }
 #endif

@@ -19,12 +19,4 @@ extension KeyValueTrait where _PayloadValue == (key: _Key, value: _MappedValue) 
   @inlinable
   @inline(__always)
   public static func __mapped_value_(_ element: _PayloadValue) -> _MappedValue { element.value }
-
-  @inlinable
-  @inline(__always)
-  public static func ___with_mapped_value<T>(
-    _ element: inout _PayloadValue, _ f: (inout _MappedValue) throws -> T
-  ) rethrows -> T {
-    try f(&element.value)
-  }
 }

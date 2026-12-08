@@ -67,15 +67,15 @@
 - ``RedBlackTreeMultiMap/Bound``
 - ``RedBlackTreeMultiMap/BoundRangeExpression``
 - ``RedBlackTreeMultiMap/containsSubrange(_:)-279lo``
-- ``RedBlackTreeMultiMap/containsSubrange(_:)-8adq5``
-- ``RedBlackTreeMultiMap/containsSubrange(_:)-3t130``
+- ``RedBlackTreeMultiMap/containsSubrange(_:)-2w0vi``
+- ``RedBlackTreeMultiMap/containsSubrange(_:)-6ky13``
 - ``RedBlackTreeMultiMap/distance(from:to:)-20v5u``
 - ``RedBlackTreeMultiMap/distance(from:to:)-2v3jk``
 - ``RedBlackTreeMultiMap/subscript(_:)-4lurb``
 - ``RedBlackTreeMultiMap/subscript(_:)-7d1jh``
 - ``RedBlackTreeMultiMap/subscript(_:)-1d5vr``
-- ``RedBlackTreeMultiMap/subscript(_:)-63m0b``
-- ``RedBlackTreeMultiMap/subscript(_:)-2cm4z``
+- ``RedBlackTreeMultiMap/subscript(_:)-8pdju``
+- ``RedBlackTreeMultiMap/subscript(_:)-72i15``
 
 ### Adding and Updating Keys and Values
 
@@ -100,21 +100,21 @@
 - ``RedBlackTreeMultiMap/remove(at:)``
 - ``RedBlackTreeMultiMap/removeAll(keepingCapacity:)``
 - ``RedBlackTreeMultiMap/removeAll(where:)``
-- ``RedBlackTreeMultiMap/removeSubrange(_:)-8f41s``
-- ``RedBlackTreeMultiMap/removeSubrange(_:)-5x3u5``
+- ``RedBlackTreeMultiMap/removeSubrange(_:)-3sny3``
+- ``RedBlackTreeMultiMap/removeSubrange(_:)-8dck9``
 - ``RedBlackTreeMultiMap/removeSubrange(_:)-(UnboundedRange)``
 - ``RedBlackTreeMultiMap/erase(where:)``
-- ``RedBlackTreeMultiMap/erase(_:)-93qzf``
+- ``RedBlackTreeMultiMap/erase(_:)-1n9wl``
 - ``RedBlackTreeMultiMap/eraseUnique(_:)``
 - ``RedBlackTreeMultiMap/eraseMulti(_:)``
 - ``RedBlackTreeMultiMap/erase(exactly:)``
 - ``RedBlackTreeMultiMap/erase(_:)-(UnboundedRange)``
 - ``RedBlackTreeMultiMap/erase(_:)-1at5``
 - ``RedBlackTreeMultiMap/erase(_:)-4mzti``
-- ``RedBlackTreeMultiMap/erase(_:)-1f6k0``
+- ``RedBlackTreeMultiMap/erase(_:)-e6hc``
 - ``RedBlackTreeMultiMap/erase(_:)-56xbp``
-- ``RedBlackTreeMultiMap/erase(_:where:)-3a7t3``
-- ``RedBlackTreeMultiMap/erase(_:where:)-3txns``
+- ``RedBlackTreeMultiMap/erase(_:where:)-2jf2c``
+- ``RedBlackTreeMultiMap/erase(_:where:)-3e1qj``
 - ``RedBlackTreeMultiMap/erase(_:where:)-87l6w``
 
 ### Traversing a MultiMap

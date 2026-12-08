@@ -192,7 +192,7 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
 
 }
 
-// 無関係なジェネリック範囲演算子があると、下の初期化が曖昧になる再現例。
+// 無関係なジェネリック範囲演算子を追加しても、下の辞書初期化が曖昧にならないこと。
 private struct AmbiguousRangeDummy<Element> {}
 
 private func ..< <Element>(
@@ -219,7 +219,7 @@ private final class SetBox: @unchecked Sendable {
 
 extension EtcTests {
 
-  // 木の解放（isDetachedの書込み）と、別スレッドでのIndex.description（isDetachedとノードの読込み）
+  // 元の木の解放とIndexの文字列化を同時に行っても、競合しないこと。
   func testIndexDescriptionWhileTreeIsReleased() {
     for _ in 0..<100 {
       let box = SetBox()
@@ -235,18 +235,20 @@ extension EtcTests {
     }
   }
 
-  // 木の解放と、別スレッドで別の木に対してそのIndexを検証する操作
+  // 元の木の解放と、そのコピーに対するIndexの検証を同時に行っても、競合しないこと。
   func testIndexValidationWhileOriginalTreeIsReleased() {
-    let other = RedBlackTreeSet(0..<16)
     for _ in 0..<100 {
       let box = SetBox()
       box.set = RedBlackTreeSet(0..<16)
       let index = box.set!.startIndex
+      var other = box.set!
+      other.insert(16) // CoWで分離し、元の木を解放できる状態にする。
+      let copy = other
       DispatchQueue.concurrentPerform(iterations: 2) { i in
         if i == 0 {
           box.set = nil
         } else {
-          _ = other.isElement(at: index)
+          XCTAssertTrue(copy.isElement(at: index))
         }
       }
     }
@@ -256,7 +258,6 @@ extension EtcTests {
 extension EtcTests {
 
   // 木の解放と、別スレッドでのIndexRange.description
-  // IndexRangeの説明文は内部Indexのdescription（isDetachedとノードの読込み）を経由する
   func testIndexRangeDescriptionWhileTreeIsReleased() {
     for _ in 0..<100 {
       let box = SetBox()

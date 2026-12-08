@@ -58,7 +58,7 @@ extension RedBlackTreeSetProtocolConformanceTests {
   }
 }
 
-// MARK: - Index: Equatable, Comparable, Hashable
+// MARK: - Index: Equatable, Hashable
 extension RedBlackTreeSetProtocolConformanceTests {
 
   func test_index_equatable() {
@@ -66,13 +66,6 @@ extension RedBlackTreeSetProtocolConformanceTests {
     XCTAssertEqual(set.startIndex, set.startIndex)
     XCTAssertNotEqual(set.startIndex, set.endIndex)
   }
-
-  #if DEBUG
-  func test_index_comparable() {
-    let set = RedBlackTreeSet<Int>(0 ..< 10)
-    XCTAssertLessThan(set.startIndex, set.endIndex)
-  }
-  #endif
 
   func test_index_hashable() {
     let set = RedBlackTreeSet<Int>(0 ..< 10)

@@ -236,6 +236,16 @@ extension UnsafeTreeV2 {
   }
 }
 
+extension UnsafeTreeV2 {
+
+  @inlinable
+  internal func __purified_safe_<Bound: RedBlackTreeIndexRangeBound>(
+    _ range: RedBlackTreeIndexRange<Bound>
+  ) -> _SafeRange {
+    __purified_safe_(range.range)
+  }
+}
+
 extension UnsafeTreeV2 where Base: _ScalarBaseType {
 
   @inlinable
@@ -263,6 +273,16 @@ extension UnsafeTreeV2 {
     _ range: _RawRangeExpression<UnsafeIndexV3>
   ) -> _SafeRangeExpression {
     traverse(range) { __purified_safe_($0) }
+  }
+}
+
+extension UnsafeTreeV2 {
+
+  @inlinable
+  internal func __purified_safe_<Bound: RedBlackTreeIndexRangeBound>(
+    _ range: RedBlackTreeIndexRangeExpression<Bound>
+  ) -> _SafeRangeExpression {
+    __purified_safe_(range.rangeExpression)
   }
 }
 

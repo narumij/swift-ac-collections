@@ -74,12 +74,6 @@
       #expect(Base.__mapped_value_(.init((1,2))) == 2)
     }
 
-    @Test func `___default_three_way_comparatorのカバレッジ確保`() async throws {
-      #expect(___default_three_way_comparator(0, 1).__less() == true)
-      #expect(___default_three_way_comparator(0, 0) == .equal)
-      #expect(___default_three_way_comparator(1, 0).__greater() == true)
-    }
-
     @Test func `__eager_compare_resultのカバレッジ確保`() async throws {
       #expect(__eager_compare_result(0).__less() == false)
       #expect(__eager_compare_result(0).__greater() == false)

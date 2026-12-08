@@ -96,10 +96,6 @@ extension RedBlackTreeTestCase {
   func _value<K, V>(_ kv: (K, V)) -> RedBlackTreePair<K, V> {
     RedBlackTreePair(key: kv.0, value: kv.1)
   }
-
-  func tuple<K, V>(_ kv: (key: K, value: V)) -> (K, V) { (kv.key, kv.value) }
-  func __key<K, V>(_ kv: (key: K, value: V)) -> K { kv.key }
-  func __value<K, V>(_ kv: (key: K, value: V)) -> V { kv.value }
 }
 
 class PointerRedBlackTreeTestCase: RedBlackTreeTestCase, _UnsafeNodePtrType {}

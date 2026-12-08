@@ -77,6 +77,8 @@ public enum RedBlackTreeBoundRangeExpression<Key> {
   case equalRange(Key)
 }
 
+extension RedBlackTreeBoundRangeExpression: Sendable where Key: Sendable { }
+
 // Sequence適合は不可能
 
 @inlinable

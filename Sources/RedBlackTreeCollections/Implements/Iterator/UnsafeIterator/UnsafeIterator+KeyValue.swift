@@ -53,7 +53,7 @@ extension UnsafeIterator {
   }
 }
 
-extension UnsafeIterator._KeyValue: @unchecked Sendable where Source: Sendable {}
+extension UnsafeIterator._KeyValue: @unchecked Sendable where Base._Key: Sendable, Base._MappedValue: Sendable {}
 
 extension UnsafeIterator._KeyValue {
   /// - Complexity: O(1)

@@ -23,16 +23,18 @@ extension RedBlackTreeSetConcurrencyTests {
           box.set = nil
         } else {
           _ = index.description
+          _ = index.debugDescription
         }
       }
     }
   }
 
-  func test_isElement_onCopy_whileOriginalTreeIsReleased() {
+  func test_indexValidation_onCopy_whileOriginalTreeIsReleased() {
     for _ in 0..<100 {
       let box = SetBox()
       box.set = RedBlackTreeSet(0..<16)
       let index = box.set!.startIndex
+      let end = box.set!.endIndex
       var other = box.set!
       other.insert(16)  // CoWで分離し、元の木を解放できる状態にする。
       let copy = other
@@ -41,6 +43,7 @@ extension RedBlackTreeSetConcurrencyTests {
           box.set = nil
         } else {
           XCTAssertTrue(copy.isElement(at: index))
+          XCTAssertTrue(copy.isEnd(end))
         }
       }
     }
@@ -56,6 +59,7 @@ extension RedBlackTreeSetConcurrencyTests {
           box.set = nil
         } else {
           _ = range.description
+          _ = range.debugDescription
         }
       }
     }
@@ -71,6 +75,7 @@ extension RedBlackTreeSetConcurrencyTests {
           box.set = nil
         } else {
           _ = expression.description
+          _ = expression.debugDescription
         }
       }
     }

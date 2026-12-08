@@ -14,26 +14,6 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
 
   override func tearDownWithError() throws { try super.tearDownWithError() }
 
-  #if false && ENABLE_EXPERIMENTAL_LRU  // LRUはあとまわし
-  // LRUのコピー側でgetしただけで、元の値の追い出し順が変わる。
-  func testLRUGetOnCopyDoesNotAffectOriginal() {
-    var original = ___LRUMemoizeStorage<Int, Int>(maxCount: 3)
-    original[1] = 10
-    original[2] = 20
-    original[3] = 30
-    var copy = original
-    _ = copy[1]
-    original[4] = 40  // originalだけなら1を追い出す
-    original[5] = 50  // originalだけなら2を追い出す
-    XCTAssertNil(original[1])
-    XCTAssertNil(original[2])
-    XCTAssertEqual(original[3], 30)
-    XCTAssertEqual(original[4], 40)
-    XCTAssertEqual(original[5], 50)
-  }
-
-  #endif
-
   #if false  // 木の作成時の世代管理の問題
   // 空にした木をコピーしてから挿入すると、削除前のIndexが新しい要素に解決する。
   func testIndexOfRemovedElementStaysInvalidAfterCopyingEmptyTree() {

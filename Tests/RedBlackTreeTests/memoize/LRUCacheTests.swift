@@ -76,4 +76,27 @@
       XCTAssertNil(holder.cache[1])
     }
   }
+
+  // 旧実装（___LRUMemoizeStorage、コピー可能）での不具合の再現。
+  // 現行のLRUCacheは~Copyableで`var copy = original`が書けないため、この状況は型で起きない。
+  #if false
+  extension LRUCacheTests {
+    // LRUのコピー側でgetしただけで、元の値の追い出し順が変わる。
+    func testLRUGetOnCopyDoesNotAffectOriginal() {
+      var original = ___LRUMemoizeStorage<Int, Int>(maxCount: 3)
+      original[1] = 10
+      original[2] = 20
+      original[3] = 30
+      var copy = original
+      _ = copy[1]
+      original[4] = 40  // originalだけなら1を追い出す
+      original[5] = 50  // originalだけなら2を追い出す
+      XCTAssertNil(original[1])
+      XCTAssertNil(original[2])
+      XCTAssertEqual(original[3], 30)
+      XCTAssertEqual(original[4], 40)
+      XCTAssertEqual(original[5], 50)
+    }
+  }
+  #endif
 #endif

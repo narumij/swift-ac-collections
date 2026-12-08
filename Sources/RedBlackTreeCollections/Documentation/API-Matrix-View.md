@@ -92,7 +92,7 @@ MappedValuesの比較対象はキー順に並んだ値の列であり、キー�
 | `BidirectionalCollection` | — | — | — | 同上 |
 | `Equatable` | ✅ | ✅ | ✅ | KeyOnlyはKey、KeyValueはKeyとValue、MappedValuesはValueが `Equatable` の場合 |
 | `Comparable` | ✅ | ✅ | ✅ | KeyOnlyはKey、KeyValueはKeyとValue、MappedValuesはValueが `Comparable` の場合 |
-| `Sendable` | ✅ | ✅ | ✅ | Elementが `Sendable` の場合の `@unchecked Sendable` 適合 |
+| `Sendable` | ✅ | ✅ | ✅ | KeyOnlyはKey、KeyValueとMappedValuesはKeyとValueの両方が `Sendable` の場合の `@unchecked Sendable` 適合 |
 
 ## 更新ルール
 

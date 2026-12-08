@@ -7,7 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- KeyOnly系・KeyValue系に分かれていた公開のIndex範囲型を、`RedBlackTreeIndexRange<Bound>`と`RedBlackTreeIndexRangeExpression<Bound>`へ統合。4型の`IndexRange`・`IndexRangeExpression`の型別名は維持し、参照先を変更
+- CoWで分岐した後のIndexの等価比較と、対象コレクションでの妥当性判定の違いを文書化。終端判定に`isEnd(_:)`を使う旨を追記
+- テスト専用のIndex比較を削除し、雑多なテストを各型の仕様ファイルへ整理。Sendable適合の確認と、元の木の解放に並行するIndexの文字列化・妥当性判定のテストを補強
+
 ### Fixed
+- Set/MultiSetのIndex安定性に関する説明を訂正。`formUnion`・`formIntersection`・`formSymmetricDifference`・`formDifference`では、`endIndex`を含む既存Indexが失効することと、失効検出を保証しないことを明記（動作変更なし）
+- Index範囲型の統合に合わせ、4型のDocCシンボルリンクを修正
 - 赤黒木のイテレータが要素型によらず`Sendable`に適合していた問題を修正。Set/MultiSet系は`Element: Sendable`、Dictionary/MultiMap系とkeys・valuesは`Key: Sendable, Value: Sendable`を条件とする
 - `RedBlackTreeMappedValuesView`の`Sendable`適合条件を、ValueだけでなくKeyとValueの両方が`Sendable`であることに修正
 

@@ -61,16 +61,16 @@
 - ``RedBlackTreeMultiSet/IndexRangeExpression``
 - ``RedBlackTreeMultiSet/Bound``
 - ``RedBlackTreeMultiSet/BoundRangeExpression``
-- ``RedBlackTreeMultiSet/containsSubrange(_:)-8i319``
+- ``RedBlackTreeMultiSet/containsSubrange(_:)-7vmom``
 - ``RedBlackTreeMultiSet/containsSubrange(_:)-3zqnk``
-- ``RedBlackTreeMultiSet/containsSubrange(_:)-3dvjd``
+- ``RedBlackTreeMultiSet/containsSubrange(_:)-2fwfs``
 - ``RedBlackTreeMultiSet/distance(from:to:)-9apdc``
 - ``RedBlackTreeMultiSet/distance(from:to:)-7t789``
 - ``RedBlackTreeMultiSet/subscript(_:)-2vp1w``
 - ``RedBlackTreeMultiSet/subscript(_:)-2ye3t``
 - ``RedBlackTreeMultiSet/subscript(_:)-22jv6``
-- ``RedBlackTreeMultiSet/subscript(_:)-3idck``
-- ``RedBlackTreeMultiSet/subscript(_:)-10o9o``
+- ``RedBlackTreeMultiSet/subscript(_:)-42ol3``
+- ``RedBlackTreeMultiSet/subscript(_:)-6ac74``
 
 ### Adding and Updating Elements
 
@@ -96,22 +96,22 @@
 - ``RedBlackTreeMultiSet/remove(at:)``
 - ``RedBlackTreeMultiSet/removeAll(keepingCapacity:)``
 - ``RedBlackTreeMultiSet/removeAll(where:)``
-- ``RedBlackTreeMultiSet/removeSubrange(_:)-3anmk``
-- ``RedBlackTreeMultiSet/removeSubrange(_:)-7j4vc``
+- ``RedBlackTreeMultiSet/removeSubrange(_:)-1i3iq``
+- ``RedBlackTreeMultiSet/removeSubrange(_:)-7yc5x``
 - ``RedBlackTreeMultiSet/removeSubrange(_:)-(UnboundedRange)``
 - ``RedBlackTreeMultiSet/erase(where:)``
-- ``RedBlackTreeMultiSet/erase(_:)-9vrge``
+- ``RedBlackTreeMultiSet/erase(_:)-8kqnq``
 - ``RedBlackTreeMultiSet/erase(exactly:)``
 - ``RedBlackTreeMultiSet/eraseUnique(_:)``
 - ``RedBlackTreeMultiSet/eraseMulti(_:)``
 - ``RedBlackTreeMultiSet/erase(_:)-(UnboundedRange)``
 - ``RedBlackTreeMultiSet/erase(_:)-2t2ok``
-- ``RedBlackTreeMultiSet/erase(_:)-9uca5``
+- ``RedBlackTreeMultiSet/erase(_:)-5iqyj``
 - ``RedBlackTreeMultiSet/erase(_:)-6lojn``
 - ``RedBlackTreeMultiSet/erase(_:)-63e1d``
-- ``RedBlackTreeMultiSet/erase(_:where:)-67u75``
+- ``RedBlackTreeMultiSet/erase(_:where:)-9jees``
 - ``RedBlackTreeMultiSet/erase(_:where:)-4g5kr``
-- ``RedBlackTreeMultiSet/erase(_:where:)-9n43o``
+- ``RedBlackTreeMultiSet/erase(_:where:)-1mmoo``
 
 ### Traversing a MultiSet
 

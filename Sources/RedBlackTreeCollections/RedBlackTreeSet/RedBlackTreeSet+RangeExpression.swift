@@ -26,14 +26,10 @@ extension RedBlackTreeSet {
 
   /// A mutable view over a contiguous range of this set.
   public typealias View = RedBlackTreeKeyOnlyRangeView<Self>
-}
-
-extension RedBlackTreeSet {
-
   /// A concrete half-open range of red-black-tree indices.
-  public typealias IndexRange = RedBlackTreeKeyOnlyIndexRange<Base>
+  public typealias IndexRange = RedBlackTreeIndexRange<Index>
   /// A range expression whose bounds are resolved against a red-black tree.
-  public typealias IndexRangeExpression = RedBlackTreeKeyOnlyIndexRangeExpression<Base>
+  public typealias IndexRangeExpression = RedBlackTreeIndexRangeExpression<Index>
 }
 
 extension RedBlackTreeSet {

@@ -26,9 +26,9 @@ extension RedBlackTreeMultiMap {
   /// A mutable view over a contiguous range of this multimap.
   public typealias View = RedBlackTreeKeyValueRangeView<Self>
   /// A concrete half-open range of red-black-tree indices.
-  public typealias IndexRange = RedBlackTreeKeyValueIndexRange<Base>
+  public typealias IndexRange = RedBlackTreeIndexRange<Index>
   /// A range expression whose bounds are resolved against a red-black tree.
-  public typealias IndexRangeExpression = RedBlackTreeKeyValueIndexRangeExpression<Base>
+  public typealias IndexRangeExpression = RedBlackTreeIndexRangeExpression<Index>
 }
 
 extension RedBlackTreeMultiMap {

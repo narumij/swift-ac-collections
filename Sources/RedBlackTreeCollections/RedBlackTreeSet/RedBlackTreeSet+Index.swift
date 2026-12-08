@@ -24,6 +24,8 @@ extension RedBlackTreeSet {
 
   /// - Important:
   ///   When an element or its corresponding node is removed, any related index becomes invalid.
+  ///   `formUnion`, `formIntersection`, `formSymmetricDifference`, and `formDifference`
+  ///   invalidate all existing indices, including `endIndex`, even for elements retained in the result.
   ///   Using an invalid index may result in a runtime error or undefined behavior.
   public typealias Index = RedBlackTreeKeyOnlyIndex<Base>
 }

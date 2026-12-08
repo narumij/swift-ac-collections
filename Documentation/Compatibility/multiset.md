@@ -234,6 +234,8 @@ Equivalent elements can therefore be treated as independent positions.
 
 An index in `RedBlackTreeMultiSet` remains valid when other elements are inserted or removed, as long as its element still exists. Removing the element it refers to invalidates that index.
 
+However, `formUnion`, `formIntersection`, `formSymmetricDifference`, and `formDifference` rebuild the tree and invalidate all existing indices, including `endIndex`. Obtain new indices after these operations, even for elements retained in the result. Methods such as `isElement(at:)` are not guaranteed to detect these invalidated indices.
+
 | Operation | `std::multiset` iterator | `RedBlackTreeMultiSet` index |
 | --- | --- | --- |
 | Insert another element | Remains valid | ✅ Remains valid |

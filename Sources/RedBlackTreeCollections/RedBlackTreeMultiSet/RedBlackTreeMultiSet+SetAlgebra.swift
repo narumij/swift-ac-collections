@@ -53,6 +53,7 @@ extension RedBlackTreeMultiSet {
   /// To add every occurrence from `other`, use `insert(contentsOf:)`.
   ///
   /// - Parameter other: The multiset to combine with this multiset.
+  /// - Important: This operation invalidates all existing indices, including `endIndex`.
   /// - Complexity: O(*n* + *m*)
   @inlinable
   public mutating func formUnion(_ other: __owned RedBlackTreeMultiSet<Element>)
@@ -82,6 +83,7 @@ extension RedBlackTreeMultiSet {
   /// two multiplicities.
   ///
   /// - Parameter other: The multiset with which to form the symmetric difference.
+  /// - Important: This operation invalidates all existing indices, including `endIndex`.
   /// - Complexity: O(*n* + *m*)
   @inlinable
   public mutating func formSymmetricDifference(
@@ -110,6 +112,7 @@ extension RedBlackTreeMultiSet {
   /// For each element, the result keeps the lesser of the two multiplicities.
   ///
   /// - Parameter other: The multiset whose occurrences are retained.
+  /// - Important: This operation invalidates all existing indices, including `endIndex`.
   /// - Complexity: O(*n* + *m*)
   @inlinable
   public mutating func formIntersection(_ other: RedBlackTreeMultiSet<Element>)
@@ -138,6 +141,7 @@ extension RedBlackTreeMultiSet {
   /// Multiplicities don't go below zero.
   ///
   /// - Parameter other: The multiset whose occurrences are subtracted.
+  /// - Important: This operation invalidates all existing indices, including `endIndex`.
   /// - Complexity: O(*n* + *m*)
   @inlinable
   public mutating func formDifference(

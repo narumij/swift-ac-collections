@@ -67,6 +67,12 @@ oは対象の木に対応ノードが存在し、解決できる場合、xは拒
 
 CoWで分岐した木は、Indexの解決では別の木として扱う。旧CROSS・LAZY構成の切り替えは削除済み。
 
+## 集合演算によるIndexの失効
+
+SetとMultiSetの`formUnion`・`formIntersection`・`formSymmetricDifference`・`formDifference`は木を再構築するため、`endIndex`を含む既存のIndexをすべて無効にする。結果に同じ要素が残っていても、Indexは取り直す必要がある。これは、対応ノードを保つCoWのコピーとは異なる。
+
+失効したIndexの再利用は事前条件違反であり、`isElement(at:)`などによる検出は保証しない。古いIndexが別の要素に解決される場合もある。SetやDictionaryの`merge`を、この再構築による失効の対象には含めない。
+
 ## Viewの判定
 
 Range ViewおよびMappedValues Viewの`isElement(at:)`は、解決した要素がViewの半開範囲内にあることも確認する。

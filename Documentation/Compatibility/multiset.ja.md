@@ -275,7 +275,7 @@ nodeのownershipを保持したり、別のコンテナへnodeを移送したり
 | `distance(first, last)` | `distance(from:to:)` | ✅ | C++では終点へ前方に到達できる順序が前提。Swiftでは逆方向の距離も負数で返す |
 | `std::next` | `index(_:offsetBy:)` | △ | Swift の index navigation API を使う |
 | `std::prev` | backward index navigation | △ | |
-| iterator pair `[first, last)` | `IndexRange` (`RedBlackTreeIndexRange`) / range | △ | 半開区間という考え方は近い |
+| iterator pair `[first, last)` | `IndexRange` / range | △ | 半開区間という考え方は近い |
 
 同じ値を持つ要素が複数存在する場合でも、
 それぞれの要素は異なる index を持ちます。

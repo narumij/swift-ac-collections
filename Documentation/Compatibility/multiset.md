@@ -218,7 +218,7 @@ C++'s `extract()` removes an element from the tree while transferring ownership 
 | `distance(first, last)` | `distance(from:to:)` | ✅ | C++ requires the end to be reachable by advancing forward; Swift also returns negative distances for reverse traversal |
 | `std::next` | `index(_:offsetBy:)` | △ | Uses Swift's index navigation API |
 | `std::prev` | Backward index navigation | △ | |
-| Iterator pair `[first, last)` | `IndexRange` (`RedBlackTreeIndexRange`) / range | △ | Both represent a half-open interval |
+| Iterator pair `[first, last)` | `IndexRange` / range | △ | Both represent a half-open interval |
 
 Even when multiple elements have the same value, each has a distinct index:
 

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- CoWで分岐した後のIndexの等価比較と、対象コレクションでの妥当性判定の違いを文書化。終端判定に`isEnd(_:)`を使う旨を追記
+- テスト専用のIndex比較を削除し、雑多なテストを各型の仕様ファイルへ整理。Sendable適合の確認と、元の木の解放に並行するIndexの文字列化・妥当性判定のテストを補強
+
 ### Fixed
 - 赤黒木のイテレータが要素型によらず`Sendable`に適合していた問題を修正。Set/MultiSet系は`Element: Sendable`、Dictionary/MultiMap系とkeys・valuesは`Key: Sendable, Value: Sendable`を条件とする
 - `RedBlackTreeMappedValuesView`の`Sendable`適合条件を、ValueだけでなくKeyとValueの両方が`Sendable`であることに修正

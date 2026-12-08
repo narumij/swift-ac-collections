@@ -100,60 +100,60 @@ extension RedBlackTreeIndexRangeExpression: CustomDebugStringConvertible {
 
 extension RedBlackTreeKeyOnlyIndex: RedBlackTreeIndexRangeExpressionBound {
   
-  public typealias RangeExpression = RedBlackTreeIndexRangeExpression<Self>
+  public typealias _RangeExpression = RedBlackTreeIndexRangeExpression<Self>
   
   @inlinable
-  public static func _range(from: Self, to: Self) -> RangeExpression {
+  public static func _range(from: Self, to: Self) -> _RangeExpression {
     .init(.range(from: from._index, to: to._index))
   }
   
   @inlinable
-  public static func _closedRange(from: Self, through: Self) -> RangeExpression {
+  public static func _closedRange(from: Self, through: Self) -> _RangeExpression {
     .init(.closedRange(from: from._index, through: through._index))
   }
   
   @inlinable
-  public static func _partialRangeTo(_ to: Self) -> RangeExpression {
+  public static func _partialRangeTo(_ to: Self) -> _RangeExpression {
     .init(.partialRangeTo(to._index))
   }
   
   @inlinable
-  public static func _partialRangeThrough(_ through: Self) -> RangeExpression {
+  public static func _partialRangeThrough(_ through: Self) -> _RangeExpression {
     .init(.partialRangeThrough(through._index))
   }
   
   @inlinable
-  public static func _partialRangeFrom(_ from: Self) -> RangeExpression {
+  public static func _partialRangeFrom(_ from: Self) -> _RangeExpression {
     .init(.partialRangeFrom(from._index))
   }
 }
 
 extension RedBlackTreeKeyValueIndex: RedBlackTreeIndexRangeExpressionBound {
  
-  public typealias RangeExpression = RedBlackTreeIndexRangeExpression<Self>
+  public typealias _RangeExpression = RedBlackTreeIndexRangeExpression<Self>
   
   @inlinable
-  public static func _range(from: Self, to: Self) -> RangeExpression {
+  public static func _range(from: Self, to: Self) -> _RangeExpression {
     .init(.range(from: from._index, to: to._index))
   }
   
   @inlinable
-  public static func _closedRange(from: Self, through: Self) -> RangeExpression {
+  public static func _closedRange(from: Self, through: Self) -> _RangeExpression {
     .init(.closedRange(from: from._index, through: through._index))
   }
   
   @inlinable
-  public static func _partialRangeTo(_ to: Self) -> RangeExpression {
+  public static func _partialRangeTo(_ to: Self) -> _RangeExpression {
     .init(.partialRangeTo(to._index))
   }
   
   @inlinable
-  public static func _partialRangeThrough(_ through: Self) -> RangeExpression {
+  public static func _partialRangeThrough(_ through: Self) -> _RangeExpression {
     .init(.partialRangeThrough(through._index))
   }
   
   @inlinable
-  public static func _partialRangeFrom(_ from: Self) -> RangeExpression {
+  public static func _partialRangeFrom(_ from: Self) -> _RangeExpression {
     .init(.partialRangeFrom(from._index))
   }
 }

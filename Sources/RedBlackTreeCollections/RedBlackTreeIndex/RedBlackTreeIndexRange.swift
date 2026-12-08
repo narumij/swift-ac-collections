@@ -5,6 +5,7 @@
 //  Created by narumij on 2026/12/09.
 //
 
+@_documentation(visibility: internal)
 public protocol RedBlackTreeIndexRangeBound {}
 
 extension RedBlackTreeKeyOnlyIndex: RedBlackTreeIndexRangeBound {}

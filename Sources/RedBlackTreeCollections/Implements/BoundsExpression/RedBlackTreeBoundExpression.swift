@@ -216,7 +216,11 @@ extension RedBlackTreeBoundExpression {
   }
 }
 
-//extension RedBlackTreeBoundExpression.Op: Sendable where Key: Sendable {}
+#if DEBUG
+extension RedBlackTreeBoundExpression.Op: @unchecked Sendable where Key: Sendable { }
+#else
+extension RedBlackTreeBoundExpression.Op: Sendable where Key: Sendable { }
+#endif
 
 extension RedBlackTreeBoundExpression {
 
@@ -280,7 +284,7 @@ extension RedBlackTreeBoundExpression {
   }
 }
 
-//extension RedBlackTreeBoundExpression.Internal: Sendable where Key: Sendable {}
+extension RedBlackTreeBoundExpression.Internal: Sendable where Key: Sendable {}
 
 extension RedBlackTreeBoundExpression.Internal {
 

@@ -64,6 +64,7 @@ extension RedBlackTreeSet: SetAlgebra {
   /// Adds the elements of the given set to the set.
   ///
   /// - Parameter other: The set whose elements are added.
+  /// - Important: This operation invalidates all existing indices, including `endIndex`.
   /// - Complexity: O(*n* + *m*)
   @inlinable
   public mutating func formUnion(_ other: __owned RedBlackTreeSet<Element>) {
@@ -73,6 +74,7 @@ extension RedBlackTreeSet: SetAlgebra {
   /// Removes the elements of this set that aren’t also in the given set.
   ///
   /// - Parameter other: The set whose elements are retained.
+  /// - Important: This operation invalidates all existing indices, including `endIndex`.
   /// - Complexity: O(*n* + *m*)
   @inlinable
   public mutating func formIntersection(_ other: RedBlackTreeSet<Element>) {
@@ -82,6 +84,7 @@ extension RedBlackTreeSet: SetAlgebra {
   /// Removes the elements of the set that are also in the given set and adds the members of the given set that are not already in the set.
   ///
   /// - Parameter other: The set with which to form the symmetric difference.
+  /// - Important: This operation invalidates all existing indices, including `endIndex`.
   /// - Complexity: O(*n* + *m*)
   @inlinable
   public mutating func formSymmetricDifference(_ other: __owned RedBlackTreeSet<Element>) {
@@ -110,6 +113,7 @@ extension RedBlackTreeSet {
   /// Removes from this set every element that also occurs in another set.
   ///
   /// - Parameter other: The set whose elements are removed.
+  /// - Important: This operation invalidates all existing indices, including `endIndex`.
   /// - Complexity: O(*n* + *m*)
   @inlinable
   public mutating func formDifference(_ other: __owned RedBlackTreeSet<Element>) {

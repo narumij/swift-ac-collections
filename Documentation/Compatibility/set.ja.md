@@ -280,8 +280,12 @@ index(after:) で次の位置へ移動
 それまで指していた要素が存在する限り、
 その index は有効なままです。
 
-その index が指している要素自体を削除した場合にのみ、
+その index が指している要素自体を削除した場合、
 その index は無効になります。
+
+ただし、`formUnion`・`formIntersection`・`formSymmetricDifference`・`formDifference`は木を作り直すため、
+`endIndex`を含む既存のIndexはすべて無効になります。結果に同じ要素が残っていても、Indexは取り直してください。
+失効したIndexを`isElement(at:)`などで必ず検出できる保証はありません。
 
 | 操作 | `std::set` iterator | Swift `Set` index | `RedBlackTreeSet` index |
 | --- | --- | --- | --- |

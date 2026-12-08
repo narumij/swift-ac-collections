@@ -211,6 +211,8 @@ Move to the next position using index(after:)
 
 Indices in `RedBlackTreeSet` have a high degree of stability, like `std::set` iterators. Inserting or removing other elements leaves an index valid as long as its element still exists. Removing the element it refers to invalidates that index.
 
+However, `formUnion`, `formIntersection`, `formSymmetricDifference`, and `formDifference` rebuild the tree and invalidate all existing indices, including `endIndex`. Obtain new indices after these operations, even for elements retained in the result. Methods such as `isElement(at:)` are not guaranteed to detect these invalidated indices.
+
 | Operation | `std::set` iterator | Swift `Set` index | `RedBlackTreeSet` index |
 | --- | --- | --- | --- |
 | Insert another element | Remains valid | Not guaranteed | Remains valid |

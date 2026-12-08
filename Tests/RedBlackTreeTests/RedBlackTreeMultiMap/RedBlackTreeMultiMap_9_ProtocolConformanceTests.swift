@@ -173,6 +173,15 @@ extension RedBlackTreeMultiMapProtocolConformanceTests {
     requiresSendable(map[...].startIndex)
     requiresSendable(map.values.startIndex)
   }
+
+  func test_sendable_iteratorsOfSendableKeysAndValues_compile() {
+    func requiresSendable<T: Sendable>(_ value: T) {}
+    let map: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (1, "b")]
+    requiresSendable(map.makeIterator())
+    requiresSendable(map.keys.makeIterator())
+    requiresSendable(map.values.makeIterator())
+    requiresSendable(map.reversed())
+  }
 }
 #endif
 

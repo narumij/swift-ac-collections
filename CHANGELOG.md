@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `RedBlackTreeBoundExpression`と`RedBlackTreeBoundRangeExpression`に、`Key: Sendable`を条件とする`Sendable`適合を追加
+
 ### Changed
 - 赤黒木4型とViewのIndex・IndexRange・IndexRangeExpressionを型付きの公開型へ変更。Set/MultiSet系は`Element: Sendable`、Dictionary/MultiMap系は`Key: Sendable, Value: Sendable`の条件で`@unchecked Sendable`に適合
 - 型付きIndexとIndex範囲の文字列化は、保持する情報だけを表示し、元の木の解放状態やノードの現在の世代を読み取らないよう変更

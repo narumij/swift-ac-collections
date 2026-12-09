@@ -1,6 +1,6 @@
 # lazyDetach公開方式の成立条件の確認
 
-通常経路から抽出したコードについて、現在のmacOS arm64処理系が必要な命令列を生成することと、初回公開を競合させたときの結果を検査する。通常の`swift test`とは分け、CIの`lazy-detach-publication`ジョブで実行する。
+通常経路から抽出したコードについて、現在のmacOS arm64処理系が必要な命令列を生成することと、初回公開を競合させたときの結果を検査する。通常の`swift test`とは分け、手動で実行する。
 
 ```sh
 python3 Tests/LazyDetachPublicationChecks/check.py
@@ -10,7 +10,7 @@ python3 Tests/LazyDetachPublicationChecks/check.py --rounds 300000 --runs 3
 
 Python 3とSwift 6のSynchronizationを使う。`swiftc`はPATH上のものを使用し、バージョンを表示する。生成物は一時ディレクトリに置き、終了時に消す。1実行につき60秒で打ち切る。
 
-CIではmacOS arm64のXcode付属Swiftを使い、PRと手動の全件CIで実行する。既定の10,000ラウンドを3回実行し、生成アセンブリ・処理系情報・実行ログをartifactに保存する。ローカルでも`--diagnostics-dir <directory>`で生成アセンブリを残せる。
+既定の10,000ラウンドを3回実行する。`--diagnostics-dir <directory>`で生成アセンブリを残せる。独立したCIジョブは停止し、検査コードは本体の生成コード検査との整理を検討するために残している。
 
 ## 検査するもの
 

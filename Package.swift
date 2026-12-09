@@ -84,7 +84,7 @@ let package = Package(
     .trait(
       name: "USE_COMPACT_NODE_METADATA",
       description:
-        "Use compact node metadata to reduce memory footprint and improve cache locality. This may limit the maximum number of nodes in a single tree."
+        "Use compact node metadata to reduce memory footprint. This limits a single tree to 2^31 - 1 nodes."
     ),
     .trait(
       name: "DISABLE_BULK_DEINITIALIZE",
@@ -105,12 +105,23 @@ let package = Package(
       name: "ENABLE_OPTIONAL_ELEMENT_BUFFER",
       description:
         "Expose OptionalElementBuffer through AcCollections. This low-level competitive-programming utility is opt-in while its general-purpose Swift contract is being reconsidered."
-    ), .trait(name: "GRAPHVIZ_DEBUG"),
+    ),
+    .trait(
+      name: "GRAPHVIZ_DEBUG",
+      description: "Clear stale links of recycled nodes so that debug tree dumps do not show them."
+    ),
     .trait(
       name: "DISABLE_OFFSET_OVERFLOW_GUARD",
       description: "Disable capacity overflow guards, including when path bitmap or compact metadata traits are enabled."
     ),
-    .trait(name: "NORMAL_RELEASE_TEST"), .trait(name: "NORMAL_DEBUG_TEST"),
+    .trait(
+      name: "NORMAL_RELEASE_TEST",
+      description: "Enable heavy performance tests in Release test runs."
+    ),
+    .trait(
+      name: "NORMAL_DEBUG_TEST",
+      description: "Enable internal tree checks and counters for Debug test runs."
+    ),
     .trait(
       name: "CANDIDATE_DEBUG_TEST",
       description: "Enable internal checks for release-candidate Debug tests.",
@@ -120,11 +131,26 @@ let package = Package(
         "ENABLE_UNSAFE_TREE_ASSERT_INTERNAL",
       ]
     ),
-    .trait(name: "ENABLE_TREE_ALLOCATION_COUNTER"),
-    .trait(name: "ENABLE_TREE_COPY_COUNTER"),
-    .trait(name: "ENABLE_TREE_ASSERT_INTERNAL"),
-    .trait(name: "ENABLE_TREE_INVARIANT"),
-    .trait(name: "ENABLE_UNSAFE_TREE_ASSERT_INTERNAL"),
+    .trait(
+      name: "ENABLE_TREE_ALLOCATION_COUNTER",
+      description: "Enable allocation and node/payload lifetime counters for tests."
+    ),
+    .trait(
+      name: "ENABLE_TREE_COPY_COUNTER",
+      description: "Count copy-on-write buffer copies for tests."
+    ),
+    .trait(
+      name: "ENABLE_TREE_ASSERT_INTERNAL",
+      description: "Enable internal tree assertions in Debug builds."
+    ),
+    .trait(
+      name: "ENABLE_TREE_INVARIANT",
+      description: "Enable red-black tree invariant checks in test helpers."
+    ),
+    .trait(
+      name: "ENABLE_UNSAFE_TREE_ASSERT_INTERNAL",
+      description: "Enable internal assertions of the unsafe tree layer in Debug builds."
+    ),
     .trait(
       name: "ENABLE_DEATH_TESTS",
       description:

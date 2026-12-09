@@ -66,7 +66,7 @@ extension RedBlackTreeDictionary {
   #if false
   // 曖昧エラーになるので、使用停止
   
-  // 雑な判断で、標準辞書に倣う方を選んだが、キャストの発生を許容するのもどうなのかと思い始めている
+  // なんか変なコンパイルエラーでるし、(key:,value:)への切り替えはできなさそう
   
   /// Creates a dictionary from strictly ascending, unique keys in linear time.
   /// - Precondition: Each key is strictly greater than its predecessor.

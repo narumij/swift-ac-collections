@@ -146,6 +146,6 @@ TSan はこの公開方式を同期として扱わない。SE-0410 にも「TSan
 
 ## 7. 見張り
 
-生成コードの公開順序と読む側のアドレス依存は、`LazyDetachPublicationCodegenTests` と `Tests/LazyDetachPublicationChecks` が検査する。初回の Index 取得を並列に行う実行検査は `LazyDetachPublicationTests` にある。検出できる範囲と限界は、各テストのソースに書いてある。
+生成コードの公開順序と読む側のアドレス依存は、`LazyDetachPublicationCodegenTests` と `Tests/LazyDetachPublicationChecks` が検査する。初回の Index 取得を並列に行う実行検査は `EtcTests.test_concurrentFirstIndexReadsObserveSameInitializedReference` にある。検出できる範囲と限界は、各テストのソースに書いてある。
 
 通常経路で不都合がある場合は、`ENABLE_EXPERIMENTAL_TSAN_SAFE` を有効にすると、Atomic で取得する実験経路に切り替わる。

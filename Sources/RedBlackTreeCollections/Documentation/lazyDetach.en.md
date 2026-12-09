@@ -146,6 +146,6 @@ There is little room for things to go wrong, and we have both a means of noticin
 
 ## 7. Monitoring
 
-`LazyDetachPublicationCodegenTests` and `Tests/LazyDetachPublicationChecks` check publication ordering and the reader's address dependency in generated code. `LazyDetachPublicationTests` contains runtime tests that acquire the first Index in parallel. The scope and limits of detection are documented in each test's source.
+`LazyDetachPublicationCodegenTests` and `Tests/LazyDetachPublicationChecks` check publication ordering and the reader's address dependency in generated code. `EtcTests.test_concurrentFirstIndexReadsObserveSameInitializedReference` tests acquisition of the first Index in parallel at runtime. The scope and limits of detection are documented in each test's source.
 
 If the normal path causes problems, enable `ENABLE_EXPERIMENTAL_TSAN_SAFE` to switch to the experimental path that obtains the reference using Atomic.

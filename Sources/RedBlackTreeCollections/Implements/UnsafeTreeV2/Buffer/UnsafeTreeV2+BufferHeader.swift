@@ -186,7 +186,7 @@ extension UnsafeTreeV2BufferHeader {
   #endif
 
   // 初回のIndex生成が競合すると、ロック外の読取りと初期化の書込みがTSanに報告される。
-  // ENABLE_EXPERIMENTAL_TSAN_SAFEを有効にすると、Atomicで取得する実験経路に切り替わる。
+  // 公開方式の成立条件と検証範囲は Documentation/lazyDetach.md を参照。
   @inlinable
   var lazyDetach: _LazyTie {
     mutating get {

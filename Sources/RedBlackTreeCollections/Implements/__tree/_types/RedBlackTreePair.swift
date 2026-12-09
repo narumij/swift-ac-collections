@@ -84,11 +84,14 @@ extension RedBlackTreePair: Decodable where Key: Decodable, Value: Decodable {
   @inlinable
   public init(from decoder: Decoder) throws {
     var container = try decoder.unkeyedContainer()
-    self.init(
-      tuple: (
-        key: try container.decode(Key.self),
-        value: try container.decode(Value.self)
-      )
-    )
+    let key = try container.decode(Key.self)
+    let value = try container.decode(Value.self)
+    guard container.isAtEnd else {
+      throw DecodingError.dataCorrupted(
+        DecodingError.Context(
+          codingPath: container.codingPath,
+          debugDescription: "Unkeyed container has extra elements after key-value pair"))
+    }
+    self.init(tuple: (key: key, value: value))
   }
 }

@@ -34,4 +34,16 @@ final class RedBlackTreeMultiMapCodableTests: RedBlackTreeTestCase {
       .decode(RedBlackTreeMultiMap<Int, String>.self, from: json)
     XCTAssertTrue(decoded.isEmpty)
   }
+
+  /// key-valueの組に余分な要素がある入力はdecodeに失敗すること
+  func test_codable_decodeFromPairWithExtraElementJSON_throwsDataCorrupted() throws {
+    let json = "[[1,\"a\"],[1,\"b\",\"extra\"]]".data(using: .utf8)!
+    XCTAssertThrowsError(
+      try JSONDecoder().decode(RedBlackTreeMultiMap<Int, String>.self, from: json)
+    ) { error in
+      guard case DecodingError.dataCorrupted = error else {
+        return XCTFail("unexpected error: \(error)")
+      }
+    }
+  }
 }

@@ -46,7 +46,6 @@ var _settings: [SwiftSetting] =
       "ENABLE_EXPERIMENTAL_LRU",
       .when(traits: ["ENABLE_EXPERIMENTAL_LRU"])
     ),
-    .define("GRAPHVIZ_DEBUG", .when(traits: ["GRAPHVIZ_DEBUG"])),
     .define("DEATH_TEST", .when(platforms: [.macOS])),
 
     // macOS以外では明示的なtraitでDeath Testを有効化する。
@@ -110,11 +109,6 @@ let package = Package(
       // AcCollections経由でOptionalElementBufferを公開する。競技プログラミング向けの低水準ユーティリティで、汎用Swift APIとしての契約を再検討している間は明示的な有効化を必要とする。
       description:
         "Expose OptionalElementBuffer through AcCollections. This low-level competitive-programming utility is opt-in while its general-purpose Swift contract is being reconsidered."
-    ),
-    .trait(
-      name: "GRAPHVIZ_DEBUG",
-      // 木構造のGraphvizによるデバッグ表示を補助する。
-      description: "Support Graphviz visualization for tree debugging."
     ),
     .trait(
       name: "DISABLE_OFFSET_OVERFLOW_GUARD",

@@ -1,7 +1,5 @@
 # lazyDetach の公開方式
 
-[English](lazyDetach.en.md) | 日本語
-
 通常経路の `lazyDetach` は、ロックなしで読める参照を、release fence 1 本だけで公開している。これは Linux カーネルの RCU と同じ型の公開方式で、確認した arm64 と x86-64 の生成コードとハードウェアの順序規則の上では成り立つ。一方、この方式の成立を Swift の言語保証から導くことはできない。この文書では、なぜ fence が要るのか、何に頼っているのか、何が起きれば壊れるのかを順に示す。
 
 ## 1. コード
@@ -149,3 +147,10 @@ TSan はこの公開方式を同期として扱わない。SE-0410 にも「TSan
 生成コードの公開順序と読む側のアドレス依存は、`LazyDetachPublicationCodegenTests` と `Tests/LazyDetachPublicationChecks` が検査する。初回の Index 取得を並列に行う実行検査は `EtcTests.test_concurrentFirstIndexReadsObserveSameInitializedReference` にある。検出できる範囲と限界は、各テストのソースに書いてある。
 
 通常経路で不都合がある場合は、`ENABLE_EXPERIMENTAL_TSAN_SAFE` を有効にすると、Atomic で取得する実験経路に切り替わる。
+
+## 8. 残る課題
+
+確認した arm64 の生成コードでは、`ldr` で取得した参照を使って、その参照先を読み取っている。期待どおりの命令列が得られているが、現行方式には Swift の言語仕様上、次の二点が残る。
+
+- 参照 1 ワードの読み書きが非 atomic で、ロック外の読み取りとロック内の書き込みが競合する。
+- 読み側のアドレス依存が最適化後も保たれ、参照先の初期化結果が読み手に見えることを Swift は保証していない。

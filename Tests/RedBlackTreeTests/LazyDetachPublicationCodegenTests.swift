@@ -55,11 +55,26 @@ struct LazyDetachPublicationCodegenTests {
     }
   }
 
+  @Test
+  func commentFreeFunctionBoundaries() throws {
+    for end in [".cfi_endproc", ".size $s4main3fooyyF, .-first", ".globl _$s4main3baryyF"] {
+      let text = "$s4main3fooyyF:\n.LBB0_1:\n\tret\n\t\(end)\nnext:\n\ttrap\n"
+      let result = try body("fooyyF", in: text)
+      #expect(result == ".LBB0_1:\nret")
+    }
+  }
+
   // Darwin と ELF のラベル、コメント、CFI 指示を正規化し、関数境界を越えない。
   private func body(_ name: String, in assembly: String) throws -> String {
-    let start = try #require(assembly.range(of: #"(?m)^_?\$s\w+"# + name + ":", options: .regularExpression))
+    // #require に巨大なアセンブリ文字列を渡すと、失敗時に全文がログに出る。
+    let label = assembly.range(of: #"(?m)^_?\$s\w+"# + name + ":", options: .regularExpression)
+    let start = try #require(label, "Missing function \(name)")
     let suffix = assembly[start.upperBound...]
-    let end = try #require(suffix.range(of: "-- End function"))
+    // Swift 6.2.4 は関数末尾のコメントを出さない。ELF の .size、CFI の終端、
+    // または次のシンボル宣言で切る。関数内の LBB / .LBB は境界にしない。
+    let boundary = #"(?m)^[ \t]*(?:\.(?:cfi_endproc|size|globl|private_extern|section)\b|_?\$s[^\s:]+:)"#
+    let limit = suffix.range(of: boundary, options: .regularExpression)
+    let end = try #require(limit, "Missing function boundary for \(name)")
     return suffix[..<end.lowerBound].split(separator: "\n").compactMap { line -> String? in
       let s = line.trimmingCharacters(in: .whitespaces)
       if s.isEmpty || s.hasPrefix(";") || s.hasPrefix("#") || s.hasPrefix("//")

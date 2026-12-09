@@ -371,11 +371,6 @@ extension UnsafeTreeV2BufferHeader {
     payloadDeinitializedCount += 1
     #endif
 
-    #if GRAPHVIZ_DEBUG
-    p.pointee.__right_ = nullptr
-    p.pointee.__parent_ = nullptr
-    #endif
-
     p.pointee.___has_payload_content = false
     p.pointee.__left_ = recycleHead
     recycleHead = p
@@ -404,11 +399,6 @@ extension UnsafeTreeV2BufferHeader {
     payloadDeinitializedCount += 1
     #endif
 
-    #if GRAPHVIZ_DEBUG
-    p.pointee.__right_ = nullptr
-    p.pointee.__parent_ = nullptr
-    #endif
-
     p.pointee.___has_payload_content = false
     p.pointee.__left_ = recycleHead
     recycleHead = p
@@ -435,7 +425,7 @@ extension UnsafeTreeV2BufferHeader {
 extension UnsafeTreeV2BufferHeader: _FreshPoolDebug {}
 #endif
 
-#if DEBUG || GRAPHVIZ_DEBUG
+#if DEBUG
 extension UnsafeTreeV2BufferHeader: _RecyclePoolDebug {}
 #endif
 

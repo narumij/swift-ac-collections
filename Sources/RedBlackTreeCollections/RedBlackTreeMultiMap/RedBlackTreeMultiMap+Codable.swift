@@ -47,7 +47,11 @@ extension RedBlackTreeMultiMap: Decodable where Key: Decodable, Value: Decodable
 
   /// Creates a new multimap by decoding from the given decoder.
   ///
-  /// Every decoded pair is retained, including pairs with equivalent keys.
+  /// Each entry is an unkeyed container containing exactly two elements: a key
+  /// followed by its value. Extra elements in a pair cause
+  /// `DecodingError.dataCorrupted` to be thrown.
+  /// Entries may appear in any key order. Every decoded pair is retained,
+  /// including pairs with equivalent keys.
   ///
   /// This initializer throws an error if reading from the decoder fails, or
   /// if the data read is corrupted or otherwise invalid.

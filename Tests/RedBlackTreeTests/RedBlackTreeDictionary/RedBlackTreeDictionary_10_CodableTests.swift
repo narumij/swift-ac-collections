@@ -26,13 +26,40 @@ final class RedBlackTreeDictionaryCodableTests: RedBlackTreeTestCase {
     XCTAssertEqual(decoded.map(\.key), [1, 2])
   }
 
-  /// 重複キーを含む入力をdecodeしても、キーごとに1件だけ残ること(先に出現した値を優先)
-  func test_codable_decodeFromDuplicateKeyJSON_keepsFirstValuePerKey() throws {
+  /// 重複キーを含む入力はdecodeに失敗すること(2026-12-09、先勝ちから変更)
+  func test_codable_decodeFromDuplicateKeyJSON_throwsDataCorrupted() throws {
     let json = "[[1,\"a\"],[1,\"b\"]]".data(using: .utf8)!
-    let decoded = try JSONDecoder()
-      .decode(RedBlackTreeDictionary<Int, String>.self, from: json)
-    XCTAssertEqual(decoded.count, 1)
-    XCTAssertEqual(decoded[1], "a")
+    XCTAssertThrowsError(
+      try JSONDecoder().decode(RedBlackTreeDictionary<Int, String>.self, from: json)
+    ) { error in
+      guard case DecodingError.dataCorrupted = error else {
+        return XCTFail("unexpected error: \(error)")
+      }
+    }
+  }
+
+  /// 値が同じでも、重複キーはdecodeに失敗すること
+  func test_codable_decodeFromDuplicateKeyWithSameValueJSON_throwsDataCorrupted() throws {
+    let json = "[[1,\"a\"],[2,\"b\"],[1,\"a\"]]".data(using: .utf8)!
+    XCTAssertThrowsError(
+      try JSONDecoder().decode(RedBlackTreeDictionary<Int, String>.self, from: json)
+    ) { error in
+      guard case DecodingError.dataCorrupted = error else {
+        return XCTFail("unexpected error: \(error)")
+      }
+    }
+  }
+
+  /// key-valueの組に余分な要素がある入力はdecodeに失敗すること
+  func test_codable_decodeFromPairWithExtraElementJSON_throwsDataCorrupted() throws {
+    let json = "[[1,\"a\",\"extra\"]]".data(using: .utf8)!
+    XCTAssertThrowsError(
+      try JSONDecoder().decode(RedBlackTreeDictionary<Int, String>.self, from: json)
+    ) { error in
+      guard case DecodingError.dataCorrupted = error else {
+        return XCTFail("unexpected error: \(error)")
+      }
+    }
   }
 
   func test_codable_decodeEmptyArray_isEmpty() throws {

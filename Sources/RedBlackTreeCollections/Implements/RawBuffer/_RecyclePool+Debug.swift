@@ -20,7 +20,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-#if DEBUG || GRAPHVIZ_DEBUG
+#if DEBUG
   @usableFromInline
   protocol _RecyclePoolDebug: _UnsafeNodePtrType {
     var recycleHead: _NodePtr { get set }

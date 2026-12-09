@@ -245,8 +245,6 @@ Viewの `endIndex` は基底コンテナ内の要素を指す場合がある。�
 | API名 | 現在の用途 |
 | --- | --- |
 | `_Key`, `_MappedValue`, `_PayloadValue` | 内部ジェネリック制約とpayload表現 |
-| `__indices` | Dictionaryのraw Index走査。`BENCHMARK` trait有効時だけ公開される |
-| `__raw_find(_:)`, `__raw_end` | raw pointerを扱う内部フック。Setのみ、`BENCHMARK` trait有効時だけ公開される |
 
 ## 更新ルール
 

@@ -96,6 +96,7 @@ extension LRUCache {
 
         let (__parent, __child) = __tree_.__find_equal(key)
 
+        // 既存キーへの上書きは非対応。速度優先で、未登録の確認は利用側(swift-ac-memoize)が保証する
         precondition(__child.pointee == __tree_.nullptr)
 
         assert(__tree_.count < __tree_.capacity)

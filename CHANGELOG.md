@@ -7,16 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.6] - 2026-12-09
+
 ### Changed
+- Dictionaryのデコードで重複キーを先勝ちで受理せず、`DecodingError.dataCorrupted`を返すよう変更。Dictionary・MultiMapでは、キーと値の後に余分な要素があるペアも同じエラーで拒否する。エンコード形式は維持
+- 赤黒木4型のハッシュ方針と、件数を混ぜる理由・標準コンテナとの違いを設計文書に追加
+- 未使用のテスト用fixture・旧実装の補助コードと、検証処理のないテンプレートテストを削除
 - KeyOnly系・KeyValue系に分かれていた公開のIndex範囲型を、`RedBlackTreeIndexRange<Bound>`と`RedBlackTreeIndexRangeExpression<Bound>`へ統合。4型の`IndexRange`・`IndexRangeExpression`の型別名は維持し、参照先を変更
 - CoWで分岐した後のIndexの等価比較と、対象コレクションでの妥当性判定の違いを文書化。終端判定に`isEnd(_:)`を使う旨を追記
 - テスト専用のIndex比較を削除し、雑多なテストを各型の仕様ファイルへ整理。Sendable適合の確認と、元の木の解放に並行するIndexの文字列化・妥当性判定のテストを補強
 
 ### Fixed
+- 赤黒木4型のハッシュ計算で、要素列の前に件数を混ぜるよう修正。入れ子のコンテナで要素の区切りや空コンテナの位置が失われ、異なる値が同じハッシュ入力になる問題を改善
+- テスト用Graphviz出力で、左の辺が右の子を指す誤りとノードラベルが表示されない問題を修正。回収済みノードのpayloadを読まず、回収スタックを区別して表示し、ラベル内の特殊文字をエスケープ
 - Set/MultiSetのIndex安定性に関する説明を訂正。`formUnion`・`formIntersection`・`formSymmetricDifference`・`formDifference`では、`endIndex`を含む既存Indexが失効することと、失効検出を保証しないことを明記（動作変更なし）
 - Index範囲型の統合に合わせ、4型のDocCシンボルリンクを修正
 - 赤黒木のイテレータが要素型によらず`Sendable`に適合していた問題を修正。Set/MultiSet系は`Element: Sendable`、Dictionary/MultiMap系とkeys・valuesは`Key: Sendable, Value: Sendable`を条件とする
 - `RedBlackTreeMappedValuesView`の`Sendable`適合条件を、ValueだけでなくKeyとValueの両方が`Sendable`であることに修正
+
+### Removed
+- `GRAPHVIZ_DEBUG` traitと回収済みノードの表示用リンク消去処理を削除。Debug構成のGraphviz出力は引き続き利用可能
+- `ENABLE_LEGACY_TREE_LOWER_UPPER_BOUND`のtrait登録を削除（旧検索実装とコンパイル条件は維持）
+- 性能調査用の`BENCHMARK` traitと、Setのraw検索・Dictionaryの専用Index走査フック、および対応するベンチマーク3件を削除
 
 ## [0.9.5] - 2026-12-08
 

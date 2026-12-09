@@ -120,8 +120,11 @@ extension UnsafeTreeV2 where _PayloadValue: Decodable {
     }
     return elements
   }
+}
 
-  /// unique型(Set/Dictionary)向け。重複は最初に出現した方を残して破棄する。
+extension UnsafeTreeV2 where Base: ScalarValueTrait, _PayloadValue: Decodable {
+
+  // Set向け。重複は最初に出現した方を残して破棄する。
   @inlinable
   internal static func create(from decoder: Decoder) throws -> UnsafeTreeV2 {
     var tree: Tree = .create()
@@ -129,8 +132,31 @@ extension UnsafeTreeV2 where _PayloadValue: Decodable {
     _TREE_ASSERT_INTERNAL(tree.__tree_invariant(tree.__root))
     return tree
   }
+}
 
-  /// multi型(MultiSet/MultiMap)向け。同値キー・重複要素もすべて保持する。
+extension UnsafeTreeV2 where Base: PairValueTrait, _PayloadValue: Decodable {
+
+  // Dictionary向け。重複キーがあればDecodingError.dataCorruptedを投げる。
+  @inlinable
+  internal static func create(from decoder: Decoder) throws -> UnsafeTreeV2 {
+    var tree: Tree = .create()
+    try tree.___insert_range_unique(
+      try _decodedElements(from: decoder),
+      uniquingKeysWith: { _, _ in
+        throw DecodingError.dataCorrupted(
+          DecodingError.Context(
+            codingPath: decoder.codingPath,
+            debugDescription: "Duplicate key"))
+      },
+      transform: { $0 })
+    _TREE_ASSERT_INTERNAL(tree.__tree_invariant(tree.__root))
+    return tree
+  }
+}
+
+extension UnsafeTreeV2 where _PayloadValue: Decodable {
+
+  // multi型(MultiSet/MultiMap)向け。同値キー・重複要素もすべて保持する。
   @inlinable
   internal static func createMulti(from decoder: Decoder) throws -> UnsafeTreeV2 {
     var tree: Tree = .create()

@@ -82,18 +82,6 @@ extension Benchmark {
     }
 
     self.add(
-      title: "RedBlackTreeDictionary<Int, Int> sequential iteration, indices",
-      input: [Int].self
-    ) { input in
-      let d = RedBlackTreeDictionary(uniqueKeysWithValues: input.lazy.map { ($0, 2 * $0) })
-      return { timer in
-        for i in d.__indices {
-          blackHole(d[i])
-        }
-      }
-    }
-
-    self.add(
       title: "RedBlackTreeDictionary<Int, Int> indexing subscript",
       input: ([Int], [Int]).self
     ) { input, lookups in

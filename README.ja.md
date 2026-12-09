@@ -84,6 +84,8 @@ Swift 6.2以降が必要です。
 import AcCollections
 ```
 
+ノードのメモリ使用量を抑えたい場合は、`.package(...)`に`traits: ["USE_COMPACT_NODE_METADATA"]`を追加できます。単一の木で確保できるノード数の上限が小さくなる代わりに、ノードのメタデータを小さくします。
+
 ## ドキュメント
 
 - 入門ガイド：[Set](Documentation/RedBlackTreeSet.ja.md)、[MultiSet](Documentation/RedBlackTreeMultiSet.ja.md)、[MultiMap](Documentation/RedBlackTreeMultiMap.ja.md)

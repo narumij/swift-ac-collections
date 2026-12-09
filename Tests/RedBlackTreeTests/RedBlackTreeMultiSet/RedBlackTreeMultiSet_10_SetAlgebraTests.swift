@@ -3,7 +3,6 @@ import XCTest
 
 final class RedBlackTreeMultiSetSetAlgebraTests: RedBlackTreeTestCase {
 
-  // 互換モードのunion（個数の和）はRedBlackTreeMultiSetAtCoder2025CompatibilityTests.swiftで確認する
   func test_union_keepsMaximumMultiplicity() {
     let lhs = RedBlackTreeMultiSet([1, 2, 2, 3])
     let rhs = RedBlackTreeMultiSet([2, 3, 3, 4])

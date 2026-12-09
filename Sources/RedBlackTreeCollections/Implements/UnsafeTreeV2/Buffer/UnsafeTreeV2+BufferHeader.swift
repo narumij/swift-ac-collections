@@ -185,6 +185,8 @@ extension UnsafeTreeV2BufferHeader {
   }
   #endif
 
+  // 初回のIndex生成が競合すると、ロック外の読取りと初期化の書込みがTSanに報告される。
+  // ENABLE_EXPERIMENTAL_TSAN_SAFEを有効にすると、Atomicで取得する実験経路に切り替わる。
   @inlinable
   var lazyDetach: _LazyTie {
     mutating get {
@@ -222,6 +224,8 @@ extension UnsafeTreeV2BufferHeader {
 
 extension UnsafeTreeV2BufferHeader {
 
+  // 共有ヘッダーへのmutatingアクセスはTSanのアクセス競合として報告される。
+  // ENABLE_EXPERIMENTAL_TSAN_SAFEを有効にすると、この競合を避けるポインタ版のindexに切り替わる。
   @inlinable
   mutating func index(_ p: _NodePtr) -> _LazyTieWrappedPtrV2 {
     assert(p != .nullptr)

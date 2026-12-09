@@ -40,7 +40,11 @@ extension UnsafeTreeV2 {
 
   @inlinable
   func index(_ p: _NodePtr) -> _LazyTieWrappedPtrV2 {
-    return withMutableHeader { $0.index(p) }
+    #if ENABLE_EXPERIMENTAL_TSAN_SAFE
+    return .success(_buffer.withUnsafeMutablePointerToHeader { $0.index(p) })
+    #else
+    return _buffer.withUnsafeMutablePointerToHeader { $0.pointee.index(p) }
+    #endif
   }
 
   #if ENABLE_EXPERIMENTAL_TSAN_SAFE

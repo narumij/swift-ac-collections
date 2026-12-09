@@ -81,3 +81,42 @@ extension RedBlackTreeSetConcurrencyTests {
     }
   }
 }
+
+#if ENABLE_EXPERIMENTAL_TSAN_SAFE
+extension RedBlackTreeSetConcurrencyTests {
+
+  func test_sharedSet_concurrentIndexTraversal_preservesElements() {
+    for _ in 0..<5 {
+      let shared = RedBlackTreeSet(0..<64)
+      DispatchQueue.concurrentPerform(iterations: 8) { _ in
+        var values: [Int] = []
+        var index = shared.startIndex
+        while index != shared.endIndex {
+          values.append(shared[index])
+          index = shared.index(after: index)
+        }
+        XCTAssertEqual(values, Array(0..<64))
+      }
+    }
+  }
+
+  func test_sharedSet_readsWhileCopiesMutate_preservesOriginal() {
+    for _ in 0..<5 {
+      let shared = RedBlackTreeSet(0..<64)
+      DispatchQueue.concurrentPerform(iterations: 8) { thread in
+        if thread % 2 == 0 {
+          var copy = shared
+          // 容量指定あり・なしの両方で、共有元からのコピーを確かめる。
+          if thread == 0 { copy.reserveCapacity(128) }
+          copy.insert(1000 + thread)
+          XCTAssertEqual(Array(copy), Array(0..<64) + [1000 + thread])
+        } else {
+          XCTAssertTrue(shared.contains(thread))
+          XCTAssertEqual(shared.count, 64)
+        }
+      }
+      XCTAssertEqual(Array(shared), Array(0..<64))
+    }
+  }
+}
+#endif

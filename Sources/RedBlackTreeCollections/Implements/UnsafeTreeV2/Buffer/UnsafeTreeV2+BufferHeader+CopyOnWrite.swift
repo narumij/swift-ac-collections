@@ -107,6 +107,18 @@ extension UnsafeTreeV2BufferHeader {
 
 extension UnsafeTreeV2BufferHeader {
 
+  // 通常経路のmutatingは性能上の理由で維持する。
+  #if ENABLE_EXPERIMENTAL_TSAN_SAFE
+  @usableFromInline
+  internal func _ensureUniqueSlow<Base>(to minimumCapacity: Int) -> UnsafeTreeV2<Base> {
+    copy(minimumCapacity: minimumCapacity)
+  }
+
+  @usableFromInline
+  internal func _ensureUniqueSlow<Base>() -> UnsafeTreeV2<Base> {
+    copy(minimumCapacity: _requestCapacity().request)
+  }
+  #else
   // reserveCapacity用
 
   @usableFromInline  // 呼び出し元の命令キャッシュ圧低下を狙っている
@@ -118,4 +130,5 @@ extension UnsafeTreeV2BufferHeader {
   internal mutating func _ensureUniqueSlow<Base>() -> UnsafeTreeV2<Base> {
     copy(minimumCapacity: _requestCapacity().request)
   }
+  #endif
 }

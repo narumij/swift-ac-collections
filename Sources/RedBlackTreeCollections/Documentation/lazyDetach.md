@@ -146,7 +146,9 @@ TSan はこの公開方式を同期として扱わない。SE-0410 にも「TSan
 
 生成コードの公開順序と読む側のアドレス依存は、`LazyDetachPublicationCodegenTests` と `Tests/LazyDetachPublicationChecks` が検査する。初回の Index 取得を並列に行う実行検査は `EtcTests.test_concurrentFirstIndexReadsObserveSameInitializedReference` にある。検出できる範囲と限界は、各テストのソースに書いてある。
 
-通常経路で不都合がある場合は、`ENABLE_EXPERIMENTAL_TSAN_SAFE` を有効にすると、Atomic で取得する実験経路に切り替わる。
+`Tests/LazyDetachPublicationChecks` は通常経路を抽出した手動検査である。`ENABLE_EXPERIMENTAL_TSAN_SAFE` を有効にすると、`LazyDetachPublicationCodegenTests` と `EtcTests` の上記の初回取得検査はコンパイル対象から外れる。
+
+実験経路では、4 型の `*_98_ConcurrencyTests.swift` で共有した木の並行走査と、コピーを変更しても共有元が保たれることを確かめる。CI ではこの構成に Thread Sanitizer を併用する。検索ループの ARC が省かれるかどうかは、別途、最適化後の呼び出し側で確認する。
 
 ## 8. 残る課題
 
@@ -160,6 +162,8 @@ TSan はこの公開方式を同期として扱わない。SE-0410 にも「TSan
 1 節で触れた性能低下から、読み側に acquire を入れる方式は一度取り下げた。その後、`ENABLE_EXPERIMENTAL_TSAN_SAFE` の検索ループを調べると、一時的な Index のための `retain` と `release` が残っていた。**acquire を維持したまま、この ARC の処理を省ける**ことが分かり、1.0.0 の既定方式として再検討する理由ができた。
 
 実験経路では、木ごとのロック内で強参照を初期化し、`ready` を release で公開する。読み側の `ensureReady()` は acquire で確認し、未公開ならロック内で再確認する。これにより、8 節の二点をアドレス依存に頼らず扱える。
+
+atomic なのは `ready` だけで、`tie` は通常の強参照である。公開後はバッファを共有している間、`tie` を書き換えない。世代交代で参照を差し替えるにはバッファの単独所有が必要になる。ロック、`ready`、強参照をまとめた `_TieSlot` はバッファの要素領域に置くため、セル専用のヒープ確保は増えない。`_LazyTie` 自体は空の共有バッファを除き、初めて必要になったときに生成する。
 
 初回公開では既存の参照を解放しない。そこで `ensureReady()` に `@inline(never)` と `@_effects(releasenone)` を付けたところ、最適化後の検索ループから `retain` と `release` が消えた。macOS arm64、Apple Swift 6.4.2 の `-O` で、256 要素の `set.find(i) != set.endIndex` は 1 検索あたり 9.94 ns から 7.48 ns に短縮した（同じ入力と検索順で 9 回測定した中央値）。
 

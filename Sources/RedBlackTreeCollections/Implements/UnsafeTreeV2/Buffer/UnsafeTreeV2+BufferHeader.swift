@@ -185,6 +185,7 @@ extension UnsafeTreeV2BufferHeader {
   }
   #endif
 
+  #if false
   // 初回のIndex生成が競合すると、ロック外の読取りと初期化の書込みがTSanに報告される。
   // 公開方式の成立条件と検証範囲は Documentation/lazyDetach.md を参照。
   @inlinable
@@ -208,6 +209,7 @@ extension UnsafeTreeV2BufferHeader {
       }
     }
   }
+  #endif
 
   @usableFromInline
   internal mutating func deinitialize() {
@@ -265,6 +267,7 @@ extension UnsafeMutablePointer where Pointee == UnsafeTreeV2BufferHeader {
 }
 #endif
 
+#if false
 extension UnsafeTreeV2BufferHeader {
 
   // 共有ヘッダーへのmutatingアクセスはTSanのアクセス競合として報告される。
@@ -287,6 +290,7 @@ extension UnsafeTreeV2BufferHeader {
     return p.___has_payload_content ? .some(index(p)) : .none
   }
 }
+#endif
 
 /* ------------ _FreshPoolのインライン化はじまり  -------------  */
 

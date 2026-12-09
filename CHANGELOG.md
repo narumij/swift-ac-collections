@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.9.6] - 2026-12-09
 
 ### Changed
+- Dictionaryのデコードで重複キーを先勝ちで受理せず、`DecodingError.dataCorrupted`を返すよう変更。Dictionary・MultiMapでは、キーと値の後に余分な要素があるペアも同じエラーで拒否する。エンコード形式は維持
 - 赤黒木4型のハッシュ方針と、件数を混ぜる理由・標準コンテナとの違いを設計文書に追加
 - 未使用のテスト用fixture・旧実装の補助コードと、検証処理のないテンプレートテストを削除
 - KeyOnly系・KeyValue系に分かれていた公開のIndex範囲型を、`RedBlackTreeIndexRange<Bound>`と`RedBlackTreeIndexRangeExpression<Bound>`へ統合。4型の`IndexRange`・`IndexRangeExpression`の型別名は維持し、参照先を変更

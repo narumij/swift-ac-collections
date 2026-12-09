@@ -91,7 +91,7 @@ jobs:
       # 性能は専用ベンチマークで判定する。
       - name: Run Release tests excluding performance measurements
         run: >-
-          swift test -c release --traits ENABLE_DEATH_TESTS
+          swift test -c release --traits CANDIDATE_RELEASE_TEST,ENABLE_DEATH_TESTS
 
   documentation:
     needs: resolve

@@ -35,9 +35,11 @@ Index の生成（`UnsafeTreeV2.index`、`index_or_nil`、`RedBlackTreeSet.___in
 
 ### ポインタ経由にした理由
 
-以前は、ヘッダーの `mutating get` と `withMutableHeader` を通して読んでいた。これだと、複数のスレッドが共有ヘッダーに同時に `inout` アクセスすることになる。これは Swift の排他アクセスの規則に反し、TSan は「Swift access race」として報告する。コンパイラにも「アクセスの間は他の誰も触らない」と仮定して最適化する余地を与える。
+以前は、ヘッダーの `mutating get` と `withMutableHeader` を通して読んでいた。これだと、複数のスレッドが共有ヘッダー全体に、Index の生成のあいだ続く `inout` アクセスを同時に行う。これは Swift の排他アクセスの規則に反し、TSan は「Swift access race」として報告する。コンパイラにも、そのアクセスのあいだヘッダー全体を他の誰も触らないと仮定して最適化する余地を与える。
 
-ポインタ越しの読み書きにはこの規則がかからず、Swift 特有の仮定もなくなる。共有した Set から 8 スレッドで一斉に Index を作る試験では、旧経路で出ていた access race が消え、公開のストアとロードの data race だけが残った。
+排他アクセスの規則は、Unsafe Pointer 越しのアクセスにも適用される。動的な検査が行われないだけである（[SE-0176](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0176-enforce-exclusive-access-to-memory.md)）。したがって、ポインタ経由にしても `_lazyDetach` そのものへの非 atomic な読み書きの競合は残る。変わったのは、**競合するアクセスの範囲が、ヘッダー全体への長いアクセスから、参照 1 ワードの読み書きに狭まった**ことである。
+
+共有した Set から 8 スレッドで一斉に Index を作る試験でも、旧経路で出ていたヘッダー全体の access race が消え、公開のストアとロードの data race だけが残った。この観測は上の区別と整合する。
 
 arm64・`-O -wmo` で `RedBlackTreeSet<Int>` の `startIndex`、`index(after:)`、`lowerBound` を比べると、公開済みの参照を読む普段の経路は、ポインタ経由にする前と同じ命令だった。違いは初回生成の分岐だけで、ヘッダーを渡すレジスタが変わり、退避するレジスタが一組減った。ヘッダー側の旧 getter と `mutating` の `index` は `#if false` で残している。
 
@@ -76,7 +78,7 @@ fence ありの 0 回は、有限回の観測であり、安全性の証明で�
 
 ## 4. 言語仕様との関係
 
-この方式の成立は、Swift の言語保証からは導けない。排他アクセスの違反は 1 節のとおりポインタ経由にして解消したが、次の二つが残る。
+この方式の成立は、Swift の言語保証からは導けない。1 節のとおり、ポインタ経由にして競合の範囲をヘッダー全体から参照 1 ワードに狭めたが、次の二つが残る。
 
 - **普通のアクセスの競合：** ここでは、ロック外の普通のロードと、ロック内の普通のストアが競合する。[SE-0282](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0282-atomics.md#proposed-solution) は、atomic でないアクセスの競合を原則として未定義・不正としている。`atomicMemoryFence` を加えても、このアクセス自体が atomic 操作になるわけではない。
 - **読む側の依存順序：** Swift の `atomicMemoryFence` は C++ の `std::atomic_thread_fence` に対応し（[SE-0410](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0410-atomics.md)）、仕様の文面で順序を保証する相手は atomic 操作である。読む側のアドレス依存に当たる `consume` は、SE-0410 が「まだ採用しない」として将来の課題に回した。LLVM IR の順序指定にも consume はない。C++ の `consume` も、コンパイラが依存の範囲を正確に追えず acquire に格上げされてきた。
@@ -84,7 +86,7 @@ fence ありの 0 回は、有限回の観測であり、安全性の証明で�
 したがって、この方式が今動くことの根拠は、言語保証ではなく、確認した生成コードとハードウェアの順序規則にある。実装面の裏付けとしては次がある。
 
 - 書く側：`atomicMemoryFence(ordering: .releasing)` の実体は `Builtin.fence_release()` で、LLVM の `fence release` になる。実装者は SE-0410 のレビューで、fence を越える読み書きの並べ替えはコンパイラのレベルでも止めると説明している。
-- 読む側：ハードウェアは依存の順序を守り、Linux の RCU のように、コンパイラが依存を壊さないことへの実務上の信頼の上で広く使われている。ポインタ経由にしたことで、Swift 特有の仮定がなくなり、C で書いた RCU（`READ_ONCE` を除く）と同じ立ち位置になった。
+- 読む側：ハードウェアは依存の順序を守り、Linux の RCU のように、コンパイラが依存を壊さないことへの実務上の信頼の上で広く使われている。ポインタ経由にしたことで、競合するのは参照 1 ワードの読み書きだけになり、C の素のポインタで書いた RCU（`READ_ONCE` を除く）に近い形になった。
 
 TSan はこの公開方式を同期として扱わない。SE-0410 にも「TSan は fence をサポートせず、fence で守られたデータに誤検出を出すことがある」とある。ただし、通常経路の lazyDetach で出る TSan 警告をこの誤検出と分類するかは別の判断で、この文書の根拠だけでは決めない。上のとおり、言語の規則の上ではこの箇所は競合である。
 
@@ -101,7 +103,7 @@ TSan はこの公開方式を同期として扱わない。SE-0410 にも「TSan
 
 ランタイムについては、意味論と機械語上の性質を分けて考える。
 
-- **意味論：** `swift_allocObject` から戻ったオブジェクトは初期化済みで、すぐ使える。これはランタイムの約束であり、ここが変わる可能性は低い。初期化は戻る前に済むので、fence より前に起きる。
+- **意味論：** `swift_allocObject` が初期化するのは、オブジェクトのヘッダー（型情報と参照カウント）である。これは戻る前に済み、ランタイムの約束として変わる可能性は低い。`isDetached` などの格納プロパティは、戻った後に呼び出し側のコードが書く（arm64 の `strb wzr, [x0, #16]`）。どちらも fence より前に起きる。
 - **機械語上の性質：** `swift_retain` が、渡された参照を基点にしたアドレスだけで参照カウントを読み書きし、アドレス依存を保つこと。これは macOS 27.2.1 の `libswiftCore.dylib` で確認した性質で、ABI が約束しているわけではない。フックやオーバーフロー時の経路は確認していない。
 
 注意点は、`lazyDetach` が `@inlinable`、`atomicMemoryFence` が `@_alwaysEmitIntoClient` であること。どちらも利用者のコンパイラでコンパイルされ、利用者のバイナリに入る。うちの CI が見ているコンパイラとは限らない。
@@ -113,7 +115,7 @@ TSan はこの公開方式を同期として扱わない。SE-0410 にも「TSan
 - 公開の後に初期化を足す（`_LazyTie` に欄を増やし、`_lazyDetach = t` の後で設定するなど）。
 - リファクタリングで fence の位置がずれる、または消える。
 - 共有中に `_lazyDetach` を書き換える経路を増やし、「一度だけ変わり、戻らない」前提を崩す。
-- Index の生成を、再び `withMutableHeader` やヘッダーの `mutating` メソッド経由に戻す。排他アクセスの違反が戻る。
+- Index の生成を、再び `withMutableHeader` やヘッダーの `mutating` メソッド経由に戻す。競合の範囲がヘッダー全体に戻る。
 
 ## 6. 見張り
 

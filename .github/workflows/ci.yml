@@ -29,6 +29,40 @@ on:
       - compatible/AtCoder/2025
 
 jobs:
+  lazy-detach-publication:
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'all')
+    runs-on: macos-26
+    timeout-minutes: 10
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.performance_head_ref || github.sha }}
+
+      - name: Check lazyDetach publication on arm64
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p lazy-detach-diagnostics
+          {
+            xcodebuild -version
+            swiftc --version
+            uname -a
+          } | tee lazy-detach-diagnostics/environment.txt
+          python3 -u Tests/LazyDetachPublicationChecks/check.py \
+            --diagnostics-dir lazy-detach-diagnostics \
+            2>&1 | tee lazy-detach-diagnostics/full-console.log
+
+      - name: Upload lazyDetach publication diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lazy-detach-publication-diagnostics
+          path: lazy-detach-diagnostics
+          if-no-files-found: warn
+
   documentation:
     if: github.event_name != 'workflow_dispatch' || inputs.mode == 'all'
     runs-on: ubuntu-24.04

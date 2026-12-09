@@ -53,8 +53,6 @@ var _settings: [SwiftSetting] =
     // Linux CIで#expect(processExitsWith:)の実動作を検証するために使用する。
     .define("DEATH_TEST",
             .when(traits: ["ENABLE_DEATH_TESTS"])),
-    .define("ENABLE_LEGACY_TREE_LOWER_UPPER_BOUND",
-            .when(traits: ["ENABLE_LEGACY_TREE_LOWER_UPPER_BOUND"])),
 
     .define("_TREE_ALLOCATION_COUNTER",
             .when(traits: ["ENABLE_TREE_ALLOCATION_COUNTER"])),
@@ -108,7 +106,6 @@ let package = Package(
       description:
         "Expose OptionalElementBuffer through AcCollections. This low-level competitive-programming utility is opt-in while its general-purpose Swift contract is being reconsidered."
     ), .trait(name: "GRAPHVIZ_DEBUG"),
-    .trait(name: "ENABLE_LEGACY_TREE_LOWER_UPPER_BOUND"),
     .trait(
       name: "DISABLE_OFFSET_OVERFLOW_GUARD",
       description: "Disable capacity overflow guards, including when path bitmap or compact metadata traits are enabled."
@@ -123,11 +120,7 @@ let package = Package(
         "ENABLE_UNSAFE_TREE_ASSERT_INTERNAL",
       ]
     ),
-    .trait(
-      name: "CANDIDATE_RELEASE_TEST",
-      description:
-        "Run release-candidate Release tests without XCTest performance measurements."
-    ), .trait(name: "ENABLE_TREE_ALLOCATION_COUNTER"),
+    .trait(name: "ENABLE_TREE_ALLOCATION_COUNTER"),
     .trait(name: "ENABLE_TREE_COPY_COUNTER"),
     .trait(name: "ENABLE_TREE_ASSERT_INTERNAL"),
     .trait(name: "ENABLE_TREE_INVARIANT"),

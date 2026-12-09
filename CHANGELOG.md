@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `RedBlackTreeMappedValuesView`の`Sendable`適合条件を、ValueだけでなくKeyとValueの両方が`Sendable`であることに修正
 
 ### Removed
+- `ENABLE_LEGACY_TREE_LOWER_UPPER_BOUND`のtrait登録（旧検索実装とコンパイル条件は維持）と、動作を変更しない`CANDIDATE_RELEASE_TEST` traitを削除
 - 性能調査用の`BENCHMARK` traitと、Setのraw検索・Dictionaryの専用Index走査フック、および対応するベンチマーク3件を削除
 
 ## [0.9.5] - 2026-12-08

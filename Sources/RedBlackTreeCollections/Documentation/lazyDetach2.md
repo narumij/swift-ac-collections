@@ -5,30 +5,41 @@
 ## 1. コード
 
 ```swift
-@inlinable
-var lazyDetach: _LazyTie {
-  mutating get {
-    if _lazyDetach == nil {      // ロックなしの通常ロード
+extension UnsafeMutablePointer where Pointee == UnsafeTreeV2BufferHeader {
+
+  @inlinable
+  var lazyDetach: _LazyTie {
+    if pointee._lazyDetach == nil {      // ロックなしの通常ロード
       _createLazyDetachLocked()
     }
-    return _lazyDetach!
+    return pointee._lazyDetach!
   }
-}
 
-@usableFromInline
-@inline(never)
-mutating func _createLazyDetachLocked() {
-  _lazyDetachLock.withLock { _ in
-    if _lazyDetach == nil {      // ロック内で再確認
-      let t = _LazyTie.create()
-      atomicMemoryFence(ordering: .releasing)
-      _lazyDetach = t            // 通常のストアで公開
+  @usableFromInline
+  @inline(never)
+  func _createLazyDetachLocked() {
+    _lazyDetachLock.withLock { _ in
+      if pointee._lazyDetach == nil {    // ロック内で再確認
+        let t = _LazyTie.create()
+        atomicMemoryFence(ordering: .releasing)
+        pointee._lazyDetach = t          // 通常のストアで公開
+      }
     }
   }
 }
 ```
 
+Index の生成（`UnsafeTreeV2.index`、`index_or_nil`、`RedBlackTreeSet.___index` など）は、`_buffer.withUnsafeMutablePointerToHeader` で得たヘッダーへのポインタから、この `lazyDetach` を呼ぶ。
+
 ロックは、生成を一度に限るためだけにある。公開済みの参照を読む側はロックを通らない。読む側の速さがこの方式を選んだ理由で、読む側にも acquire を入れる案（c3b9c0684）は CI で `find` が 0.36〜0.43 倍に落ち、取り下げた（63a287938）。
+
+### ポインタ経由にした理由
+
+以前は、ヘッダーの `mutating get` と `withMutableHeader` を通して読んでいた。これだと、複数のスレッドが共有ヘッダーに同時に `inout` アクセスすることになる。これは Swift の排他アクセスの規則に反し、TSan は「Swift access race」として報告する。コンパイラにも「アクセスの間は他の誰も触らない」と仮定して最適化する余地を与える。
+
+ポインタ越しの読み書きにはこの規則がかからず、Swift 特有の仮定もなくなる。共有した Set から 8 スレッドで一斉に Index を作る試験では、旧経路で出ていた access race が消え、公開のストアとロードの data race だけが残った。
+
+arm64・`-O -wmo` で `RedBlackTreeSet<Int>` の `startIndex`、`index(after:)`、`lowerBound` を比べると、公開済みの参照を読む普段の経路は、ポインタ経由にする前と同じ命令だった。違いは初回生成の分岐だけで、ヘッダーを渡すレジスタが変わり、退避するレジスタが一組減った。ヘッダー側の旧 getter と `mutating` の `index` は `#if false` で残している。
 
 ## 2. fence がないと実際に落ちる
 
@@ -65,7 +76,7 @@ fence ありの 0 回は、有限回の観測であり、安全性の証明で�
 
 ## 4. 言語仕様との関係
 
-この方式の成立は、Swift の言語保証からは導けない。理由は二つある。
+この方式の成立は、Swift の言語保証からは導けない。排他アクセスの違反は 1 節のとおりポインタ経由にして解消したが、次の二つが残る。
 
 - **普通のアクセスの競合：** ここでは、ロック外の普通のロードと、ロック内の普通のストアが競合する。[SE-0282](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0282-atomics.md#proposed-solution) は、atomic でないアクセスの競合を原則として未定義・不正としている。`atomicMemoryFence` を加えても、このアクセス自体が atomic 操作になるわけではない。
 - **読む側の依存順序：** Swift の `atomicMemoryFence` は C++ の `std::atomic_thread_fence` に対応し（[SE-0410](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0410-atomics.md)）、仕様の文面で順序を保証する相手は atomic 操作である。読む側のアドレス依存に当たる `consume` は、SE-0410 が「まだ採用しない」として将来の課題に回した。LLVM IR の順序指定にも consume はない。C++ の `consume` も、コンパイラが依存の範囲を正確に追えず acquire に格上げされてきた。
@@ -73,7 +84,7 @@ fence ありの 0 回は、有限回の観測であり、安全性の証明で�
 したがって、この方式が今動くことの根拠は、言語保証ではなく、確認した生成コードとハードウェアの順序規則にある。実装面の裏付けとしては次がある。
 
 - 書く側：`atomicMemoryFence(ordering: .releasing)` の実体は `Builtin.fence_release()` で、LLVM の `fence release` になる。実装者は SE-0410 のレビューで、fence を越える読み書きの並べ替えはコンパイラのレベルでも止めると説明している。
-- 読む側：ハードウェアは依存の順序を守り、Linux の RCU のように、コンパイラが依存を壊さないことへの実務上の信頼の上で広く使われている。
+- 読む側：ハードウェアは依存の順序を守り、Linux の RCU のように、コンパイラが依存を壊さないことへの実務上の信頼の上で広く使われている。ポインタ経由にしたことで、Swift 特有の仮定がなくなり、C で書いた RCU（`READ_ONCE` を除く）と同じ立ち位置になった。
 
 TSan はこの公開方式を同期として扱わない。SE-0410 にも「TSan は fence をサポートせず、fence で守られたデータに誤検出を出すことがある」とある。ただし、通常経路の lazyDetach で出る TSan 警告をこの誤検出と分類するかは別の判断で、この文書の根拠だけでは決めない。上のとおり、言語の規則の上ではこの箇所は競合である。
 
@@ -86,14 +97,14 @@ TSan はこの公開方式を同期として扱わない。SE-0410 にも「TSan
 3. コンパイラが、ロードした参照への依存を断ち切る（値を推測して、別の経路で求めた同じ値に置き換えるなど）。作成直後のオブジェクトのアドレスを、コンパイラが事前に知る方法はない。
 4. 依存ロードの順序を守らない CPU で動く。歴史上は Alpha だけで、Swift は対象にしていない。
 
-ロードを 2 回読む、1 回にまとめる、といった変換は、3 節の二つの前提（一度だけ変わる、`nil` ならロック経由で読み直す）が保たれる限り壊れない。初回公開前の `nil` を、ロックを通らずに使い続けるような変換までは、この前提では否定できない。今の getter は `nil` を読むと `@inline(never)` のロック関数を呼び、その後で読み直す形になっている。
+ロードを 2 回読む、1 回にまとめる、といった変換は、3 節の二つの前提（一度だけ変わる、`nil` ならロック経由で読み直す）が保たれる限り壊れない。初回公開前の `nil` を、ロックを通らずに使い続けるような変換までは、この前提では否定できない。今の `lazyDetach` は `nil` を読むと `@inline(never)` のロック関数を呼び、その後で読み直す形になっている。
 
 ランタイムについては、意味論と機械語上の性質を分けて考える。
 
 - **意味論：** `swift_allocObject` から戻ったオブジェクトは初期化済みで、すぐ使える。これはランタイムの約束であり、ここが変わる可能性は低い。初期化は戻る前に済むので、fence より前に起きる。
 - **機械語上の性質：** `swift_retain` が、渡された参照を基点にしたアドレスだけで参照カウントを読み書きし、アドレス依存を保つこと。これは macOS 27.2.1 の `libswiftCore.dylib` で確認した性質で、ABI が約束しているわけではない。フックやオーバーフロー時の経路は確認していない。
 
-注意点は、getter が `@inlinable`、`atomicMemoryFence` が `@_alwaysEmitIntoClient` であること。どちらも利用者のコンパイラでコンパイルされ、利用者のバイナリに入る。うちの CI が見ているコンパイラとは限らない。
+注意点は、`lazyDetach` が `@inlinable`、`atomicMemoryFence` が `@_alwaysEmitIntoClient` であること。どちらも利用者のコンパイラでコンパイルされ、利用者のバイナリに入る。うちの CI が見ているコンパイラとは限らない。
 
 ### 人の変更（現実の危険）
 
@@ -102,6 +113,7 @@ TSan はこの公開方式を同期として扱わない。SE-0410 にも「TSan
 - 公開の後に初期化を足す（`_LazyTie` に欄を増やし、`_lazyDetach = t` の後で設定するなど）。
 - リファクタリングで fence の位置がずれる、または消える。
 - 共有中に `_lazyDetach` を書き換える経路を増やし、「一度だけ変わり、戻らない」前提を崩す。
+- Index の生成を、再び `withMutableHeader` やヘッダーの `mutating` メソッド経由に戻す。排他アクセスの違反が戻る。
 
 ## 6. 見張り
 
@@ -114,6 +126,8 @@ TSan はこの公開方式を同期として扱わない。SE-0410 にも「TSan
 - arm64 の命令検査は、`dmb ish` の位置ずれ・消失と、読む側のアドレス依存の崩れを拾える。
 - x86-64 では fence のあり・なしで実行命令が同じなので、命令検査では fence の消失を拾えない。
 - 実行検査は、崩れがあっても必ず検出できるわけではない（2 節の対照実験でも、fence なしで落ちたのは 40 回中 12 回）。
-- 抽出コードを使う検査は、本体を変えたときに抽出を合わせて更新しないと見逃す。`_createLazyDetachLocked` と getter を変えるときは、検査側も見直す。
+- 抽出コードを使う検査は、本体を変えたときに抽出を合わせて更新しないと見逃す。`_createLazyDetachLocked` と `lazyDetach` を変えるときは、検査側も見直す。
+
+**現状の注意：** `LazyDetachPublicationCodegenTests` と `Tests/LazyDetachPublicationChecks` は、ポインタ経由にする前のヘッダーの `mutating get` を前提にしている。前者は、無効化した旧 getter を呼び、公開先のレジスタを `x20` と決め打ちしているので、ポインタ経由の今の本体に合わせて更新が必要である。後者の抽出コードも旧来の `mutating get` の形のままである。
 
 通常経路で不都合がある場合は、`ENABLE_EXPERIMENTAL_TSAN_SAFE` を有効にすると、Atomic で取得する実験経路に切り替わる。

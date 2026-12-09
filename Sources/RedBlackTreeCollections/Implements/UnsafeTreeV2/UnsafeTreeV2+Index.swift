@@ -43,7 +43,7 @@ extension UnsafeTreeV2 {
     #if ENABLE_EXPERIMENTAL_TSAN_SAFE
     return .success(_buffer.withUnsafeMutablePointerToHeader { $0.index(p) })
     #else
-    return withMutableHeader { $0.index(p) }
+    return _buffer.withUnsafeMutablePointerToHeader { $0.pointee.index(p) }
     #endif
   }
 

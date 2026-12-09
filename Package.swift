@@ -136,6 +136,12 @@ let package = Package(
       ]
     ),
     .trait(
+      name: "CANDIDATE_RELEASE_TEST",
+      // XCTestの性能計測を含めずに、リリース候補のReleaseテストを実行する。
+      description:
+        "Run release-candidate Release tests without XCTest performance measurements."
+    ),
+    .trait(
       name: "ENABLE_TREE_ALLOCATION_COUNTER",
       // テスト用に、メモリ確保とノード・payloadの生存期間に関するカウンタを有効にする。
       description: "Enable allocation and node/payload lifetime counters for tests."

@@ -27,7 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 - `GRAPHVIZ_DEBUG` traitと回収済みノードの表示用リンク消去処理を削除。Debug構成のGraphviz出力は引き続き利用可能
-- `ENABLE_LEGACY_TREE_LOWER_UPPER_BOUND`のtrait登録（旧検索実装とコンパイル条件は維持）と、動作を変更しない`CANDIDATE_RELEASE_TEST` traitを削除
+- `ENABLE_LEGACY_TREE_LOWER_UPPER_BOUND`のtrait登録を削除（旧検索実装とコンパイル条件は維持）
 - 性能調査用の`BENCHMARK` traitと、Setのraw検索・Dictionaryの専用Index走査フック、および対応するベンチマーク3件を削除
 
 ## [0.9.5] - 2026-12-08

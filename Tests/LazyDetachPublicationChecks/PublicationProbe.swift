@@ -5,6 +5,8 @@ import Synchronization
 // ワーカーを常駐させ、世代番号の切替えで初回取得を競合させる。
 // generation/doneのatomicは試験の開始・終了とストレージの寿命だけを同期する。
 // cachedの公開には、製品と同じ通常読書きとrelease fenceを使う。
+// 製品はヘッダーへのポインタ経由で読むが、ここはmutating getのまま。命令列は同じ形になる。
+// 本体の_createLazyDetachLockedやlazyDetachを変えたときは、この抽出も合わせて見直す。
 let lazyDetachLock = Mutex<Void>(())
 
 final class LazyTie: ManagedBuffer<Bool, Void> {

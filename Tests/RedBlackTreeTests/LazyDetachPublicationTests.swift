@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // NORMAL_RELEASE_TEST で実行する。既知の通常経路の競合を TSan ジョブに持ち込まない。
+// 実行検査は、公開順序が崩れていても必ず落ちるとは限らない。
+// fence を外した抽出コードでも、300,000 ラウンド × 40 回の実行で落ちたのは 12 回だった。
 #if ENABLE_HEAVY_PERFORMANCE_TEST && !ENABLE_EXPERIMENTAL_TSAN_SAFE
 import Dispatch
 import RedBlackTreeCollections

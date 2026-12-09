@@ -6,6 +6,10 @@ import Testing
 
 // swift test -c release --traits NORMAL_RELEASE_TEST --filter LazyDetachPublication
 // 本体を再コンパイルし、読み手の呼出し例だけを追加する。未知の命令列は要確認として失敗させる。
+// 検査するのは、初期化 → 書込みバリア → 公開の順序と、読み手が取得した参照を基点に読むこと。
+// arm64 では dmb ish の位置ずれ・消失と、アドレス依存の崩れを拾える。
+// x86-64 は fence のあり・なしで実行命令が同じなので、fence の消失は拾えない。
+// 公開先・退避先のレジスタは決め打ちしない。読み手は UnsafeMutablePointer の lazyDetach を呼ぶ。
 struct LazyDetachPublicationCodegenTests {
   @Test
   func publicationOrder() throws {
@@ -23,7 +27,7 @@ struct LazyDetachPublicationCodegenTests {
     try """
       @inline(never)
       public func readInitialized(_ address: UnsafeMutableRawPointer) -> Bool {
-        !address.assumingMemoryBound(to: UnsafeTreeV2BufferHeader.self).pointee.lazyDetach.isDetached
+        !address.assumingMemoryBound(to: UnsafeTreeV2BufferHeader.self).lazyDetach.isDetached
       }
       """.write(to: reader, atomically: true, encoding: .utf8)
 
@@ -89,14 +93,14 @@ struct LazyDetachPublicationCodegenTests {
     let badWriter: String
     let badRead: String
     if arch == "arm64" {
-      store = #"bl _?swift_allocObject[^\n]*\nstrb wzr, \[x0, #16\]\ndmb ish\nstr x0, \[x20, #(\d+)\]"#
-      load = #"ldr (x\d+), \[x0, #OFFSET\]\ncbnz \1, ([.\w]+)\nmov x20, x0\nbl [^\n]*_createLazyDetachLocked[^\n]*\nldr \1, \[x20, #OFFSET\]\ncbz \1, [.\w]+\n\2:\nldrb w\d+, \[\1, #16\]"#
+      store = #"bl _?swift_allocObject[^\n]*\nstrb wzr, \[x0, #16\]\ndmb ish\nstr x0, \[x\d+, #(\d+)\]"#
+      load = #"ldr (x\d+), \[x0, #OFFSET\]\ncbnz \1, ([.\w]+)\nmov (x\d+), x0\nbl [^\n]*_createLazyDetachLocked[^\n]*\nldr \1, \[\3, #OFFSET\]\ncbz \1, [.\w]+\n\2:\nldrb w\d+, \[\1, #16\]"#
       badWriter = writer.replacingOccurrences(of: "dmb ish\n", with: "")
       badRead = read.replacingOccurrences(of: #"ldrb w\d+, \[x\d+,"#, with: "ldrb w8, [xzr,", options: .regularExpression)
     } else {
       // x86-64 の release fence は追加命令なし。初期化と公開の順序を検査する。
-      store = #"callq _?swift_allocObject[^\n]*\nmovb \$0, 16\(%rax\)\nmovq %rax, (\d+)\(%r13\)"#
-      load = #"movq OFFSET\(%rdi\), (%\w+)\ntestq \1, \1\njne ([.\w]+)\nmovq %rdi, %r13\ncallq [^\n]*_createLazyDetachLocked[^\n]*\nmovq OFFSET\(%r13\), \1\ntestq \1, \1\nje [.\w]+\n\2:\nmovzbl 16\(\1\), %\w+"#
+      store = #"callq _?swift_allocObject[^\n]*\nmovb \$0, 16\(%rax\)\nmovq %rax, (\d+)\(%\w+\)"#
+      load = #"movq OFFSET\(%rdi\), (%\w+)\ntestq \1, \1\njne ([.\w]+)\nmovq %rdi, (%\w+)\ncallq [^\n]*_createLazyDetachLocked[^\n]*\nmovq OFFSET\(\3\), \1\ntestq \1, \1\nje [.\w]+\n\2:\nmovzbl 16\(\1\), %\w+"#
       badWriter = writer.replacingOccurrences(of: "movb $0, 16(%rax)\n", with: "")
       badRead = read.replacingOccurrences(of: #"movzbl 16\(%\w+\)"#, with: "movzbl 16(%rsp)", options: .regularExpression)
     }

@@ -9,9 +9,8 @@ import XCTest
 #if ENABLE_EXPERIMENTAL_TSAN_SAFE
 final class RedBlackTreeMultiSetConcurrencyTests: RedBlackTreeTestCase {
 
-  private let expected = (0..<32).flatMap { [$0, $0] }
-
   func test_sharedMultiSet_concurrentIndexTraversal_preservesElements() {
+    let expected = (0..<32).flatMap { [$0, $0] }
     for _ in 0..<5 {
       let shared = RedBlackTreeMultiSet(expected)
       DispatchQueue.concurrentPerform(iterations: 8) { _ in
@@ -27,6 +26,7 @@ final class RedBlackTreeMultiSetConcurrencyTests: RedBlackTreeTestCase {
   }
 
   func test_sharedMultiSet_readsWhileCopiesMutate_preservesOriginal() {
+    let expected = (0..<32).flatMap { [$0, $0] }
     for _ in 0..<5 {
       let shared = RedBlackTreeMultiSet(expected)
       DispatchQueue.concurrentPerform(iterations: 8) { thread in

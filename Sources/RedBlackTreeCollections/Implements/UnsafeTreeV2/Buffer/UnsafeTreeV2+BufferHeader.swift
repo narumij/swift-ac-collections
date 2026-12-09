@@ -22,8 +22,10 @@
 
 import Synchronization
 
+#if !ENABLE_EXPERIMENTAL_TSAN_SAFE
 @usableFromInline
 let _lazyDetachLock = Mutex<Void>(())
+#endif
 
 // NOTE: 性能過敏なので修正する場合は必ず計測しながら行うこと
 @frozen
@@ -90,25 +92,19 @@ package struct UnsafeTreeV2BufferHeader {
   #endif
 
   #if ENABLE_EXPERIMENTAL_TSAN_SAFE
-  @usableFromInline var lazyDetachPointer: UnsafeMutablePointer<_LazyTie>?
+  @usableFromInline var tieSlot: UnsafeMutablePointer<_TieSlot>?
 
   @inlinable
   var _lazyDetach: _LazyTie? {
-    @inline(__always)
-    get { lazyDetachPointer?.pointee }
-    @inline(__always)
+    get {
+      guard let p = tieSlot, p.pointee.ready.load(ordering: .acquiring) else { return nil }
+      return p.pointee.tie
+    }
     set {
-      guard let newValue else {
-        lazyDetachPointer = nil
-        return
-      }
-      if let p = lazyDetachPointer {
-        p.pointee = newValue
-      } else {
-        let p = UnsafeMutablePointer<_LazyTie>.allocate(capacity: 1)
-        p.initialize(to: newValue)
-        lazyDetachPointer = p
-      }
+      // 空の共有バッファの初期化、または単独所有時の世代交代に限る。
+      let p = tieSlot!
+      p.pointee.tie = newValue
+      p.pointee.ready.store(newValue != nil, ordering: .releasing)
     }
   }
   #endif
@@ -170,8 +166,8 @@ extension UnsafeTreeV2BufferHeader {
   @inlinable
   mutating func isLazyDetachUniquelyOwned() -> Bool {
     #if ENABLE_EXPERIMENTAL_TSAN_SAFE
-    guard let p = lazyDetachPointer else { return true }
-    return isKnownUniquelyReferenced(&p.pointee)
+    guard let p = tieSlot, p.pointee.ready.load(ordering: .acquiring) else { return true }
+    return isKnownUniquelyReferenced(&p.pointee.tie)
     #else
     guard let _ = _lazyDetach else { return true }
     return _isLazyDetachUniquelyOwned()

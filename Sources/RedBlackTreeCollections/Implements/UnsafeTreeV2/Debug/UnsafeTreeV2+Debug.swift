@@ -47,7 +47,7 @@ extension UnsafeTreeV2 {
     var lazyDetach: _LazyTie {
       #if ENABLE_EXPERIMENTAL_TSAN_SAFE
       _buffer.withUnsafeMutablePointerToHeader {
-        _LazyTie._lazyDetachCell(at: $0.pointer(to: \.lazyDetachPointer)!).pointee
+        $0.pointee.tieSlot!.getTie()
       }
       #else
       _buffer.withUnsafeMutablePointerToHeader { $0.lazyDetach }

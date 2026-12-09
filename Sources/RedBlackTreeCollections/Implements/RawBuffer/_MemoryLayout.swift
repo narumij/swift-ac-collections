@@ -69,7 +69,12 @@ extension _MemoryLayout {
 
   @inlinable
   var _allocationOverhead: Int {
-    MemoryLayout<_Bucket>.stride
+    #if ENABLE_EXPERIMENTAL_TSAN_SAFE && USE_HEAD_BUCKET_PAIRING
+    let extra = _TieSlot.extraBytes(headAlignment: alignment)
+    #else
+    let extra = 0
+    #endif
+    return extra &+ MemoryLayout<_Bucket>.stride
       &+ MemoryLayout<UnsafeMutablePointer<UnsafeNode>>.stride
       &+ MemoryLayout<UnsafeNode>.stride
       &+ (alignment &- 1) &* 2

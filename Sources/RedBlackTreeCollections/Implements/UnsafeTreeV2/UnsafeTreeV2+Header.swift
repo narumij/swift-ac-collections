@@ -24,6 +24,7 @@ extension UnsafeTreeV2 {
 
   // (Astra) 読取りだけでも共有ヘッダへのinoutアクセスを開始するため、共有元の参照には使わない。
   // 読取りにはwithUnsafeMutablePointerToHeaderで得たポインタを使う。
+  // ENABLE_EXPERIMENTAL_TSAN_SAFEを有効にすると、Index生成はここを通らない実験経路に切り替わる。
   @inlinable
   @inline(__always)
   internal func withMutableHeader<R>(

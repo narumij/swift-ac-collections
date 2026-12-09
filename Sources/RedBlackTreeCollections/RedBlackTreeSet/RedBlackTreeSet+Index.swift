@@ -327,7 +327,11 @@ extension RedBlackTreeSet {
     #if ENABLE_EXPERIMENTAL_TSAN_SAFE
     __tree_.index(p)
     #else
+    #if true
+    __tree_.index(p)
+    #else
     __tree_.withMutableHeader { $0.index(p) }
+    #endif
     #endif
   }
 
@@ -336,7 +340,11 @@ extension RedBlackTreeSet {
     #if ENABLE_EXPERIMENTAL_TSAN_SAFE
     __tree_.index_or_nil(p)
     #else
+    #if true
+    __tree_.index_or_nil(p)
+    #else
     __tree_.withMutableHeader { $0.index_or_nil(p) }
+    #endif
     #endif
   }
 }

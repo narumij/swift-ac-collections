@@ -222,6 +222,49 @@ extension UnsafeTreeV2BufferHeader {
   }
 }
 
+#if !ENABLE_EXPERIMENTAL_TSAN_SAFE
+extension UnsafeMutablePointer where Pointee == UnsafeTreeV2BufferHeader {
+
+  @inlinable
+  var lazyDetach: _LazyTie {
+    if pointee._lazyDetach == nil {
+      _createLazyDetachLocked()
+    }
+    return pointee._lazyDetach!
+  }
+
+  @usableFromInline
+  @inline(never)
+  func _createLazyDetachLocked() {
+    _lazyDetachLock.withLock { _ in
+      if pointee._lazyDetach == nil {
+        let t = _LazyTie.create()
+        atomicMemoryFence(ordering: .releasing)
+        pointee._lazyDetach = t
+      }
+    }
+  }
+
+  @inlinable
+  func index(_ p: UnsafeMutablePointer<UnsafeNode>) -> _LazyTieWrappedPtrV2 {
+    assert(p != .nullptr)
+    return .unchecked(p, end_ptr: pointee.end_ptr, lazyDetach: lazyDetach)
+  }
+
+  @inlinable
+  func index(_ p: UnsafeMutablePointer<UnsafeNode>) -> _LazyTiedPtrV2 {
+    assert(p != .nullptr)
+    return .unchecked(p, end_ptr: pointee.end_ptr, lazyDetach: lazyDetach)
+  }
+
+  @inlinable
+  func index_or_nil(_ p: UnsafeMutablePointer<UnsafeNode>) -> _LazyTiedPtrV2? {
+    assert(p != .nullptr)
+    return p.___has_payload_content ? .some(index(p)) : .none
+  }
+}
+#endif
+
 extension UnsafeTreeV2BufferHeader {
 
   // 共有ヘッダーへのmutatingアクセスはTSanのアクセス競合として報告される。

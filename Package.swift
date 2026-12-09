@@ -83,47 +83,57 @@ let package = Package(
   traits: [
     .trait(
       name: "USE_COMPACT_NODE_METADATA",
+      // ノードの付帯情報を小さくし、メモリ使用量を減らす。木1本のノード数の上限は2^31 - 1になる。
       description:
         "Use compact node metadata to reduce memory footprint. This limits a single tree to 2^31 - 1 nodes."
     ),
     .trait(
       name: "DISABLE_BULK_DEINITIALIZE",
+      // ノードと値の一括初期化解除を無効にし、バッファ破棄の性能より個々の削除の性能を優先する。
       description:
         "Disable bulk node and value deinitialization to favor individual removal performance over buffer destruction performance."
     ),
     .trait(
       name: "USE_PATH_BITMAP_64",
+      // ノードの位置比較に使うパスビットマップを、既定の128ビットから64ビットにする。木1本のノード数の上限は2^32 - 1になる。
       description:
         "Use a 64-bit path bitmap instead of the default 128-bit one for node position comparison. This limits a single tree to 2^32 - 1 nodes."
     ),
     .trait(
       name: "ENABLE_EXPERIMENTAL_LRU",
+      // 実験段階のノンコピーLRUCacheを公開する。APIは変更される可能性がある。
       description:
         "Expose the experimental noncopyable LRUCache. Its API may change."
     ),
     .trait(
       name: "ENABLE_OPTIONAL_ELEMENT_BUFFER",
+      // AcCollections経由でOptionalElementBufferを公開する。競技プログラミング向けの低水準ユーティリティで、汎用Swift APIとしての契約を再検討している間は明示的な有効化を必要とする。
       description:
         "Expose OptionalElementBuffer through AcCollections. This low-level competitive-programming utility is opt-in while its general-purpose Swift contract is being reconsidered."
     ),
     .trait(
       name: "GRAPHVIZ_DEBUG",
-      description: "Clear stale links of recycled nodes so that debug tree dumps do not show them."
+      // 木構造のGraphvizによるデバッグ表示を補助する。
+      description: "Support Graphviz visualization for tree debugging."
     ),
     .trait(
       name: "DISABLE_OFFSET_OVERFLOW_GUARD",
+      // パスビットマップやコンパクトな付帯情報のtraitが有効な場合も含め、容量のオーバーフロー検査を無効にする。
       description: "Disable capacity overflow guards, including when path bitmap or compact metadata traits are enabled."
     ),
     .trait(
       name: "NORMAL_RELEASE_TEST",
+      // Releaseのテスト実行で、重い性能テストを有効にする。
       description: "Enable heavy performance tests in Release test runs."
     ),
     .trait(
       name: "NORMAL_DEBUG_TEST",
+      // Debugのテスト実行で、木の内部検査とカウンタを有効にする。
       description: "Enable internal tree checks and counters for Debug test runs."
     ),
     .trait(
       name: "CANDIDATE_DEBUG_TEST",
+      // リリース候補のDebugテストで、内部検査を有効にする。
       description: "Enable internal checks for release-candidate Debug tests.",
       enabledTraits: [
         "ENABLE_TREE_INVARIANT", "ENABLE_TREE_ALLOCATION_COUNTER",
@@ -133,26 +143,32 @@ let package = Package(
     ),
     .trait(
       name: "ENABLE_TREE_ALLOCATION_COUNTER",
+      // テスト用に、メモリ確保とノード・payloadの生存期間に関するカウンタを有効にする。
       description: "Enable allocation and node/payload lifetime counters for tests."
     ),
     .trait(
       name: "ENABLE_TREE_COPY_COUNTER",
+      // テスト用に、CoWによるバッファのコピーを数える。
       description: "Count copy-on-write buffer copies for tests."
     ),
     .trait(
       name: "ENABLE_TREE_ASSERT_INTERNAL",
+      // Debugビルドで、木の内部アサーションを有効にする。
       description: "Enable internal tree assertions in Debug builds."
     ),
     .trait(
       name: "ENABLE_TREE_INVARIANT",
+      // テストヘルパーで、赤黒木の不変条件の検査を有効にする。
       description: "Enable red-black tree invariant checks in test helpers."
     ),
     .trait(
       name: "ENABLE_UNSAFE_TREE_ASSERT_INTERNAL",
+      // Debugビルドで、unsafeな木の層の内部アサーションを有効にする。
       description: "Enable internal assertions of the unsafe tree layer in Debug builds."
     ),
     .trait(
       name: "ENABLE_DEATH_TESTS",
+      // 既定では有効にならないプラットフォームで、Swift Testingの子プロセス終了テストをコンパイル・実行する。
       description:
         "Compile and run Swift Testing subprocess exit tests on platforms where they are not enabled by default."
     ),

@@ -84,6 +84,8 @@ Import it in your source code:
 import AcCollections
 ```
 
+To reduce node memory usage, add `traits: ["USE_COMPACT_NODE_METADATA"]` to `.package(...)`. This reduces the size of node metadata at the cost of a lower limit on the number of nodes a single tree can allocate.
+
 ## Documentation
 
 - Introductory guides: [Set](Documentation/RedBlackTreeSet.md), [MultiSet](Documentation/RedBlackTreeMultiSet.md), [MultiMap](Documentation/RedBlackTreeMultiMap.md)

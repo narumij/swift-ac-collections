@@ -25,6 +25,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 赤黒木のイテレータが要素型によらず`Sendable`に適合していた問題を修正。Set/MultiSet系は`Element: Sendable`、Dictionary/MultiMap系とkeys・valuesは`Key: Sendable, Value: Sendable`を条件とする
 - `RedBlackTreeMappedValuesView`の`Sendable`適合条件を、ValueだけでなくKeyとValueの両方が`Sendable`であることに修正
 
+### Removed
+- 性能調査用の`BENCHMARK` traitと、Setのraw検索・Dictionaryの専用Index走査フック、および対応するベンチマーク3件を削除
+
 ## [0.9.5] - 2026-12-08
 
 ### Added

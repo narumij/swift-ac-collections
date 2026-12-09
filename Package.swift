@@ -46,7 +46,6 @@ var _settings: [SwiftSetting] =
       "ENABLE_EXPERIMENTAL_LRU",
       .when(traits: ["ENABLE_EXPERIMENTAL_LRU"])
     ),
-    .define("BENCHMARK", .when(traits: ["BENCHMARK"])),
     .define("GRAPHVIZ_DEBUG", .when(traits: ["GRAPHVIZ_DEBUG"])),
     .define("DEATH_TEST", .when(platforms: [.macOS])),
 
@@ -98,7 +97,7 @@ let package = Package(
       name: "USE_PATH_BITMAP_64",
       description:
         "Use a 64-bit path bitmap instead of the default 128-bit one for node position comparison. This limits a single tree to 2^32 - 1 nodes."
-    ), .trait(name: "BENCHMARK"),
+    ),
     .trait(
       name: "ENABLE_EXPERIMENTAL_LRU",
       description:

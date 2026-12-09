@@ -60,10 +60,19 @@ extension UnsafeMutablePointer where Pointee == _TieSlot {
 
   @inlinable
   func getTie() -> _LazyTie {
+    ensureReady()
+    return pointee.tie!
+  }
+
+  // 初回公開だけを対象とする。既存の参照を解放し得る世代交代や破棄は含めない。
+  // acquire をこの関数に残すと、呼び出し側で一時的な Index の ARC を省略できる。
+  @usableFromInline
+  @inline(never)
+  @_effects(releasenone)
+  func ensureReady() {
     if !pointee.ready.load(ordering: .acquiring) {
       createTie()
     }
-    return pointee.tie!
   }
 
   @usableFromInline
@@ -71,6 +80,7 @@ extension UnsafeMutablePointer where Pointee == _TieSlot {
   func createTie() {
     pointee.lock.withLock { _ in
       if !pointee.ready.load(ordering: .relaxed) {
+        precondition(pointee.tie == nil)
         pointee.tie = .create()
         pointee.ready.store(true, ordering: .releasing)
       }

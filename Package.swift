@@ -189,7 +189,6 @@ let package = Package(
       path: "Sources/RedBlackTreeCollections",
       exclude: ["Documentation"],
       swiftSettings: _settings + [
-        // .strictMemorySafety()
       ]
     ),
     .target(
@@ -251,7 +250,6 @@ let package = Package(
       dependencies: [],
       swiftSettings: _settings + [
         .enableExperimentalFeature("Lifetimes"),
-//        .strictMemorySafety(),
       ]
     ),
     .testTarget(

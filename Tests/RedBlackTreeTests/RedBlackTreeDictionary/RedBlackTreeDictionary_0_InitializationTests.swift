@@ -132,7 +132,7 @@ final class RedBlackTreeDictionaryInitializationTests: RedBlackTreeTestCase {
   // 重複キーを含む`init(uniqueKeysWithValues:)`の停止は、子processで実行する
   // `RedBlackTreeDictionary_99_DeathTests.swift`の`duplicateKeysInUniqueKeysInitializer_terminateProcess`
   // が検査する。Death Testは`DEATH_TEST`定義時（macOSでは既定、Linuxでは`ENABLE_DEATH_TESTS` trait）
-  // だけ実行され、通常modeと互換modeの両方でcompileされる（RBT-044 D6）。
+  // だけ実行される（RBT-044 D6）。
 
   /// 最小容量指定で初期化
   func testInitWithMinimumCapacity() {

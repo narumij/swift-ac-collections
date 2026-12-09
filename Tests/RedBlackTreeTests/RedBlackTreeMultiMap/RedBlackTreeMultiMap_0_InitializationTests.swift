@@ -112,7 +112,7 @@ final class RedBlackTreeMultiMapInitializationTests: RedBlackTreeTestCase {
 
     // 事前条件:
     XCTAssertFalse(multiset.isEmpty, "空では無いこと")
-    XCTAssertEqual(multiset.count, 1, "要素数3であること")
+    XCTAssertEqual(multiset.count, 1, "要素数1であること")
     XCTAssertEqual(multiset.count, initialCount)
 
     // 実行: reserveCapacity(20)
@@ -121,7 +121,7 @@ final class RedBlackTreeMultiMapInitializationTests: RedBlackTreeTestCase {
     // 事後条件:
     XCTAssertGreaterThanOrEqual(multiset.capacity, 20, "指定したサイズ以上であること")
     XCTAssertFalse(multiset.isEmpty, "空ではないまま変化しないこと")
-    XCTAssertEqual(multiset.count, initialCount, "要素数3のまま変化しないこと")
+    XCTAssertEqual(multiset.count, initialCount, "要素数1のまま変化しないこと")
   }
 }
 

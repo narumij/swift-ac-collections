@@ -185,31 +185,6 @@ extension UnsafeTreeV2BufferHeader {
   }
   #endif
 
-  #if false
-  // 初回のIndex生成が競合すると、ロック外の読取りと初期化の書込みがTSanに報告される。
-  // 公開方式の成立条件と検証範囲は Documentation/lazyDetach.md を参照。
-  @inlinable
-  var lazyDetach: _LazyTie {
-    mutating get {
-      if _lazyDetach == nil {
-        _createLazyDetachLocked()
-      }
-      return _lazyDetach!
-    }
-  }
-
-  @usableFromInline
-  @inline(never)
-  mutating func _createLazyDetachLocked() {
-    _lazyDetachLock.withLock { _ in
-      if _lazyDetach == nil {
-        let t = _LazyTie.create()
-        atomicMemoryFence(ordering: .releasing)
-        _lazyDetach = t
-      }
-    }
-  }
-  #endif
 
   @usableFromInline
   internal mutating func deinitialize() {
@@ -261,31 +236,6 @@ extension UnsafeMutablePointer where Pointee == UnsafeTreeV2BufferHeader {
 
   @inlinable
   func index_or_nil(_ p: UnsafeMutablePointer<UnsafeNode>) -> _LazyTiedPtrV2? {
-    assert(p != .nullptr)
-    return p.___has_payload_content ? .some(index(p)) : .none
-  }
-}
-#endif
-
-#if false
-extension UnsafeTreeV2BufferHeader {
-
-  // 共有ヘッダーへのmutatingアクセスはTSanのアクセス競合として報告される。
-  // ENABLE_EXPERIMENTAL_TSAN_SAFEを有効にすると、この競合を避けるポインタ版のindexに切り替わる。
-  @inlinable
-  mutating func index(_ p: _NodePtr) -> _LazyTieWrappedPtrV2 {
-    assert(p != .nullptr)
-    return .unchecked(p, end_ptr: end_ptr, lazyDetach: lazyDetach)
-  }
-
-  @inlinable
-  mutating func index(_ p: _NodePtr) -> _LazyTiedPtrV2 {
-    assert(p != .nullptr)
-    return .unchecked(p, end_ptr: end_ptr, lazyDetach: lazyDetach)
-  }
-
-  @inlinable
-  mutating func index_or_nil(_ p: _NodePtr) -> _LazyTiedPtrV2? {
     assert(p != .nullptr)
     return p.___has_payload_content ? .some(index(p)) : .none
   }

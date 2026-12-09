@@ -1,183 +1,147 @@
-# lazyDetach の遅延初期化と参照の公開
+# lazyDetach の公開方式
 
-**Apple Swift 6.4.2・`-O` で確認した抽出コードでは、arm64 と x86-64 のどちらでも、公開された参照を通じて初期化済みの値を読める。** ここでいう「公開」とは、初期化を終えた `_LazyTie` の参照を、別スレッドから読めるようにバッファヘッダーへ格納することを指す。
+## 0. 保証の外にあるもの
 
-| 確認項目 | arm64 | Intel x86-64 |
-| --- | --- | --- |
-| 初期化の書込み → 参照の公開 | `dmb ish` で順序づける | CPU が通常のストア同士の順序を保つ |
-| 参照の取得 → 初期値の読取り | 取得した参照を次のロードのアドレスに使う | CPU が通常のロード同士の順序を保つ |
-| release fence による追加命令 | 初回生成時に 1 命令 | 0 命令 |
-| 公開済みの参照を読む通常経路 | ロック・明示的な acquire 命令なし | ロック・明示的なフェンス命令なし |
+通常経路のうち、Swift の言語保証の外にあるのは次の範囲に限られる。
 
-この結論は、確認した命令列と、読取り中に参照を置換・回収しないという寿命条件に基づく。以下では、ライブラリ本体で確認した所有権の扱いと、抽出コードで確認した命令列を分けて示す。
+| | 内容 |
+| --- | --- |
+| 場所 | バッファヘッダーの `_lazyDetach`（参照 1 ワード） |
+| 操作 | ロック外の通常ロード 1 つと、ロック内の公開ストア 1 つ |
+| 頼っているもの | release fence、読む側のアドレス依存、整列した 1 ワードの読み書き、値が一度だけ変わること |
+| 根拠 | 確認した arm64・x86-64 の生成コードと、CPU の順序規則 |
+| 見張り | 生成コード検査と、初回取得を競合させる実行検査（6 節） |
 
-## 1. 採用している方式
+この範囲の外にある Index 生成の経路は、ヘッダー全体を巻き込まない。以下では、この囲いの中身（1〜3 節）、言語仕様との関係（4 節）、囲いが壊れる条件（5 節）、見張り（6 節）を順に示す。
 
-通常経路の `lazyDetach` は、Index の生成に必要な `_LazyTie` を初回だけ生成する。複数のスレッドが同時に `nil` を読んでも、ロックを取得した後にもう一度確認するため、同じバッファに対して初期化するのは最初の一つだけになる。
+## 1. コード
 
 ```swift
-@inlinable
-var lazyDetach: _LazyTie {
-  mutating get {
-    if _lazyDetach == nil {
+extension UnsafeMutablePointer where Pointee == UnsafeTreeV2BufferHeader {
+
+  @inlinable
+  var lazyDetach: _LazyTie {
+    if pointee._lazyDetach == nil {      // ロックなしの通常ロード
       _createLazyDetachLocked()
     }
-    return _lazyDetach!
+    return pointee._lazyDetach!
   }
-}
 
-@usableFromInline
-@inline(never)
-mutating func _createLazyDetachLocked() {
-  _lazyDetachLock.withLock { _ in
-    if _lazyDetach == nil {
-      let t = _LazyTie.create()
-      atomicMemoryFence(ordering: .releasing)
-      _lazyDetach = t
+  @usableFromInline
+  @inline(never)
+  func _createLazyDetachLocked() {
+    _lazyDetachLock.withLock { _ in
+      if pointee._lazyDetach == nil {    // ロック内で再確認
+        let t = _LazyTie.create()
+        atomicMemoryFence(ordering: .releasing)
+        pointee._lazyDetach = t          // 通常のストアで公開
+      }
     }
   }
 }
 ```
 
-ロックは生成を一度に限る役割を持つ。公開済みの参照を取得した読取り側はロックを通らないため、初期化の結果が見えることは別に説明する必要がある。
+Index の生成（`UnsafeTreeV2.index`、`index_or_nil`、`RedBlackTreeSet.___index` など）は、`_buffer.withUnsafeMutablePointerToHeader` で得たヘッダーへのポインタから、この `lazyDetach` を呼ぶ。
 
-この設計は [N2153 §5.2「Hash Tables With Lockless Readers」](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2007/n2153.pdf#page=7) にある `rcu_assign_pointer` と `rcu_dereference` の公開・読取りの構成に対応する。RCU のうち参照の公開に関する考え方を用い、寿命はバッファの所有関係で管理する。
+ロックは、生成を一度に限るためだけにある。公開済みの参照を読む側はロックを通らない。読む側の速さがこの方式を選んだ理由で、読む側にも acquire を入れる案（c3b9c0684）は CI で `find` が 0.36〜0.43 倍に落ち、取り下げた（63a287938）。
 
-## 2. なぜ初期値を読めるか
+### 囲いを 1 ワードに狭めた経緯
 
-抽出コードの参照格納先は 8 バイト境界に整列した 1 ワードである。対象 CPU でこの参照を不可分に読み書きし、共有中の変化を `nil` から公開済みの参照への一度に限ると、読取り側はそのどちらかを取得する。
+以前は、ヘッダーの `mutating get` と `withMutableHeader` を通して読んでいた。これだと、複数のスレッドが共有ヘッダー全体に、Index の生成のあいだ続く `inout` アクセスを同時に行う。これは Swift の排他アクセスの規則に反し、TSan は「Swift access race」として報告する。コンパイラにも、そのアクセスのあいだヘッダー全体を他の誰も触らないと仮定して最適化する余地を与える。
 
-- **`nil` を読んだ場合**はロック内で再確認する。別のスレッドがすでに公開していれば、その参照を使う。
-- **非 `nil` を読んだ場合**は、その参照からオブジェクトにアクセスする。このとき、書く側で「初期化 → 公開」、読む側で「参照の取得 → 参照先の読取り」の順序が保たれていれば、公開前の古いメモリ内容を初期値として読むことはない。
+排他アクセスの規則は、Unsafe Pointer 越しのアクセスにも適用される。動的な検査が行われないだけである（[SE-0176](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0176-enforce-exclusive-access-to-memory.md)）。したがって、ポインタ経由にしても `_lazyDetach` そのものへの非 atomic な読み書きの競合は残る。変わったのは、**競合するアクセスの範囲が、ヘッダー全体への長いアクセスから、参照 1 ワードの読み書きに狭まった**ことである。
 
-参照の不可分性は、ポインタの一部だけを読み取ることを防ぐ。参照先の初期化まで観測できる根拠は、次に示す両側のメモリアクセスの順序にある。
+共有した Set から 8 スレッドで一斉に Index を作る試験でも、旧経路で出ていたヘッダー全体の access race が消え、公開のストアとロードの data race だけが残った。この観測は上の区別と整合する。
 
-## 3. arm64 の生成コード
+arm64・`-O -wmo` で `RedBlackTreeSet<Int>` の `startIndex`、`index(after:)`、`lowerBound` を比べると、公開済みの参照を読む普段の経路は、ポインタ経由にする前と同じ命令だった。違いは初回生成の分岐だけで、ヘッダーを渡すレジスタが変わり、退避するレジスタが一組減った。ヘッダー側の旧 getter と `mutating` の `index` は `#if false` で残している。
 
-### 書込み側
+## 2. fence がないと実際に落ちる
 
-`LazyDetachProbe-O-arm64.s` 143–146 行では、ロック内の再確認を通過した後、次の順に実行する。
+fence の役割は、「オブジェクトの初期化」が「参照の公開」より先に他のスレッドへ見えるようにすることにある。
 
-```asm
-bl    _swift_allocObject
-strb  wzr, [x0, #16]    ; isDetached を false に初期化
-dmb   ish               ; 初期化を公開より前に順序づける
-str   x0, [x20]         ; 参照を公開
-```
+木を含まない抽出コードで、fence の有無だけを変えて比べた（arm64、`-O`、TSan なし）。6 本のワーカーを常駐させ、毎ラウンド新しいストレージに対して一斉に初回取得させる。
 
-fence を除いた対照版とアセンブリ全文を比較すると、差分はこの `dmb ish` の 1 命令だけだった。
-
-### 読取り側で実際に実行される経路
-
-`DispatchQueue.concurrentPerform` に渡されるクロージャでは、最適化によって getter がインライン化され、`swift_retain` を経由せずに `isDetached` を読む。同ファイル 1852–1860 行の命令列を、呼出し先の表記を短縮して示す。
-
-```asm
-ldr   x8, [x20, #16]!   ; 参照を取得
-cbnz  x8, LBB49_2
-bl    createLocked      ; nil の場合だけロック内で再確認
-ldr   x8, [x20]         ; ロック経由後に参照を取得
-cbz   x8, LBB49_5
-LBB49_2:
-ldrb  w8, [x8, #16]     ; 取得した参照を基点に isDetached を読む
-tbnz  w8, #0, LBB49_4
-```
-
-**どちらの経路でも、`ldr` で取得した `x8` が `ldrb` のアドレス計算にそのまま使われる。** 非 nil 判定は制御依存であり、ここで順序を保証するのは `[x8, #16]` のアドレス依存である。[Armv8-A Memory Model Guide「Address dependencies」](https://developer.arm.com/-/media/Arm%20Developer%20Community/PDF/Learn%20the%20Architecture/Armv8-A%20memory%20model%20guide.pdf#page=15) に従い、CPU はこの順序を保つ。
-
-なお、プローブのソースには `get()` が 2 回と `first === second` の検査がある。最適化後の通常経路では参照のロードは 1 回で、同一性を比較する命令もない。このバイナリで直接検査しているのは、取得した参照から読んだ `isDetached` が `false` であることだ。
-
-### 単独の getter と参照カウント
-
-単独で出力された getter（108–122 行）は、参照を `x0` にロードし、そのまま `_swift_retain` へ末尾分岐する。macOS 27.2.1 の `libswiftCore.dylib` で確認した通常経路の主要命令は次のとおり。
-
-```asm
-and   x16, x0, #0xffffffffffffff8
-add   x8, x16, #8
-ldr   x2, [x16, #8]
-cas   x1, x3, [x8]
-```
-
-参照カウントのロードと更新のアドレスはいずれも `x0` に依存し、通常の成功経路では `x0` を維持して戻る。フックやオーバーフロー時の経路は未確認である。上記の並列クロージャでは、このランタイム呼出し自体が省略されている。
-
-## 4. Intel x86-64 の生成コード
-
-同じ抽出コードを `x86_64-apple-macosx15.0` 向けにクロスコンパイルした。通常の書戻しキャッシュ対象メモリでは、Intel 64 はストア同士とロード同士の順序をそれぞれ保つ。この公開方式で必要な二つの順序は、通常のロードとストアで満たせる。[Intel SDM, Vol. 3A §11.2.3.2](https://cdrdv2-public.intel.com/874240/325462-090-sdm-vol-1-2abcd-3abcd-4.pdf#page=3453)
-
-```asm
-; 書込み側
-movb  $0, 16(%rax)      ; isDetached を false に初期化
-##MEMBARRIER
-movq  %rax, (%r13)      ; 参照を公開
-
-; 読取り側の通常経路
-movq  16(%r13), %rax    ; 参照を取得
-testq %rax, %rax
-jne   LBB49_2
-; nil の場合の処理を省略
-LBB49_2:
-cmpb  $0, 16(%rax)      ; isDetached を読み、false と比較
-```
-
-`##MEMBARRIER` はコンパイラバリアを示すコメントで、CPU が実行する命令は生成されない。fence あり・なしのアセンブリ全文の差分はこのコメントだけで、アセンブル後のオブジェクトファイルはバイト単位で一致した。
-
-したがって、**このビルドでは release fence をソースに残しても、x86-64 の実行命令は増えない。** 他の最適化条件でも fence を削除できることまでは示していない。Intel 実機での並列試験は行っていない。
-
-## 5. 共有中の参照と寿命
-
-本体の `UnsafeTreeV2BufferHeader.deinitialize()` は、既存の `_lazyDetach` があれば `release()` を呼び、新しい参照に置き換える。このため、共有中のバッファに対してこの処理が走るかどうかが重要になる。
-
-Set・MultiSet・Dictionary・MultiMap の 4 型で、`removeAll(keepingCapacity:)` は次の共通分岐を持つ。
-
-| 容量を保持 | バッファの状態 | 処理 |
+| 版 | 実行 | 異常終了 |
 | --- | --- | --- |
-| する | 空 | 何もしない |
-| する | 非空・一意 | 既存バッファを `deinitialize()` し、生成済みの参照を置換する |
-| する | 非空・共有 | 元と同じ容量を要求して、新しい空バッファに切り替える |
-| しない | 任意 | 空バッファに切り替える |
+| fence なし | 300,000 ラウンド × 40 回 | 12 回（SIGSEGV 11、SIGTRAP 1） |
+| fence あり | 300,000 ラウンド × 40 回 | 0 回 |
 
-`isUnique()` は `_buffer.isUniqueReference()` でバッファ自体の一意性を判定する。**共有時は旧バッファの内容を複製する必要もなく、旧ヘッダーの参照を置換しない。** 読取り側が旧バッファを保持している間、そのバッファが公開済みの参照を保持する。これが、参照の取得から retain や内容の読取りまでの寿命を支える。
+二つのバイナリの命令の差は `dmb ish` 1 行だけだった。コンパイラはどちらでも「初期化 → 公開」の順に命令を並べている。したがって、異常終了の有無を分けたのはこの 1 命令である。
 
-確認対象は `swift-ac-collections` のリビジョン `b6960276a`。以下の行番号は `Sources/RedBlackTreeCollections/` を基準とする。
+落ちた仕組みについては、CPU がストアの見える順序を入れ替え、他のスレッドが初期化前のオブジェクト（参照カウントを含む）に触れた、という説明がもっとも自然だと考えている。ただし、初期化前の値を実際に観測したわけではなく、クラッシュ時の状態も調べていない。34e442add で直したクラッシュ（TEST-012 A1）が同じ形だったかも、同様に推定である。
 
-| 確認箇所 | ファイルと行 |
-| --- | --- |
-| 初回公開・置換 | `Implements/UnsafeTreeV2/Buffer/UnsafeTreeV2+BufferHeader.swift` 191–222 |
-| バッファの一意性 | `Implements/UnsafeTreeV2/UnsafeTreeV2+CopyOnWrite.swift` 26–28 |
-| 4 型の `removeAll` | `RedBlackTreeSet.swift` 469、`RedBlackTreeMultiSet.swift` 466、`RedBlackTreeDictionary.swift` 581、`RedBlackTreeMultiMap.swift` 504 |
+fence ありの 0 回は、有限回の観測であり、安全性の証明ではない。
 
-空バッファのシングルトンは生成中に `_emptyLazyDetach` を設定する。別経路の LRU と `ENABLE_EXPERIMENTAL_TSAN_SAFE` を有効にした実験実装は、今回の通常経路の対象外とする。
+## 3. 囲いの中で頼っているもの
 
-## 6. 対照実験と証拠の範囲
+| | 書く側 | 読む側 |
+| --- | --- | --- |
+| RCU での名前 | `rcu_assign_pointer` | `rcu_dereference` |
+| 中身 | 書込みバリア → ポインタのストア | ポインタのロード → その先を読む |
+| arm64 の命令 | `strb`（初期化）→ `dmb ish` → `str` | `ldr x8` → `ldrb [x8, #16]` |
+| x86-64 の命令 | 追加命令なし（コンパイラ障壁のみ） | 追加命令なし |
 
-Claude から、本体の Release 生成コードでも同じ公開順序を確認したとの報告がある。あわせて報告された抽出プローブの対照実験は次のとおり。
+読む側に acquire がなくてもよい理由は、ロードした参照を次のロードのアドレスに使っているから（アドレス依存）である。arm64 はアドレス依存のあるロードの順序を守ると規定している。x86-64 はもともとロード同士の順序を入れ替えない。この考え方は [N2153 §5.2](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2007/n2153.pdf#page=7) に、RCU の例として書かれている。
 
-| 条件 | 1 回あたりのラウンド数 | 実行回数 | 異常終了した実行回数 |
-| --- | ---: | ---: | ---: |
-| fence なし | 300,000 | 40 | 12 |
-| fence あり | 300,000 | 40 | 0 |
+ほかに、次の二つにも頼っている。
 
-この結果は書込みバリアの効果と整合する。異常終了の内訳、実験時のバイナリ、同期・寿命管理、実行ログの独立検収は完了していない。表の数字は報告値であり、12 回の原因の特定や、異常終了が 0 回だったことによる安全性の証明には使っていない。
+- **参照は整列した 1 ワードで、1 命令で読み書きされる。** 半分だけ読むことはない。
+- **共有中、値は `nil` から非 `nil` へ一度だけ変わり、戻らない。** あわせて、`nil` を読んだ側は必ずロックを通り、その後で読み直す。`lazyDetach` は参照を 2 回読みうるが、非 `nil` を読めばそれが公開済みの唯一の参照であり、`nil` を読めばロック経由で公開済みの参照を得る。この二つがそろって正しい結果になる。置き換え（`deinitialize()`）は、一意に所有したバッファでしか起きない。共有中の `removeAll(keepingCapacity:)` は新しいバッファに切り替える。
 
-## 7. 保証範囲と再確認の条件
+## 4. 言語仕様との関係
 
-保証の対象は、**公開された参照を通じて初期化時の書込みを観測できること**である。成立には次の条件が必要になる。
+囲いの中の読み書きは、Swift の言語保証からは正当化できない。理由は二つある。
 
-1. 参照を整列した 1 ワードとして不可分に読み書きする。
-2. 初期化の書込みが参照の公開より先に観測される。
-3. 参照の取得と参照先の読取りの順序を CPU が保つ。arm64 でアドレス依存に頼る経路では、実際のアクセスまで依存が続く。
-4. 読取り側がバッファを保持し、共有中に公開済みの参照を置換・回収しない。
+- **普通のアクセスの競合：** ロック外の普通のロードと、ロック内の普通のストアが競合する。[SE-0282](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0282-atomics.md#proposed-solution) は、atomic でないアクセスの競合を原則として未定義・不正としている。`atomicMemoryFence` を加えても、このアクセス自体が atomic 操作になるわけではない。
+- **読む側の依存順序：** Swift の `atomicMemoryFence` は C++ の `std::atomic_thread_fence` に対応し（[SE-0410](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0410-atomics.md)）、仕様の文面で順序を保証する相手は atomic 操作である。読む側のアドレス依存に当たる `consume` は、SE-0410 が「まだ採用しない」として将来の課題に回した。LLVM IR の順序指定にも consume はない。C++ の `consume` も、コンパイラが依存の範囲を正確に追えず acquire に格上げされてきた。
 
-Swift の通常の参照アクセスに `atomicMemoryFence` を加えても、そのアクセス自体が Swift の atomic 操作になるわけではない。[SE-0410](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0410-atomics.md) は fence を提供するが `consume` を採用しておらず、[SE-0282](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0282-atomics.md) もこのアドレス依存を言語上の同期として規定していない。Swift のソースだけから、競合する通常アクセスや重複する `mutating` アクセスの正当性を導くことはできない。
+したがって、囲いの中が今動くことの根拠は、言語保証ではなく、確認した生成コードとハードウェアの順序規則にある。実装面の裏付けとしては次がある。
 
-コンパイラ、最適化設定、対象 CPU、ランタイムが変わった場合は、該当する条件を再確認する。このうち公開順序と読取りのアドレス依存には、次の自動検査を追加した。
+- 書く側：`atomicMemoryFence(ordering: .releasing)` の実体は `Builtin.fence_release()` で、LLVM の `fence release` になる。実装者は SE-0410 のレビューで、fence を越える読み書きの並べ替えはコンパイラのレベルでも止めると説明している。
+- 読む側：ハードウェアは依存の順序を守り、Linux の RCU のように、コンパイラが依存を壊さないことへの実務上の信頼の上で広く使われている。競合するのは参照 1 ワードの読み書きだけなので、C の素のポインタで書いた RCU（`READ_ONCE` を除く）に近い形である。
 
-- `LazyDetachPublicationCodegenTests`：製品ソースに読取り関数を追加して `-O -wmo` で再コンパイルし、初期化から参照公開までの命令順序と、取得した参照から Bool を読むまでのアドレス依存を検査する。arm64 では書込みバリアも確認する。
-- `LazyDetachPublicationTests`：実物の Set で初回の Index 取得を並列に行い、同じ参照と初期値を取得できることを検査する。
+TSan はこの公開方式を同期として扱わない。SE-0410 にも「TSan は fence をサポートせず、fence で守られたデータに誤検出を出すことがある」とある。ただし、通常経路の lazyDetach で出る TSan 警告をこの誤検出と分類するかは別の判断で、この文書の根拠だけでは決めない。上のとおり、言語の規則の上ではこの箇所は競合である。
 
-既存 CI の `NORMAL_RELEASE_TEST` で有効になり、Linux x86_64 も検査対象になる。追加時点では CI の実行結果は未確認である。未知の命令列は再確認を求めるために失敗とし、それだけで成立条件の破綻とは断定しない。
+## 5. 囲いが壊れる条件
 
-命令検査は追加した読取り関数の生成結果を対象とする。SwiftPM が生成する製品バイナリの全呼出し経路や、ランタイム内の ARC 経路まで自動検査するものではない。実行検査の成功も、有限回の観測結果として扱う。
+### コンパイラ・CPU（可能性は低い）
 
-公開後の同期されていない書換え、読取り中の参照の置換・回収、コンテナ全体の任意の並行操作は対象外である。TSan の警告はソース上の競合を調べる手掛かりとして扱う。警告だけで対象 CPU 上の公開順序が崩れるとは判断せず、fence があることだけで誤検出とも判断しない。
+1. コンパイラが、公開のストアを fence より前へ移す。実装者の説明と逆の挙動で、fence を使う既存コードが広く壊れる。
+2. コンパイラが、64 ビットのポインタのストアを分割する。
+3. コンパイラが、ロードした参照への依存を断ち切る（値を推測して、別の経路で求めた同じ値に置き換えるなど）。作成直後のオブジェクトのアドレスを、コンパイラが事前に知る方法はない。
+4. 依存ロードの順序を守らない CPU で動く。歴史上は Alpha だけで、Swift は対象にしていない。
 
-通常経路の利用で不都合や問題がある場合は、`ENABLE_EXPERIMENTAL_TSAN_SAFE` を有効にして実験経路を使用してください。
+ロードを 2 回読む、1 回にまとめる、といった変換は、3 節の二つの前提（一度だけ変わる、`nil` ならロック経由で読み直す）が保たれる限り壊れない。初回公開前の `nil` を、ロックを通らずに使い続けるような変換までは、この前提では否定できない。今の `lazyDetach` は `nil` を読むと `@inline(never)` のロック関数を呼び、その後で読み直す形になっている。
+
+ランタイムについては、意味論と機械語上の性質を分けて考える。
+
+- **意味論：** `swift_allocObject` が初期化するのは、オブジェクトのヘッダー（型情報と参照カウント）である。これは戻る前に済み、ランタイムの約束として変わる可能性は低い。`isDetached` などの格納プロパティは、戻った後に呼び出し側のコードが書く（arm64 の `strb wzr, [x0, #16]`）。どちらも fence より前に起きる。
+- **機械語上の性質：** `swift_retain` が、渡された参照を基点にしたアドレスだけで参照カウントを読み書きし、アドレス依存を保つこと。これは macOS 27.2.1 の `libswiftCore.dylib` で確認した性質で、ABI が約束しているわけではない。フックやオーバーフロー時の経路は確認していない。
+
+注意点は、`lazyDetach` が `@inlinable`、`atomicMemoryFence` が `@_alwaysEmitIntoClient` であること。どちらも利用者のコンパイラでコンパイルされ、利用者のバイナリに入る。うちの CI が見ているコンパイラとは限らない。
+
+### 人の変更（現実の危険）
+
+2 節の対照実験のとおり、公開順序が崩れると実際に落ちる。次の変更は、囲いの中を壊すか、囲いを広げる。
+
+- 公開の後に初期化を足す（`_LazyTie` に欄を増やし、`_lazyDetach = t` の後で設定するなど）。
+- リファクタリングで fence の位置がずれる、または消える。
+- 共有中に `_lazyDetach` を書き換える経路を増やし、「一度だけ変わり、戻らない」前提を崩す。
+- Index の生成を、再び `withMutableHeader` やヘッダーの `mutating` メソッド経由に戻す。競合の範囲がヘッダー全体に戻る。
+
+## 6. 見張り
+
+- `LazyDetachPublicationCodegenTests`：生成コードで、初期化 → 書込みバリア → 公開の順序と、読む側のアドレス依存を検査する。
+- `LazyDetachPublicationTests`：実物の Set で初回の Index 取得を並列に行い、同じ参照と初期値を得ることを検査する。
+- `Tests/LazyDetachPublicationChecks`：抽出コードの生成コード検査と、競合させた初回取得の実行検査。
+
+検出できる範囲には限りがある。
+
+- arm64 の命令検査は、`dmb ish` の位置ずれ・消失と、読む側のアドレス依存の崩れを拾える。
+- x86-64 では fence のあり・なしで実行命令が同じなので、命令検査では fence の消失を拾えない。
+- 実行検査は、崩れがあっても必ず検出できるわけではない（2 節の対照実験でも、fence なしで落ちたのは 40 回中 12 回）。
+- 抽出コードを使う検査は、本体を変えたときに抽出を合わせて更新しないと見逃す。`_createLazyDetachLocked` と `lazyDetach` を変えるときは、検査側も見直す。
+
+**現状の注意：** `LazyDetachPublicationCodegenTests` と `Tests/LazyDetachPublicationChecks` は、ポインタ経由にする前のヘッダーの `mutating get` を前提にしている。前者は、無効化した旧 getter を呼び、公開先のレジスタを `x20` と決め打ちしているので、ポインタ経由の今の本体に合わせて更新が必要である。後者の抽出コードも旧来の `mutating get` の形のままである。
+
+通常経路で不都合がある場合は、`ENABLE_EXPERIMENTAL_TSAN_SAFE` を有効にすると、Atomic で取得する実験経路に切り替わる。

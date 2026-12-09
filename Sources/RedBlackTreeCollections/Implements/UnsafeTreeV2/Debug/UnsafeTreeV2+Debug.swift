@@ -45,7 +45,13 @@ extension UnsafeTreeV2 {
     // - WARNING: 触ると生成されてしまうため不用意に触らないこと
     @inlinable
     var lazyDetach: _LazyTie {
+      #if ENABLE_EXPERIMENTAL_TSAN_SAFE
+      _buffer.withUnsafeMutablePointerToHeader {
+        _LazyTie._lazyDetachCell(at: $0.pointer(to: \.lazyDetachPointer)!).pointee
+      }
+      #else
       _buffer.withUnsafeMutablePointerToHeader { $0.lazyDetach }
+      #endif
     }
   }
 #endif

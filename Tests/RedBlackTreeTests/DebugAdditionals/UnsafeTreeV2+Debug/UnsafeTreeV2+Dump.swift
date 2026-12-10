@@ -100,7 +100,6 @@ extension UnsafeTreeV2BufferHeader {
     )
 
 
-    print(" lazyDetach present     :", _lazyDetach != nil)
 
 
     #if _TREE_COPY_COUNTER

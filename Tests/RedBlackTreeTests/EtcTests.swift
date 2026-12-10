@@ -1,6 +1,7 @@
 // このファイル自体は整理整頓時に消さないこと
 // 新しいテストを最初に書く下書き場所。整理整頓では中身を各型の仕様ファイルへ移してよいが、
 // このファイルと、ひな形のメソッドは残すこと。
+import Foundation
 import XCTest
 
 #if DEBUG
@@ -42,7 +43,6 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
   }
   #endif
 
-  #if false
   // 再現：Index の dump と、その木の所有者による removeAll が競合する（TSan で検出）。
   // dump は Mirror 経由で内部の description に届き、以前は _LazyTie の isDetached を読んでいた。
   func test_dumpIndexWhileOwnerRemovesAll() {
@@ -63,5 +63,4 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
       owner.deallocate()
     }
   }
-  #endif
 }

@@ -25,10 +25,10 @@ extension UnsafeTreeV2 {
   @inlinable
   mutating func ___erase_with_many_care(_ __p: _NodePtr) -> _NodePtr {
     var __p = __p
-    let __e = __end_node
-    ensureUnique()
-    if __e != __end_node {
-      __p = __simple_retrieve(__p)
+    if let previous = ensureUniqueKeepingPrevious() {
+      withExtendedLifetime(previous) {
+        __p = __simple_retrieve(__p)
+      }
     }
     return erase(__p)
   }
@@ -122,12 +122,12 @@ extension UnsafeTreeV2 {
     guard current != __last else {
       return __last
     }
-    let __e = __end_node
-    ensureUnique()
-    if __e != __end_node {
-      __first = __simple_retrieve(__first.pointer!).unchecked
-      __last = __simple_retrieve(__last.pointer!).unchecked
-      current = __simple_retrieve(current.pointer!).unchecked
+    if let previous = ensureUniqueKeepingPrevious() {
+      withExtendedLifetime(previous) {
+        __first = __simple_retrieve(__first.pointer!).unchecked
+        __last = __simple_retrieve(__last.pointer!).unchecked
+        current = __simple_retrieve(current.pointer!).unchecked
+      }
     }
     let next = erase(current.accessible.pointer!).unchecked
     if current == __first {
@@ -146,12 +146,10 @@ extension UnsafeTreeV2 where Base: _BaseNode_PtrCompInterface {
       if __r.isEmpty {
         return __r.upperBound
       }
-      let __e = __end_node
-      if count > 0 {
-        ensureUnique()
-      }
-      if __e != __end_node {
-        __r = __simple_retrieve(__r)
+      if count > 0, let previous = ensureUniqueKeepingPrevious() {
+        withExtendedLifetime(previous) {
+          __r = __simple_retrieve(__r)
+        }
       }
       guard isValid(range: __r) else {
         throw SealError.unknown
@@ -159,7 +157,7 @@ extension UnsafeTreeV2 where Base: _BaseNode_PtrCompInterface {
       assert(count == 0 || isUnique())
       return try ___erase_range(__r.lowerBound, __r.upperBound).get()
   }
-  
+
   @inlinable
   mutating func ___erase_sanitize_range_with_many_care(_range range: _SafeRange) -> _NodePtr? {
     guard var __r = try? sanitize(range).get() else {
@@ -168,12 +166,10 @@ extension UnsafeTreeV2 where Base: _BaseNode_PtrCompInterface {
     if __r.isEmpty {
       return __r.upperBound
     }
-    let __e = __end_node
-    if count > 0 {
-      ensureUnique()
-    }
-    if __e != __end_node {
-      __r = __simple_retrieve(__r)
+    if count > 0, let previous = ensureUniqueKeepingPrevious() {
+      withExtendedLifetime(previous) {
+        __r = __simple_retrieve(__r)
+      }
     }
     assert(count == 0 || isUnique())
     return try? ___erase_range(__r.lowerBound, __r.upperBound).get()
@@ -201,11 +197,11 @@ extension UnsafeTreeV2 where Base: _BaseNode_PtrCompInterface {
     guard __first != __last else {
       return __last
     }
-    let __e = __end_node
-    ensureUnique()
-    if __e != __end_node {
-      __first = __simple_retrieve(__first.pointer!).unchecked
-      __last = __simple_retrieve(__last.pointer!).unchecked
+    if let previous = ensureUniqueKeepingPrevious() {
+      withExtendedLifetime(previous) {
+        __first = __simple_retrieve(__first.pointer!).unchecked
+        __last = __simple_retrieve(__last.pointer!).unchecked
+      }
     }
     __first = erase(__first.accessible.pointer!).unchecked
     // 2個目以降の削除は短縮処理で行う

@@ -20,9 +20,9 @@
 //
 //===----------------------------------------------------------------------===//
 
-// （遅延）結束バンド
+// 結束バンド V3
 @frozen
-public struct _LazyTieWrapV3 {
+public struct _TieWrap {
   
   @usableFromInline
   package typealias RawValue = _NodePtrSealing
@@ -40,23 +40,21 @@ public struct _LazyTieWrapV3 {
   }
 }
 
-public typealias _LazyTiedPtrV3 = _LazyTieWrapV3
-
-extension _LazyTieWrapV3: Equatable {
+extension _TieWrap: Equatable {
 
   @inlinable
-  public static func == (lhs: _LazyTieWrapV3, rhs: _LazyTieWrapV3) -> Bool {
+  public static func == (lhs: _TieWrap, rhs: _TieWrap) -> Bool {
     lhs.rawValue == rhs.rawValue && lhs.end == rhs.end
   }
 }
 
-extension _LazyTieWrapV3: Hashable {
+extension _TieWrap: Hashable {
 
   @inlinable
   public func hash(into hasher: inout Hasher) { rawValue.hash(into: &hasher) }
 }
 
-extension _LazyTieWrapV3 {
+extension _TieWrap {
 
   @inlinable
   package var purified: Result<Self, SealError> {
@@ -64,7 +62,7 @@ extension _LazyTieWrapV3 {
   }
 }
 
-extension _LazyTieWrapV3 {
+extension _TieWrap {
   
   @inlinable
   var isBlessed: Bool {
@@ -72,7 +70,7 @@ extension _LazyTieWrapV3 {
   }
 }
 
-extension _LazyTieWrapV3 {
+extension _TieWrap {
 
   @usableFromInline
   package typealias _NodePtr = UnsafeMutablePointer<UnsafeNode>
@@ -101,18 +99,19 @@ extension _LazyTieWrapV3 {
   }
 }
 
-#if DEBUG
-extension _NodePtrSealing {
+extension _TieWrap: CustomStringConvertible, CustomDebugStringConvertible {
 
-  @inlinable
-  package func band<Base>(_ __tree_: UnsafeTreeV2<Base>) -> _LazyTieWrapV3 {
-    .init(rawValue: self, end: __tree_.end)
+  public var description: String {
+    "success(node: \(rawValue.pointer), tag: \(rawValue.trackingTag), seal: \(rawValue.seal))"
+  }
+
+  public var debugDescription: String {
+    description
   }
 }
-#endif
 
 #if DEBUG
-extension _LazyTieWrapV3 {
+extension _TieWrap {
   @usableFromInline
   static var nullptr: Self {
     Self(unsafeNull: .init(unsafe: .nullptr))
@@ -125,13 +124,44 @@ extension _LazyTieWrapV3 {
 }
 #endif
 
-extension _LazyTieWrapV3: CustomStringConvertible, CustomDebugStringConvertible {
+#if DEBUG
+extension _TieWrap {
+  package static func unsafe<Base: ___TreeBase>(
+    tree: UnsafeTreeV2<Base>,
+    rawTag: _TrackingTag
+  ) -> Self {
+    if rawTag == .nullptr { return .nullptr }
 
-  public var description: String {
-    "success(node: \(rawValue.pointer), tag: \(rawValue.trackingTag), seal: \(rawValue.seal))"
-  }
-
-  public var debugDescription: String {
-    description
+    return
+      (try? tree.__retrieve_(rawTag).flatMap(\.uncheckedSeal)
+      .flatMap { $0.band(tree) }.get()) ?? .nullptr
   }
 }
+#endif
+
+#if DEBUG
+extension _NodePtrSealing {
+
+  @inlinable
+  package func band<Base>(_ __tree_: UnsafeTreeV2<Base>) -> _TieWrap {
+    .init(rawValue: self, end: __tree_.end)
+  }
+}
+#endif
+
+#if DEBUG
+extension _NodePtrSealing {
+
+  @inlinable
+  package func band<Base>(_ __tree_: UnsafeTreeV2<Base>) -> Result<_TieWrap, SealError>
+  { .success(.init(rawValue: self, end: __tree_.end)) }
+}
+#endif
+
+// 外部に出す場合、あるいは木が常に一致するとは限らない場合に使うポインタ
+//
+// `_NodePtr`は内部用の最速
+//
+// `_SealedPtr`は外部での変更リスクがある場合に使う
+//
+// `_TieWrap`は`_SealedPtr`に木の判定を付与したもの

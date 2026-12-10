@@ -39,17 +39,17 @@ extension UnsafeTreeV2 where Base: PairValueTrait {
 extension UnsafeTreeV2 {
 
   @inlinable
-  func index(_ p: _NodePtr) -> _LazyTieWrappedPtrV3 {
+  func index(_ p: _NodePtr) -> Result<_TieWrap, SealError> {
     _buffer.withUnsafeMutablePointerToHeader { $0.index(p) }
   }
 
   @inlinable
-  func index(_ p: _NodePtr) -> _LazyTiedPtrV3 {
+  func index(_ p: _NodePtr) -> _TieWrap {
     _buffer.withUnsafeMutablePointerToHeader { $0.index(p) }
   }
 
   @inlinable
-  func index_or_nil(_ p: _NodePtr) -> _LazyTiedPtrV3? {
+  func index_or_nil(_ p: _NodePtr) -> _TieWrap? {
     _buffer.withUnsafeMutablePointerToHeader { $0.index_or_nil(p) }
   }
 }
@@ -104,7 +104,7 @@ extension UnsafeTreeV2 where Base: _KeyValueBaseType & _UnsafeNodePtrType & _Bas
 extension UnsafeTreeV2 {
 
   @inlinable
-  func prev_iter(_ i: _LazyTiedPtrV3) -> _LazyTiedPtrV3 {
+  func prev_iter(_ i: _TieWrap) -> _TieWrap {
     __purified_(i)
       .flatMap { ___tree_prev_iter($0.pointer) }
       .flatMap { index($0) }
@@ -112,7 +112,7 @@ extension UnsafeTreeV2 {
   }
 
   @inlinable
-  func next_iter(_ i: _LazyTiedPtrV3) -> _LazyTiedPtrV3 {
+  func next_iter(_ i: _TieWrap) -> _TieWrap {
     __purified_(i)
       .flatMap { ___tree_next_iter($0.pointer) }
       .flatMap { index($0) }
@@ -120,7 +120,7 @@ extension UnsafeTreeV2 {
   }
 
   @inlinable
-  func adv_iter(_ i: _LazyTiedPtrV3, offsetBy distance: Int) -> _LazyTiedPtrV3 {
+  func adv_iter(_ i: _TieWrap, offsetBy distance: Int) -> _TieWrap {
     __purified_(i)
       .flatMap { ___tree_adv_iter($0.pointer, distance) }
       .flatMap { index($0) }
@@ -129,9 +129,9 @@ extension UnsafeTreeV2 {
 
   @inlinable
   func adv_iter(
-    _ i: _LazyTiedPtrV3, offsetBy distance: Int, limitedBy limit: _LazyTiedPtrV3
+    _ i: _TieWrap, offsetBy distance: Int, limitedBy limit: _TieWrap
   )
-  -> _LazyTieWrappedPtrV3
+  -> Result<_TieWrap, SealError>
   {
     __purified_(limit).flatMap { limit in
       __purified_(i)
@@ -143,9 +143,9 @@ extension UnsafeTreeV2 {
   // なんだこのメソッド名
   @inlinable
   func index_or_nil(
-    _ i: _LazyTiedPtrV3, offsetBy distance: Int, limitedBy limit: _LazyTiedPtrV3
+    _ i: _TieWrap, offsetBy distance: Int, limitedBy limit: _TieWrap
   )
-  -> _LazyTiedPtrV3?
+  -> _TieWrap?
   {
     switch adv_iter(i, offsetBy: distance, limitedBy: limit) {
     case .success(let index):

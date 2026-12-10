@@ -9,7 +9,7 @@
 import XCTest
 @testable import RedBlackTreeCollections
 
-extension _LazyTieWrapV3 {
+extension _TieWrap {
   var __recycle_count: UnsafeNode.Seal? {
     rawValue.pointer.pointee.___recycle_count
   }

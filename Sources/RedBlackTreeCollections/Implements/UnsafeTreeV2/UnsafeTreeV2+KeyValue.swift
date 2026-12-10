@@ -42,9 +42,11 @@ extension UnsafeTreeV2 where Base: PairValueTrait {
       var __node = __child.pointee
 
       if __node != nullptr {
-        let __e = __end_node
-        ensureUnique()
-        if __e != __end_node { __node = __simple_retrieve(__node) }
+        if let previous = ensureUniqueKeepingPrevious() {
+          withExtendedLifetime(previous) {
+            __node = __simple_retrieve(__node)
+          }
+        }
       }
 
       // 一意化や領域確保の操作は、valueにあたえられるメモリがどういった状態なのかで分かれる
@@ -69,10 +71,10 @@ extension UnsafeTreeV2 where Base: PairValueTrait {
             }
           }
         } else if let value {
-          let __e = __end_node
-          ensureUniqueAndCapacity()
-          if __e != __end_node {
-            (__parent, __child) = __simple_retrieve(__parent, __child)
+          if let previous = ensureUniqueAndCapacityKeepingPrevious() {
+            withExtendedLifetime(previous) {
+              (__parent, __child) = __simple_retrieve(__parent, __child)
+            }
           }
           update {
             let __h = $0.__construct_node(Base.__payload_((key: key, value: value)))

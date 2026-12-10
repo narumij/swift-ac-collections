@@ -58,15 +58,17 @@ extension UnsafeTreeV2 {
 }
 
 extension UnsafeTreeV2 {
-  
+
   @inlinable
   mutating func ___remove_if_present(_ __k: _Key) -> _PayloadValue? {
     var __i = find(__k)
     if __i == end {
       return nil
     }
-    if __ensureUnique() {
-      __i = __simple_retrieve(__i)
+    if let previous = ensureUniqueKeepingPrevious() {
+      withExtendedLifetime(previous) {
+        __i = __simple_retrieve(__i)
+      }
     }
     let ___e = Base.__payload_(__i)
     _ = erase(__i)
@@ -82,8 +84,10 @@ extension UnsafeTreeV2 {
     if __i == end {
       return false
     }
-    if __ensureUnique() {
-      __i = __simple_retrieve(__i)
+    if let previous = ensureUniqueKeepingPrevious() {
+      withExtendedLifetime(previous) {
+        __i = __simple_retrieve(__i)
+      }
     }
     _ = erase(__i)
     return true
@@ -93,8 +97,10 @@ extension UnsafeTreeV2 {
   mutating func ___erase_multi_if_present(_ __k: _Key) -> Int {
     var __p = __equal_range_multi(__k)
     guard __p.0 != __p.1 else { return 0 }
-    if __ensureUnique() {
-      (__p.0,__p.1) = (__simple_retrieve(__p.0),__simple_retrieve(__p.1))
+    if let previous = ensureUniqueKeepingPrevious() {
+      withExtendedLifetime(previous) {
+        (__p.0,__p.1) = (__simple_retrieve(__p.0),__simple_retrieve(__p.1))
+      }
     }
     var __r = 0
     while __p.0 != __p.1 {

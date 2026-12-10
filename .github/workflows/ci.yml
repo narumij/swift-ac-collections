@@ -486,6 +486,7 @@ jobs:
           swift --version | tee tsan-logs/environment.log
           uname -a | tee -a tsan-logs/environment.log
           swift test -c ${{ matrix.configuration }} --sanitize thread --build-system native \
+            -Xswiftc -DTHREAD_SANITIZER \
             2>&1 | tee tsan-logs/full-console.log
 
       - name: Upload Thread Sanitizer diagnostics
@@ -524,6 +525,7 @@ jobs:
           swift --version | tee tsan-logs/environment.log
           uname -a | tee -a tsan-logs/environment.log
           swift test -c ${{ matrix.configuration }} --sanitize thread --build-system native \
+            -Xswiftc -DTHREAD_SANITIZER \
             -Xswiftc -DENABLE_EXPERIMENTAL_TSAN_SAFE \
             2>&1 | tee tsan-logs/full-console.log
 

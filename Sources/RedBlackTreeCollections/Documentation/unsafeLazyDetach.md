@@ -153,3 +153,5 @@ swift test -c release --traits NORMAL_RELEASE_TEST -Xswiftc -DENABLE_UNSAFE_LAZY
 
 - 参照 1 ワードの読み書きが非 atomic で、ロック外の読み取りとロック内の書き込みが競合する。
 - 読み側のアドレス依存が最適化後も保たれ、参照先の初期化結果が読み手に見えることを Swift は保証していない。
+
+<!-- これを仕上げたかったが、あと一歩が遠く、保証には至らなかった -->

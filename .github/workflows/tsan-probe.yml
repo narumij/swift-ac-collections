@@ -1,0 +1,146 @@
+name: TSan probe
+
+# RBT-121: 共有元を解放したあとの CoW について、TSan が最後の所有者への移行を
+# 同期として認識できるかを、赤黒木を含まない小さな再現で Linux 上でも確かめる。
+# 調査用の一時ワークフロー。ブランチを閉じるときに削除する。
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - develop/misc/158
+    paths:
+      - .github/workflows/tsan-probe.yml
+
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    steps:
+      - name: Set up Swift
+        uses: SwiftyLab/setup-swift@latest
+
+      - name: Write probes
+        shell: bash
+        run: |
+          mkdir -p probe tsan-probe-logs
+          cat > probe/PlainClassProbe.swift <<'SWIFT'
+          import Foundation
+          final class Storage {
+            var value: Int
+            init(_ value: Int) { self.value = value }
+          }
+          struct Cow {
+            var storage: Storage
+            init(_ value: Int) { storage = Storage(value) }
+            var value: Int { storage.value }
+            mutating func increment() {
+              let before = storage.value
+              if !isKnownUniquelyReferenced(&storage) {
+                let source = storage
+                storage = Storage(source.value)
+                withExtendedLifetime(source) { precondition(source.value == before) }
+              }
+              storage.value += 1
+            }
+          }
+          final class Box: @unchecked Sendable {
+            var cow: Cow
+            init(_ cow: Cow) { self.cow = cow }
+          }
+          for _ in 0..<2000 {
+            let copies: [Box]
+            do {
+              let base = Cow(64)
+              copies = (0..<8).map { _ in Box(base) }
+            }
+            DispatchQueue.concurrentPerform(iterations: 8) { i in
+              for _ in 0..<64 { copies[i].cow.increment() }
+              precondition(copies[i].cow.value == 128)
+            }
+          }
+          print("PASS")
+          SWIFT
+          cat > probe/PlainHeldProbe.swift <<'SWIFT'
+          import Foundation
+          final class Storage {
+            var value: Int
+            init(_ value: Int) { self.value = value }
+          }
+          struct Cow {
+            var storage: Storage
+            init(_ value: Int) { storage = Storage(value) }
+            var value: Int { storage.value }
+            mutating func increment() {
+              let before = storage.value
+              if !isKnownUniquelyReferenced(&storage) {
+                let source = storage
+                storage = Storage(source.value)
+                withExtendedLifetime(source) { precondition(source.value == before) }
+              }
+              storage.value += 1
+            }
+          }
+          final class Box: @unchecked Sendable {
+            var cow: Cow
+            init(_ cow: Cow) { self.cow = cow }
+          }
+          for _ in 0..<2000 {
+            let base = Cow(64)
+            let copies = (0..<8).map { _ in Box(base) }
+            DispatchQueue.concurrentPerform(iterations: 8) { i in
+              for _ in 0..<64 { copies[i].cow.increment() }
+              precondition(copies[i].cow.value == 128)
+            }
+            withExtendedLifetime(base) {}
+          }
+          print("PASS")
+          SWIFT
+
+      - name: Record environment
+        shell: bash
+        run: |
+          {
+            swift --version
+            uname -a
+          } | tee tsan-probe-logs/environment.log
+
+      - name: Build probes
+        shell: bash
+        run: |
+          set -o pipefail
+          for name in PlainClassProbe PlainHeldProbe; do
+            swiftc -g -Onone -sanitize=thread "probe/$name.swift" -o "probe/$name" \
+              2>&1 | tee "tsan-probe-logs/$name-build.log"
+          done
+
+      - name: Run probes
+        shell: bash
+        env:
+          TSAN_OPTIONS: halt_on_error=1:exitcode=66
+        run: |
+          {
+            echo "| probe | run | exit | ThreadSanitizer warning |"
+            echo "| --- | --- | --- | --- |"
+          } > tsan-probe-logs/summary.md
+          for name in PlainClassProbe PlainHeldProbe; do
+            for run in 0 1 2 3 4; do
+              log="tsan-probe-logs/$name-run-$run.log"
+              set +e
+              "probe/$name" > "$log" 2>&1
+              status=$?
+              set -e
+              if grep -q "WARNING: ThreadSanitizer" "$log"; then warned=yes; else warned=no; fi
+              echo "| $name | $run | $status | $warned |" >> tsan-probe-logs/summary.md
+            done
+          done
+          cat tsan-probe-logs/summary.md | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload probe logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tsan-probe-logs
+          path: tsan-probe-logs
+          if-no-files-found: warn

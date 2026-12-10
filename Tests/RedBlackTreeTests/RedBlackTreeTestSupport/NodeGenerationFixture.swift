@@ -13,6 +13,16 @@ enum NodeGenerationFixture {
   static func generation(at index: _LazyTiedPtrV2) -> UnsafeNode.Seal {
     index.rawValue.pointer.pointee.___recycle_count
   }
+  
+  static func set(_ generation: UnsafeNode.Seal, at index: _LazyTiedPtrV3) {
+    precondition(index.rawValue.pointer.pointee.___has_payload_content)
+    index.rawValue.pointer.pointee.___recycle_count = generation
+  }
+
+  /// 木が保持している初期化済みノードに限って読む。全削除・木の破棄後には使わない。
+  static func generation(at index: _LazyTiedPtrV3) -> UnsafeNode.Seal {
+    index.rawValue.pointer.pointee.___recycle_count
+  }
 }
 
 extension NodeGenerationFixture {

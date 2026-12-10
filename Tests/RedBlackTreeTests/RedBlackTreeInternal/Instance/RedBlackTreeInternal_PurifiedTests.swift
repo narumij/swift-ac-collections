@@ -34,6 +34,18 @@ extension _LazyTieWrapV2 {
   }
 }
 
+extension _LazyTieWrapV3 {
+  var __recycle_count: UnsafeNode.Seal? {
+    rawValue.pointer.pointee.___recycle_count
+  }
+
+  var seal: UnsafeNode.Seal? { rawValue.seal }
+
+  var ___tracking_tag: _TrackingTag? {
+    rawValue.pointer.pointee.___tracking_tag
+  }
+}
+
 extension RedBlackTreeKeyOnlyIndex {
   var __recycle_count: UnsafeNode.Seal? { _index.__recycle_count }
   var seal: UnsafeNode.Seal? { _index.seal }

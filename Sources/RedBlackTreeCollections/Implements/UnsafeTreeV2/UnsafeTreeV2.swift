@@ -188,7 +188,8 @@ extension UnsafeTreeV2 {
   @inlinable
   func approves(_ index: _LazyTiedPtrV3) -> Bool {
     _buffer.withUnsafeMutablePointerToHeader {
-      .init(_p: $0.pointee.end_ptr) == index.end
+      $0.pointee.end_ptr.pointee.___recycle_count < .max
+      && .init(_p: $0.pointee.end_ptr) == index.end
     }
   }
 }

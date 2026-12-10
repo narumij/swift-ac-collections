@@ -177,3 +177,35 @@ atomic なのは `ready` だけで、`tie` は通常の強参照である。公�
 | ループ直前に 1 回 | 5.69 | 6.72 |
 
 9 節の 9.94 → 7.48 ns は TSAN_SAFE 自体の改善前後を測った別の実験である。ここでは既定方式を切り替えた場合の差を比較した。
+
+### 9.2. acquire の確認をインライン化すると ARC が戻る理由
+
+9.1 節と同じ環境で、`set.find(i) != set.endIndex` の検索ループを最適化の各段階で比較した。9.1 節の `@inline(never)` 版では、Swift の中間表現（SIL）で `ARCSequenceOpts` が 2 か所の `retain_value` を両方とも消した。対して、`getTie()` に acquire ロードを展開し、`createTie()` だけに `@_effects(releasenone)` を付けた試作では、最初の Index の参照を保持する 1 か所が残った。
+
+この `retain` は SIL と生成直後の LLVM IR では 2 回目の atomic ロードより前にある。その後、LLVM の `SwiftARCOptPass` がロードの後へ移した。最終的な arm64 の命令順は `ldaprb` → `swift_retain` だが、ARC の消去に差が生じたのは順序が変わる前である。
+
+生成コードだけを比較する対照実験では、ロードを `.relaxed` に弱めても、別の試作で初回生成の分岐を除いて acquire ロードの結果を捨てても、`retain` が残った。一方、acquire ロードだけを `@inline(never)` と `@_effects(releasenone)` を付けた関数に移し、分岐を呼び出し側に残すと消えた。今回の検索ループでは、SIL の ARC 最適化が済むまで atomic ロードを呼び出し側に展開しないことが ARC の省略に効いている。
+
+### 9.3. SIL で ARC を省いた後に LLVM で acquire を展開する
+
+`ENABLE_EXPERIMENTAL_TSAN_SAFE` では、`getTie()` の中に `@_effects(releasenone)` 付きのローカル関数 `ensureReady(_:)` を置いた。`@inline(never)` は初回公開を担う `createTie()` にだけ残した。
+
+最初の acquire で `ready` が偽のときだけ、`createTie()` を呼び、`ensureReady(false)` で再確認する。ロック内で自分が公開した場合も、先に公開した別のスレッドの結果を確認した場合も、共有中は `ready` が真のまま保たれる。再確認で偽なら `precondition(canCreate)` が失敗する。再帰は 1 回までで、末尾再帰の最適化には依存しない。
+
+Apple Swift 6.4.2 では、この再帰により SIL の ARC 最適化時には関数呼び出しが残り、LLVM の `InlinerPass` で展開された。`set.find(i) != set.endIndex` の公開済み経路では、検索ごとに acquire（arm64 の `ldaprb`）を 2 回実行する。`ensureReady` の呼び出しも、一時 Index の `retain` と `release` も残らない。この最適化順序は言語仕様の保証ではない。
+
+同一入力での再計測（macOS arm64、別モジュールの利用側を `-O` で最適化、9 回の中央値、ns/検索）。矢印は TSAN_SAFE の 9.1 節の実装からローカル関数版への変化を示す。
+
+| 要素数 | `endIndex` を検索ごとに取得 | ループ直前に 1 回取得 |
+| ---: | ---: | ---: |
+| 8 | 4.33 → 3.68 | 3.69 → 3.50 |
+| 128 | 6.71 → 6.12 | 6.17 → 5.70 |
+| 256 | 7.51 → 6.77 | 6.75 → 6.40 |
+| 1,024 | 27.49 → 24.35 | 23.60 → 26.11 |
+| 4,096 | 50.05 → 51.01 | 49.49 → 50.91 |
+
+256 要素までは両方で短縮した。1,024 要素では取得位置によって結果が逆転し、4,096 要素では両方で遅くなった。通常経路と既定の設定は変更していない。
+
+### 9.4. 以前の `@inline(never)` 版に戻す方法
+
+コンパイラ更新後に検索ループに ARC が戻ったり、実測で性能が低下したりした場合は、`UnsafeMutablePointer+BufferHeader.swift` の `_TieSlot` 向け拡張で、`getTie()` 直前の `#if false` を `#if true` に変更する。`ENABLE_EXPERIMENTAL_TSAN_SAFE` は有効なままにする。両版とも acquire/release による公開と `@_effects(releasenone)` を維持する。

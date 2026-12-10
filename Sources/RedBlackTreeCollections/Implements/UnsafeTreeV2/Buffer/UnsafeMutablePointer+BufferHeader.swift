@@ -58,14 +58,14 @@ struct _TieSlot: ~Copyable {
 
 extension UnsafeMutablePointer where Pointee == _TieSlot {
 
+  // どちらの ensureReady も初回公開だけを対象とする。既存の参照を解放し得る世代交代や破棄は含めない。
+  #if false  // 9.3 節の最適化が崩れたら true にして従来版に戻す。
   @inlinable
   func getTie() -> _LazyTie {
     ensureReady()
     return pointee.tie!
   }
 
-  // 初回公開だけを対象とする。既存の参照を解放し得る世代交代や破棄は含めない。
-  // acquire をこの関数に残すと、呼び出し側で一時的な Index の ARC を省略できる。
   @usableFromInline
   @inline(never)
   @_effects(releasenone)
@@ -74,6 +74,23 @@ extension UnsafeMutablePointer where Pointee == _TieSlot {
       createTie()
     }
   }
+  #else
+  @inlinable
+  func getTie() -> _LazyTie {
+    // 再帰は生成後の再確認 1 回に限る。Swift 6.4.2 では SIL の ARC 最適化後に LLVM が展開する（lazyDetach.md §9.3）。
+    @_effects(releasenone)
+    func ensureReady(_ canCreate: Bool = true) {
+      if !pointee.ready.load(ordering: .acquiring) {
+        precondition(canCreate)
+        createTie()
+        ensureReady(false)
+      }
+    }
+
+    ensureReady()
+    return pointee.tie!
+  }
+  #endif
 
   @usableFromInline
   @inline(never)

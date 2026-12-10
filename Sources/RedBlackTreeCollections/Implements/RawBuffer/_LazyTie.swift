@@ -25,8 +25,9 @@
 // 解放済みの木への不正なメモリアクセスを予防する
 //
 @usableFromInline
-package final class _LazyTie: ManagedBuffer<Bool, Void> {
+package final class _LazyTie: ManagedBuffer<Void, Void> {
 
+  #if false
   // このフラグは未使用の可能性が非常に高い
   @inlinable
   var isDetached: Bool {
@@ -39,6 +40,7 @@ package final class _LazyTie: ManagedBuffer<Bool, Void> {
       withUnsafeMutablePointerToHeader { $0 }
     }
   }
+  #endif
 }
 
 extension _LazyTie {
@@ -46,9 +48,7 @@ extension _LazyTie {
   @nonobjc
   @usableFromInline
   internal static func create() -> _LazyTie {
-    let storage = _LazyTie.create(minimumCapacity: 0) { managedBuffer in
-      return false
-    }
+    let storage = _LazyTie.create(minimumCapacity: 0) { _ in }
     return unsafeDowncast(storage, to: _LazyTie.self)
   }
 }
@@ -57,6 +57,7 @@ extension _LazyTie {
 @usableFromInline
 nonisolated(unsafe) package let _emptyLazyDetach = _LazyTie.create()
 
+#if false
 extension _LazyTie {
 
   @inlinable
@@ -67,3 +68,4 @@ extension _LazyTie {
     isDetached = true
   }
 }
+#endif

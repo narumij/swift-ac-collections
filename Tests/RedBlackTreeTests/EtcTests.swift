@@ -46,7 +46,7 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
   }
 
   // 再現：Index の dump と、その木の所有者による removeAll が競合する（TSan で検出）。
-  // dump は Mirror 経由で内部の description に届き、_LazyTie の isDetached を読む。
+  // dump は Mirror 経由で内部の description に届き、以前は _LazyTie の isDetached を読んでいた。
   func test_dumpIndexWhileOwnerRemovesAll() {
     for _ in 0..<200 {
       let owner = UnsafeMutablePointer<RedBlackTreeSet<Int>>.allocate(capacity: 1)
@@ -80,27 +80,24 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
 
   #if ENABLE_HEAVY_PERFORMANCE_TEST && ENABLE_UNSAFE_LAZY_DETACH
   // 従来版の初回公開は競合し得るため、TSan とは別に Release で実行する。
-  // 初回公開で同じ参照と初期化済みの値を観測することを確認する。
+  // 初回公開で全員が同じ参照を観測することを確認する。参照の取得時に retain するため、
+  // 初期化前のオブジェクトを受け取ればここで落ちる。
   // 有限回の実行であり、公開順序が崩れていても必ず検出できるとは限らない。
   func test_concurrentFirstIndexReadsObserveSameInitializedReference() throws {
     for round in 0..<1_000 {
       // 容量を指定し、初期化済みの空シングルトンを避ける。ここではまだ Index を作らない。
       // Sendable に適合しない従来版を、この競合の観測に限って意図的に共有する。
       nonisolated(unsafe) let set = RedBlackTreeSet<Int>(minimumCapacity: 1)
-      let observations = Mutex<[(ObjectIdentifier, Bool)]>([])
+      let observations = Mutex<[ObjectIdentifier]>([])
       DispatchQueue.concurrentPerform(iterations: 6) { _ in
-        let tie = set.endIndex.lazyDetach
-        // isDetached と同じ Bool を、結果記録用ロックを取る前に読む。
-        let detached = tie.withUnsafeMutablePointerToHeader { $0.pointee }
-        let id = ObjectIdentifier(tie)
-        observations.withLock { $0.append((id, detached)) }
+        let id = ObjectIdentifier(set.endIndex.lazyDetach)
+        observations.withLock { $0.append(id) }
       }
       let published = set.endIndex.lazyDetach
       XCTAssertFalse(published === _emptyLazyDetach, "round \(round)")
       observations.withLock { results in
-        for (id, detached) in results {
+        for id in results {
           XCTAssertEqual(id, ObjectIdentifier(published), "round \(round)")
-          XCTAssertFalse(detached, "round \(round)")
         }
       }
     }

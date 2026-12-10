@@ -54,7 +54,6 @@ extension _LazyTieWrapV2: Comparable {
     if lhs.lazyDetach !== rhs.lazyDetach {
       return lhs.lazyDetach < rhs.lazyDetach
     }
-    precondition(!lhs.lazyDetach.isDetached, .invalidIndex)
     return lhs.rawValue < rhs.rawValue
   }
   

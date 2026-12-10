@@ -35,9 +35,11 @@ package final class UnsafeTreeV2Buffer:
 
     withUnsafeMutablePointers { header, _ in
 
+      #if false
       if !header.pointee.isLazyDetachUniquelyOwned() {
         header.pointee._lazyDetach?.isDetached = true
       }
+      #endif
 
       header.pointee.___deallocFreshPool()
 

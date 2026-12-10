@@ -158,6 +158,7 @@ extension UnsafeTreeV2BufferHeader {
   @inlinable
   internal func __root_ptr() -> _NodeRef { root_ptr }
 
+  #if false
   @inlinable
   mutating func isLazyDetachUniquelyOwned() -> Bool {
     #if !ENABLE_UNSAFE_LAZY_DETACH
@@ -168,6 +169,7 @@ extension UnsafeTreeV2BufferHeader {
     return _isLazyDetachUniquelyOwned()
     #endif
   }
+  #endif
 
   @usableFromInline
   internal mutating func deinitialize() {
@@ -176,13 +178,15 @@ extension UnsafeTreeV2BufferHeader {
     begin_ptr.pointee = end_ptr
     end_ptr.pointee.__left_ = nullptr
     if _lazyDetach != nil {
+      #if false
       _lazyDetach?.release()
+      #endif
       _lazyDetach = .create()
     }
   }
 }
 
-#if ENABLE_UNSAFE_LAZY_DETACH
+#if false && ENABLE_UNSAFE_LAZY_DETACH
 extension UnsafeTreeV2BufferHeader {
   @usableFromInline // コールドパス分割
   mutating func _isLazyDetachUniquelyOwned() -> Bool {

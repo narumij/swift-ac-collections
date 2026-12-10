@@ -100,13 +100,11 @@ final class RedBlackTreeMultiMapIndexValidityXCTests: RedBlackTreeTestCase {
       var copy = source
       copy.insert((3, "e"))
       let index = source.firstIndex(of: 1)!
-      XCTAssertFalse(index.lazyDetach.isDetached, "発行元が生きている間はdetachedではない")
       return (copy, index)
     }
 
     let (copy, index) = makeSurvivingCopyAndIndex()
 
-    XCTAssertTrue(index.lazyDetach.isDetached)
     XCTAssertTrue(copy.isElement(at: index))
   }
 
@@ -128,7 +126,6 @@ final class RedBlackTreeMultiMapIndexValidityXCTests: RedBlackTreeTestCase {
 
     let (copy, index) = makeSurvivingCopyAndIndex()
 
-    XCTAssertTrue(index.lazyDetach.isDetached)
     XCTAssertEqual(copy.count, 4, "削除したslotは再利用され、copyの要素数は元と同じ")
     XCTAssertFalse(copy.isElement(at: index))
   }

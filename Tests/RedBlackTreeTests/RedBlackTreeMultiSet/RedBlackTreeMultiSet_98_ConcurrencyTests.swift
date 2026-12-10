@@ -4,9 +4,9 @@ import XCTest
 
 // 共有したMultiSetを複数スレッドが同時に読んでも、各スレッドが正しい要素を得ること。
 // データ競合の検出はThread Sanitizerで行う。通常版の取得経路では警告が残るため、
-// 実験経路（ENABLE_EXPERIMENTAL_TSAN_SAFE）でだけコンパイルする。
-// `swift test --sanitize=thread -Xswiftc -DENABLE_EXPERIMENTAL_TSAN_SAFE --filter RedBlackTreeMultiSetConcurrencyTests`
-#if ENABLE_EXPERIMENTAL_TSAN_SAFE
+// 共有した木を並行して読むテストは既定の経路でだけ実行する。
+// `swift test --sanitize=thread --filter RedBlackTreeMultiSetConcurrencyTests`
+#if !ENABLE_UNSAFE_LAZY_DETACH
 final class RedBlackTreeMultiSetConcurrencyTests: RedBlackTreeTestCase {
 
   func test_sharedMultiSet_concurrentIndexTraversal_preservesElements() {

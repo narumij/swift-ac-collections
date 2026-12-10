@@ -69,7 +69,7 @@ extension _MemoryLayout {
 
   @inlinable
   var _allocationOverhead: Int {
-    #if ENABLE_EXPERIMENTAL_TSAN_SAFE && USE_HEAD_BUCKET_PAIRING
+    #if !ENABLE_UNSAFE_LAZY_DETACH && USE_HEAD_BUCKET_PAIRING
     let extra = _TieSlot.extraBytes(headAlignment: alignment)
     #else
     let extra = 0

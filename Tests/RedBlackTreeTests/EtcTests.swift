@@ -3,7 +3,7 @@
 // このファイルと、ひな形のメソッドは残すこと。
 import XCTest
 
-#if ENABLE_HEAVY_PERFORMANCE_TEST && !ENABLE_EXPERIMENTAL_TSAN_SAFE
+#if ENABLE_HEAVY_PERFORMANCE_TEST && ENABLE_UNSAFE_LAZY_DETACH
 import Dispatch
 import Synchronization
 #endif
@@ -26,8 +26,8 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
     XCTAssertEqual(set.count, 3)
   }
 
-  #if ENABLE_HEAVY_PERFORMANCE_TEST && !ENABLE_EXPERIMENTAL_TSAN_SAFE
-  // 通常CIの NORMAL_RELEASE_TEST で実行する。既知の通常経路の競合を TSan ジョブに持ち込まない。
+  #if ENABLE_HEAVY_PERFORMANCE_TEST && ENABLE_UNSAFE_LAZY_DETACH
+  // 従来版の初回公開は競合し得るため、TSan とは別に Release で実行する。
   // 初回公開で同じ参照と初期化済みの値を観測することを確認する。
   // 有限回の実行であり、公開順序が崩れていても必ず検出できるとは限らない。
   func test_concurrentFirstIndexReadsObserveSameInitializedReference() throws {

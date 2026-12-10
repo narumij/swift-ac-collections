@@ -66,17 +66,6 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
     }
   }
 
-  #if DEBUG && !ENABLE_UNSAFE_LAZY_DETACH
-  // 再現：内部 Iterator 4 型の Sendable 条件に Source が含まれず、非 Sendable な Source でも通る。
-  // このメソッドがコンパイルできること自体が穴の再現。条件を直すとコンパイルエラーになる。
-  func test_internalIteratorsAcceptNonSendableSource() {
-    func requireSendable<T: Sendable>(_: T.Type) {}
-    requireSendable(UnsafeIterator._Payload<RedBlackTreeSet<Int>.Base, _NonSendableNodeSource>.self)
-    requireSendable(UnsafeIterator._Key<RedBlackTreeDictionary<Int, Int>.Base, _NonSendableNodeSource>.self)
-    requireSendable(UnsafeIterator._MappedValue<RedBlackTreeDictionary<Int, Int>.Base, _NonSendableNodeSource>.self)
-    requireSendable(UnsafeIterator._KeyValue<RedBlackTreeDictionary<Int, Int>.Base, _NonSendableNodeSource>.self)
-  }
-  #endif
 
   #if ENABLE_HEAVY_PERFORMANCE_TEST && ENABLE_UNSAFE_LAZY_DETACH
   // 従来版の初回公開は競合し得るため、TSan とは別に Release で実行する。
@@ -105,11 +94,3 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
   #endif
 
 }
-
-#if DEBUG && !ENABLE_UNSAFE_LAZY_DETACH
-// 非 Sendable な参照を持つ Source。内部 Iterator の Sendable 条件の再現に使う。
-final class _NonSendableNodeSource: IteratorProtocol {
-  var count = 0
-  func next() -> UnsafeMutablePointer<UnsafeNode>? { nil }
-}
-#endif

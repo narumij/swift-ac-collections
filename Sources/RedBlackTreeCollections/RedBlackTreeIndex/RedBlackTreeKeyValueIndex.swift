@@ -44,9 +44,7 @@ extension RedBlackTreeKeyValueIndex: Equatable {
 }
 
 extension RedBlackTreeKeyValueIndex: Hashable { }
-#if !ENABLE_UNSAFE_LAZY_DETACH
 extension RedBlackTreeKeyValueIndex: @unchecked Sendable where Key: Sendable, Value: Sendable { }
-#endif
 
 extension RedBlackTreeKeyValueIndex: CustomStringConvertible {
   

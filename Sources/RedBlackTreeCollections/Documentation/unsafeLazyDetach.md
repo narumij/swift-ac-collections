@@ -1,5 +1,7 @@
 # unsafeLazyDetach の公開方式（fence 版）
 
+> 旧 V2 の fence 版の記録。以下のビルド指定と検証手順は切替を廃止する前のもの。
+
 **単一スレッドでの利用を前提とする。** 同じバッファを共有する木から複数スレッドが初めて Index を取得すると、読み取りだけでも競合しうる。木本体、View、Iterator、Index、IndexRange、IndexRangeExpression はこの構成では `Sendable` に適合しない。
 
 従来の fence 版は次の指定で有効になる。通常のビルドには [既定版の lazyDetach](lazyDetach.md) を使う。

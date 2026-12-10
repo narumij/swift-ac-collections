@@ -107,8 +107,7 @@ extension UnsafeTreeV2BufferHeader {
 
 extension UnsafeTreeV2BufferHeader {
 
-  // 共有元への inout アクセスを避ける。従来の mutating 版は単一スレッド向けに残す。
-  #if !ENABLE_UNSAFE_LAZY_DETACH
+  // 共有元への inout アクセスを避ける。
   @usableFromInline
   internal func _ensureUniqueSlow<Base>(to minimumCapacity: Int) -> UnsafeTreeV2<Base> {
     copy(minimumCapacity: minimumCapacity)
@@ -118,17 +117,4 @@ extension UnsafeTreeV2BufferHeader {
   internal func _ensureUniqueSlow<Base>() -> UnsafeTreeV2<Base> {
     copy(minimumCapacity: _requestCapacity().request)
   }
-  #else
-  // reserveCapacity用
-
-  @usableFromInline  // 呼び出し元の命令キャッシュ圧低下を狙っている
-  internal mutating func _ensureUniqueSlow<Base>(to minimumCapacity: Int) -> UnsafeTreeV2<Base> {
-    copy(minimumCapacity: minimumCapacity)
-  }
-
-  @usableFromInline  // 呼び出し元の命令キャッシュ圧低下を狙っている
-  internal mutating func _ensureUniqueSlow<Base>() -> UnsafeTreeV2<Base> {
-    copy(minimumCapacity: _requestCapacity().request)
-  }
-  #endif
 }

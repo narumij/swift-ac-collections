@@ -41,7 +41,6 @@ extension UnsafeMutablePointer where Pointee == UnsafeTreeV2BufferHeader {
   }
 }
 
-#if !ENABLE_UNSAFE_LAZY_DETACH
 
 extension UnsafeMutablePointer where Pointee == UnsafeTreeV2BufferHeader {
   
@@ -128,50 +127,3 @@ extension UnsafeMutablePointer where Pointee == _TieSlot {
     }
   }
 }
-#endif
-
-#if ENABLE_UNSAFE_LAZY_DETACH
-@usableFromInline
-let _lazyDetachLock = Mutex<Void>(())
-
-extension UnsafeMutablePointer where Pointee == UnsafeTreeV2BufferHeader {
-
-  @inlinable
-  var lazyDetach: _LazyTie {
-    if pointee._lazyDetach == nil {
-      _createLazyDetachLocked()
-    }
-    return pointee._lazyDetach!
-  }
-
-  @usableFromInline
-  @inline(never)
-  func _createLazyDetachLocked() {
-    _lazyDetachLock.withLock { _ in
-      if pointee._lazyDetach == nil {
-        let t = _LazyTie.create()
-        atomicMemoryFence(ordering: .releasing)
-        pointee._lazyDetach = t
-      }
-    }
-  }
-
-  @inlinable
-  func index(_ p: UnsafeMutablePointer<UnsafeNode>) -> _LazyTieWrappedPtrV2 {
-    assert(p != .nullptr)
-    return .unchecked(p, end_ptr: pointee.end_ptr, lazyDetach: lazyDetach)
-  }
-
-  @inlinable
-  func index(_ p: UnsafeMutablePointer<UnsafeNode>) -> _LazyTiedPtrV2 {
-    assert(p != .nullptr)
-    return .unchecked(p, end_ptr: pointee.end_ptr, lazyDetach: lazyDetach)
-  }
-
-  @inlinable
-  func index_or_nil(_ p: UnsafeMutablePointer<UnsafeNode>) -> _LazyTiedPtrV2? {
-    assert(p != .nullptr)
-    return p.___has_payload_content ? .some(index(p)) : .none
-  }
-}
-#endif

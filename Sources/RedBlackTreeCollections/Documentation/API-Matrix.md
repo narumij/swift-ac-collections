@@ -202,7 +202,7 @@ MultiSetの集合演算は重複数を考慮する。Setの演算と同じ名前
 | `Hashable` | ✅ | ✅ | ✅ | ✅ | Set系は `Element: Hashable`、Map系は `Key: Hashable, Value: Hashable` |
 | `Encodable` | ✅ | ✅ | ✅ | ✅ | Set系は `Element: Encodable`、Map系は `Key` と `Value` が `Encodable` |
 | `Decodable` | ✅ | ✅ | ✅ | ✅ | Set系は `Element: Decodable`、Map系は `Key` と `Value` が `Decodable` |
-| `Sendable` | ✅ | ✅ | ✅ | ✅ | 要素型が `Sendable` の場合の `@unchecked Sendable` 適合（`ENABLE_UNSAFE_LAZY_DETACH` 指定時は除く） |
+| `Sendable` | ✅ | ✅ | ✅ | ✅ | 要素型が `Sendable` の場合の `@unchecked Sendable` 適合 |
 | `ExpressibleByArrayLiteral` | ✅ | ✅ | ✅ | ✅ | Map系の要素は `(Key, Value)` |
 | `ExpressibleByDictionaryLiteral` | — | — | ✅ | ✅ | MultiMapも同一キーを含むリテラルを受け取れる |
 | `CustomStringConvertible` | ✅ | ✅ | ✅ | ✅ | `description` を提供する |

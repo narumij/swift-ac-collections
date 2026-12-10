@@ -6,15 +6,11 @@ import RedBlackTreeCollections
 
 extension RedBlackTreeKeyOnlyIndex {
   var isValid: Bool { _index.isValid }
-//  var lazyDetach: _LazyTie { _index.lazyDetach }
-  var lazyDetach: _LazyTie { .create() }
   var rawValue: _NodePtrSealing { _index.rawValue }
 }
 
 extension RedBlackTreeKeyValueIndex {
   var isValid: Bool { _index.isValid }
-//  var lazyDetach: _LazyTie { _index.lazyDetach }
-  var lazyDetach: _LazyTie { .create() }
   var rawValue: _NodePtrSealing { _index.rawValue }
 }
 

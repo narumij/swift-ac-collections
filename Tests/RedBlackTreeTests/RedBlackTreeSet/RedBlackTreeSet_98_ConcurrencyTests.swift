@@ -2,7 +2,6 @@ import Foundation
 import RedBlackTreeCollections
 import XCTest
 
-#if !ENABLE_UNSAFE_LAZY_DETACH
 // 別スレッドへ渡したIndexと、元の木の解放が重なっても競合しないこと。
 // データ競合の検出はThread Sanitizerで行う。
 // `swift test --sanitize=thread --filter RedBlackTreeSetConcurrencyTests`
@@ -119,4 +118,3 @@ extension RedBlackTreeSetConcurrencyTests {
     }
   }
 }
-#endif

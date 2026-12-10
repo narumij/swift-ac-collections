@@ -90,7 +90,7 @@ extension RedBlackTreeSetProtocolConformanceMoreTests {
 }
 
 // MARK: - Sendable
-#if swift(>=5.5) && !ENABLE_UNSAFE_LAZY_DETACH
+#if swift(>=5.5)
 extension RedBlackTreeSetProtocolConformanceMoreTests {
 
   func test_sendable_compiles() {

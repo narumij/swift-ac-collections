@@ -415,7 +415,7 @@ where _PayloadValue: Comparable {
   }
 }
 
-#if swift(>=5.5) && !ENABLE_UNSAFE_LAZY_DETACH
+#if swift(>=5.5)
 extension RedBlackTreeKeyValueRangeView: @unchecked Sendable
 where Element: Sendable {}
 #endif

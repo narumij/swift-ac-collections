@@ -52,6 +52,4 @@ extension UnsafeIterator {
   }
 }
 
-#if !ENABLE_UNSAFE_LAZY_DETACH
 extension UnsafeIterator._Key: @unchecked Sendable where Base._Key: Sendable, Base._MappedValue: Sendable {}
-#endif

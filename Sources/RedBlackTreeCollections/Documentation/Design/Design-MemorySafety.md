@@ -148,12 +148,7 @@ Indexに保存したtracking tagとsealにより、生き残ったCoW分岐の�
 `Key: Sendable, Value: Sendable`の条件で`@unchecked Sendable`に適合する。
 同一変数への並行した読み書きには外部同期を用いる。
 
-`ENABLE_UNSAFE_LAZY_DETACH` 指定時は、共有バッファからの初回の Index 取得が
-読み取り同士でも競合し得る。木本体、View、Iterator、Index、IndexRange、
-IndexRangeExpression の `Sendable` 適合を外し、単一スレッドでの利用を前提とする。
-
-初回公開の手順と変更時の前提は、[既定版](../lazyDetach.md) と
-[単一スレッド向けの fence 版](../unsafeLazyDetach.md) にまとめた。
+V2 の初回公開方式の記録は [lazyDetach](../lazyDetach.md) と [旧 fence 版](../unsafeLazyDetach.md) を参照。
 
 ## 不変条件
 

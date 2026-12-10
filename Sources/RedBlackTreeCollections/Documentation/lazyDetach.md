@@ -1,5 +1,7 @@
 # lazyDetach の公開方式（既定版）
 
+> 旧 V2 の初回公開方式の実装・測定記録。現在の公開 Index は V3 を使う。
+
 **初回の Index 生成が複数スレッドで重なっても、全員が同じ初期化済みの `_LazyTie` を取得できるようにする。** バッファごとのロックで生成を一度に限り、atomic な `ready` の release/acquire で初期化結果を公開する。
 
 通常のビルドでこの方式を使う。旧実験名の TSAN_SAFE は 9 節の測定記録に残している。`ENABLE_UNSAFE_LAZY_DETACH` を指定する場合は、[単一スレッド向けの fence 版](unsafeLazyDetach.md) を参照。

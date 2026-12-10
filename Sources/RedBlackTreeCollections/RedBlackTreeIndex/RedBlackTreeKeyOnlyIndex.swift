@@ -42,9 +42,7 @@ extension RedBlackTreeKeyOnlyIndex: Equatable {
   }
 }
 extension RedBlackTreeKeyOnlyIndex: Hashable { }
-#if !ENABLE_UNSAFE_LAZY_DETACH
 extension RedBlackTreeKeyOnlyIndex: @unchecked Sendable where Element: Sendable { }
-#endif
 
 extension RedBlackTreeKeyOnlyIndex: CustomStringConvertible {
   

@@ -142,7 +142,6 @@ final class RedBlackTreeSetIndexRangeTests: RedBlackTreeTestCase {
   }
 }
 
-#if !ENABLE_UNSAFE_LAZY_DETACH
 // 従来の fence 版は初回公開が競合し得るため、EtcTests で TSan と分けて検査する。
 extension RedBlackTreeSetIndexRangeTests {
   /// letで共有した木から複数スレッドが同時に最初のIndexを作っても、同じ位置のIndexが一致すること
@@ -172,7 +171,6 @@ extension RedBlackTreeSetIndexRangeTests {
     XCTAssertEqual(mismatches, 0)
   }
 }
-#endif
 
 // MARK: - CustomStringConvertible / CustomDebugStringConvertible
 

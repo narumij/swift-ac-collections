@@ -204,14 +204,6 @@ jobs:
       - name: Run tests
         run: swift test -c release --traits NORMAL_RELEASE_TEST
 
-      # The unsafe first-publication probe runs outside TSan.
-      - name: Check unsafe lazyDetach first publication
-        if: matrix.swift == 'latest'
-        run: >-
-          swift test -c release --traits NORMAL_RELEASE_TEST
-          -Xswiftc -DENABLE_UNSAFE_LAZY_DETACH
-          --filter EtcTests.test_concurrentFirstIndexReadsObserveSameInitializedReference
-
   performance:
     if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     name: performance (${{ matrix.suite }})
@@ -501,44 +493,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: thread-sanitizer-${{ matrix.configuration }}-diagnostics
-          path: tsan-logs
-          if-no-files-found: warn
-
-  thread-sanitizer-unsafe-lazy-detach:
-    if: github.event_name != 'workflow_dispatch' || inputs.mode == 'all'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        configuration: [debug, release]
-
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.performance_head_ref || github.sha }}
-
-      - name: Set up Swift
-        uses: SwiftyLab/setup-swift@latest
-
-      - name: Run tests with Thread Sanitizer (unsafe lazyDetach)
-        env:
-          TSAN_OPTIONS: halt_on_error=1:exitcode=66
-          SWIFT_BACKTRACE: enable=yes
-        shell: bash
-        run: |
-          mkdir -p tsan-logs
-          set -o pipefail
-          swift --version | tee tsan-logs/environment.log
-          uname -a | tee -a tsan-logs/environment.log
-          swift test -c ${{ matrix.configuration }} --sanitize thread --build-system native \
-            -Xswiftc -DENABLE_UNSAFE_LAZY_DETACH \
-            2>&1 | tee tsan-logs/full-console.log
-
-      - name: Upload Thread Sanitizer diagnostics
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: thread-sanitizer-unsafe-lazy-detach-${{ matrix.configuration }}-diagnostics
           path: tsan-logs
           if-no-files-found: warn

@@ -6,7 +6,6 @@ import XCTest
 // データ競合の検出はThread Sanitizerで行う。通常版の取得経路では警告が残るため、
 // 共有した木を並行して読むテストは既定の経路でだけ実行する。
 // `swift test --sanitize=thread --filter RedBlackTreeDictionaryConcurrencyTests`
-#if !ENABLE_UNSAFE_LAZY_DETACH
 final class RedBlackTreeDictionaryConcurrencyTests: RedBlackTreeTestCase {
 
   private func makeShared() -> RedBlackTreeDictionary<Int, Int> {
@@ -69,4 +68,3 @@ final class RedBlackTreeDictionaryConcurrencyTests: RedBlackTreeTestCase {
     }
   }
 }
-#endif

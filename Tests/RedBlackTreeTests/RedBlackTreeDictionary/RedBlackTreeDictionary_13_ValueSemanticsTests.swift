@@ -71,7 +71,7 @@ extension RedBlackTreeDictionaryValueSemanticsTests {
   }
 }
 
-#if !ENABLE_UNSAFE_LAZY_DETACH && !_TREE_ALLOCATION_COUNTER && !_TREE_COPY_COUNTER
+#if !_TREE_ALLOCATION_COUNTER && !_TREE_COPY_COUNTER
 // 並行CoW: 共有した値を各タスクへコピーして同時に変更しても、互いと元の値に影響しないこと。
 // Debugのprocess-globalな寿命カウンタ自体は並行更新に対応しないため、カウンタ無効時だけ実行する。
 extension RedBlackTreeDictionaryValueSemanticsTests {

@@ -20,6 +20,4 @@
 //
 //===----------------------------------------------------------------------===//
 
-#if !ENABLE_UNSAFE_LAZY_DETACH
 extension RedBlackTreeMultiSet: @unchecked Sendable where Element: Sendable {}
-#endif

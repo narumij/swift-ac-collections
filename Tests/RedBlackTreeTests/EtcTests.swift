@@ -47,20 +47,22 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
   // dump は Mirror 経由で内部の description に届き、以前は _LazyTie の isDetached を読んでいた。
   func test_dumpIndexWhileOwnerRemovesAll() {
     for _ in 0..<200 {
-      let owner = UnsafeMutablePointer<RedBlackTreeSet<Int>>.allocate(capacity: 1)
-      owner.initialize(to: RedBlackTreeSet(0..<64))
-      let index = owner.pointee.index(owner.pointee.startIndex, offsetBy: 5)
+      let owner = EtcSetBox(RedBlackTreeSet(0..<64))
+      let index = owner.set.index(owner.set.startIndex, offsetBy: 5)
       DispatchQueue.concurrentPerform(iterations: 2) { t in
         if t == 0 {
-          owner.pointee.removeAll(keepingCapacity: true)
+          owner.set.removeAll(keepingCapacity: true)
         } else {
           var s = ""
           dump(index, to: &s)
           XCTAssertFalse(s.isEmpty)
         }
       }
-      owner.deinitialize(count: 1)
-      owner.deallocate()
     }
   }
+}
+
+private final class EtcSetBox: @unchecked Sendable {
+  var set: RedBlackTreeSet<Int>
+  init(_ set: RedBlackTreeSet<Int>) { self.set = set }
 }

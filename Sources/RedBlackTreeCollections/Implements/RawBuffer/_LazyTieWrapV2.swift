@@ -124,14 +124,14 @@ extension _LazyTieWrapV2 {
 extension _LazyTieWrapV2: CustomStringConvertible {
   
   public var description: String {
-    unsafeDescription
+    safeDescription
   }
 }
 
 extension _LazyTieWrapV2: CustomDebugStringConvertible {
-  
+
   public var debugDescription: String {
-    unsafeDescription
+    safeDescription
   }
 }
 

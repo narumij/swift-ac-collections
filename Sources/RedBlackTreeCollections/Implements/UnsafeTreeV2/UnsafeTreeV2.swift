@@ -188,8 +188,7 @@ extension UnsafeTreeV2 {
   @inlinable
   func approves(_ index: _TieWrap) -> Bool {
     _buffer.withUnsafeMutablePointerToHeader {
-      $0.pointee.end_ptr.pointee.___recycle_count < .max
-      && .init(_p: $0.pointee.end_ptr) == index.end
+      .init(_p: $0.pointee.end_ptr) == index.end
     }
   }
 }

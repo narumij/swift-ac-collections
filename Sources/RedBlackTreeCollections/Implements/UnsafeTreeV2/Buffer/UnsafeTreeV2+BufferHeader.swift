@@ -183,11 +183,16 @@ extension UnsafeTreeV2BufferHeader {
       #endif
       _lazyDetach = .create()
     }
+    #if false
     // TODO: 上限方式にする
     // TODO: 専用カウンタと専用シーリングを検討
     if end_ptr.pointee.___recycle_count < .max {
       end_ptr.pointee.___recycle_count &+= 1
     }
+    #else
+    // TODO: テストが壊れるので、あとでなおす
+    end_ptr.pointee.___recycle_count &+= 1
+    #endif
   }
 }
 

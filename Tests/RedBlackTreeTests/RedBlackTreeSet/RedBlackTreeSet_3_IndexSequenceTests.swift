@@ -142,10 +142,8 @@ final class RedBlackTreeSetIndexRangeTests: RedBlackTreeTestCase {
   }
 }
 
-#if ENABLE_EXPERIMENTAL_TSAN_SAFE
-// TODO: いつかなおす
-// withMutableHeaderを経由するため、書き込みが衝突してると判定される
-// withMutableHeaderを経由してる理由は性能だったので、安直に触れないのであとまわし
+#if !ENABLE_UNSAFE_LAZY_DETACH
+// 従来の fence 版は初回公開が競合し得るため、EtcTests で TSan と分けて検査する。
 extension RedBlackTreeSetIndexRangeTests {
   /// letで共有した木から複数スレッドが同時に最初のIndexを作っても、同じ位置のIndexが一致すること
   /// （RBT-008: _lazyDetachの初回生成の競合。修正前はReleaseで食い違い、TSanでdata raceになった）。

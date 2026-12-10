@@ -22,7 +22,7 @@
 
 import Synchronization
 
-#if !ENABLE_EXPERIMENTAL_TSAN_SAFE
+#if ENABLE_UNSAFE_LAZY_DETACH
 @usableFromInline
 let _lazyDetachLock = Mutex<Void>(())
 #endif
@@ -84,14 +84,14 @@ package struct UnsafeTreeV2BufferHeader {
   @usableFromInline var freshBucketLast: _BucketPointer?
   @usableFromInline let freshBucketAllocator: _BucketAllocator
 
-  #if !ENABLE_EXPERIMENTAL_TSAN_SAFE
+  #if ENABLE_UNSAFE_LAZY_DETACH
   // 直接書き込みをする操作は、Header内部とシングルトンと生成に限定する。
   // 読み込みもUnsafeTreeV2に限定する。
   // それ以外の経路があれば違反となる。
   @usableFromInline var _lazyDetach: _LazyTie?
   #endif
 
-  #if ENABLE_EXPERIMENTAL_TSAN_SAFE
+  #if !ENABLE_UNSAFE_LAZY_DETACH
   @usableFromInline var tieSlot: UnsafeMutablePointer<_TieSlot>?
 
   @inlinable
@@ -165,7 +165,7 @@ extension UnsafeTreeV2BufferHeader {
 
   @inlinable
   mutating func isLazyDetachUniquelyOwned() -> Bool {
-    #if ENABLE_EXPERIMENTAL_TSAN_SAFE
+    #if !ENABLE_UNSAFE_LAZY_DETACH
     guard let p = tieSlot, p.pointee.ready.load(ordering: .acquiring) else { return true }
     return isKnownUniquelyReferenced(&p.pointee.tie)
     #else
@@ -174,7 +174,7 @@ extension UnsafeTreeV2BufferHeader {
     #endif
   }
 
-  #if !ENABLE_EXPERIMENTAL_TSAN_SAFE
+  #if ENABLE_UNSAFE_LAZY_DETACH
   @usableFromInline // コールドパス分割
   mutating func _isLazyDetachUniquelyOwned() -> Bool {
     return isKnownUniquelyReferenced(&_lazyDetach!)
@@ -195,7 +195,7 @@ extension UnsafeTreeV2BufferHeader {
   }
 }
 
-#if !ENABLE_EXPERIMENTAL_TSAN_SAFE
+#if ENABLE_UNSAFE_LAZY_DETACH
 extension UnsafeMutablePointer where Pointee == UnsafeTreeV2BufferHeader {
 
   @inlinable

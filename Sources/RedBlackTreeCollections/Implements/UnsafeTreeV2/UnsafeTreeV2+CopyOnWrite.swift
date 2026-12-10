@@ -66,7 +66,7 @@ extension UnsafeTreeV2 {
   internal mutating func ensureUniqueAndCapacity() {
 
     if !isUnique() {
-      #if ENABLE_EXPERIMENTAL_TSAN_SAFE
+      #if !ENABLE_UNSAFE_LAZY_DETACH
       // 空のシングルトンには引き継ぐノードがない。初回挿入時のヘッダの一時コピーを省く。
       if isReadOnly {
         self = Self._createWithNewBuffer(minimumCapacity: growth(from: 0, to: 1), nullptr: nullptr)

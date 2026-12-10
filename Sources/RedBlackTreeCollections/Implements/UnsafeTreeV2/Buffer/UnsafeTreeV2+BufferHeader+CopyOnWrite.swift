@@ -107,9 +107,8 @@ extension UnsafeTreeV2BufferHeader {
 
 extension UnsafeTreeV2BufferHeader {
 
-  // 通常経路のmutatingは性能上の理由で維持する。
-  // ENABLE_EXPERIMENTAL_TSAN_SAFEを有効にすると、共有元とのTSanアクセス競合を避ける非mutating版に切り替わる。
-  #if ENABLE_EXPERIMENTAL_TSAN_SAFE
+  // 共有元への inout アクセスを避ける。従来の mutating 版は単一スレッド向けに残す。
+  #if !ENABLE_UNSAFE_LAZY_DETACH
   @usableFromInline
   internal func _ensureUniqueSlow<Base>(to minimumCapacity: Int) -> UnsafeTreeV2<Base> {
     copy(minimumCapacity: minimumCapacity)

@@ -22,7 +22,7 @@
 
 import Synchronization
 
-#if ENABLE_EXPERIMENTAL_TSAN_SAFE
+#if !ENABLE_UNSAFE_LAZY_DETACH
 
 extension UnsafeMutablePointer where Pointee == UnsafeTreeV2BufferHeader {
   

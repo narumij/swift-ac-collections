@@ -138,7 +138,7 @@ extension UnsafeTreeV2BufferHeader {
     ___flushRecyclePool()
     begin_ptr.pointee = end_ptr
     end_ptr.pointee.__left_ = nullptr
-    #if false
+    #if true
     // TODO: 上限方式にする
     // TODO: 専用カウンタと専用シーリングを検討
     if end_ptr.pointee.___recycle_count < .max {

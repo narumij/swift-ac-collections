@@ -36,6 +36,24 @@ extension UnsafeTreeV2 where Base: PairValueTrait {
   public typealias _KeyValues = RedBlackTreeIterator.KeyValues<Base>
 }
 
+extension UnsafeTreeV2 {
+
+  @inlinable
+  func index(_ p: _NodePtr) -> _LazyTieWrappedPtrV3 {
+    _buffer.withUnsafeMutablePointerToHeader { $0.index(p) }
+  }
+
+  @inlinable
+  func index(_ p: _NodePtr) -> _LazyTiedPtrV3 {
+    _buffer.withUnsafeMutablePointerToHeader { $0.index(p) }
+  }
+
+  @inlinable
+  func index_or_nil(_ p: _NodePtr) -> _LazyTiedPtrV3? {
+    _buffer.withUnsafeMutablePointerToHeader { $0.index_or_nil(p) }
+  }
+}
+
 extension UnsafeTreeV2 where Base: _UnsafeNodePtrType & _BaseNode_SignedDistanceInterface {
 
   @inlinable
@@ -80,6 +98,63 @@ extension UnsafeTreeV2 where Base: _KeyValueBaseType & _UnsafeNodePtrType & _Bas
     from start: RedBlackTreeKeyValueIndex<Base>, to end: RedBlackTreeKeyValueIndex<Base>
   ) -> Result<Int, SealError> {
     distance(from: start._index, to: end._index)
+  }
+}
+
+extension UnsafeTreeV2 {
+
+  @inlinable
+  func prev_iter(_ i: _LazyTiedPtrV3) -> _LazyTiedPtrV3 {
+    __purified_(i)
+      .flatMap { ___tree_prev_iter($0.pointer) }
+      .flatMap { index($0) }
+      .unsafeGet()
+  }
+
+  @inlinable
+  func next_iter(_ i: _LazyTiedPtrV3) -> _LazyTiedPtrV3 {
+    __purified_(i)
+      .flatMap { ___tree_next_iter($0.pointer) }
+      .flatMap { index($0) }
+      .unsafeGet()
+  }
+
+  @inlinable
+  func adv_iter(_ i: _LazyTiedPtrV3, offsetBy distance: Int) -> _LazyTiedPtrV3 {
+    __purified_(i)
+      .flatMap { ___tree_adv_iter($0.pointer, distance) }
+      .flatMap { index($0) }
+      .unsafeGet()
+  }
+
+  @inlinable
+  func adv_iter(
+    _ i: _LazyTiedPtrV3, offsetBy distance: Int, limitedBy limit: _LazyTiedPtrV3
+  )
+  -> _LazyTieWrappedPtrV3
+  {
+    __purified_(limit).flatMap { limit in
+      __purified_(i)
+        .flatMap { ___tree_adv_iter($0.pointer, distance, .success(limit.pointer)) }
+        .flatMap { index($0) }
+    }
+  }
+
+  // なんだこのメソッド名
+  @inlinable
+  func index_or_nil(
+    _ i: _LazyTiedPtrV3, offsetBy distance: Int, limitedBy limit: _LazyTiedPtrV3
+  )
+  -> _LazyTiedPtrV3?
+  {
+    switch adv_iter(i, offsetBy: distance, limitedBy: limit) {
+    case .success(let index):
+      return index
+    case .failure(.limit):
+      return nil
+    case .failure(let error):
+      fatalError(errorMessage(error))
+    }
   }
 }
 

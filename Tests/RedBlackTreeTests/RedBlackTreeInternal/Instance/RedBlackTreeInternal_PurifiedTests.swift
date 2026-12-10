@@ -9,31 +9,6 @@
 import XCTest
 @testable import RedBlackTreeCollections
 
-extension Result where Success == _LazyTieWrapV2, Failure == SealError {
-
-  var __recycle_count: UnsafeNode.Seal? {
-    try? map { $0.rawValue.pointer.pointee.___recycle_count }.get()
-  }
-
-  var seal: UnsafeNode.Seal? { try? map { $0.rawValue.seal }.get() }
-
-  var ___tracking_tag: _TrackingTag? {
-    try? map { $0.rawValue.pointer.pointee.___tracking_tag }.get()
-  }
-}
-
-extension _LazyTieWrapV2 {
-  var __recycle_count: UnsafeNode.Seal? {
-    rawValue.pointer.pointee.___recycle_count
-  }
-
-  var seal: UnsafeNode.Seal? { rawValue.seal }
-
-  var ___tracking_tag: _TrackingTag? {
-    rawValue.pointer.pointee.___tracking_tag
-  }
-}
-
 extension _LazyTieWrapV3 {
   var __recycle_count: UnsafeNode.Seal? {
     rawValue.pointer.pointee.___recycle_count

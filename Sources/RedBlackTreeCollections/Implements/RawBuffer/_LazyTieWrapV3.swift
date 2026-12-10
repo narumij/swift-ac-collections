@@ -81,14 +81,6 @@ extension _LazyTieWrapV3 {
   @inline(__always)
   static func unchecked(
     _ _p: _NodePtr,
-    end_ptr: _NodePtr,
-    lazyDetach: _LazyTie
-  ) -> Self { .unchecked(_p, end_ptr: end_ptr) }
-  
-  @inlinable
-  @inline(__always)
-  static func unchecked(
-    _ _p: _NodePtr,
     end_ptr: _NodePtr
   ) -> Self { .init(rawValue: .init(_p: _p), end: end_ptr) }
 
@@ -123,7 +115,12 @@ extension _NodePtrSealing {
 extension _LazyTieWrapV3 {
   @usableFromInline
   static var nullptr: Self {
-    .init(rawValue: .init(unsafe: .nullptr), end: .nullptr)
+    Self(unsafeNull: .init(unsafe: .nullptr))
+  }
+
+  private init(unsafeNull: _NodePtrSealing) {
+    rawValue = unsafeNull
+    end = unsafeNull
   }
 }
 #endif

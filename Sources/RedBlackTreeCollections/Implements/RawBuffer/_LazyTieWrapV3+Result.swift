@@ -32,17 +32,6 @@
 //
 public typealias _LazyTieWrappedPtrV3 = Result<_LazyTieWrapV3, SealError>
 
-extension Result where Success == _LazyTieWrapV3, Failure == SealError {
-
-  @inlinable
-  @inline(__always)
-  static func unchecked(
-    _ _p: _NodePtr,
-    end_ptr: _NodePtr,
-    lazyDetach: _LazyTie
-  ) -> Self { .success(.init(rawValue: .init(_p: _p), end: end_ptr)) }
-}
-
 #if DEBUG
 extension _LazyTieWrapV3 {
   package static func unsafe<Base: ___TreeBase>(

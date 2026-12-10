@@ -8,14 +8,13 @@ bucketへまとめて確保する。ノード本体とpayloadの配置、特殊�
 
 この文書では、現行の `UnsafeTreeV2BufferHeader`、`_BucketAllocator`、
 `FreshPool`、`RecyclePool` が構成するメモリレイアウトとノードの
-ライフサイクルを記録する。Indexの検証・解放検出とIteratorの寿命管理は
+ライフサイクルを記録する。Indexの検証とIteratorの寿命管理は
 `Design-MemorySafety.md`、ストレージ共有と複製は
 `Design-CopyOnWrite.md` を参照する。
 
 ## 設計の要点
 
-- 木の管理状態は `UnsafeTreeV2BufferHeader` に置き、ノード領域は別に確保した
-  bucket群が所有する。
+- 木の管理状態は `UnsafeTreeV2BufferHeader` に置き、ノード領域はbucket群で管理する。
 - 先頭bucketだけが `begin_ptr` とend nodeを持つ。
 - 通常ノードは `UnsafeNode` とpayloadを一組として隣接配置する。
 - 未使用slotはFresh Pool、削除済みslotはRecycle Poolとして管理する。
@@ -41,7 +40,7 @@ UnsafeTreeV2<Base>
             ├── recycleHead
             ├── begin_ptr
             ├── root_ptr
-            └── allocator / counts / lifetime-management references
+            └── allocator / counts
 ```
 
 既定の `USE_HEAD_BUCKET_PAIRING` 構成では、最初のbucketをManagedBufferの
@@ -153,8 +152,10 @@ tracking tagには特殊値 `.nullptr` が設定される。
 end nodeはprimary bucket内にあり、tracking tagには `.end` が設定される。
 payloadを持たず、その左リンクをroot格納場所として兼用する。
 通常nodeのrootはend nodeを親に持ち、rootはend nodeの左の子でなければならない。
-end node自身は通常要素ではなく、木の終端、空木のbegin、およびroot格納場所という三つの役割を
-持つ。このため、endを通常nodeと同じ色・payload・親子関係として扱わない。
+end node自身は通常要素ではなく、木の終端、空木のbegin、およびroot格納場所を兼ねる。
+さらに、そのポインタ・タグ・世代をIndexに保存し、利用先の木との照合に用いる。
+headerの`deinitialize()`では、rootとbeginを空の状態へ戻すとともにend nodeの世代を進める。
+endを通常nodeと同じ色・payload・親子関係として扱わない。
 
 ### begin pointer
 
@@ -365,13 +366,13 @@ Indexに保存した世代とノードの世代を照合できる。
 空の木は早期return経路を通り、不要な使用済みslotとrecycle countの履歴を
 意図的にコピーしない。
 
-CoWの値セマンティクス、一意性確認、コピー先へ持ち越さない寿命管理状態については
+CoWの値セマンティクス、一意性確認、ポインタの対応付け中のコピー元の保持については
 `Design-CopyOnWrite.md` を参照する。
 
 ## bucketの解放責任
 
 通常は `UnsafeTreeV2BufferHeader` がbucket chainの解放責任を持つ。現行のIndexは
-bucketを所有せず、headerの解放時に `_LazyTie` をdetached状態へ移す。現行のIteratorは
+bucketを所有せず、解放時にIndex側の状態を変更する処理もない。現行のIteratorは
 `UnsafeTreeV2` のスナップショットを保持するため、共有中のheaderとbucketは生存し、
 元コレクションを変更するとCoWで分離される。
 

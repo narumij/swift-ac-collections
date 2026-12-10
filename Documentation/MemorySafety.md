@@ -41,7 +41,7 @@ There are things the sentinel does not protect. The sentinel has no value, so re
 
 Where they cannot, `Result` is not used. Inside the tree, insertion, lookup, and removal by key work on plain node pointers. Traversal with ordinary iterators advances while comparing against the end position, and does not wrap each move in a `Result`. As described in section 1, these are closed under the existing algorithms alone. Inside the tree, the steps are the same as in C++, and no stage needs an added position re-validation or `Result`-based failure handling. The checks are not left out; this is a range that does not need them.
 
-Access and movement that start from a user's index are different. This includes traversal that repeatedly calls `index(after:)` from `startIndex`. The position may have been invalidated, or the move may go out of bounds. For moves that go out of bounds, the sentinel turns the failure from a violation into a reachable state. Invalidation is detected as a failure when the position is resolved. `Result` carries these failures back to the caller without dropping them.
+Access and movement that start from a user's index are different. This includes traversal that repeatedly calls `index(after:)` from `startIndex`. The position may have been invalidated, or the move may go out of bounds. For moves that go out of bounds, the sentinel turns the failure from a violation into a reachable state. Invalidation detected when resolving a position is also represented as a failure. `Result` carries these failures back to the caller without dropping them.
 
 On this path, moving and resolving return a value that holds either success or failure, not a bare node. In a design that returns pointers directly, failure becomes a special pointer value, and a caller that forgets to check can pass it straight to the next operation. With `Result`, the code states which of the two it is handling.
 
@@ -58,6 +58,7 @@ The guarantees in sections 2 and 3 assume that operations start from a valid pos
 This applies to indices obtained from the collection itself or a collection related through CoW.
 Passing an index from an unrelated collection violates a precondition; detecting that misuse is not guaranteed.
 Tracking tags and generations alone cannot distinguish an unrelated tree containing a node with the same tag and generation.
+Indices invalidated by `formUnion`, `formIntersection`, `formSymmetricDifference`, or `formDifference` on Set or MultiSet are also outside this guarantee. New indices must be obtained after these operations; detecting the invalidation is not guaranteed.
 
 **From inside to outside: null does not leak.** A position that points to the sentinel never leaves as a public index. What the user receives is an index to an element, `endIndex`, or `nil`. At the moment an index leaves, it always points to a valid position.
 

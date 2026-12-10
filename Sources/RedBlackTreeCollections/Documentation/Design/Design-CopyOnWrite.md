@@ -39,6 +39,7 @@ RedBlackTreeSet / Dictionary / MultiSet / MultiMap
 - `ensureUniqueAndCapacity(to:)`: 必要容量が事前に分かる変更
 - `unsafeEnsureCapacity()`: 呼び出し元で一意性を確保済みの内部経路
 - `_strongEnsureUnique()`: `ensureUnique()` と同じ
+- `ensureUniqueKeepingPrevious()` / `ensureUniqueAndCapacityKeepingPrevious()`: CoW時にコピー元の木を返し、ポインタの対応付けが終わるまで保持できるようにする
 
 `isUnique()` は `ManagedBufferPointer.isUniqueReference()` を利用する。
 一意ならコピーせず、そのまま変更する。共有されていれば `copy()` または
@@ -93,16 +94,21 @@ tracking tagによるノードアドレス解決を O(1) にするためであ�
 bucketが複数ある場合でもフォールバック実装は探索できるが、bucket走査が必要になる。
 CoW後の性能を維持するため、コピー生成時の単一bucketは重要な不変条件である。
 
-### コピー先へ持ち越さない状態
+### コピー元ポインタの対応付けと寿命
 
-`_lazyDetach` はコピー先へそのまま移さない。
-これは元ストレージに由来するIndexの同一性・解放検出に使うため、
-新しい木には新しい管理関係が必要である。
+CoW前に探索したノードポインタをコピー先へ対応付ける経路では、
+`ensureUniqueKeepingPrevious()` または `ensureUniqueAndCapacityKeepingPrevious()` が
+返す元の木を、`withExtendedLifetime(previous)` で対応付けの完了まで保持する。
+`__simple_retrieve` が元ノードのtracking tagを読むため、`self`をコピー先へ
+切り替えただけで元ストレージを解放してはならない。
+
+一意性は元の木を追加で保持する前に判定する。一意ならコピーせず、戻り値は`nil`になる。
+コピー先のend nodeは新しいprimary bucketに生成され、元のend nodeを共有しない。
 
 ## IndexとCoW
 
-`UnsafeIndexV3` はノードポインタだけではなく、ノードの世代と
-`_LazyTie` の同一性を保持する。
+`UnsafeIndexV3` はノードポインタだけではなく、ノードのタグ・世代と
+生成元のend nodeのポインタ・タグ・世代を保持する。
 
 CoWで作られた木は値として等価でも、別のストレージである。
 tracking tagとsealを使ってCoW由来の差異を解決し、コピー元から
@@ -120,7 +126,7 @@ CoW後の対象木でも利用するために必要となる。
 ### 世代のコピーと空の木
 
 CoWコピーで各ノードの
-`___recycle_count` も引き継ぐ。異なる `_LazyTie` 間では、Indexに保存された
+`___recycle_count` も引き継ぐ。異なるストレージ間では、Indexに保存された
 tracking tagとsealをコピー先ノードのtracking tagとrecycle countへ照合する。
 このため、コピー先でも保存した世代とノードの世代を照合できる。
 
@@ -163,7 +169,8 @@ CoW関連の変更では、少なくとも次を確認する。
 - コピー前後でrecycle countが一致すること
 - 空の木では、使用済みslotとrecycle poolの履歴を再構築しないこと
 - コピー直後のfresh poolが単一bucketであること
-- コピー先が元の `_lazyDetach` を継承しないこと
+- コピー先が元のend nodeを共有しないこと
+- CoW前のノードポインタを対応付ける間、コピー元ストレージが保持されること
 - CoW由来の有効なIndexがコピー先の対応要素へ解決されること
 - 要素を持つノードと保存した世代が異なるIndexが、CoW後の木でも `.unsealed` になること
 - 分岐した別の木の世代変更が、対象木で有効なIndexへ影響しないこと

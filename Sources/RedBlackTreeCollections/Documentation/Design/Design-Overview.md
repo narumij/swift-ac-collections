@@ -115,8 +115,8 @@ _BucketAccessorは先頭アドレスへ stride * trackingTag を加えること�
 ~~~text
 raw pointer
     └── nodeの世代
-        └── 所属する木の同一性
-            └── 解放済みストレージの検出
+        └── end nodeの情報による木の照合
+            └── 異なる木ではtagから再解決
 ~~~
 
 すべての内部操作へ同じ安全機構を被せるのではなく、時間差で削除、再利用、CoW、
@@ -142,7 +142,7 @@ bucket、node、payload、Fresh/Recycle Pool
         │
         ▼
 Memory Safety
-世代、木の同一性、解放検出、IteratorのCoW
+世代、木の同一性、tagによる再解決、IteratorのCoW
 ~~~
 
 公開コレクションは木アルゴリズムやメモリ管理を直接実装しない。
@@ -170,11 +170,11 @@ primary/secondary bucketの確保量、初期化状態との境界を説明す�
 ### [Copy on Writeの設計](Design-CopyOnWrite.md)
 
 ストレージ共有、一意性確認、木全体の再構築、tracking tagによるリンク変換、
-コピー先へ持ち越さない状態を説明する。
+ポインタの対応付けが終わるまでのコピー元の保持を説明する。
 
 ### [メモリ安全性の設計](Design-MemorySafety.md)
 
-削除と再利用の検出、Indexと木の同一性、解放済みストレージの検出、
+削除と再利用の検出、Indexと木の同一性、元ストレージ解放後の解決、
 IteratorのCoWスナップショット、失敗の表現を説明する。
 
 ### [RangeとIndex反復の設計](Design-Range.md)
@@ -238,5 +238,5 @@ RedBlackTreeCollectionsの中心的な問いは、
 **ポインタベースの木を、Swiftの値セマンティクスとIndexの寿命の中で、
 余分なコストを常時払わずにどう運用するか**である。
 
-bucket、二つのpool、tracking tag、世代管理、CoW時の再配置、解放検出は、
+bucket、二つのpool、tracking tag、世代管理、CoW時の再配置、Indexの再解決は、
 この問いに対する一続きの回答になっている。

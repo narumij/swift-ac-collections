@@ -36,7 +36,7 @@ FreshPool / RecyclePool / BucketAllocator
                 │
                 ▼
 Index寿命・安全性層
-_NodePtrSealing / _LazyTie
+_NodePtrSealing / _TieWrap
 ```
 
 依存方向は上から下を基本とする。移植アルゴリズムは公開コレクションを知らず、
@@ -201,7 +201,6 @@ Set系のpayloadはキーそのものであり、Dictionary系は
 - fresh poolの容量と利用済み数
 - recycle poolの先頭
 - bucket allocator
-- Indexの同一性・解放検出用 `_lazyDetach`
 - Debug時の検査・計測値
 
 ### FreshPool
@@ -227,7 +226,7 @@ CoWによるコピー直後はtracking tagから O(1) で解決できるよう�
 
 ## Index、Iterator、Range
 
-- `UnsafeIndexV3`: sealed pointerに `_LazyTie` の同一性・解放検出とtracking tagを加えたIndex
+- `UnsafeIndexV3`: ノードとend nodeのsealed pointerを保持する `_TieWrap` の内部別名
 - `UnsafeIterator`: 現行経路では木のスナップショットを保持してCoW共有する走査実装の名前空間
 - `_RawRange`: 解決済みの内部半開範囲
 - `_RawRangeExpression`: 半開・閉・部分・非有界の内部表現

@@ -22,11 +22,6 @@
 
 import Synchronization
 
-#if ENABLE_UNSAFE_LAZY_DETACH
-@usableFromInline
-let _lazyDetachLock = Mutex<Void>(())
-#endif
-
 // NOTE: 性能過敏なので修正する場合は必ず計測しながら行うこと
 @frozen
 @usableFromInline
@@ -84,32 +79,6 @@ package struct UnsafeTreeV2BufferHeader {
   @usableFromInline var freshBucketLast: _BucketPointer?
   @usableFromInline let freshBucketAllocator: _BucketAllocator
 
-  #if ENABLE_UNSAFE_LAZY_DETACH
-  // 直接書き込みをする操作は、Header内部とシングルトンと生成に限定する。
-  // 読み込みもUnsafeTreeV2に限定する。
-  // それ以外の経路があれば違反となる。
-  @usableFromInline var _lazyDetach: _LazyTie?
-  #endif
-
-  #if !ENABLE_UNSAFE_LAZY_DETACH
-  @usableFromInline var tieSlot: UnsafeMutablePointer<_TieSlot>?
-
-  @inlinable
-  var _lazyDetach: _LazyTie? {
-    get {
-      guard let p = tieSlot, p.pointee.ready.load(ordering: .acquiring) else { return nil }
-      return p.pointee.tie
-    }
-    set {
-      // 空の共有バッファの初期化、または単独所有時の世代交代に限る。
-      let p = tieSlot!
-      p.pointee.tie = newValue
-      p.pointee.ready.store(newValue != nil, ordering: .releasing)
-    }
-  }
-  #endif
-
-
   #if DEBUG
   @usableFromInline var freshBucketCount: Int = 0
   #endif
@@ -163,80 +132,25 @@ extension UnsafeTreeV2BufferHeader {
   @inlinable
   internal func __root_ptr() -> _NodeRef { root_ptr }
 
-  @inlinable
-  mutating func isLazyDetachUniquelyOwned() -> Bool {
-    #if !ENABLE_UNSAFE_LAZY_DETACH
-    guard let p = tieSlot, p.pointee.ready.load(ordering: .acquiring) else { return true }
-    return isKnownUniquelyReferenced(&p.pointee.tie)
-    #else
-    guard let _ = _lazyDetach else { return true }
-    return _isLazyDetachUniquelyOwned()
-    #endif
-  }
-
-  #if ENABLE_UNSAFE_LAZY_DETACH
-  @usableFromInline // コールドパス分割
-  mutating func _isLazyDetachUniquelyOwned() -> Bool {
-    return isKnownUniquelyReferenced(&_lazyDetach!)
-  }
-  #endif
-
-
   @usableFromInline
   internal mutating func deinitialize() {
     ___flushFreshPool()
     ___flushRecyclePool()
     begin_ptr.pointee = end_ptr
     end_ptr.pointee.__left_ = nullptr
-    if _lazyDetach != nil {
-      _lazyDetach?.release()
-      _lazyDetach = .create()
+    #if true
+    // TODO: 上限方式にする
+    // TODO: 専用カウンタと専用シーリングを検討
+    if end_ptr.pointee.___recycle_count < .max {
+      end_ptr.pointee.___recycle_count &+= 1
     }
+    #else
+    // TODO: テストが壊れるので、あとでなおす
+    end_ptr.pointee.___recycle_count &+= 1
+    #endif
   }
 }
 
-#if ENABLE_UNSAFE_LAZY_DETACH
-extension UnsafeMutablePointer where Pointee == UnsafeTreeV2BufferHeader {
-
-  @inlinable
-  var lazyDetach: _LazyTie {
-    if pointee._lazyDetach == nil {
-      _createLazyDetachLocked()
-    }
-    return pointee._lazyDetach!
-  }
-
-  @usableFromInline
-  @inline(never)
-  func _createLazyDetachLocked() {
-    _lazyDetachLock.withLock { _ in
-      if pointee._lazyDetach == nil {
-        let t = _LazyTie.create()
-        atomicMemoryFence(ordering: .releasing)
-        pointee._lazyDetach = t
-      }
-    }
-  }
-
-  @inlinable
-  func index(_ p: UnsafeMutablePointer<UnsafeNode>) -> _LazyTieWrappedPtrV2 {
-    assert(p != .nullptr)
-    return .unchecked(p, end_ptr: pointee.end_ptr, lazyDetach: lazyDetach)
-  }
-
-  @inlinable
-  func index(_ p: UnsafeMutablePointer<UnsafeNode>) -> _LazyTiedPtrV2 {
-    assert(p != .nullptr)
-    return .unchecked(p, end_ptr: pointee.end_ptr, lazyDetach: lazyDetach)
-  }
-
-  @inlinable
-  func index_or_nil(_ p: UnsafeMutablePointer<UnsafeNode>) -> _LazyTiedPtrV2? {
-    assert(p != .nullptr)
-    return p.___has_payload_content ? .some(index(p)) : .none
-  }
-}
-#endif
 
 /* ------------ _FreshPoolのインライン化はじまり  -------------  */
 

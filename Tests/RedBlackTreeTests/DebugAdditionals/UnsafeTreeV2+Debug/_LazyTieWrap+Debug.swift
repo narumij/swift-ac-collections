@@ -8,7 +8,7 @@
 #if DEBUG
 @testable import RedBlackTreeCollections
 
-extension Result where Success == _LazyTieWrapV2, Failure == SealError {
+extension Result where Success == _LazyTieWrapV3, Failure == SealError {
 
   @inlinable
   package static func == (lhs: Self, rhs: Self) -> Bool {
@@ -23,7 +23,7 @@ extension Result where Success == _LazyTieWrapV2, Failure == SealError {
   package static func != (lhs: Self, rhs: Self) -> Bool { !(lhs == rhs) }
 }
 
-extension Result where Success == _LazyTieWrapV2, Failure == SealError {
+extension Result where Success == _LazyTieWrapV3, Failure == SealError {
 
   @inlinable
   package var value: _TrackingTag {
@@ -31,7 +31,7 @@ extension Result where Success == _LazyTieWrapV2, Failure == SealError {
   }
 }
 
-extension _LazyTieWrapV2 {
+extension _LazyTieWrapV3 {
   @inlinable
   package var value: _TrackingTag { rawValue.pointer.trackingTag }
 }

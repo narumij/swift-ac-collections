@@ -22,41 +22,41 @@
 
 // （遅延）結束バンド
 @frozen
-public struct _LazyTieWrapV2 {
+public struct _LazyTieWrapV3 {
   
   @usableFromInline
   package typealias RawValue = _NodePtrSealing
 
   @usableFromInline
-  package let rawValue: RawValue
+  package let rawValue: _NodePtrSealing
 
   @usableFromInline
-  package let lazyDetach: _LazyTie
+  package let end: _NodePtrSealing
 
   @inlinable
-  package init(rawValue: RawValue, lazyDetach: _LazyTie) {
+  package init(rawValue: RawValue, end: UnsafeMutablePointer<UnsafeNode>) {
     self.rawValue = rawValue
-    self.lazyDetach = lazyDetach
+    self.end = .init(_p: end)
   }
 }
 
-public typealias _LazyTiedPtrV2 = _LazyTieWrapV2
+public typealias _LazyTiedPtrV3 = _LazyTieWrapV3
 
-extension _LazyTieWrapV2: Equatable {
+extension _LazyTieWrapV3: Equatable {
 
   @inlinable
-  public static func == (lhs: _LazyTieWrapV2, rhs: _LazyTieWrapV2) -> Bool {
-    lhs.rawValue == rhs.rawValue && lhs.lazyDetach === rhs.lazyDetach
+  public static func == (lhs: _LazyTieWrapV3, rhs: _LazyTieWrapV3) -> Bool {
+    lhs.rawValue == rhs.rawValue && lhs.end == rhs.end
   }
 }
 
-extension _LazyTieWrapV2: Hashable {
+extension _LazyTieWrapV3: Hashable {
 
   @inlinable
   public func hash(into hasher: inout Hasher) { rawValue.hash(into: &hasher) }
 }
 
-extension _LazyTieWrapV2 {
+extension _LazyTieWrapV3 {
 
   @inlinable
   package var purified: Result<Self, SealError> {
@@ -64,7 +64,7 @@ extension _LazyTieWrapV2 {
   }
 }
 
-extension _LazyTieWrapV2 {
+extension _LazyTieWrapV3 {
   
   @inlinable
   var isBlessed: Bool {
@@ -72,7 +72,7 @@ extension _LazyTieWrapV2 {
   }
 }
 
-extension _LazyTieWrapV2 {
+extension _LazyTieWrapV3 {
 
   @usableFromInline
   package typealias _NodePtr = UnsafeMutablePointer<UnsafeNode>
@@ -81,9 +81,8 @@ extension _LazyTieWrapV2 {
   @inline(__always)
   static func unchecked(
     _ _p: _NodePtr,
-    end_ptr: _NodePtr,
-    lazyDetach: _LazyTie
-  ) -> Self { .init(rawValue: .init(_p: _p), lazyDetach: lazyDetach) }
+    end_ptr: _NodePtr
+  ) -> Self { .init(rawValue: .init(_p: _p), end: end_ptr) }
 
   @inlinable
   package var sealed: _SealedPtr { rawValue.purified }
@@ -106,51 +105,33 @@ extension _LazyTieWrapV2 {
 extension _NodePtrSealing {
 
   @inlinable
-  package func band<Base>(_ __tree_: UnsafeTreeV2<Base>) -> _LazyTiedPtrV2 {
-    .init(rawValue: self, lazyDetach: __tree_.lazyDetach)
+  package func band<Base>(_ __tree_: UnsafeTreeV2<Base>) -> _LazyTieWrapV3 {
+    .init(rawValue: self, end: __tree_.end)
   }
 }
 #endif
 
 #if DEBUG
-extension _LazyTieWrapV2 {
+extension _LazyTieWrapV3 {
   @usableFromInline
   static var nullptr: Self {
-    .init(rawValue: .init(unsafe: .nullptr), lazyDetach: _emptyLazyDetach)
+    Self(unsafeNull: .init(unsafe: .nullptr))
+  }
+
+  private init(unsafeNull: _NodePtrSealing) {
+    rawValue = unsafeNull
+    end = unsafeNull
   }
 }
 #endif
 
-extension _LazyTieWrapV2: CustomStringConvertible {
-  
+extension _LazyTieWrapV3: CustomStringConvertible, CustomDebugStringConvertible {
+
   public var description: String {
-    unsafeDescription
-  }
-}
-
-extension _LazyTieWrapV2: CustomDebugStringConvertible {
-  
-  public var debugDescription: String {
-    unsafeDescription
-  }
-}
-
-extension _LazyTieWrapV2 {
-  
-  public var safeDescription: String {
     "success(node: \(rawValue.pointer), tag: \(rawValue.trackingTag), seal: \(rawValue.seal))"
   }
-  
-  public var unsafeDescription: String {
-    if lazyDetach.isDetached {
-      return "\(_SafePtr.failure(.detached))"
-    } else {
-      switch rawValue.purified {
-      case .success(let p):
-        return "success(node: \(p.pointer), tag: \(p.trackingTag), seal: \(p.seal))"
-      case .failure(let e):
-        return "\(_SafePtr.failure(e))"
-      }
-    }
+
+  public var debugDescription: String {
+    description
   }
 }

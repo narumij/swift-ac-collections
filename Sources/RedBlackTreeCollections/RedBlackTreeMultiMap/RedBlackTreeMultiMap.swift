@@ -151,7 +151,7 @@
 ///
 /// ## Concurrency
 ///
-/// This type conforms to `Sendable` when both `Key` and `Value` conform to `Sendable`.
+/// By default, this type conforms to `Sendable` when both `Key` and `Value` conform to `Sendable`.
 /// Concurrent access to the same variable is not synchronized by this type.
 @frozen
 public struct RedBlackTreeMultiMap<Key: Comparable, Value> {

@@ -72,7 +72,6 @@ final class RedBlackTreeSetIndexValidityXCTests: RedBlackTreeTestCase {
     let detached = makeIndex()
     let receiver = RedBlackTreeSet<Int>()
 
-    XCTAssertTrue(detached.lazyDetach.isDetached)
     XCTAssertFalse(receiver.isElement(at: detached))
     XCTAssertFalse(receiver.isEnd(detached))
   }
@@ -89,13 +88,11 @@ final class RedBlackTreeSetIndexValidityXCTests: RedBlackTreeTestCase {
       var copy = source
       copy.insert(3)
       let index = source.find(1)
-      XCTAssertFalse(index.lazyDetach.isDetached, "発行元が生きている間はdetachedではない")
       return (copy, index)
     }
 
     let (copy, index) = makeSurvivingCopyAndIndex()
 
-    XCTAssertTrue(index.lazyDetach.isDetached)
     XCTAssertTrue(copy.isElement(at: index))
   }
 
@@ -117,7 +114,6 @@ final class RedBlackTreeSetIndexValidityXCTests: RedBlackTreeTestCase {
 
     let (copy, index) = makeSurvivingCopyAndIndex()
 
-    XCTAssertTrue(index.lazyDetach.isDetached)
     XCTAssertEqual(copy.count, 3, "削除したslotは再利用され、copyは3要素を持つ")
     XCTAssertFalse(copy.isElement(at: index))
   }
@@ -195,15 +191,6 @@ extension RedBlackTreeSetIndexValidityXCTests {
 
 #if DEBUG
 extension RedBlackTreeSetIndexValidityXCTests {
-  /// ストレージを解放すると、残っているIndexが失効扱いになること。
-  func testStorageReleaseMarksOutstandingIndicesDetached() {
-    var tree: RedBlackTreeSet<Int>? = [1, 2]
-    let index = tree!.startIndex
-    XCTAssertFalse(index.lazyDetach.isDetached)
-    tree = nil
-    XCTAssertTrue(index.lazyDetach.isDetached)
-  }
-
   /// 容量を保ったまま全削除したあと、削除前のIndexは要素を指さないこと（RBT-104）。
   func testIndexBeforeRemoveAllKeepingCapacityIsNotElement() {
     var set: RedBlackTreeSet<String> = ["a", "b", "c"]
@@ -220,10 +207,8 @@ extension RedBlackTreeSetIndexValidityXCTests {
     var tree: RedBlackTreeSet<Int> = [1, 2]
     let old = tree.startIndex
     tree.removeAll(keepingCapacity: true)
-    XCTAssertTrue(old.lazyDetach.isDetached)
     tree.insert(3)
     withExtendedLifetime(tree) {
-      XCTAssertFalse(tree.startIndex.lazyDetach.isDetached)
       XCTAssertTrue(tree.isElement(at: tree.startIndex))
       XCTAssertTrue(tree.isEnd(tree.endIndex))
     }

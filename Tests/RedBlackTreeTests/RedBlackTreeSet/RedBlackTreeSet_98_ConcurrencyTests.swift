@@ -82,7 +82,6 @@ extension RedBlackTreeSetConcurrencyTests {
   }
 }
 
-#if !ENABLE_UNSAFE_LAZY_DETACH
 extension RedBlackTreeSetConcurrencyTests {
 
   func test_sharedSet_concurrentIndexTraversal_preservesElements() {
@@ -119,4 +118,3 @@ extension RedBlackTreeSetConcurrencyTests {
     }
   }
 }
-#endif

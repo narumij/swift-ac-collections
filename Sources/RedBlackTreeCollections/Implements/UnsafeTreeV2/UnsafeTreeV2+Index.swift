@@ -39,22 +39,18 @@ extension UnsafeTreeV2 where Base: PairValueTrait {
 extension UnsafeTreeV2 {
 
   @inlinable
-  func index(_ p: _NodePtr) -> _LazyTieWrappedPtrV2 {
-    #if !ENABLE_UNSAFE_LAZY_DETACH
-    return .success(_buffer.withUnsafeMutablePointerToHeader { $0.index(p) })
-    #else
-    return _buffer.withUnsafeMutablePointerToHeader { $0.index(p) }
-    #endif
+  func index(_ p: _NodePtr) -> _LazyTieWrappedPtrV3 {
+    _buffer.withUnsafeMutablePointerToHeader { $0.index(p) }
   }
 
   @inlinable
-  func index(_ p: _NodePtr) -> _LazyTiedPtrV2 {
-    return _buffer.withUnsafeMutablePointerToHeader { $0.index(p) }
+  func index(_ p: _NodePtr) -> _LazyTiedPtrV3 {
+    _buffer.withUnsafeMutablePointerToHeader { $0.index(p) }
   }
 
   @inlinable
-  func index_or_nil(_ p: _NodePtr) -> _LazyTiedPtrV2? {
-    return _buffer.withUnsafeMutablePointerToHeader { $0.index_or_nil(p) }
+  func index_or_nil(_ p: _NodePtr) -> _LazyTiedPtrV3? {
+    _buffer.withUnsafeMutablePointerToHeader { $0.index_or_nil(p) }
   }
 }
 
@@ -106,36 +102,36 @@ extension UnsafeTreeV2 where Base: _KeyValueBaseType & _UnsafeNodePtrType & _Bas
 }
 
 extension UnsafeTreeV2 {
-  
+
   @inlinable
-  func prev_iter(_ i: _LazyTiedPtrV2) -> _LazyTiedPtrV2 {
+  func prev_iter(_ i: _LazyTiedPtrV3) -> _LazyTiedPtrV3 {
     __purified_(i)
       .flatMap { ___tree_prev_iter($0.pointer) }
       .flatMap { index($0) }
       .unsafeGet()
   }
-  
+
   @inlinable
-  func next_iter(_ i: _LazyTiedPtrV2) -> _LazyTiedPtrV2 {
+  func next_iter(_ i: _LazyTiedPtrV3) -> _LazyTiedPtrV3 {
     __purified_(i)
       .flatMap { ___tree_next_iter($0.pointer) }
       .flatMap { index($0) }
       .unsafeGet()
   }
-  
+
   @inlinable
-  func adv_iter(_ i: _LazyTiedPtrV2, offsetBy distance: Int) -> _LazyTiedPtrV2 {
+  func adv_iter(_ i: _LazyTiedPtrV3, offsetBy distance: Int) -> _LazyTiedPtrV3 {
     __purified_(i)
       .flatMap { ___tree_adv_iter($0.pointer, distance) }
       .flatMap { index($0) }
       .unsafeGet()
   }
-  
+
   @inlinable
   func adv_iter(
-    _ i: _LazyTiedPtrV2, offsetBy distance: Int, limitedBy limit: _LazyTiedPtrV2
+    _ i: _LazyTiedPtrV3, offsetBy distance: Int, limitedBy limit: _LazyTiedPtrV3
   )
-  -> _LazyTieWrappedPtrV2
+  -> _LazyTieWrappedPtrV3
   {
     __purified_(limit).flatMap { limit in
       __purified_(i)
@@ -143,13 +139,13 @@ extension UnsafeTreeV2 {
         .flatMap { index($0) }
     }
   }
-  
+
   // なんだこのメソッド名
   @inlinable
   func index_or_nil(
-    _ i: _LazyTiedPtrV2, offsetBy distance: Int, limitedBy limit: _LazyTiedPtrV2
+    _ i: _LazyTiedPtrV3, offsetBy distance: Int, limitedBy limit: _LazyTiedPtrV3
   )
-  -> _LazyTiedPtrV2?
+  -> _LazyTiedPtrV3?
   {
     switch adv_iter(i, offsetBy: distance, limitedBy: limit) {
     case .success(let index):
@@ -161,32 +157,6 @@ extension UnsafeTreeV2 {
     }
   }
 }
-
-#if false
-extension UnsafeTreeV2 {
-
-  @inlinable
-  func form_index(
-    _ i: inout _LazyTiedPtrV2, offsetBy distance: Int, limitedBy limit: _LazyTiedPtrV2
-  )
-    -> Bool
-  {
-    let advanced = adv_iter(i, offsetBy: distance, limitedBy: limit)
-    switch advanced {
-    case .success:
-      if case .success(let index) = advanced {
-        i = index
-      }
-      return true
-    case .failure(.limit):
-      i = limit
-      return false
-    case .failure(let error):
-      fatalError(errorMessage(error))
-    }
-  }
-}
-#endif
 
 extension UnsafeTreeV2 where Base: _ScalarBaseType {
   

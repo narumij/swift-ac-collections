@@ -30,21 +30,10 @@
 //
 // `_SealedPtr`は外部での変更リスクがある場合に使う
 //
-public typealias _LazyTieWrappedPtrV2 = Result<_LazyTieWrapV2, SealError>
-
-extension Result where Success == _LazyTieWrapV2, Failure == SealError {
-
-  @inlinable
-  @inline(__always)
-  static func unchecked(
-    _ _p: _NodePtr,
-    end_ptr: _NodePtr,
-    lazyDetach: _LazyTie
-  ) -> Self { .success(.init(rawValue: .init(_p: _p), lazyDetach: lazyDetach)) }
-}
+public typealias _LazyTieWrappedPtrV3 = Result<_LazyTieWrapV3, SealError>
 
 #if DEBUG
-extension _LazyTieWrapV2 {
+extension _LazyTieWrapV3 {
   package static func unsafe<Base: ___TreeBase>(
     tree: UnsafeTreeV2<Base>,
     rawTag: _TrackingTag
@@ -62,7 +51,7 @@ extension _LazyTieWrapV2 {
 extension _NodePtrSealing {
 
   @inlinable
-  package func band<Base>(_ __tree_: UnsafeTreeV2<Base>) -> _LazyTieWrappedPtrV2
-  { .success(.init(rawValue: self, lazyDetach: __tree_.lazyDetach)) }
+  package func band<Base>(_ __tree_: UnsafeTreeV2<Base>) -> _LazyTieWrappedPtrV3
+  { .success(.init(rawValue: self, end: __tree_.end)) }
 }
 #endif

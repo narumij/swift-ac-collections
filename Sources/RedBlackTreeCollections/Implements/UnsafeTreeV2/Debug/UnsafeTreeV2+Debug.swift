@@ -34,24 +34,3 @@ extension UnsafeTreeV2 {
     }
 }
 #endif
-
-// MARK: Refresh Pool Iterator
-
-
-#if DEBUG
-  extension UnsafeTreeV2 {
-    // 木に紐付く生バッファを遅延処理するプロクシ
-    //
-    // - WARNING: 触ると生成されてしまうため不用意に触らないこと
-    @inlinable
-    var lazyDetach: _LazyTie {
-      #if !ENABLE_UNSAFE_LAZY_DETACH
-      _buffer.withUnsafeMutablePointerToHeader {
-        $0.pointee.tieSlot!.getTie()
-      }
-      #else
-      _buffer.withUnsafeMutablePointerToHeader { $0.lazyDetach }
-      #endif
-    }
-  }
-#endif

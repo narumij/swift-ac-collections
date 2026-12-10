@@ -66,19 +66,22 @@ extension UnsafeTreeV2 {
   internal mutating func ensureUniqueAndCapacity() {
 
     if !isUnique() {
-      #if !ENABLE_UNSAFE_LAZY_DETACH
-      // 空のシングルトンには引き継ぐノードがない。初回挿入時のヘッダの一時コピーを省く。
-      if isReadOnly {
-        self = Self._createWithNewBuffer(minimumCapacity: growth(from: 0, to: 1), nullptr: nullptr)
-        #if _TREE_COPY_COUNTER
-        withMutableHeader { $0.copyCount += 1 }
-        #endif
-        return
-      }
-      #endif
       self = _buffer.withUnsafeMutablePointerToHeader { $0.pointee._ensureUniqueSlow() }
     } else {
       _buffer.withUnsafeMutablePointerToHeader { $0.pointee._ensureCapacity() }
+    }
+  }
+
+  @inlinable
+  internal mutating func ensureUniqueAndCapacityKeepingSource() -> UnsafeTreeV2? {
+
+    if !isUnique() {
+      let source = self
+      self = _buffer.withUnsafeMutablePointerToHeader { $0.pointee._ensureUniqueSlow() }
+      return source
+    } else {
+      _buffer.withUnsafeMutablePointerToHeader { $0.pointee._ensureCapacity() }
+      return nil
     }
   }
 }

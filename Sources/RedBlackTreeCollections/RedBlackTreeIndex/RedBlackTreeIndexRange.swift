@@ -34,7 +34,7 @@ extension RedBlackTreeIndexRange: CustomStringConvertible {
 
   /// A string that shows the lower and upper bounds of the range.
   public var description: String {
-    "\(range.lowerBound.safeDescription) ..< \(range.upperBound.safeDescription)"
+    "\(range.lowerBound) ..< \(range.upperBound)"
   }
 }
 

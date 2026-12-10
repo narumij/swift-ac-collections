@@ -186,9 +186,10 @@ extension UnsafeTreeV2 {
 extension UnsafeTreeV2 {
   
   @inlinable
-  func approves(_ index: _LazyTiedPtrV2) -> Bool {
+  func approves(_ index: _LazyTiedPtrV3) -> Bool {
     _buffer.withUnsafeMutablePointerToHeader {
-      $0.pointee._lazyDetach === index.lazyDetach
+      $0.pointee.end_ptr.pointee.___recycle_count < .max
+      && .init(_p: $0.pointee.end_ptr) == index.end
     }
   }
 }
@@ -196,14 +197,14 @@ extension UnsafeTreeV2 {
 extension UnsafeTreeV2 {
 
   @inlinable
-  package func __purified_(_ arrival: _LazyTiedPtrV2) -> _SealedPtr {
+  package func __purified_(_ arrival: _LazyTiedPtrV3) -> _SealedPtr {
     approves(arrival) && arrival.isBlessed
       ? arrival.sealed.purified
       : __retrieve_(arrival.tag).deepPurified
   }
   
   @inlinable
-  internal func __purified_safe_(_ index: _LazyTiedPtrV2) -> _SafePtr {
+  internal func __purified_safe_(_ index: _LazyTiedPtrV3) -> _SafePtr {
     __purified_(index).map(\.pointer)
   }
 }

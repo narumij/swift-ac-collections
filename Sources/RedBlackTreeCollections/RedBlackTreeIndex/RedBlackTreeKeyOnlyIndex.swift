@@ -47,7 +47,7 @@ extension RedBlackTreeKeyOnlyIndex: @unchecked Sendable where Element: Sendable 
 extension RedBlackTreeKeyOnlyIndex: CustomStringConvertible {
   
   public var description: String {
-    _index.safeDescription
+    _index.description
   }
 }
 

@@ -144,9 +144,11 @@ Indexに保存したtracking tagとsealにより、生き残ったCoW分岐の�
 
 ## 並行アクセス
 
-Set / MultiSetは`Element: Sendable`、Dictionary / MultiMapは
+既定では、Set / MultiSetは`Element: Sendable`、Dictionary / MultiMapは
 `Key: Sendable, Value: Sendable`の条件で`@unchecked Sendable`に適合する。
-並行利用には外部同期を用いる。
+同一変数への並行した読み書きには外部同期を用いる。
+
+V2 の初回公開方式の記録は [lazyDetach](../lazyDetach.md) と [旧 fence 版](../unsafeLazyDetach.md) を参照。
 
 ## 不変条件
 

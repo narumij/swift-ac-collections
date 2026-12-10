@@ -22,8 +22,10 @@
 
 import Synchronization
 
+#if !ENABLE_EXPERIMENTAL_TSAN_SAFE
 @usableFromInline
 let _lazyDetachLock = Mutex<Void>(())
+#endif
 
 // NOTE: 性能過敏なので修正する場合は必ず計測しながら行うこと
 @frozen
@@ -90,25 +92,19 @@ package struct UnsafeTreeV2BufferHeader {
   #endif
 
   #if ENABLE_EXPERIMENTAL_TSAN_SAFE
-  @usableFromInline var lazyDetachPointer: UnsafeMutablePointer<_LazyTie>?
+  @usableFromInline var tieSlot: UnsafeMutablePointer<_TieSlot>?
 
   @inlinable
   var _lazyDetach: _LazyTie? {
-    @inline(__always)
-    get { lazyDetachPointer?.pointee }
-    @inline(__always)
+    get {
+      guard let p = tieSlot, p.pointee.ready.load(ordering: .acquiring) else { return nil }
+      return p.pointee.tie
+    }
     set {
-      guard let newValue else {
-        lazyDetachPointer = nil
-        return
-      }
-      if let p = lazyDetachPointer {
-        p.pointee = newValue
-      } else {
-        let p = UnsafeMutablePointer<_LazyTie>.allocate(capacity: 1)
-        p.initialize(to: newValue)
-        lazyDetachPointer = p
-      }
+      // 空の共有バッファの初期化、または単独所有時の世代交代に限る。
+      let p = tieSlot!
+      p.pointee.tie = newValue
+      p.pointee.ready.store(newValue != nil, ordering: .releasing)
     }
   }
   #endif
@@ -170,8 +166,8 @@ extension UnsafeTreeV2BufferHeader {
   @inlinable
   mutating func isLazyDetachUniquelyOwned() -> Bool {
     #if ENABLE_EXPERIMENTAL_TSAN_SAFE
-    guard let p = lazyDetachPointer else { return true }
-    return isKnownUniquelyReferenced(&p.pointee)
+    guard let p = tieSlot, p.pointee.ready.load(ordering: .acquiring) else { return true }
+    return isKnownUniquelyReferenced(&p.pointee.tie)
     #else
     guard let _ = _lazyDetach else { return true }
     return _isLazyDetachUniquelyOwned()
@@ -185,29 +181,6 @@ extension UnsafeTreeV2BufferHeader {
   }
   #endif
 
-  // 初回のIndex生成が競合すると、ロック外の読取りと初期化の書込みがTSanに報告される。
-  // ENABLE_EXPERIMENTAL_TSAN_SAFEを有効にすると、Atomicで取得する実験経路に切り替わる。
-  @inlinable
-  var lazyDetach: _LazyTie {
-    mutating get {
-      if _lazyDetach == nil {
-        _createLazyDetachLocked()
-      }
-      return _lazyDetach!
-    }
-  }
-
-  @usableFromInline
-  @inline(never)
-  mutating func _createLazyDetachLocked() {
-    _lazyDetachLock.withLock { _ in
-      if _lazyDetach == nil {
-        let t = _LazyTie.create()
-        atomicMemoryFence(ordering: .releasing)
-        _lazyDetach = t
-      }
-    }
-  }
 
   @usableFromInline
   internal mutating func deinitialize() {
@@ -222,28 +195,48 @@ extension UnsafeTreeV2BufferHeader {
   }
 }
 
-extension UnsafeTreeV2BufferHeader {
+#if !ENABLE_EXPERIMENTAL_TSAN_SAFE
+extension UnsafeMutablePointer where Pointee == UnsafeTreeV2BufferHeader {
 
-  // 共有ヘッダーへのmutatingアクセスはTSanのアクセス競合として報告される。
-  // ENABLE_EXPERIMENTAL_TSAN_SAFEを有効にすると、この競合を避けるポインタ版のindexに切り替わる。
   @inlinable
-  mutating func index(_ p: _NodePtr) -> _LazyTieWrappedPtrV2 {
-    assert(p != .nullptr)
-    return .unchecked(p, end_ptr: end_ptr, lazyDetach: lazyDetach)
+  var lazyDetach: _LazyTie {
+    if pointee._lazyDetach == nil {
+      _createLazyDetachLocked()
+    }
+    return pointee._lazyDetach!
+  }
+
+  @usableFromInline
+  @inline(never)
+  func _createLazyDetachLocked() {
+    _lazyDetachLock.withLock { _ in
+      if pointee._lazyDetach == nil {
+        let t = _LazyTie.create()
+        atomicMemoryFence(ordering: .releasing)
+        pointee._lazyDetach = t
+      }
+    }
   }
 
   @inlinable
-  mutating func index(_ p: _NodePtr) -> _LazyTiedPtrV2 {
+  func index(_ p: UnsafeMutablePointer<UnsafeNode>) -> _LazyTieWrappedPtrV2 {
     assert(p != .nullptr)
-    return .unchecked(p, end_ptr: end_ptr, lazyDetach: lazyDetach)
+    return .unchecked(p, end_ptr: pointee.end_ptr, lazyDetach: lazyDetach)
   }
 
   @inlinable
-  mutating func index_or_nil(_ p: _NodePtr) -> _LazyTiedPtrV2? {
+  func index(_ p: UnsafeMutablePointer<UnsafeNode>) -> _LazyTiedPtrV2 {
+    assert(p != .nullptr)
+    return .unchecked(p, end_ptr: pointee.end_ptr, lazyDetach: lazyDetach)
+  }
+
+  @inlinable
+  func index_or_nil(_ p: UnsafeMutablePointer<UnsafeNode>) -> _LazyTiedPtrV2? {
     assert(p != .nullptr)
     return p.___has_payload_content ? .some(index(p)) : .none
   }
 }
+#endif
 
 /* ------------ _FreshPoolのインライン化はじまり  -------------  */
 

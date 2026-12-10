@@ -43,11 +43,10 @@ extension UnsafeTreeV2 {
     #if ENABLE_EXPERIMENTAL_TSAN_SAFE
     return .success(_buffer.withUnsafeMutablePointerToHeader { $0.index(p) })
     #else
-    return _buffer.withUnsafeMutablePointerToHeader { $0.pointee.index(p) }
+    return _buffer.withUnsafeMutablePointerToHeader { $0.index(p) }
     #endif
   }
 
-  #if ENABLE_EXPERIMENTAL_TSAN_SAFE
   @inlinable
   func index(_ p: _NodePtr) -> _LazyTiedPtrV2 {
     return _buffer.withUnsafeMutablePointerToHeader { $0.index(p) }
@@ -57,17 +56,6 @@ extension UnsafeTreeV2 {
   func index_or_nil(_ p: _NodePtr) -> _LazyTiedPtrV2? {
     return _buffer.withUnsafeMutablePointerToHeader { $0.index_or_nil(p) }
   }
-  #else
-  @inlinable
-  func index(_ p: _NodePtr) -> _LazyTiedPtrV2 {
-    return withMutableHeader { $0.index(p) }
-  }
-
-  @inlinable
-  func index_or_nil(_ p: _NodePtr) -> _LazyTiedPtrV2? {
-    return withMutableHeader { $0.index_or_nil(p) }
-  }
-  #endif
 }
 
 extension UnsafeTreeV2 where Base: _UnsafeNodePtrType & _BaseNode_SignedDistanceInterface {

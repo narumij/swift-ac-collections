@@ -29,8 +29,8 @@ extension UnsafeMutablePointer where Pointee == UnsafeTreeV2BufferHeader {
   @inlinable
   func index(_ p: UnsafeMutablePointer<UnsafeNode>) -> _LazyTiedPtrV2 {
     assert(p != .nullptr)
-    let cell = _LazyTie._lazyDetachCell(at: pointer(to: \.lazyDetachPointer)!)
-    return .unchecked(p, end_ptr: pointee.end_ptr, lazyDetach: cell.pointee)
+    let slot = pointee.tieSlot!
+    return .unchecked(p, end_ptr: pointee.end_ptr, lazyDetach: slot.getTie())
   }
   
   @inlinable
@@ -39,33 +39,68 @@ extension UnsafeMutablePointer where Pointee == UnsafeTreeV2BufferHeader {
   }
 }
 
-extension _LazyTie {
-  
+// バッファの要素領域に置く。初回の公開後は、バッファを単独所有するまで tie を変更しない。
+@usableFromInline
+struct _TieSlot: ~Copyable {
+  @usableFromInline let lock = Mutex<Void>(())
+  @usableFromInline let ready = Atomic<Bool>(false)
+  @usableFromInline var tie: _LazyTie?
+
+  @usableFromInline
+  init() {}
+
+  // 先頭バケットの整列用に確保済みの余白を共用する。
   @inlinable
-  static func _lazyDetachCell(
-    at field: UnsafeMutablePointer<UnsafeMutablePointer<_LazyTie>?>
-  ) -> UnsafeMutablePointer<_LazyTie> {
-    let bits = UnsafeMutableRawPointer(field).assumingMemoryBound(to: Atomic<UInt>.self)
-    if let cell = UnsafeMutablePointer<_LazyTie>(bitPattern: bits.pointee.load(ordering: .acquiring)) {
-      return cell
-    }
-    return _createLazyDetachCell(at: field)
+  static func extraBytes(headAlignment: Int = 1) -> Int {
+    MemoryLayout<Self>.stride + max(0, MemoryLayout<Self>.alignment - headAlignment)
+  }
+}
+
+extension UnsafeMutablePointer where Pointee == _TieSlot {
+
+  // どちらの ensureReady も初回公開だけを対象とする。既存の参照を解放し得る世代交代や破棄は含めない。
+  #if false  // 9.3 節の最適化が崩れたら true にして従来版に戻す。
+  @inlinable
+  func getTie() -> _LazyTie {
+    ensureReady()
+    return pointee.tie!
   }
 
   @usableFromInline
   @inline(never)
-  static func _createLazyDetachCell(
-    at field: UnsafeMutablePointer<UnsafeMutablePointer<_LazyTie>?>
-  ) -> UnsafeMutablePointer<_LazyTie> {
-    let bits = UnsafeMutableRawPointer(field).assumingMemoryBound(to: Atomic<UInt>.self)
-    return _lazyDetachLock.withLock { _ in
-      if let cell = UnsafeMutablePointer<_LazyTie>(bitPattern: bits.pointee.load(ordering: .acquiring)) {
-        return cell
+  @_effects(releasenone)
+  func ensureReady() {
+    if !pointee.ready.load(ordering: .acquiring) {
+      createTie()
+    }
+  }
+  #else
+  @inlinable
+  func getTie() -> _LazyTie {
+    // 再帰は生成後の再確認 1 回に限る。Swift 6.4.2 では SIL の ARC 最適化後に LLVM が展開する（lazyDetach.md §9.3）。
+    @_effects(releasenone)
+    func ensureReady(_ canCreate: Bool = true) {
+      if !pointee.ready.load(ordering: .acquiring) {
+        precondition(canCreate)
+        createTie()
+        ensureReady(false)
       }
-      let cell = UnsafeMutablePointer<_LazyTie>.allocate(capacity: 1)
-      cell.initialize(to: .create())
-      bits.pointee.store(UInt(bitPattern: cell), ordering: .releasing)
-      return cell
+    }
+
+    ensureReady()
+    return pointee.tie!
+  }
+  #endif
+
+  @usableFromInline
+  @inline(never)
+  func createTie() {
+    pointee.lock.withLock { _ in
+      if !pointee.ready.load(ordering: .relaxed) {
+        precondition(pointee.tie == nil)
+        pointee.tie = .create()
+        pointee.ready.store(true, ordering: .releasing)
+      }
     }
   }
 }

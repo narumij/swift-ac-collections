@@ -20,7 +20,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-#if USE_HEAD_BUCKET_PAIRING
+#if USE_HEAD_BUCKET_PAIRING || ENABLE_EXPERIMENTAL_TSAN_SAFE
   @usableFromInline package typealias UnsafeTreeV2BufferElement = UInt8
 #else
   @usableFromInline package typealias UnsafeTreeV2BufferElement = Void
@@ -42,10 +42,7 @@ package final class UnsafeTreeV2Buffer:
       header.pointee.___deallocFreshPool()
 
       #if ENABLE_EXPERIMENTAL_TSAN_SAFE
-      if let p = header.pointee.lazyDetachPointer {
-        p.deinitialize(count: 1)
-        p.deallocate()
-      }
+      header.pointee.tieSlot?.deinitialize(count: 1)
       #endif
     }
   }
@@ -82,22 +79,44 @@ extension UnsafeTreeV2Buffer {
     #endif
 
     #if USE_HEAD_BUCKET_PAIRING
+    let headBytes = allocator._pairedHeadAllocationSize(capacity: nodeCapacity)
+    let headAlignment = allocator.pairLayout.alignment
+    #else
+    let headBytes = 0
+    let headAlignment = 1
+    #endif
     let storage = UnsafeTreeV2Buffer.create(
-      minimumCapacity: allocator._pairedHeadAllocationSize(capacity: nodeCapacity)
+      minimumCapacity: headBytes + tieSlotBytes(headAlignment: headAlignment)
     ) { managedBuffer in
+      #if ENABLE_EXPERIMENTAL_TSAN_SAFE
+      let slot = managedBuffer.withUnsafeMutablePointerToElements {
+        initializeTieSlot(in: UnsafeMutableRawPointer($0))
+      }
+      var header: UnsafeTreeV2BufferHeader
+      #else
+      let header: UnsafeTreeV2BufferHeader
+      #endif
+
+      #if USE_HEAD_BUCKET_PAIRING
+      #if ENABLE_EXPERIMENTAL_TSAN_SAFE
+      let headStorage = UnsafeMutableRawPointer(slot.advanced(by: 1))
+      #else
       let headStorage = managedBuffer.withUnsafeMutablePointerToElements {
         UnsafeMutableRawPointer($0)
       }
-      return .init(
+      #endif
+      header = .init(
         allocator: allocator, nullptr: nullptr, capacity: nodeCapacity,
         headStorage: headStorage)
+      #else
+      header = .init(allocator: allocator, nullptr: nullptr, capacity: nodeCapacity)
+      #endif
+
+      #if ENABLE_EXPERIMENTAL_TSAN_SAFE
+      header.tieSlot = slot
+      #endif
+      return header
     }
-    #else
-    // 要素数は常に0
-    let storage = UnsafeTreeV2Buffer.create(minimumCapacity: 0) { managedBuffer in
-      return .init(allocator: allocator, nullptr: nullptr, capacity: nodeCapacity)
-    }
-    #endif
     assert(nodeCapacity <= storage.header.freshPoolCapacity, "必要最低容量を満たしていること")
     return unsafeDowncast(storage, to: UnsafeTreeV2Buffer.self)
   }
@@ -105,14 +124,35 @@ extension UnsafeTreeV2Buffer {
 
 extension UnsafeTreeV2Buffer {
 
+  @inlinable
+  static func tieSlotBytes(headAlignment: Int = 1) -> Int {
+    #if ENABLE_EXPERIMENTAL_TSAN_SAFE
+    _TieSlot.extraBytes(headAlignment: headAlignment)
+    #else
+    0
+    #endif
+  }
+
+  #if ENABLE_EXPERIMENTAL_TSAN_SAFE
+  @inlinable
+  static func initializeTieSlot(in storage: UnsafeMutableRawPointer) -> UnsafeMutablePointer<_TieSlot> {
+    let slot = storage.alignedUp(toMultipleOf: MemoryLayout<_TieSlot>.alignment)
+      .bindMemory(to: _TieSlot.self, capacity: 1)
+    slot.initialize(to: _TieSlot())
+    return slot
+  }
+  #endif
+
   @nonobjc
   @inlinable
   internal static func empty() -> UnsafeTreeV2Buffer {
-    // 要素数は常に0
-    let storage = UnsafeTreeV2Buffer.create(minimumCapacity: 0) { managedBuffer in
+    let storage = UnsafeTreeV2Buffer.create(minimumCapacity: tieSlotBytes()) { managedBuffer in
       var header = UnsafeTreeV2BufferHeader(allocator: .create(), nullptr: .nullptr, capacity: 0)
-
-
+      #if ENABLE_EXPERIMENTAL_TSAN_SAFE
+      header.tieSlot = managedBuffer.withUnsafeMutablePointerToElements {
+        initializeTieSlot(in: UnsafeMutableRawPointer($0))
+      }
+      #endif
       header._lazyDetach = _emptyLazyDetach
 
       return header

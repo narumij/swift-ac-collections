@@ -399,8 +399,9 @@ extension Benchmark {
       ) { input, lookups in
         let set = RedBlackTreeSet(input)
         return { timer in
+          let end = set.endIndex
           for i in lookups {
-            precondition(set.find(i) != set.endIndex)
+            precondition(set.find(i) != end)
           }
         }
       }

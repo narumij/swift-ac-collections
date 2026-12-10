@@ -66,7 +66,7 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
     }
   }
 
-  #if DEBUG
+  #if DEBUG && !ENABLE_UNSAFE_LAZY_DETACH
   // 再現：内部 Iterator 4 型の Sendable 条件に Source が含まれず、非 Sendable な Source でも通る。
   // このメソッドがコンパイルできること自体が穴の再現。条件を直すとコンパイルエラーになる。
   func test_internalIteratorsAcceptNonSendableSource() {
@@ -109,7 +109,7 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
 
 }
 
-#if DEBUG
+#if DEBUG && !ENABLE_UNSAFE_LAZY_DETACH
 // 非 Sendable な参照を持つ Source。内部 Iterator の Sendable 条件の再現に使う。
 final class _NonSendableNodeSource: IteratorProtocol {
   var count = 0

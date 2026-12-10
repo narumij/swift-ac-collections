@@ -28,7 +28,6 @@ extension UnsafeTreeV2 {
     _ __k: _PayloadValue
   ) -> (__r: _NodePtr, __inserted: Bool) {
     var (__parent, __child) = __find_equal(__key(__k))
-    #if true
     if __child.pointee != nullptr { return (__child.pointee, false) }
 
     // これが問題で全体をupdate内には移せない
@@ -37,16 +36,6 @@ extension UnsafeTreeV2 {
         (__parent, __child) = __simple_retrieve(__parent, __child)
       }
     }
-    #else
-    let __e = __end_node
-    if __child.pointee != nullptr { return (__child.pointee, false) }
-
-    ensureUniqueAndCapacity()  // これが問題で全体をupdate内には移せない
-
-    if __e != __end_node {  // 木の不一致判定
-      (__parent, __child) = __simple_retrieve(__parent, __child)
-    }
-    #endif
     let __h = __construct_node(__k)
     __insert_node_at(__parent, __child, __h)
     return (__h, true)
@@ -66,20 +55,11 @@ extension UnsafeTreeV2 {
       return (__child.pointee, false)
     }
 
-    #if true
     if let __source = ensureUniqueAndCapacityKeepingSource() {
       withExtendedLifetime(__source) {
         (__parent, __child) = __simple_retrieve(__parent, __child)
       }
     }
-    #else
-    let __e = __end_node
-    ensureUniqueAndCapacity()
-
-    if __e != __end_node {  // 木の不一致判定
-      (__parent, __child) = __simple_retrieve(__parent, __child)
-    }
-    #endif
     
     let __h = __construct_node(__k)
     __insert_node_at(__parent, __child, __h)

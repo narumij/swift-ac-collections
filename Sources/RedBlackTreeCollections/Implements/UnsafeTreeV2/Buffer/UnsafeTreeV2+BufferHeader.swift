@@ -185,7 +185,9 @@ extension UnsafeTreeV2BufferHeader {
     }
     // TODO: 上限方式にする
     // TODO: 専用カウンタと専用シーリングを検討
-    end_ptr.pointee.___recycle_count &+= 1
+    if end_ptr.pointee.___recycle_count < .max {
+      end_ptr.pointee.___recycle_count &+= 1
+    }
   }
 }
 

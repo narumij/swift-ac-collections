@@ -22,7 +22,7 @@
 
 // （遅延）結束バンド
 @frozen
-public struct _LazyTieWrapV3 {
+public struct _TieWrap {
   
   @usableFromInline
   package typealias RawValue = _NodePtrSealing
@@ -40,23 +40,21 @@ public struct _LazyTieWrapV3 {
   }
 }
 
-public typealias _LazyTiedPtrV3 = _LazyTieWrapV3
-
-extension _LazyTieWrapV3: Equatable {
+extension _TieWrap: Equatable {
 
   @inlinable
-  public static func == (lhs: _LazyTieWrapV3, rhs: _LazyTieWrapV3) -> Bool {
+  public static func == (lhs: _TieWrap, rhs: _TieWrap) -> Bool {
     lhs.rawValue == rhs.rawValue && lhs.end == rhs.end
   }
 }
 
-extension _LazyTieWrapV3: Hashable {
+extension _TieWrap: Hashable {
 
   @inlinable
   public func hash(into hasher: inout Hasher) { rawValue.hash(into: &hasher) }
 }
 
-extension _LazyTieWrapV3 {
+extension _TieWrap {
 
   @inlinable
   package var purified: Result<Self, SealError> {
@@ -64,7 +62,7 @@ extension _LazyTieWrapV3 {
   }
 }
 
-extension _LazyTieWrapV3 {
+extension _TieWrap {
   
   @inlinable
   var isBlessed: Bool {
@@ -72,7 +70,7 @@ extension _LazyTieWrapV3 {
   }
 }
 
-extension _LazyTieWrapV3 {
+extension _TieWrap {
 
   @usableFromInline
   package typealias _NodePtr = UnsafeMutablePointer<UnsafeNode>
@@ -105,14 +103,14 @@ extension _LazyTieWrapV3 {
 extension _NodePtrSealing {
 
   @inlinable
-  package func band<Base>(_ __tree_: UnsafeTreeV2<Base>) -> _LazyTieWrapV3 {
+  package func band<Base>(_ __tree_: UnsafeTreeV2<Base>) -> _TieWrap {
     .init(rawValue: self, end: __tree_.end)
   }
 }
 #endif
 
 #if DEBUG
-extension _LazyTieWrapV3 {
+extension _TieWrap {
   @usableFromInline
   static var nullptr: Self {
     Self(unsafeNull: .init(unsafe: .nullptr))
@@ -125,7 +123,7 @@ extension _LazyTieWrapV3 {
 }
 #endif
 
-extension _LazyTieWrapV3: CustomStringConvertible, CustomDebugStringConvertible {
+extension _TieWrap: CustomStringConvertible, CustomDebugStringConvertible {
 
   public var description: String {
     "success(node: \(rawValue.pointer), tag: \(rawValue.trackingTag), seal: \(rawValue.seal))"

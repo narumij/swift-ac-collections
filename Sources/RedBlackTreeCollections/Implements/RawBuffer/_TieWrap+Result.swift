@@ -22,18 +22,15 @@
 
 // 外部に出す場合、あるいは木が常に一致するとは限らない場合に使うポインタ
 //
-// `_LazyDetachPointer`は、`_SealedPtr`に解放時メモリ延長を付与したもの
-//
-// `_TieWrappedPtr`は`_SealedPtr`にメモリ寿命を付与したもの
+// `_TieWrap`は`_SealedPtr`に木の判定を付与したもの
 //
 // `_NodePtr`は内部用の最速
 //
 // `_SealedPtr`は外部での変更リスクがある場合に使う
 //
-public typealias _LazyTieWrappedPtrV3 = Result<_LazyTieWrapV3, SealError>
 
 #if DEBUG
-extension _LazyTieWrapV3 {
+extension _TieWrap {
   package static func unsafe<Base: ___TreeBase>(
     tree: UnsafeTreeV2<Base>,
     rawTag: _TrackingTag
@@ -51,7 +48,7 @@ extension _LazyTieWrapV3 {
 extension _NodePtrSealing {
 
   @inlinable
-  package func band<Base>(_ __tree_: UnsafeTreeV2<Base>) -> _LazyTieWrappedPtrV3
+  package func band<Base>(_ __tree_: UnsafeTreeV2<Base>) -> Result<_TieWrap, SealError>
   { .success(.init(rawValue: self, end: __tree_.end)) }
 }
 #endif

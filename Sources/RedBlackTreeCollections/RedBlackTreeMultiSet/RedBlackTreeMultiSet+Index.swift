@@ -330,12 +330,12 @@ extension RedBlackTreeMultiSet {
 extension RedBlackTreeMultiSet {
 
   @inlinable
-  func ___index(_ p: _NodePtr) -> _LazyTiedPtrV3 {
+  func ___index(_ p: _NodePtr) -> _TieWrap {
     __tree_.index(p)
   }
 
   @inlinable
-  func ___index_or_nil(_ p: _NodePtr) -> _LazyTiedPtrV3? {
+  func ___index_or_nil(_ p: _NodePtr) -> _TieWrap? {
     __tree_.index_or_nil(p)
   }
 }

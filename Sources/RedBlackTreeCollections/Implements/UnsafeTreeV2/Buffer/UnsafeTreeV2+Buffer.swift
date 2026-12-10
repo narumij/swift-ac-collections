@@ -33,16 +33,8 @@ package final class UnsafeTreeV2Buffer:
   // MARK: - 解放処理
   deinit {
 
-    withUnsafeMutablePointers { header, _ in
-
-      #if false
-      if !header.pointee.isLazyDetachUniquelyOwned() {
-        header.pointee._lazyDetach?.isDetached = true
-      }
-      #endif
-
+    withUnsafeMutablePointerToHeader { header in
       header.pointee.___deallocFreshPool()
-
     }
   }
 }
@@ -106,10 +98,7 @@ extension UnsafeTreeV2Buffer {
   @inlinable
   internal static func empty() -> UnsafeTreeV2Buffer {
     let storage = UnsafeTreeV2Buffer.create(minimumCapacity: 0) { _ in
-      var header = UnsafeTreeV2BufferHeader(allocator: .create(), nullptr: .nullptr, capacity: 0)
-      header._lazyDetach = _emptyLazyDetach
-
-      return header
+      UnsafeTreeV2BufferHeader(allocator: .create(), nullptr: .nullptr, capacity: 0)
     }
     assert(storage.header.freshPoolCapacity == 0)
     return unsafeDowncast(storage, to: UnsafeTreeV2Buffer.self)

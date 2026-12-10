@@ -42,27 +42,3 @@ extension Result where Success == _LazyTieWrapV2, Failure == SealError {
     lazyDetach: _LazyTie
   ) -> Self { .success(.init(rawValue: .init(_p: _p), lazyDetach: lazyDetach)) }
 }
-
-#if DEBUG
-extension _LazyTieWrapV2 {
-  package static func unsafe<Base: ___TreeBase>(
-    tree: UnsafeTreeV2<Base>,
-    rawTag: _TrackingTag
-  ) -> Self {
-    if rawTag == .nullptr { return .nullptr }
-
-    return
-      (try? tree.__retrieve_(rawTag).flatMap(\.uncheckedSeal)
-      .flatMap { $0.band(tree) }.get()) ?? .nullptr
-  }
-}
-#endif
-
-#if DEBUG
-extension _NodePtrSealing {
-
-  @inlinable
-  package func band<Base>(_ __tree_: UnsafeTreeV2<Base>) -> _LazyTieWrappedPtrV2
-  { .success(.init(rawValue: self, lazyDetach: __tree_.lazyDetach)) }
-}
-#endif

@@ -79,13 +79,6 @@ package struct UnsafeTreeV2BufferHeader {
   @usableFromInline var freshBucketLast: _BucketPointer?
   @usableFromInline let freshBucketAllocator: _BucketAllocator
 
-  // 直接書き込みをする操作は、Header内部とシングルトンと生成に限定する。
-  // 読み込みもUnsafeTreeV2に限定する。
-  // それ以外の経路があれば違反となる。
-  @usableFromInline var _lazyDetach: _LazyTie?
-
-
-
   #if DEBUG
   @usableFromInline var freshBucketCount: Int = 0
   #endif
@@ -139,26 +132,12 @@ extension UnsafeTreeV2BufferHeader {
   @inlinable
   internal func __root_ptr() -> _NodeRef { root_ptr }
 
-  #if false
-  @inlinable
-  mutating func isLazyDetachUniquelyOwned() -> Bool {
-    guard let _ = _lazyDetach else { return true }
-    return isKnownUniquelyReferenced(&_lazyDetach!)
-  }
-  #endif
-
   @usableFromInline
   internal mutating func deinitialize() {
     ___flushFreshPool()
     ___flushRecyclePool()
     begin_ptr.pointee = end_ptr
     end_ptr.pointee.__left_ = nullptr
-    if _lazyDetach != nil {
-      #if false
-      _lazyDetach?.release()
-      #endif
-      _lazyDetach = .create()
-    }
     #if false
     // TODO: 上限方式にする
     // TODO: 専用カウンタと専用シーリングを検討

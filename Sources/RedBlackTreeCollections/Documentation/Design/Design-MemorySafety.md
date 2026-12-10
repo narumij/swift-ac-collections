@@ -36,12 +36,12 @@ RedBlackTreeCollectionsは、生ポインタと独自アロケータを使って
 | raw | `UnsafeMutablePointer<UnsafeNode>` | 所有中の内部処理で使う最速経路 |
 | safe result | `_SafePtr` | 生ポインタまたは `SealError` を伝える |
 | sealed | `_NodePtrSealing` / `_SealedPtr` | アドレスとノード世代を組にする |
-| lazy tied | `_LazyTieWrapV2` | sealed pointerへ木の同一性と解放検出を加える |
-| public index | `UnsafeIndexV3` | lazy tied pointerの公開別名 |
+| tree tied | `_TieWrap` / `UnsafeIndexV3` | ノードとend nodeのsealed pointerを保持する |
+| public index | `RedBlackTreeKeyOnlyIndex` / `RedBlackTreeKeyValueIndex` | 要素型に対応した公開Index。内部に`UnsafeIndexV3`を保持する |
 
 raw pointerは、呼び出し中に所有木が存続し、対象ノードが無効化されないことが
 構造上明らかな箇所で使う。時間差で変更や解放が起こり得る境界ではsealedまたは
-lazy tiedな表現へ移行する。
+tree tiedな表現へ移行する。
 
 ## ノード世代による再利用検出
 
@@ -61,11 +61,11 @@ payloadを破棄したノードでは `___has_payload_content` もfalseになる
 
 ## Indexと木の同一性
 
-`UnsafeIndexV3` は `_LazyTie` への参照を保持する。
-木側も必要になった時点で `_LazyTie` を遅延生成する。
+`UnsafeIndexV3` は `_TieWrap` の別名であり、ノードのsealed pointerと、
+生成元のend nodeのsealed pointerを値として保持する。遅延生成する共有参照はない。
 
-Indexを木へ解決するとき、木の `_lazyDetach` とIndexの `lazyDetach` を
-参照同一性で比較する。
+Indexを木へ解決するとき、`approves` は対象の木のend nodeから作ったsealed pointerと、
+Indexが保存したend情報を比較する。保存したendポインタの参照先は読まない。
 
 - 一致し、保存したポインタが要素を持つ場合はsealed pointerの世代を検査する。
 - それ以外は、保存されたtracking tagとsealから対象木の対応ノードを探し、
@@ -77,11 +77,11 @@ Indexを木へ解決するとき、木の `_lazyDetach` とIndexの `lazyDetach`
 
 ## IndexとIteratorの寿命
 
-現行構成のIndexはsealed pointerと `_LazyTie` を保持するが、bucketの所有権は
-保持しない。木のバッファが解放されると `_LazyTie.isDetached` が設定される。
+Indexはノードとend nodeのsealed pointerを保持するが、bucketの所有権は
+保持しない。木の解放時にIndex側の状態を書き換える処理もない。
 
-現行構成では、detachedなIndexの `_LazyTie` は、
-生きているどの木の `_LazyTie` とも一致しない。そのため、Index解決は別の木の経路を通る。
+元ストレージが解放され、生き残ったCoW分岐の木でIndexを使う場合、
+end情報が異なるため、Index解決は別の木の経路を通る。
 Indexに保存したtracking tagとsealを使って利用先の木の対応ノードを探し、そのノードの
 世代と照合する。元のraw pointerはdereferenceしない。
 CoWで分岐した木が生き残っていれば、対応ノードとして解決できる。
@@ -100,7 +100,7 @@ CoWで分岐した木が生き残っていれば、対応ノードとして解�
 - `.garbaged`: payloadが破棄されたノード
 - `.unknown`: tracking tagなどから解決できない状態
 - `.limit`: 指定された移動限界を越えた
-- `.notAllowed`: 元の木の解放などによりアクセスできない
+- `.notAllowed`: 操作が許可されない内部失敗
 - `.unsealed`: 保存した世代と現在のノード世代が一致しない
 - `.lowerOutOfBounds` / `.upperOutOfBounds`: 木の範囲外
 - `.outOfBounds`: 範囲外の方向を区別しない失敗
@@ -123,7 +123,7 @@ fatal errorへ変換される。内部で失敗理由を保持することによ
 
 ## CoWとの関係
 
-CoWで新しい木を作ると、ノードアドレスと `_LazyTie` は新しくなる。
+CoWで新しい木を作ると、ノードとend nodeのアドレスは新しくなる。
 tracking tagを維持し、コピー元Indexをコピー先の対応ノードへ再解決する。
 
 コピーは `___recycle_count` も引き継ぐ。
@@ -144,24 +144,24 @@ Indexに保存したtracking tagとsealにより、生き残ったCoW分岐の�
 
 ## 並行アクセス
 
-既定では、Set / MultiSetは`Element: Sendable`、Dictionary / MultiMapは
+Set / MultiSetは`Element: Sendable`、Dictionary / MultiMapは
 `Key: Sendable, Value: Sendable`の条件で`@unchecked Sendable`に適合する。
 同一変数への並行した読み書きには外部同期を用いる。
 
-V2 の初回公開方式の記録は [lazyDetach](../lazyDetach.md) と [旧 fence 版](../unsafeLazyDetach.md) を参照。
+Index生成はノードとend nodeの情報を読み取って値を作る。共有参照の遅延生成・公開は行わない。
 
 ## 不変条件
 
 変更時には少なくとも次を維持する。
 
 - raw pointerを所有バッファの寿命外へ持ち出さない。
-- 外部へ渡すIndexは世代情報と `_LazyTie` を保持する。
+- 外部へ渡すIndexはノードとend nodeのポインタ・タグ・世代を保持する。
 - recycle poolへ送る前後で世代を進める。
 - CoWでは、要素を持つ木のrecycle countを引き継ぐ。
 - payload破棄後は `___has_payload_content == false` とする。
 - cross-tree解決はCoW由来の木を前提とし、無関係な木での成功を契約にしない。
 - 現行Indexはbucketを所有しない。元のraw pointerを検証するのは、利用先の木と
-  `_LazyTie` が一致する場合だけとする。
+  end情報が一致する場合だけとする。
 - 失敗した検証結果からpointerを強制的に取り出さない。
 - Indexの安全性を理由に、確保外メモリへ検査アクセスしない。
 

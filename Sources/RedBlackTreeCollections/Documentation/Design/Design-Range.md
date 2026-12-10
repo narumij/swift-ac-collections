@@ -39,7 +39,8 @@ N要素の走査は期待する O(N) ではなく O(N log N) になる。範囲�
 
 ## 独自の範囲表現
 
-各コンテナの `IndexRange`・`IndexRangeExpression` は、KeyOnly系またはKeyValue系の型付き範囲型を指す。
+各コンテナの `IndexRange`・`IndexRangeExpression` は、型付きIndexをBoundとする
+`RedBlackTreeIndexRange<Index>`・`RedBlackTreeIndexRangeExpression<Index>`を指す。
 
 ### `IndexRangeExpression`
 

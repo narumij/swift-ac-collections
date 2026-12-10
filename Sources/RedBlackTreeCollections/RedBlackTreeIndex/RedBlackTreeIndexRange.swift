@@ -24,7 +24,9 @@ public struct RedBlackTreeIndexRange<Bound: RedBlackTreeIndexRangeBound> {
   }
 }
 
+#if !ENABLE_UNSAFE_LAZY_DETACH
 extension RedBlackTreeIndexRange: @unchecked Sendable where Bound: Sendable {}
+#endif
 
 // 削除の悩みがつきまとうので、Sequence適合せず、ループはできないようにする
 

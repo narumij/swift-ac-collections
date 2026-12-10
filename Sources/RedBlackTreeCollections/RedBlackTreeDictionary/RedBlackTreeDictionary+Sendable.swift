@@ -20,4 +20,6 @@
 //
 //===----------------------------------------------------------------------===//
 
+#if !ENABLE_UNSAFE_LAZY_DETACH
 extension RedBlackTreeDictionary: @unchecked Sendable where Key: Sendable, Value: Sendable {}
+#endif

@@ -20,4 +20,6 @@
 //
 //===----------------------------------------------------------------------===//
 
+#if !ENABLE_UNSAFE_LAZY_DETACH
 extension RedBlackTreeMultiMap: @unchecked Sendable where Key: Sendable, Value: Sendable {}
+#endif

@@ -390,7 +390,7 @@ where Element: Comparable {
   }
 }
 
-#if swift(>=5.5)
+#if swift(>=5.5) && !ENABLE_UNSAFE_LAZY_DETACH
 #if false
 extension RedBlackTreeMappedValuesView: @unchecked Sendable
 where Element: Sendable {}

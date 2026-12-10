@@ -80,4 +80,6 @@ extension UnsafeIterator {
   }
 }
 
+#if !ENABLE_UNSAFE_LAZY_DETACH
 extension UnsafeIterator._CopyOnWrite: @unchecked Sendable where Source: Sendable {}
+#endif

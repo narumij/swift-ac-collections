@@ -144,9 +144,13 @@ Indexに保存したtracking tagとsealにより、生き残ったCoW分岐の�
 
 ## 並行アクセス
 
-Set / MultiSetは`Element: Sendable`、Dictionary / MultiMapは
+既定では、Set / MultiSetは`Element: Sendable`、Dictionary / MultiMapは
 `Key: Sendable, Value: Sendable`の条件で`@unchecked Sendable`に適合する。
-並行利用には外部同期を用いる。
+同一変数への並行した読み書きには外部同期を用いる。
+
+`ENABLE_UNSAFE_LAZY_DETACH` 指定時は、共有バッファからの初回の Index 取得が
+読み取り同士でも競合し得る。木本体、View、Iterator、Index、IndexRange、
+IndexRangeExpression の `Sendable` 適合を外し、単一スレッドでの利用を前提とする。
 
 ## 不変条件
 

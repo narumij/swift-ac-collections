@@ -141,7 +141,8 @@
 ///
 /// ## Concurrency
 ///
-/// This type conforms to `Sendable` when `Element` conforms to `Sendable`.
+/// By default, this type conforms to `Sendable` when `Element` conforms to `Sendable`.
+/// Building with `ENABLE_UNSAFE_LAZY_DETACH` disables this conformance.
 /// Concurrent access to the same variable is not synchronized by this type.
 @frozen
 public struct RedBlackTreeMultiSet<Element: Comparable> {

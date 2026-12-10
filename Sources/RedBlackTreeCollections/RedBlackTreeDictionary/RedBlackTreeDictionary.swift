@@ -136,7 +136,8 @@
 ///
 /// ## Concurrency
 ///
-/// This type conforms to `Sendable` when both `Key` and `Value` conform to `Sendable`.
+/// By default, this type conforms to `Sendable` when both `Key` and `Value` conform to `Sendable`.
+/// Building with `ENABLE_UNSAFE_LAZY_DETACH` disables this conformance.
 /// Concurrent access to the same variable is not synchronized by this type.
 @frozen
 public struct RedBlackTreeDictionary<Key: Comparable, Value> {

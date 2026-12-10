@@ -52,4 +52,6 @@ extension UnsafeIterator {
   }
 }
 
+#if !ENABLE_UNSAFE_LAZY_DETACH
 extension UnsafeIterator._Payload: @unchecked Sendable where Element: Sendable {}
+#endif

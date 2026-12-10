@@ -2,7 +2,7 @@
 
 **既定は TSAN_SAFE 版（9 節）**。初回の Index 生成時に木ごとのロック内で参照を初期化し、atomic な `ready` を通じて release/acquire で公開する。以前の実験用フラグは不要になった。
 
-従来の fence 版を選ぶには `swift build -c release -Xswiftc -DENABLE_UNSAFE_LAZY_DETACH` を使う。**共有バッファから複数スレッドで初めて Index を取得すると、読み取りだけでも競合しうる。** 単一スレッドでの利用を想定している。
+従来の fence 版を選ぶには `swift build -c release -Xswiftc -DENABLE_UNSAFE_LAZY_DETACH` を使う。**共有バッファから複数スレッドで初めて Index を取得すると、読み取りだけでも競合しうる。** 単一スレッドでの利用を想定し、この構成では木本体とその View、Iterator、Index、IndexRange、IndexRangeExpression は `Sendable` に適合しない。
 
 1〜6 節と 8 節では、この fence 版を扱う。fence 版の `lazyDetach` は、ロックなしで読める参照を、release fence 1 本だけで公開している。これは Linux カーネルの RCU と同じ型の公開方式で、確認した arm64 と x86-64 の生成コードとハードウェアの順序規則の上では成り立つ。一方、この方式の成立を Swift の言語保証から導くことはできない。この文書では、なぜ fence が要るのか、何に頼っているのか、何が起きれば壊れるのかを順に示す。
 
@@ -221,3 +221,21 @@ Apple Swift 6.4.2 では、この再帰により SIL の ARC 最適化時には�
 ### 9.4. 以前の `@inline(never)` 版に戻す方法
 
 コンパイラ更新後に検索ループに ARC が戻ったり、実測で性能が低下したりした場合は、`UnsafeMutablePointer+BufferHeader.swift` の `_TieSlot` 向け拡張で、`getTie()` 直前の `#if false` を `#if true` に変更する。`ENABLE_UNSAFE_LAZY_DETACH` は指定しない。両版とも acquire/release による公開と `@_effects(releasenone)` を維持する。
+
+### 9.5. 木本体の `endIndex` を専用化した試作（採用見送り）
+
+木本体の終端ノードは再利用されないため、4 型で `trackingTag = .end` と `seal = 0` を直接使った。終端のアドレスは `begin_ptr` の直後、`_TieSlot` のアドレスはバッファの要素領域の先頭を整列して求めた。`getTie()` の acquire は維持した。実要素が終端になり得る View は対象外とした。
+
+macOS arm64、Apple Swift 6.4.2、別モジュールの利用側を `-O` で最適化し、同じ入力で 9 回測定した中央値を比較した。1 要素ずつ持つ 64 個の `RedBlackTreeSet<Int>` を巡回し、各 `endIndex` を事前取得した値と比較すると、1 回あたり 1.634 ns から 1.282 ns に短縮した（約 22%）。
+
+検索ごとに `set.find(i) != set.endIndex` を評価すると、成功検索は次のようになった。リポジトリのベンチマークは `endIndex` をループ外で取得するため、測定条件が異なる。
+
+| 要素数 | 既定版（ns/検索） | 試作版（ns/検索） |
+| ---: | ---: | ---: |
+| 8 | 3.712 | 3.918 |
+| 128 | 6.075 | 6.073 |
+| 256 | 6.828 | 7.034 |
+| 1,024 | 27.362 | 29.376 |
+| 4,096 | 49.744 | 52.245 |
+
+成功検索は 5 サイズ中 4 サイズで遅くなり、1,024 要素では約 7.4% 増えた。原因は未特定。検索全体で安定した改善が得られなかったため、専用化を取り下げ、4 型とも `___index(_end)` に戻した。

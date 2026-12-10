@@ -70,7 +70,8 @@ extension _MemoryLayout {
   @inlinable
   var _allocationOverhead: Int {
     #if USE_HEAD_BUCKET_PAIRING
-    let extra = _TieSlot.extraBytes(headAlignment: alignment)
+    // 先頭バケットに付随する tie スロットは廃止済み。
+    let extra = 0
     #else
     let extra = 0
     #endif

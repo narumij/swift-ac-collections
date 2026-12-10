@@ -79,22 +79,11 @@ package struct UnsafeTreeV2BufferHeader {
   @usableFromInline var freshBucketLast: _BucketPointer?
   @usableFromInline let freshBucketAllocator: _BucketAllocator
 
+  // 直接書き込みをする操作は、Header内部とシングルトンと生成に限定する。
+  // 読み込みもUnsafeTreeV2に限定する。
+  // それ以外の経路があれば違反となる。
+  @usableFromInline var _lazyDetach: _LazyTie?
 
-  @usableFromInline var tieSlot: UnsafeMutablePointer<_TieSlot>?
-
-  @inlinable
-  var _lazyDetach: _LazyTie? {
-    get {
-      guard let p = tieSlot, p.pointee.ready.load(ordering: .acquiring) else { return nil }
-      return p.pointee.tie
-    }
-    set {
-      // 空の共有バッファの初期化、または単独所有時の世代交代に限る。
-      let p = tieSlot!
-      p.pointee.tie = newValue
-      p.pointee.ready.store(newValue != nil, ordering: .releasing)
-    }
-  }
 
 
   #if DEBUG
@@ -153,8 +142,8 @@ extension UnsafeTreeV2BufferHeader {
   #if false
   @inlinable
   mutating func isLazyDetachUniquelyOwned() -> Bool {
-    guard let p = tieSlot, p.pointee.ready.load(ordering: .acquiring) else { return true }
-    return isKnownUniquelyReferenced(&p.pointee.tie)
+    guard let _ = _lazyDetach else { return true }
+    return isKnownUniquelyReferenced(&_lazyDetach!)
   }
   #endif
 

@@ -71,6 +71,19 @@ extension UnsafeTreeV2 {
       _buffer.withUnsafeMutablePointerToHeader { $0.pointee._ensureCapacity() }
     }
   }
+
+  @inlinable
+  internal mutating func ensureUniqueAndCapacityKeepingSource() -> UnsafeTreeV2? {
+
+    if !isUnique() {
+      let source = self
+      self = _buffer.withUnsafeMutablePointerToHeader { $0.pointee._ensureUniqueSlow() }
+      return source
+    } else {
+      _buffer.withUnsafeMutablePointerToHeader { $0.pointee._ensureCapacity() }
+      return nil
+    }
+  }
 }
 
 extension UnsafeTreeV2 {

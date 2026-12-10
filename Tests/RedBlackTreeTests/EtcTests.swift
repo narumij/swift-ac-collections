@@ -22,7 +22,7 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
     XCTAssertEqual(set.count, 3)
   }
 
-  #if false  // 共有元の寿命を保証する修正後に再開する。
+  #if true  // 共有元の寿命を保証する修正後に再開する。
   // 再現：共有元を誰も保持しないまま、別々のコピーへ並行に insert すると落ちる。
   // 既存の並行テストは共有元を最後まで保持しているため、この組み合わせを通らない。
   // Debug では UnsafeTreeV2+BufferHeader.swift の「特殊ノードの取得要求をされないこと」で止まる。

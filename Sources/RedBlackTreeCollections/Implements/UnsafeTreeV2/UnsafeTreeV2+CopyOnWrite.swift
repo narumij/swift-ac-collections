@@ -48,6 +48,15 @@ extension UnsafeTreeV2 {
   internal mutating func _strongEnsureUnique() {
     return ensureUnique()
   }
+
+  @inlinable
+  internal mutating func ensureUniqueKeepingSource() -> UnsafeTreeV2? {
+    let isUnique = isUnique()
+    guard !isUnique else { return nil }
+    let source = self
+    self = copy()
+    return source
+  }
 }
 
 extension UnsafeTreeV2 {

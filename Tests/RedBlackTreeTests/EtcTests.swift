@@ -39,6 +39,81 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
       }
     }
   }
+
+  // 共有元を解放したあと、別々のコピーから並行に削除する再現テスト。
+  // 各コピーの最初の削除で CoW が起き、削除位置を複製元から引き直す。
+  func test_concurrentRemoveFromCopiesAfterSourceReleased() {
+    for _ in 0..<200 {
+      let copies: [EtcSetBox]
+      do {
+        let base = RedBlackTreeSet(0..<64)
+        copies = (0..<8).map { _ in EtcSetBox(base) }
+      }
+      DispatchQueue.concurrentPerform(iterations: 8) { t in
+        for i in 0..<32 { XCTAssertEqual(copies[t].set.remove(i), i) }
+        XCTAssertEqual(copies[t].set.count, 32)
+      }
+    }
+  }
+
+  func test_concurrentEraseExactlyFromCopiesAfterSourceReleased() {
+    for _ in 0..<200 {
+      let copies: [EtcSetBox]
+      let index: RedBlackTreeSet<Int>.Index
+      do {
+        let base = RedBlackTreeSet(0..<64)
+        index = base.index(base.startIndex, offsetBy: 10)
+        copies = (0..<8).map { _ in EtcSetBox(base) }
+      }
+      DispatchQueue.concurrentPerform(iterations: 8) { t in
+        XCTAssertNotNil(copies[t].set.erase(exactly: index))
+        XCTAssertEqual(copies[t].set.count, 63)
+        XCTAssertFalse(copies[t].set.contains(10))
+      }
+    }
+  }
+
+  func test_concurrentEraseWhereFromCopiesAfterSourceReleased() {
+    for _ in 0..<200 {
+      let copies: [EtcSetBox]
+      do {
+        let base = RedBlackTreeSet(0..<64)
+        copies = (0..<8).map { _ in EtcSetBox(base) }
+      }
+      DispatchQueue.concurrentPerform(iterations: 8) { t in
+        copies[t].set.erase(where: { $0 % 2 == 0 })
+        XCTAssertEqual(copies[t].set.count, 32)
+      }
+    }
+  }
+
+  func test_concurrentEraseUniqueFromMultiSetCopiesAfterSourceReleased() {
+    for _ in 0..<200 {
+      let copies: [EtcMultiSetBox]
+      do {
+        let base = RedBlackTreeMultiSet((0..<64).flatMap { [$0, $0] })
+        copies = (0..<8).map { _ in EtcMultiSetBox(base) }
+      }
+      DispatchQueue.concurrentPerform(iterations: 8) { t in
+        for i in 0..<32 { XCTAssertTrue(copies[t].set.eraseUnique(i)) }
+        XCTAssertEqual(copies[t].set.count, 96)
+      }
+    }
+  }
+
+  func test_concurrentEraseMultiFromMultiSetCopiesAfterSourceReleased() {
+    for _ in 0..<200 {
+      let copies: [EtcMultiSetBox]
+      do {
+        let base = RedBlackTreeMultiSet((0..<64).flatMap { [$0, $0] })
+        copies = (0..<8).map { _ in EtcMultiSetBox(base) }
+      }
+      DispatchQueue.concurrentPerform(iterations: 8) { t in
+        for i in 0..<32 { XCTAssertEqual(copies[t].set.eraseMulti(i), 2) }
+        XCTAssertEqual(copies[t].set.count, 64)
+      }
+    }
+  }
   #endif
 
   // 再現：Index の dump と、その木の所有者による removeAll が競合する（TSan で検出）。
@@ -63,4 +138,9 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
 private final class EtcSetBox: @unchecked Sendable {
   var set: RedBlackTreeSet<Int>
   init(_ set: RedBlackTreeSet<Int>) { self.set = set }
+}
+
+private final class EtcMultiSetBox: @unchecked Sendable {
+  var set: RedBlackTreeMultiSet<Int>
+  init(_ set: RedBlackTreeMultiSet<Int>) { self.set = set }
 }

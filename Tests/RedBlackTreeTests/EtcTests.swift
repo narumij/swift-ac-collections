@@ -22,10 +22,10 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
     XCTAssertEqual(set.count, 3)
   }
 
-  #if true  // 共有元の寿命を保証する修正後に再開する。
-  // 再現：共有元を誰も保持しないまま、別々のコピーへ並行に insert すると落ちる。
-  // 既存の並行テストは共有元を最後まで保持しているため、この組み合わせを通らない。
-  // Debug では UnsafeTreeV2+BufferHeader.swift の「特殊ノードの取得要求をされないこと」で止まる。
+  #if true
+  // 共有元を解放したあと、別々のコピーへ並行に insert する回帰テスト。
+  // RBT-121: コピー元の寿命を保持する修正後もTSan報告が残るため、CIのTSan実行だけ除外中。
+  // 実際の競合か、所有権移行をTSanが認識できない問題かは未確定。通常実行では残す。
   func test_concurrentInsertIntoCopiesAfterSourceReleased() {
     for _ in 0..<200 {
       let copies: [EtcSetBox]

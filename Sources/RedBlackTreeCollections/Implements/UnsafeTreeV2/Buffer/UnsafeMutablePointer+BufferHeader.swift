@@ -27,6 +27,11 @@ import Synchronization
 extension UnsafeMutablePointer where Pointee == UnsafeTreeV2BufferHeader {
   
   @inlinable
+  func index(_ p: UnsafeMutablePointer<UnsafeNode>) -> _LazyTieWrappedPtrV2 {
+    .success(index(p))
+  }
+
+  @inlinable
   func index(_ p: UnsafeMutablePointer<UnsafeNode>) -> _LazyTiedPtrV2 {
     assert(p != .nullptr)
     let slot = pointee.tieSlot!

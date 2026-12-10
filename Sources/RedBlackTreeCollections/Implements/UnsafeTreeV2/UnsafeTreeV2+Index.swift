@@ -40,21 +40,17 @@ extension UnsafeTreeV2 {
 
   @inlinable
   func index(_ p: _NodePtr) -> _LazyTieWrappedPtrV2 {
-    #if !ENABLE_UNSAFE_LAZY_DETACH
-    return .success(_buffer.withUnsafeMutablePointerToHeader { $0.index(p) })
-    #else
-    return _buffer.withUnsafeMutablePointerToHeader { $0.index(p) }
-    #endif
+    _buffer.withUnsafeMutablePointerToHeader { $0.index(p) }
   }
 
   @inlinable
   func index(_ p: _NodePtr) -> _LazyTiedPtrV2 {
-    return _buffer.withUnsafeMutablePointerToHeader { $0.index(p) }
+    _buffer.withUnsafeMutablePointerToHeader { $0.index(p) }
   }
 
   @inlinable
   func index_or_nil(_ p: _NodePtr) -> _LazyTiedPtrV2? {
-    return _buffer.withUnsafeMutablePointerToHeader { $0.index_or_nil(p) }
+    _buffer.withUnsafeMutablePointerToHeader { $0.index_or_nil(p) }
   }
 }
 

@@ -7,7 +7,6 @@ import PackageDescription
 var defines: [String] = [
   //  "USE_OLD_FIND",
   //  "ENABLE_UNSAFE_LAZY_DETACH",  // 単一スレッド向け。共有した木の初回 Index 生成が競合し得る。
-  // DUMMY
 ]
 
 var _settings: [SwiftSetting] =

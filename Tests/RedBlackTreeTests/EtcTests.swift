@@ -26,6 +26,58 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
     XCTAssertEqual(set.count, 3)
   }
 
+  // 再現：共有元を誰も保持しないまま、別々のコピーへ並行に insert すると落ちる。
+  // 既存の並行テストは共有元を最後まで保持しているため、この組み合わせを通らない。
+  // Debug では UnsafeTreeV2+BufferHeader.swift の「特殊ノードの取得要求をされないこと」で止まる。
+  func test_concurrentInsertIntoCopiesAfterSourceReleased() {
+    for _ in 0..<200 {
+      let copies = UnsafeMutablePointer<RedBlackTreeSet<Int>>.allocate(capacity: 8)
+      do {
+        let base = RedBlackTreeSet(0..<64)
+        for t in 0..<8 { (copies + t).initialize(to: base) }
+      }
+      DispatchQueue.concurrentPerform(iterations: 8) { t in
+        for i in 0..<64 { copies[t].insert(1000 * (t + 1) + i) }
+        XCTAssertEqual(copies[t].count, 128)
+      }
+      copies.deinitialize(count: 8)
+      copies.deallocate()
+    }
+  }
+
+  // 再現：Index の dump と、その木の所有者による removeAll が競合する（TSan で検出）。
+  // dump は Mirror 経由で内部の description に届き、_LazyTie の isDetached を読む。
+  func test_dumpIndexWhileOwnerRemovesAll() {
+    for _ in 0..<200 {
+      let owner = UnsafeMutablePointer<RedBlackTreeSet<Int>>.allocate(capacity: 1)
+      owner.initialize(to: RedBlackTreeSet(0..<64))
+      let index = owner.pointee.index(owner.pointee.startIndex, offsetBy: 5)
+      DispatchQueue.concurrentPerform(iterations: 2) { t in
+        if t == 0 {
+          owner.pointee.removeAll(keepingCapacity: true)
+        } else {
+          var s = ""
+          dump(index, to: &s)
+          XCTAssertFalse(s.isEmpty)
+        }
+      }
+      owner.deinitialize(count: 1)
+      owner.deallocate()
+    }
+  }
+
+  #if DEBUG
+  // 再現：内部 Iterator 4 型の Sendable 条件に Source が含まれず、非 Sendable な Source でも通る。
+  // このメソッドがコンパイルできること自体が穴の再現。条件を直すとコンパイルエラーになる。
+  func test_internalIteratorsAcceptNonSendableSource() {
+    func requireSendable<T: Sendable>(_: T.Type) {}
+    requireSendable(UnsafeIterator._Payload<RedBlackTreeSet<Int>.Base, _NonSendableNodeSource>.self)
+    requireSendable(UnsafeIterator._Key<RedBlackTreeDictionary<Int, Int>.Base, _NonSendableNodeSource>.self)
+    requireSendable(UnsafeIterator._MappedValue<RedBlackTreeDictionary<Int, Int>.Base, _NonSendableNodeSource>.self)
+    requireSendable(UnsafeIterator._KeyValue<RedBlackTreeDictionary<Int, Int>.Base, _NonSendableNodeSource>.self)
+  }
+  #endif
+
   #if ENABLE_HEAVY_PERFORMANCE_TEST && ENABLE_UNSAFE_LAZY_DETACH
   // 従来版の初回公開は競合し得るため、TSan とは別に Release で実行する。
   // 初回公開で同じ参照と初期化済みの値を観測することを確認する。
@@ -56,3 +108,11 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
   #endif
 
 }
+
+#if DEBUG
+// 非 Sendable な参照を持つ Source。内部 Iterator の Sendable 条件の再現に使う。
+final class _NonSendableNodeSource: IteratorProtocol {
+  var count = 0
+  func next() -> UnsafeMutablePointer<UnsafeNode>? { nil }
+}
+#endif

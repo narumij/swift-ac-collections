@@ -99,15 +99,16 @@ extension _TieWrap {
   }
 }
 
-#if DEBUG
-extension _NodePtrSealing {
+extension _TieWrap: CustomStringConvertible, CustomDebugStringConvertible {
 
-  @inlinable
-  package func band<Base>(_ __tree_: UnsafeTreeV2<Base>) -> _TieWrap {
-    .init(rawValue: self, end: __tree_.end)
+  public var description: String {
+    "success(node: \(rawValue.pointer), tag: \(rawValue.trackingTag), seal: \(rawValue.seal))"
+  }
+
+  public var debugDescription: String {
+    description
   }
 }
-#endif
 
 #if DEBUG
 extension _TieWrap {
@@ -123,13 +124,44 @@ extension _TieWrap {
 }
 #endif
 
-extension _TieWrap: CustomStringConvertible, CustomDebugStringConvertible {
+#if DEBUG
+extension _TieWrap {
+  package static func unsafe<Base: ___TreeBase>(
+    tree: UnsafeTreeV2<Base>,
+    rawTag: _TrackingTag
+  ) -> Self {
+    if rawTag == .nullptr { return .nullptr }
 
-  public var description: String {
-    "success(node: \(rawValue.pointer), tag: \(rawValue.trackingTag), seal: \(rawValue.seal))"
-  }
-
-  public var debugDescription: String {
-    description
+    return
+      (try? tree.__retrieve_(rawTag).flatMap(\.uncheckedSeal)
+      .flatMap { $0.band(tree) }.get()) ?? .nullptr
   }
 }
+#endif
+
+#if DEBUG
+extension _NodePtrSealing {
+
+  @inlinable
+  package func band<Base>(_ __tree_: UnsafeTreeV2<Base>) -> _TieWrap {
+    .init(rawValue: self, end: __tree_.end)
+  }
+}
+#endif
+
+#if DEBUG
+extension _NodePtrSealing {
+
+  @inlinable
+  package func band<Base>(_ __tree_: UnsafeTreeV2<Base>) -> Result<_TieWrap, SealError>
+  { .success(.init(rawValue: self, end: __tree_.end)) }
+}
+#endif
+
+// 外部に出す場合、あるいは木が常に一致するとは限らない場合に使うポインタ
+//
+// `_NodePtr`は内部用の最速
+//
+// `_SealedPtr`は外部での変更リスクがある場合に使う
+//
+// `_TieWrap`は`_SealedPtr`に木の判定を付与したもの

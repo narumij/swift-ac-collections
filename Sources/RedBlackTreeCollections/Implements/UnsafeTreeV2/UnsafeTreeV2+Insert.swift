@@ -30,6 +30,11 @@ extension UnsafeTreeV2 {
     var (__parent, __child) = __find_equal(__key(__k))
     let __e = __end_node
     if __child.pointee != nullptr { return (__child.pointee, false) }
+    
+    // TODO: 類似コードの横展開が必要
+    let source = self
+    defer { _fixLifetime(source) }
+    
     ensureUniqueAndCapacity()  // これが問題で全体をupdate内には移せない
 
     if __e != __end_node {  // 木の不一致判定
@@ -55,6 +60,9 @@ extension UnsafeTreeV2 {
       return (__child.pointee, false)
     }
     
+    let source = self
+    defer { _fixLifetime(source) }
+
     ensureUniqueAndCapacity()
     
     if __e != __end_node {  // 木の不一致判定

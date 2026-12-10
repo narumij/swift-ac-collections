@@ -25,8 +25,8 @@ extension UnsafeTreeV2 {
   @inlinable
   mutating func ___erase_with_many_care(_ __p: _NodePtr) -> _NodePtr {
     var __p = __p
-    if let __source = ensureUniqueKeepingPrevious() {
-      withExtendedLifetime(__source) {
+    if let previous = ensureUniqueKeepingPrevious() {
+      withExtendedLifetime(previous) {
         __p = __simple_retrieve(__p)
       }
     }
@@ -122,8 +122,8 @@ extension UnsafeTreeV2 {
     guard current != __last else {
       return __last
     }
-    if let __source = ensureUniqueKeepingPrevious() {
-      withExtendedLifetime(__source) {
+    if let previous = ensureUniqueKeepingPrevious() {
+      withExtendedLifetime(previous) {
         __first = __simple_retrieve(__first.pointer!).unchecked
         __last = __simple_retrieve(__last.pointer!).unchecked
         current = __simple_retrieve(current.pointer!).unchecked
@@ -146,8 +146,8 @@ extension UnsafeTreeV2 where Base: _BaseNode_PtrCompInterface {
       if __r.isEmpty {
         return __r.upperBound
       }
-      if count > 0, let __source = ensureUniqueKeepingPrevious() {
-        withExtendedLifetime(__source) {
+      if count > 0, let previous = ensureUniqueKeepingPrevious() {
+        withExtendedLifetime(previous) {
           __r = __simple_retrieve(__r)
         }
       }
@@ -166,8 +166,8 @@ extension UnsafeTreeV2 where Base: _BaseNode_PtrCompInterface {
     if __r.isEmpty {
       return __r.upperBound
     }
-    if count > 0, let __source = ensureUniqueKeepingPrevious() {
-      withExtendedLifetime(__source) {
+    if count > 0, let previous = ensureUniqueKeepingPrevious() {
+      withExtendedLifetime(previous) {
         __r = __simple_retrieve(__r)
       }
     }
@@ -197,8 +197,8 @@ extension UnsafeTreeV2 where Base: _BaseNode_PtrCompInterface {
     guard __first != __last else {
       return __last
     }
-    if let __source = ensureUniqueKeepingPrevious() {
-      withExtendedLifetime(__source) {
+    if let previous = ensureUniqueKeepingPrevious() {
+      withExtendedLifetime(previous) {
         __first = __simple_retrieve(__first.pointer!).unchecked
         __last = __simple_retrieve(__last.pointer!).unchecked
       }

@@ -51,7 +51,7 @@ extension RedBlackTreeKeyValueIndex: @unchecked Sendable where Key: Sendable, Va
 extension RedBlackTreeKeyValueIndex: CustomStringConvertible {
   
   public var description: String {
-    _index.safeDescription
+    _index.description
   }
 }
 

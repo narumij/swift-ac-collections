@@ -27,6 +27,7 @@
 @usableFromInline
 package final class _LazyTie: ManagedBuffer<Bool, Void> {
 
+  // このフラグは未使用の可能性が非常に高い
   @inlinable
   var isDetached: Bool {
     @inline(__always)

@@ -73,15 +73,15 @@ extension RedBlackTreeIndexRangeExpression: CustomStringConvertible {
   public var description: String {
     switch rangeExpression {
     case .range(let from, let to):
-      "\(from.safeDescription) ..< \(to.safeDescription)"
+      "\(from) ..< \(to)"
     case .closedRange(let from, let through):
-      "\(from.safeDescription) ... \(through.safeDescription)"
+      "\(from) ... \(through)"
     case .partialRangeTo(let bound):
-      "..<\(bound.safeDescription)"
+      "..<\(bound)"
     case .partialRangeThrough(let bound):
-      "...\(bound.safeDescription)"
+      "...\(bound)"
     case .partialRangeFrom(let bound):
-      "\(bound.safeDescription)..."
+      "\(bound)..."
     case .unboundedRange:
       "..."
     }

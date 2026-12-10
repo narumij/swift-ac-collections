@@ -121,36 +121,13 @@ extension _LazyTieWrapV2 {
 }
 #endif
 
-extension _LazyTieWrapV2: CustomStringConvertible {
-  
+extension _LazyTieWrapV2: CustomStringConvertible, CustomDebugStringConvertible {
+
   public var description: String {
-    safeDescription
-  }
-}
-
-extension _LazyTieWrapV2: CustomDebugStringConvertible {
-
-  public var debugDescription: String {
-    safeDescription
-  }
-}
-
-extension _LazyTieWrapV2 {
-  
-  public var safeDescription: String {
     "success(node: \(rawValue.pointer), tag: \(rawValue.trackingTag), seal: \(rawValue.seal))"
   }
-  
-  public var unsafeDescription: String {
-    if lazyDetach.isDetached {
-      return "\(_SafePtr.failure(.detached))"
-    } else {
-      switch rawValue.purified {
-      case .success(let p):
-        return "success(node: \(p.pointer), tag: \(p.trackingTag), seal: \(p.seal))"
-      case .failure(let e):
-        return "\(_SafePtr.failure(e))"
-      }
-    }
+
+  public var debugDescription: String {
+    description
   }
 }

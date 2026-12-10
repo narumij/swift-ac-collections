@@ -28,17 +28,15 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
   // Debug では UnsafeTreeV2+BufferHeader.swift の「特殊ノードの取得要求をされないこと」で止まる。
   func test_concurrentInsertIntoCopiesAfterSourceReleased() {
     for _ in 0..<200 {
-      let copies = UnsafeMutablePointer<RedBlackTreeSet<Int>>.allocate(capacity: 8)
+      let copies: [EtcSetBox]
       do {
         let base = RedBlackTreeSet(0..<64)
-        for t in 0..<8 { (copies + t).initialize(to: base) }
+        copies = (0..<8).map { _ in EtcSetBox(base) }
       }
       DispatchQueue.concurrentPerform(iterations: 8) { t in
-        for i in 0..<64 { copies[t].insert(1000 * (t + 1) + i) }
-        XCTAssertEqual(copies[t].count, 128)
+        for i in 0..<64 { copies[t].set.insert(1000 * (t + 1) + i) }
+        XCTAssertEqual(copies[t].set.count, 128)
       }
-      copies.deinitialize(count: 8)
-      copies.deallocate()
     }
   }
   #endif

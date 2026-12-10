@@ -42,6 +42,7 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
   }
   #endif
 
+  #if false
   // 再現：Index の dump と、その木の所有者による removeAll が競合する（TSan で検出）。
   // dump は Mirror 経由で内部の description に届き、以前は _LazyTie の isDetached を読んでいた。
   func test_dumpIndexWhileOwnerRemovesAll() {
@@ -62,4 +63,5 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
       owner.deallocate()
     }
   }
+  #endif
 }

@@ -114,6 +114,51 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
       }
     }
   }
+
+  // 共有元を解放したあと、別々のコピーへ並行に subscript で書き込む再現テスト。
+  func test_concurrentSubscriptUpdateIntoDictionaryCopiesAfterSourceReleased() {
+    for _ in 0..<200 {
+      let copies: [EtcDictionaryBox]
+      do {
+        let base = RedBlackTreeDictionary(uniqueKeysWithValues: (0..<64).map { ($0, $0) })
+        copies = (0..<8).map { _ in EtcDictionaryBox(base) }
+      }
+      DispatchQueue.concurrentPerform(iterations: 8) { t in
+        for i in 0..<64 { copies[t].dict[i] = -i }
+        XCTAssertEqual(copies[t].dict.count, 64)
+        XCTAssertEqual(copies[t].dict[10], -10)
+      }
+    }
+  }
+
+  func test_concurrentSubscriptInsertIntoDictionaryCopiesAfterSourceReleased() {
+    for _ in 0..<200 {
+      let copies: [EtcDictionaryBox]
+      do {
+        let base = RedBlackTreeDictionary(uniqueKeysWithValues: (0..<64).map { ($0, $0) })
+        copies = (0..<8).map { _ in EtcDictionaryBox(base) }
+      }
+      DispatchQueue.concurrentPerform(iterations: 8) { t in
+        for i in 0..<64 { copies[t].dict[1000 * (t + 1) + i] = i }
+        XCTAssertEqual(copies[t].dict.count, 128)
+      }
+    }
+  }
+
+  func test_concurrentSubscriptRemoveFromDictionaryCopiesAfterSourceReleased() {
+    for _ in 0..<200 {
+      let copies: [EtcDictionaryBox]
+      do {
+        let base = RedBlackTreeDictionary(uniqueKeysWithValues: (0..<64).map { ($0, $0) })
+        copies = (0..<8).map { _ in EtcDictionaryBox(base) }
+      }
+      DispatchQueue.concurrentPerform(iterations: 8) { t in
+        for i in 0..<32 { copies[t].dict[i] = nil }
+        XCTAssertEqual(copies[t].dict.count, 32)
+        XCTAssertNil(copies[t].dict[10])
+      }
+    }
+  }
   #endif
 
   // 再現：Index の dump と、その木の所有者による removeAll が競合する（TSan で検出）。
@@ -143,4 +188,9 @@ private final class EtcSetBox: @unchecked Sendable {
 private final class EtcMultiSetBox: @unchecked Sendable {
   var set: RedBlackTreeMultiSet<Int>
   init(_ set: RedBlackTreeMultiSet<Int>) { self.set = set }
+}
+
+private final class EtcDictionaryBox: @unchecked Sendable {
+  var dict: RedBlackTreeDictionary<Int, Int>
+  init(_ dict: RedBlackTreeDictionary<Int, Int>) { self.dict = dict }
 }

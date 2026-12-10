@@ -29,6 +29,65 @@ extension UnsafeTreeV2 where Base: PairValueTrait {
     return __ptr.pointee == nullptr ? nil : Base.__mapped_value_(__ptr.pointee)
   }
 
+  #if true
+  @inlinable
+  subscript(key: Base._Key) -> Base._MappedValue? {
+    @inline(__always)
+    get {
+      // これはダミー実装らしい。つかっちゃだめっぽい
+      return lookup(key)
+    }
+
+    _modify {
+      var (__parent, __child) = __find_equal(key)
+      var __node = __child.pointee
+
+      if __node != nullptr {
+        if let __source = ensureUniqueKeepingSource() {
+          withExtendedLifetime(__source) {
+            __node = __simple_retrieve(__node)
+          }
+        }
+      }
+
+      // 一意化や領域確保の操作は、valueにあたえられるメモリがどういった状態なのかで分かれる
+      // 値があるケースでは、該当するノードが存在する
+      // 値がないケースでは、該当するノードを存在させない
+      // ノードが存在するケースでは事前に一意化が必要となる
+      // ノードが存在してないケースでは事後に一意化と領域確保が必要になる
+      // ノードが存在しないケースで不要なコピーを避けるために、一律での一意化を行っていない
+      var value: Base._MappedValue? =
+        __node != nullptr ? Base.__mapped_value_ptr(__node).move() : nil
+
+      defer {
+        if __node != nullptr {
+          if let value {
+            Base.__mapped_value_ptr(__node).initialize(to: value)
+          } else {
+            _ = update {
+              let next = $0.__remove_node_pointer(__node)
+              Base.__key_ptr(__node).deinitialize(count: 1)
+              $0.header.pointee.___raw_pushRecycle(__node)
+              return next
+            }
+          }
+        } else if let value {
+          if let __source = ensureUniqueAndCapacityKeepingSource() {
+            withExtendedLifetime(__source) {
+              (__parent, __child) = __simple_retrieve(__parent, __child)
+            }
+          }
+          update {
+            let __h = $0.__construct_node(Base.__payload_((key: key, value: value)))
+            $0.__insert_node_at(__parent, __child, __h)
+          }
+        }
+      }
+
+      yield &value
+    }
+  }
+  #else
   @inlinable
   subscript(key: Base._Key) -> Base._MappedValue? {
     @inline(__always)
@@ -84,6 +143,7 @@ extension UnsafeTreeV2 where Base: PairValueTrait {
       yield &value
     }
   }
+  #endif
 
   @inlinable
   mutating func mappedValuePtr(

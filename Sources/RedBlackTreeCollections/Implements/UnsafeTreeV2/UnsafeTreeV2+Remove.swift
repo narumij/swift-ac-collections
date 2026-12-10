@@ -65,7 +65,7 @@ extension UnsafeTreeV2 {
     if __i == end {
       return nil
     }
-    if let __source = ensureUniqueKeepingSource() {
+    if let __source = ensureUniqueKeepingPrevious() {
       withExtendedLifetime(__source) {
         __i = __simple_retrieve(__i)
       }
@@ -84,7 +84,7 @@ extension UnsafeTreeV2 {
     if __i == end {
       return false
     }
-    if let __source = ensureUniqueKeepingSource() {
+    if let __source = ensureUniqueKeepingPrevious() {
       withExtendedLifetime(__source) {
         __i = __simple_retrieve(__i)
       }
@@ -97,7 +97,7 @@ extension UnsafeTreeV2 {
   mutating func ___erase_multi_if_present(_ __k: _Key) -> Int {
     var __p = __equal_range_multi(__k)
     guard __p.0 != __p.1 else { return 0 }
-    if let __source = ensureUniqueKeepingSource() {
+    if let __source = ensureUniqueKeepingPrevious() {
       withExtendedLifetime(__source) {
         (__p.0,__p.1) = (__simple_retrieve(__p.0),__simple_retrieve(__p.1))
       }

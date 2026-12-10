@@ -42,7 +42,7 @@ extension UnsafeTreeV2 where Base: PairValueTrait {
       var __node = __child.pointee
 
       if __node != nullptr {
-        if let __source = ensureUniqueKeepingSource() {
+        if let __source = ensureUniqueKeepingPrevious() {
           withExtendedLifetime(__source) {
             __node = __simple_retrieve(__node)
           }
@@ -71,7 +71,7 @@ extension UnsafeTreeV2 where Base: PairValueTrait {
             }
           }
         } else if let value {
-          if let __source = ensureUniqueAndCapacityKeepingSource() {
+          if let __source = ensureUniqueAndCapacityKeepingPrevious() {
             withExtendedLifetime(__source) {
               (__parent, __child) = __simple_retrieve(__parent, __child)
             }

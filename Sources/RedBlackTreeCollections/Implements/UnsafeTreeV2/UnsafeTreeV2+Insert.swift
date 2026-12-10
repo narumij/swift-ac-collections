@@ -31,7 +31,7 @@ extension UnsafeTreeV2 {
     if __child.pointee != nullptr { return (__child.pointee, false) }
 
     // これが問題で全体をupdate内には移せない
-    if let __source = ensureUniqueAndCapacityKeepingSource() {
+    if let __source = ensureUniqueAndCapacityKeepingPrevious() {
       withExtendedLifetime(__source) {
         (__parent, __child) = __simple_retrieve(__parent, __child)
       }
@@ -55,7 +55,7 @@ extension UnsafeTreeV2 {
       return (__child.pointee, false)
     }
 
-    if let __source = ensureUniqueAndCapacityKeepingSource() {
+    if let __source = ensureUniqueAndCapacityKeepingPrevious() {
       withExtendedLifetime(__source) {
         (__parent, __child) = __simple_retrieve(__parent, __child)
       }

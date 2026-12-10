@@ -50,7 +50,7 @@ extension UnsafeTreeV2 {
   }
 
   @inlinable
-  internal mutating func ensureUniqueKeepingSource() -> UnsafeTreeV2? {
+  internal mutating func ensureUniqueKeepingPrevious() -> UnsafeTreeV2? {
     let isUnique = isUnique()
     guard !isUnique else { return nil }
     let source = self
@@ -82,7 +82,7 @@ extension UnsafeTreeV2 {
   }
 
   @inlinable
-  internal mutating func ensureUniqueAndCapacityKeepingSource() -> UnsafeTreeV2? {
+  internal mutating func ensureUniqueAndCapacityKeepingPrevious() -> UnsafeTreeV2? {
 
     if !isUnique() {
       let source = self

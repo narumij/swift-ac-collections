@@ -25,7 +25,7 @@ extension UnsafeTreeV2 {
   @inlinable
   mutating func ___erase_with_many_care(_ __p: _NodePtr) -> _NodePtr {
     var __p = __p
-    if let __source = ensureUniqueKeepingSource() {
+    if let __source = ensureUniqueKeepingPrevious() {
       withExtendedLifetime(__source) {
         __p = __simple_retrieve(__p)
       }
@@ -122,7 +122,7 @@ extension UnsafeTreeV2 {
     guard current != __last else {
       return __last
     }
-    if let __source = ensureUniqueKeepingSource() {
+    if let __source = ensureUniqueKeepingPrevious() {
       withExtendedLifetime(__source) {
         __first = __simple_retrieve(__first.pointer!).unchecked
         __last = __simple_retrieve(__last.pointer!).unchecked
@@ -146,7 +146,7 @@ extension UnsafeTreeV2 where Base: _BaseNode_PtrCompInterface {
       if __r.isEmpty {
         return __r.upperBound
       }
-      if count > 0, let __source = ensureUniqueKeepingSource() {
+      if count > 0, let __source = ensureUniqueKeepingPrevious() {
         withExtendedLifetime(__source) {
           __r = __simple_retrieve(__r)
         }
@@ -166,7 +166,7 @@ extension UnsafeTreeV2 where Base: _BaseNode_PtrCompInterface {
     if __r.isEmpty {
       return __r.upperBound
     }
-    if count > 0, let __source = ensureUniqueKeepingSource() {
+    if count > 0, let __source = ensureUniqueKeepingPrevious() {
       withExtendedLifetime(__source) {
         __r = __simple_retrieve(__r)
       }
@@ -197,7 +197,7 @@ extension UnsafeTreeV2 where Base: _BaseNode_PtrCompInterface {
     guard __first != __last else {
       return __last
     }
-    if let __source = ensureUniqueKeepingSource() {
+    if let __source = ensureUniqueKeepingPrevious() {
       withExtendedLifetime(__source) {
         __first = __simple_retrieve(__first.pointer!).unchecked
         __last = __simple_retrieve(__last.pointer!).unchecked

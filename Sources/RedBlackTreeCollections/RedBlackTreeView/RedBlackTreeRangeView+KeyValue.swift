@@ -177,6 +177,10 @@ extension RedBlackTreeKeyValueRangeView {
     return .init(start: _start, end: _end, tree: __tree_)
   }
 
+  /// A read-only lazy sequence of the mapped values inside this range, in ascending key order.
+  ///
+  /// - Complexity: O(1) to create the sequence; O(*k* + log *n*) to traverse it,
+  ///   where *k* is the number of elements in the view and *n* is the base collection’s count.
   @inlinable
   public var values: Values {
     let (_start, _end) = _raw_range

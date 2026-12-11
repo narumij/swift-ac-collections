@@ -63,7 +63,7 @@ extension RedBlackTreeMultiMap {
 
   package var _copyCount: UInt {
     get { __tree_.copyCount }
-    set { __tree_.copyCount = newValue }
+    set { __tree_.setCopyCount(newValue) }
   }
 }
 #endif

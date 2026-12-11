@@ -76,18 +76,24 @@ extension RedBlackTreeKeyValueRangeView {
 
   @inlinable
   internal mutating func _ensureUnique() {
+    _ = _ensureUniqueKeepingPrevious()
+  }
+
+  @inlinable
+  internal mutating func _ensureUniqueKeepingPrevious() -> Tree? {
     // 異なる木のインデックスを無効扱いにするための準備措置
     // Viewだけはインデックス引き継ぎが必要
 
     // 元の木がユニーク参照では無かった場合、コピーが発生する
-    let copied = __tree_.__ensureUnique()
+    guard let previous = __tree_.ensureUniqueKeepingPrevious() else { return nil }
 
     // コピーが発生した場合インデックス引き継ぎを行う
-    if copied {
+    withExtendedLifetime(previous) {
       // コピー木であることがわかっているので千本引きが確実に行える（ハズレ無し）
       _sealed_start = __tree_.__retrieve_(_sealed_start.purified.tag)
       _sealed_end = __tree_.__retrieve_(_sealed_end.purified.tag)
     }
+    return previous
   }
 }
 

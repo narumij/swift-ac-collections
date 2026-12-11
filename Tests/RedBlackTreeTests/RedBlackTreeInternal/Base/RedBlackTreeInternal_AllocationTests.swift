@@ -112,8 +112,7 @@ final class AllocationTests: RedBlackTreeTestCase {
       // 弱ユニーク化は発火しないが
       XCTAssertEqual(A._copyCount, 0)
       #endif
-      A.__tree_._strongEnsureUnique()
-      // 強ユニーク化は発火すること
+      // 共有されていればユニーク化でコピーが発生すること
       XCTAssertEqual(A._copyCount, 1)
     }
     #endif

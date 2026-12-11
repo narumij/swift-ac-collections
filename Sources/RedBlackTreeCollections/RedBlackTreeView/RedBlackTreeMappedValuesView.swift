@@ -78,18 +78,24 @@ extension RedBlackTreeMappedValuesView {
 
   @inlinable
   internal mutating func _ensureUnique() {
+    _ = _ensureUniqueKeepingPrevious()
+  }
+
+  @inlinable
+  internal mutating func _ensureUniqueKeepingPrevious() -> Tree? {
     // 異なる木のインデックスを無効扱いにするための準備措置
     // Viewだけはインデックス引き継ぎが必要
 
     // 元の木がユニーク参照では無かった場合、コピーが発生する
-    let copied = __tree_.__ensureUnique()
+    guard let previous = __tree_.ensureUniqueKeepingPrevious() else { return nil }
 
     // コピーが発生した場合インデックス引き継ぎを行う
-    if copied {
+    withExtendedLifetime(previous) {
       // コピー木であることがわかっているので千本引きが確実に行える（ハズレ無し）
       _sealed_start = __tree_.__retrieve_(_sealed_start.purified.tag)
       _sealed_end = __tree_.__retrieve_(_sealed_end.purified.tag)
     }
+    return previous
   }
 }
 
@@ -167,9 +173,11 @@ where Base: _BaseNode_KeyInterface, Base._Key: Comparable {
       fatalError(.invalidIndex)
     }
     guard i != j else { return }
-    let __e = __tree_.__end_node
-    _ensureUnique()
-    if __e != __tree_.__end_node { (i, j) = __tree_.__simple_retrieve(i, j) }
+    if let previous = _ensureUniqueKeepingPrevious() {
+      withExtendedLifetime(previous) {
+        (i, j) = __tree_.__simple_retrieve(i, j)
+      }
+    }
     swap(
       &Base.__mapped_value_ptr(i).pointee,
       &Base.__mapped_value_ptr(j).pointee

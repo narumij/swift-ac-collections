@@ -6,8 +6,7 @@
 // 共存のTest as Specification（Swift 6.4以降の借用版）。
 // - 借用版`borrowedNextPermutations()`と、現行のruntime-check版`nextPermutations()`は
 //   同じCollectionから修飾なしで呼べ、同じ並びを同じ順に返す
-// - swift-algorithmsと同時にimportしても名前が衝突しない
-// 衝突すれば、このfileはcompileできない。
+// swift-algorithmsとの共存試験は、importと該当testを現在無効化している。
 
 #if compiler(>=6.4)
 #if false

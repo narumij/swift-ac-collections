@@ -15,8 +15,7 @@ final class RedBlackTreeMultiSetRemovalTests: RedBlackTreeTestCase {
     XCTAssertNil(empty.popLast())
   }
 
-  /// 空集合への削除操作はトラップしない以上、無駄なCoW(共有される空シングルトン
-  /// バッファからの退避)も発生させないこと。
+  /// 空のコンテナに対する削除操作で、バッファをコピーしないこと。
   func test_popFirstAndPopLast_onEmptyMultiSet_doNotTriggerCopyOnWrite() {
     #if _TREE_COPY_COUNTER
     var empty = RedBlackTreeMultiSet<Int>()

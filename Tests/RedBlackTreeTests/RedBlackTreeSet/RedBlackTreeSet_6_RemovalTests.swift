@@ -187,7 +187,7 @@ final class RedBlackTreeSetRemoveTests: RedBlackTreeTestCase {
     XCTAssertEqual(DeinitializeCounter.count, 0)
   }
 
-  /// popFirst/popLast/remove(_:)/remove(at:)/removeFirst/removeLastが、保持していた
+  /// popFirst/popLast/remove(_:)/removeFirst/removeAllが、保持していた
   /// 参照型要素を正しく解放すること(二重解放やリークがないこと)
   func test_variousRemovalMethods_releaseRetainedReferenceElementsExactlyOnce()
   {
@@ -232,8 +232,7 @@ final class RedBlackTreeSetRemoveTests: RedBlackTreeTestCase {
     XCTAssertEqual(DeinitializeCounter.count, 0)
   }
 
-  /// 空集合への削除操作はトラップしない以上、無駄なCoW(共有される空シングルトン
-  /// バッファからの退避)も発生させないこと。
+  /// 空のコンテナに対する削除操作で、バッファをコピーしないこと。
   func test_removalMethods_onEmptySet_doNotTriggerCopyOnWrite() {
     #if _TREE_COPY_COUNTER
     var set = RedBlackTreeSet<Int>()
@@ -278,18 +277,9 @@ final class RedBlackTreeSetRemoveTests: RedBlackTreeTestCase {
 
 extension RedBlackTreeSetRemoveTests {
 
-  /// removeFirstが空のときはエラーを投げること
-  ///
-  /// - Note: 実際にはエラーを投げず、事前条件違反としてプロセスを停止する。XCTestでは停止を
-  ///   検証できないため、本文は空のままにしてある。停止の検証は
-  ///   `RedBlackTreeSet_99_DeathTests.swift`の`removingFirstFromEmptySet_terminatesProcess`が行う。
-  ///   `-Ounchecked`では停止を保証しない(`Design-RuntimeChecks.md`)。
-  func test_removeFirst_throws_whenEmpty() {
-    //    var set = RedBlackTreeSet<Int>()
-    //    XCTAssertThrowsError({
-    //      _ = set.removeFirst()
-    //    }(), "removeFirst() should preconditionFailure when empty")
-  }
+  // 空のremoveFirst/removeLastの停止は_99_DeathTestsの
+  // removingFirstFromEmptySet_terminatesProcess / removingLastFromEmptySet_terminatesProcessで確認する。
+  // -Ouncheckedでは停止を保証しない。
 
   /// removeFirstが1要素のとき正しく動作すること
   func test_removeFirst_singleElement() {
@@ -305,19 +295,6 @@ extension RedBlackTreeSetRemoveTests {
     let removed = set.removeFirst()
     XCTAssertEqual(removed, 1)
     XCTAssertEqual(set.sorted(), [2, 3])
-  }
-
-  /// removeLastが空のときはエラーを投げること
-  ///
-  /// - Note: 実際にはエラーを投げず、事前条件違反としてプロセスを停止する。XCTestでは停止を
-  ///   検証できないため、本文は空のままにしてある。停止の検証は
-  ///   `RedBlackTreeSet_99_DeathTests.swift`の`removingLastFromEmptySet_terminatesProcess`が行う。
-  ///   `-Ounchecked`では停止を保証しない(`Design-RuntimeChecks.md`)。
-  func test_removeLast_throws_whenEmpty() {
-    //    var set = RedBlackTreeSet<Int>()
-    //    XCTAssertThrowsError({
-    //      _ = set.removeLast()
-    //    }(), "removeLast() should preconditionFailure when empty")
   }
 
 }

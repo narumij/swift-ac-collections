@@ -149,8 +149,7 @@ final class RedBlackTreeDictionaryRemovalTests: RedBlackTreeTestCase {
     XCTAssertEqual(dictionary.map(\.key), [2, 3])
   }
 
-  /// 空の辞書への削除操作はトラップしない以上、無駄なCoW(共有される空シングルトン
-  /// バッファからの退避)も発生させないこと。
+  /// 空のコンテナに対する削除操作で、バッファをコピーしないこと。
   func test_removalMethods_onEmptyDictionary_doNotTriggerCopyOnWrite() {
     #if _TREE_COPY_COUNTER
     var empty = RedBlackTreeDictionary<Int, String>()

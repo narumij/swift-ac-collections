@@ -15,8 +15,7 @@ final class RedBlackTreeMultiMapRemovalTests: RedBlackTreeTestCase {
     XCTAssertNil(empty.popLast())
   }
 
-  /// 空のMultiMapへの削除操作はトラップしない以上、無駄なCoW(共有される空
-  /// シングルトンバッファからの退避)も発生させないこと。
+  /// 空のコンテナに対する削除操作で、バッファをコピーしないこと。
   func test_popFirstAndPopLast_onEmptyMultiMap_doNotTriggerCopyOnWrite() {
     #if _TREE_COPY_COUNTER
     var empty = RedBlackTreeMultiMap<Int, String>()
@@ -296,14 +295,14 @@ extension RedBlackTreeMultiMapRemovalTests {
       (1, "a"), (2, "b"), (2, "c"),
     ]
     var shared = original
-    var visited: [Int] = []
+    var visited: [String] = []
 
     shared.erase {
-      visited.append($0.key);
+      visited.append($0.value);
       return false
     }
 
-    XCTAssertEqual(visited, [1, 2, 2])
+    XCTAssertEqual(visited, ["a", "b", "c"])
     XCTAssertEqual(shared.map(\.key), [1, 2, 2])
     XCTAssertTrue(
       shared.isTriviallyIdentical(to: original),
@@ -317,14 +316,14 @@ extension RedBlackTreeMultiMapRemovalTests {
       (1, "a"), (2, "b"), (2, "c"), (3, "d"),
     ]
     var shared = original
-    var visited: [Int] = []
+    var visited: [String] = []
 
     shared.erase {
-      visited.append($0.key);
+      visited.append($0.value);
       return $0.key % 2 == 0
     }
 
-    XCTAssertEqual(visited, [1, 2, 2, 3])
+    XCTAssertEqual(visited, ["a", "b", "c", "d"])
     XCTAssertEqual(shared.map(\.key), [1, 3])
     XCTAssertEqual(original.map(\.key), [1, 2, 2, 3])
   }
@@ -337,14 +336,14 @@ extension RedBlackTreeMultiMapRemovalTests {
     var shared = original
     let lo = shared.index(after: shared.startIndex)
     let hi = shared.index(lo, offsetBy: 3)
-    var visited: [Int] = []
+    var visited: [String] = []
 
     shared.erase(lo ..< hi) {
-      visited.append($0.key);
+      visited.append($0.value);
       return false
     }
 
-    XCTAssertEqual(visited, [2, 2, 3])
+    XCTAssertEqual(visited, ["b", "c", "d"])
     XCTAssertEqual(shared.map(\.key), [1, 2, 2, 3, 4])
     XCTAssertTrue(
       shared.isTriviallyIdentical(to: original),
@@ -359,14 +358,14 @@ extension RedBlackTreeMultiMapRemovalTests {
     ]
     var shared = original
     let lo = shared.index(after: shared.startIndex)
-    var visited: [Int] = []
+    var visited: [String] = []
 
     shared.erase(lo...) {
-      visited.append($0.key);
+      visited.append($0.value);
       return false
     }
 
-    XCTAssertEqual(visited, [2, 2, 3, 4])
+    XCTAssertEqual(visited, ["b", "c", "d", "e"])
     XCTAssertEqual(shared.map(\.key), [1, 2, 2, 3, 4])
     XCTAssertTrue(
       shared.isTriviallyIdentical(to: original),

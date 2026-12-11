@@ -541,7 +541,8 @@ private func indexAfterSlotReused65536Times() -> (
   return (set, stale)
 }
 
-// RBT-104: 同じ場所を何度使い回しても、消した要素のIndexは中身や古いリンクを読む前に停止すること。
+// RBT-104: 同じ場所で65536回削除したあと、空のままの場所を指す古いIndexを拒否すること。
+// 世代が周回して別の要素が入った場合まで、失効の検出を保証するテストではない。
 struct RedBlackTreeSetHeavilyReusedSlotDeathTests {
 
   @Test

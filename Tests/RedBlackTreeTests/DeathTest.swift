@@ -100,5 +100,24 @@ struct Test {
       collection[equalRange(2)] = other[equalRange(8)]
     }
   }
+
+  @Test
+  func assigningUnrelatedViewToMultiMapKey_terminatesProcess() async {
+    await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
+      var collection: RedBlackTreeMultiMap = [(1, "a"), (2, "b"), (2, "c")]
+      let other: RedBlackTreeMultiMap = [(7, "x"), (8, "y"), (8, "z")]
+      collection[2] = other[8]
+    }
+  }
+
+  @Test
+  func assigningUnrelatedEmptyViewToMultiMapKey_terminatesProcess() async {
+    await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
+      var collection: RedBlackTreeMultiMap = [(1, "a"), (2, "b"), (2, "c")]
+      let other: RedBlackTreeMultiMap = [(7, "x"), (8, "y"), (8, "z")]
+      collection[2] = other[99]
+    }
+  }
+
 }
 #endif

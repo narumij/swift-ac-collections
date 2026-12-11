@@ -75,7 +75,6 @@ extension RedBlackTreeDictionary {
 
 extension RedBlackTreeDictionary {
 
-  #if true
   /// Removes and returns the key-value pair at the position selected by a bound expression.
   ///
   /// - Parameter bound: A bound expression that selects a position in the dictionary.
@@ -92,24 +91,6 @@ extension RedBlackTreeDictionary {
     }
     return Base.__element_(__tree_.___unchecked_remove(at: p).payload)
   }
-  #else
-  /// Removes and returns the key-value pair at the position selected by a bound expression.
-  ///
-  /// - Parameter bound: A bound expression that selects a position in the dictionary.
-  /// - Returns: The removed key-value pair, or `nil` if the expression selects
-  ///   `endIndex` or can't be evaluated.
-  @inlinable
-  public mutating func erase(_ bound: Bound) -> Element? {
-
-    let __e = __tree_.__end_node
-    guard var p = bound.evaluate(__tree_).accessible.pointer else { return nil }
-    __tree_.ensureUnique()
-    if __e != __tree_.__end_node {
-      p = __tree_.__simple_retrieve(p)
-    }
-    return Base.__element_(__tree_.___unchecked_remove(at: p).payload)
-  }
-  #endif
 }
 
 extension RedBlackTreeDictionary {

@@ -76,7 +76,6 @@ extension RedBlackTreeMappedValuesView {
 
 extension RedBlackTreeMappedValuesView {
 
-  #if true
   @inlinable
   internal mutating func _ensureUnique() {
     _ = _ensureUniqueKeepingPrevious()
@@ -98,23 +97,6 @@ extension RedBlackTreeMappedValuesView {
     }
     return previous
   }
-  #else
-  @inlinable
-  internal mutating func _ensureUnique() {
-    // 異なる木のインデックスを無効扱いにするための準備措置
-    // Viewだけはインデックス引き継ぎが必要
-
-    // 元の木がユニーク参照では無かった場合、コピーが発生する
-    let copied = __tree_.__ensureUnique()
-
-    // コピーが発生した場合インデックス引き継ぎを行う
-    if copied {
-      // コピー木であることがわかっているので千本引きが確実に行える（ハズレ無し）
-      _sealed_start = __tree_.__retrieve_(_sealed_start.purified.tag)
-      _sealed_end = __tree_.__retrieve_(_sealed_end.purified.tag)
-    }
-  }
-  #endif
 }
 
 extension RedBlackTreeMappedValuesView {
@@ -177,7 +159,6 @@ where Base: _BaseNode_KeyInterface, Base._Key: Comparable {
 extension RedBlackTreeMappedValuesView
 where Base: _BaseNode_KeyInterface, Base._Key: Comparable {
 
-  #if true
   /// Exchanges the mapped values at two positions without changing their keys.
   ///
   /// - Parameters:
@@ -202,30 +183,6 @@ where Base: _BaseNode_KeyInterface, Base._Key: Comparable {
       &Base.__mapped_value_ptr(j).pointee
     )
   }
-  #else
-  /// Exchanges the mapped values at two positions without changing their keys.
-  ///
-  /// - Parameters:
-  ///   - i: A valid element index within this view.
-  ///   - j: Another valid element index within this view.
-  /// - Precondition: Both indices identify elements inside the view.
-  /// - Complexity: O(1).
-  public mutating func swapAt(_ i: Index, _ j: Index) {
-    let __i = __tree_.__purified_(i)
-    let __j = __tree_.__purified_(j)
-    guard var i = __i.accessible.pointer, var j = __j.accessible.pointer else {
-      fatalError(.invalidIndex)
-    }
-    guard i != j else { return }
-    let __e = __tree_.__end_node
-    _ensureUnique()
-    if __e != __tree_.__end_node { (i, j) = __tree_.__simple_retrieve(i, j) }
-    swap(
-      &Base.__mapped_value_ptr(i).pointee,
-      &Base.__mapped_value_ptr(j).pointee
-    )
-  }
-  #endif
 }
 
 // MARK: -

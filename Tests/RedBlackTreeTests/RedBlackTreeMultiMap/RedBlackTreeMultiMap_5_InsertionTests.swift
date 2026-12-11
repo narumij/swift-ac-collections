@@ -276,8 +276,7 @@ final class RedBlackTreeMultiMapInsertionTests: RedBlackTreeTestCase {
   }
 
   /// 空のMultiMapに対して`erase(exactly:)`を呼んでもトラップせず、`nil`を返すこと。
-  /// トラップしない以上、無駄なCoW(共有される空シングルトンバッファからの退避)も
-  /// 発生しないこと。
+  /// コピー回数の計測を有効にした構成では、バッファをコピーしないことも確認する。
   func test_eraseExactly_onEmptyMapReturnsNilWithoutTrapping() {
     var map = RedBlackTreeMultiMap<Int, String>()
 

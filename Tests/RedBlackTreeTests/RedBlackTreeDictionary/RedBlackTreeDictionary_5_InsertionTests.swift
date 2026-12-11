@@ -7,6 +7,8 @@ final class RedBlackTreeDictionaryInsertionTests: RedBlackTreeTestCase {
     var dictionary = RedBlackTreeDictionary<Int, String>()
 
     dictionary[2] = "two"
+    XCTAssertEqual(dictionary[2], "two")
+
     dictionary[2] = "updated"
     XCTAssertEqual(dictionary[2], "updated")
 
@@ -644,8 +646,7 @@ final class RedBlackTreeDictionaryInsertionTests: RedBlackTreeTestCase {
   }
 
   /// 空のDictionaryに対して`erase(exactly:)`を呼んでもトラップせず、`nil`を返すこと。
-  /// トラップしない以上、無駄なCoW(共有される空シングルトンバッファからの退避)も
-  /// 発生しないこと。
+  /// コピー回数の計測を有効にした構成では、バッファをコピーしないことも確認する。
   func test_eraseExactly_onEmptyDictionaryReturnsNilWithoutCopy() {
     var dictionary = RedBlackTreeDictionary<String, Int>()
 

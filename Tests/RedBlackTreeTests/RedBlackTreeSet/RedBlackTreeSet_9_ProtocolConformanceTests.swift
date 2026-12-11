@@ -69,9 +69,12 @@ extension RedBlackTreeSetProtocolConformanceTests {
 
   func test_index_hashable() {
     let set = RedBlackTreeSet<Int>(0 ..< 10)
-    var hasher = Hasher()
-    set.startIndex.hash(into: &hasher)
-    _ = hasher.finalize()
+    let first = set.startIndex
+    let again = set.firstIndex(of: 0)!
+    let second = set.index(after: first)
+
+    XCTAssertEqual(first.hashValue, again.hashValue)
+    XCTAssertEqual(Set([first, again, second]).count, 2)
   }
 }
 

@@ -104,8 +104,8 @@ final class RedBlackTreeSetRemoveTests: RedBlackTreeTestCase {
     XCTAssertEqual(set + [], [1, 2], "削除後、最後の要素はセットに含まれないこと")
   }
 
-  /// removeSubrange() が指定範囲の要素を削除すること
-  func test_removeSubrange() {
+  /// removeSubrange() が両端指定の範囲式内の要素を削除すること
+  func test_removeSubrange_boundedIndexRangeExpression() {
     var set = RedBlackTreeSet([1, 2, 3, 4, 5])
     let start = set.index(after: set.startIndex)
     let end = set.index(start, offsetBy: 3)
@@ -457,8 +457,8 @@ extension RedBlackTreeSetRemoveTests {
     XCTAssertEqual(Array(original), [1, 2, 3, 4, 5])
   }
 
-  /// 共有中の空でない木で、範囲内に何も一致しない述語の`erase(_:where:)`（IndexRange）をしても、木をコピーしないこと。述語は範囲内の各要素に1回ずつ順に呼ばれること（RBT-081）。
-  func test_eraseIndexRangeWhere_nothingMatches_keepsSharedStorage() {
+  /// 共有中の空でない木で、範囲内に何も一致しない述語の`erase(_:where:)`（両端指定のIndexRangeExpression）をしても、木をコピーしないこと。述語は範囲内の各要素に1回ずつ順に呼ばれること（RBT-081）。
+  func test_eraseBoundedIndexRangeExpressionWhere_nothingMatches_keepsSharedStorage() {
     let original: RedBlackTreeSet<Int> = [1, 2, 3, 4, 5]
     var shared = original
     let lo = shared.index(after: shared.startIndex)
@@ -478,8 +478,8 @@ extension RedBlackTreeSetRemoveTests {
     )
   }
 
-  /// 共有中の木で`erase(_:where:)`（IndexRange）が要素を消すときも、述語は範囲内の各要素に1回ずつ順に呼ばれ、共有元は変わらないこと（RBT-081）。
-  func test_eraseIndexRangeWhere_someMatch_callsPredicateOncePerElement() {
+  /// 共有中の木で`erase(_:where:)`（両端指定のIndexRangeExpression）が要素を消すときも、述語は範囲内の各要素に1回ずつ順に呼ばれ、共有元は変わらないこと（RBT-081）。
+  func test_eraseBoundedIndexRangeExpressionWhere_someMatch_callsPredicateOncePerElement() {
     let original: RedBlackTreeSet<Int> = [1, 2, 3, 4, 5]
     var shared = original
     let lo = shared.index(after: shared.startIndex)
@@ -574,9 +574,9 @@ extension RedBlackTreeSetRemoveTests {
     XCTAssertEqual(Array(original), [1, 2, 3, 4, 5])
   }
 
-  /// `erase(_:where:)`（IndexRange）は述語のエラーをそのまま呼出元へ投げ、投げた後は述語を呼ばず、範囲外の要素に触れないこと。
+  /// `erase(_:where:)`（両端指定のIndexRangeExpression）は述語のエラーをそのまま呼出元へ投げ、投げた後は述語を呼ばず、範囲外の要素に触れないこと。
   /// 共有していた元の集合は変わらないこと。変更側の途中状態は契約がないため、範囲外の要素が残り、元の要素だけを昇順で持つことだけを確かめる（RBT-094）。
-  func test_eraseIndexRangeWhere_rethrowsPredicateErrorAndKeepsSharedOriginal()
+  func test_eraseBoundedIndexRangeExpressionWhere_rethrowsPredicateErrorAndKeepsSharedOriginal()
   {
     struct StopError: Error, Equatable {}
     let original: RedBlackTreeSet<Int> = [1, 2, 3, 4, 5, 6]
@@ -600,8 +600,8 @@ extension RedBlackTreeSetRemoveTests {
     XCTAssertTrue(set.isSubset(of: original))
   }
 
-  /// 共有中の木で`erase(_:where:)`（IndexRange）の述語が範囲内のすべての要素に一致するとき、範囲だけが消え、共有元は変わらないこと（RBT-094）。
-  func test_eraseIndexRangeWhere_allMatch_removesOnlyTheRange() {
+  /// 共有中の木で`erase(_:where:)`（両端指定のIndexRangeExpression）の述語が範囲内のすべての要素に一致するとき、範囲だけが消え、共有元は変わらないこと（RBT-094）。
+  func test_eraseBoundedIndexRangeExpressionWhere_allMatch_removesOnlyTheRange() {
     let original: RedBlackTreeSet<Int> = [1, 2, 3, 4, 5]
     var set = original
     let lo = set.index(after: set.startIndex)
@@ -789,5 +789,42 @@ extension RedBlackTreeSetRemoveTests {
       XCTAssertEqual(error as? StopError, StopError())
     }
     XCTAssertEqual(original + [], [1, 3, 5])
+  }
+}
+
+
+extension RedBlackTreeSetRemoveTests {
+
+  /// 具体的なIndexRangeのremoveSubrangeは、保存した両端の間を削除し、共有元を保つこと。
+  func test_removeSubrange_concreteIndexRange_keepsOutsideAndSharedOriginal() {
+    var tree: RedBlackTreeSet<Int> = [0, 2, 8, 10]
+    let range: RedBlackTreeSet<Int>.IndexRange = tree.equalRange(2)
+    tree.insert(4)
+    tree.insert(6)
+    let original = tree
+
+    tree.removeSubrange(range)
+
+    XCTAssertEqual(Array(tree), [0, 8, 10])
+    XCTAssertEqual(Array(original), [0, 2, 4, 6, 8, 10])
+  }
+
+  /// 具体的なIndexRangeの述語付き削除は、範囲内を順に評価し、一致する要素だけを消すこと。
+  func test_eraseConcreteIndexRangeWhere_removesMatchesAndKeepsSharedOriginal() {
+    var tree: RedBlackTreeSet<Int> = [0, 2, 8, 10]
+    let range: RedBlackTreeSet<Int>.IndexRange = tree.equalRange(2)
+    tree.insert(4)
+    tree.insert(6)
+    let original = tree
+    var visited: [Int] = []
+
+    tree.erase(range) {
+      visited.append($0)
+      return $0 != 4
+    }
+
+    XCTAssertEqual(visited, [2, 4, 6])
+    XCTAssertEqual(Array(tree), [0, 4, 8, 10])
+    XCTAssertEqual(Array(original), [0, 2, 4, 6, 8, 10])
   }
 }

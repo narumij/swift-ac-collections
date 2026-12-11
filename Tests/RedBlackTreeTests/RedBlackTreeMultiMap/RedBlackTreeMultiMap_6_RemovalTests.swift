@@ -330,8 +330,8 @@ extension RedBlackTreeMultiMapRemovalTests {
     XCTAssertEqual(original.map(\.key), [1, 2, 2, 3])
   }
 
-  /// 共有中の空でない木で、範囲内に何も一致しない述語の`erase(_:where:)`（IndexRange）をしても、木をコピーしないこと。述語は範囲内の各要素に1回ずつ順に呼ばれること（RBT-081）。
-  func test_eraseIndexRangeWhere_nothingMatches_keepsSharedStorage() {
+  /// 共有中の空でない木で、範囲内に何も一致しない述語の`erase(_:where:)`（両端指定のIndexRangeExpression）をしても、木をコピーしないこと。述語は範囲内の各要素に1回ずつ順に呼ばれること（RBT-081）。
+  func test_eraseBoundedIndexRangeExpressionWhere_nothingMatches_keepsSharedStorage() {
     let original: RedBlackTreeMultiMap<Int, String> = [
       (1, "a"), (2, "b"), (2, "c"), (3, "d"), (4, "e"),
     ]
@@ -425,9 +425,9 @@ extension RedBlackTreeMultiMapRemovalTests {
     XCTAssertEqual(original.map(\.value), ["a", "b", "c", "d"])
   }
 
-  /// `erase(_:where:)`（IndexRange）は述語のエラーをそのまま呼出元へ投げ、投げた後は述語を呼ばず、範囲外のkey/valueに触れないこと。
+  /// `erase(_:where:)`（両端指定のIndexRangeExpression）は述語のエラーをそのまま呼出元へ投げ、投げた後は述語を呼ばず、範囲外のkey/valueに触れないこと。
   /// 共有していた元のmultimapは変わらないこと。変更側の途中状態は契約がないため、範囲外のエントリが残り、元のエントリだけをkey順に持つことだけを確かめる（RBT-094）。
-  func test_eraseIndexRangeWhere_rethrowsPredicateErrorAndKeepsSharedOriginal()
+  func test_eraseBoundedIndexRangeExpressionWhere_rethrowsPredicateErrorAndKeepsSharedOriginal()
   {
     struct StopError: Error, Equatable {}
     let original: RedBlackTreeMultiMap<Int, String> = [
@@ -457,8 +457,8 @@ extension RedBlackTreeMultiMapRemovalTests {
     )
   }
 
-  /// 共有中の木で`erase(_:where:)`（IndexRange）の述語が範囲内のすべての要素に一致するとき、範囲だけが消え、共有元は変わらないこと（RBT-094）。
-  func test_eraseIndexRangeWhere_allMatch_removesOnlyTheRange() {
+  /// 共有中の木で`erase(_:where:)`（両端指定のIndexRangeExpression）の述語が範囲内のすべての要素に一致するとき、範囲だけが消え、共有元は変わらないこと（RBT-094）。
+  func test_eraseBoundedIndexRangeExpressionWhere_allMatch_removesOnlyTheRange() {
     let original: RedBlackTreeMultiMap<Int, String> = [
       (1, "a"), (2, "b"), (2, "c"), (3, "d"), (4, "e"),
     ]
@@ -652,7 +652,7 @@ extension RedBlackTreeMultiMapRemovalTests {
 
 extension RedBlackTreeMultiMapRemovalTests {
 
-  /// removeSubrange() がIndex範囲・範囲式・全範囲で、その範囲の組だけを削除すること。
+  /// removeSubrange() が両端指定・片側指定の範囲式と全範囲で、その範囲の組だけを削除すること。
   /// 同値キーの群の途中で切る範囲では、範囲外の同値キーの組が残ること。
   func test_removeSubrange_indexRangeExpressionAndUnbounded() {
     var map: RedBlackTreeMultiMap = [(1, "a"), (2, "b"), (2, "c"), (2, "d"), (3, "e")]
@@ -683,5 +683,47 @@ extension RedBlackTreeMultiMapRemovalTests {
       XCTAssertEqual(error as? StopError, StopError())
     }
     XCTAssertEqual(original.map(\.value), ["a", "b", "d"])
+  }
+}
+
+
+extension RedBlackTreeMultiMapRemovalTests {
+
+  /// 具体的なIndexRangeのremoveSubrangeは、保存した両端の間を削除し、共有元を保つこと。
+  func test_removeSubrange_concreteIndexRange_keepsOutsideAndSharedOriginal() {
+    var tree: RedBlackTreeMultiMap<Int, String> = [(0, "a"), (2, "b"), (2, "c"), (8, "h"), (10, "j")]
+    let range: RedBlackTreeMultiMap<Int, String>.IndexRange = tree.equalRange(2)
+    tree.insert((4, "d"))
+    tree.insert((6, "f"))
+    let original = tree
+
+    tree.removeSubrange(range)
+
+    XCTAssertEqual(tree.map(\.key), [0, 8, 10])
+    XCTAssertEqual(tree.map(\.value), ["a", "h", "j"])
+    XCTAssertEqual(original.map(\.key), [0, 2, 2, 4, 6, 8, 10])
+    XCTAssertEqual(original.map(\.value), ["a", "b", "c", "d", "f", "h", "j"])
+  }
+
+  /// 具体的なIndexRangeの述語付き削除は、範囲内を順に評価し、一致する要素だけを消すこと。
+  func test_eraseConcreteIndexRangeWhere_removesMatchesAndKeepsSharedOriginal() {
+    var tree: RedBlackTreeMultiMap<Int, String> = [(0, "a"), (2, "b"), (2, "c"), (8, "h"), (10, "j")]
+    let range: RedBlackTreeMultiMap<Int, String>.IndexRange = tree.equalRange(2)
+    tree.insert((4, "d"))
+    tree.insert((6, "f"))
+    let original = tree
+    var visited: [(Int, String)] = []
+
+    tree.erase(range) {
+      visited.append(($0.key, $0.value))
+      return $0.key != 4
+    }
+
+    XCTAssertEqual(visited.map { $0.0 }, [2, 2, 4, 6])
+    XCTAssertEqual(visited.map { $0.1 }, ["b", "c", "d", "f"])
+    XCTAssertEqual(tree.map(\.key), [0, 4, 8, 10])
+    XCTAssertEqual(tree.map(\.value), ["a", "d", "h", "j"])
+    XCTAssertEqual(original.map(\.key), [0, 2, 2, 4, 6, 8, 10])
+    XCTAssertEqual(original.map(\.value), ["a", "b", "c", "d", "f", "h", "j"])
   }
 }

@@ -332,8 +332,8 @@ extension RedBlackTreeMultiSetRemovalTests {
     XCTAssertEqual(Array(original), [1, 2, 2, 3, 4])
   }
 
-  /// 共有中の空でない木で、範囲内に何も一致しない述語の`erase(_:where:)`（IndexRange）をしても、木をコピーしないこと。述語は範囲内の各要素に1回ずつ順に呼ばれること（RBT-081）。
-  func test_eraseIndexRangeWhere_nothingMatches_keepsSharedStorage() {
+  /// 共有中の空でない木で、範囲内に何も一致しない述語の`erase(_:where:)`（両端指定のIndexRangeExpression）をしても、木をコピーしないこと。述語は範囲内の各要素に1回ずつ順に呼ばれること（RBT-081）。
+  func test_eraseBoundedIndexRangeExpressionWhere_nothingMatches_keepsSharedStorage() {
     let original: RedBlackTreeMultiSet<Int> = [1, 2, 2, 3, 4]
     var shared = original
     let lo = shared.index(after: shared.startIndex)
@@ -412,9 +412,9 @@ extension RedBlackTreeMultiSetRemovalTests {
     XCTAssertEqual(Array(original), [1, 2, 2, 3])
   }
 
-  /// `erase(_:where:)`（IndexRange）は述語のエラーをそのまま呼出元へ投げ、投げた後は述語を呼ばず、範囲外の要素に触れないこと。
+  /// `erase(_:where:)`（両端指定のIndexRangeExpression）は述語のエラーをそのまま呼出元へ投げ、投げた後は述語を呼ばず、範囲外の要素に触れないこと。
   /// 共有していた元のMultiSetは変わらないこと。変更側の途中状態は契約がないため、範囲外の要素が残り、元の要素だけを昇順で持つことだけを確かめる（RBT-094）。
-  func test_eraseIndexRangeWhere_rethrowsPredicateErrorAndKeepsSharedOriginal()
+  func test_eraseBoundedIndexRangeExpressionWhere_rethrowsPredicateErrorAndKeepsSharedOriginal()
   {
     struct StopError: Error, Equatable {}
     let original: RedBlackTreeMultiSet<Int> = [1, 2, 2, 3, 4, 5]
@@ -438,8 +438,8 @@ extension RedBlackTreeMultiSetRemovalTests {
     XCTAssertTrue(multiset.allSatisfy { original.contains($0) })
   }
 
-  /// 共有中の木で`erase(_:where:)`（IndexRange）の述語が範囲内のすべての要素に一致するとき、範囲だけが消え、共有元は変わらないこと（RBT-094）。
-  func test_eraseIndexRangeWhere_allMatch_removesOnlyTheRange() {
+  /// 共有中の木で`erase(_:where:)`（両端指定のIndexRangeExpression）の述語が範囲内のすべての要素に一致するとき、範囲だけが消え、共有元は変わらないこと（RBT-094）。
+  func test_eraseBoundedIndexRangeExpressionWhere_allMatch_removesOnlyTheRange() {
     let original: RedBlackTreeMultiSet<Int> = [1, 2, 2, 3, 4]
     var multiset = original
     let lo = multiset.index(after: multiset.startIndex)
@@ -617,7 +617,7 @@ extension RedBlackTreeMultiSetRemovalTests {
 
 extension RedBlackTreeMultiSetRemovalTests {
 
-  /// removeSubrange() がIndex範囲・範囲式・全範囲で、その範囲の要素だけを削除すること。
+  /// removeSubrange() が両端指定・片側指定の範囲式と全範囲で、その範囲の要素だけを削除すること。
   /// 同値要素の群の途中で切る範囲では、範囲外の同値要素が残ること。
   func test_removeSubrange_indexRangeExpressionAndUnbounded() {
     var set: RedBlackTreeMultiSet = [1, 2, 2, 2, 3]
@@ -680,5 +680,42 @@ extension RedBlackTreeMultiSetRemovalTests {
     XCTAssertTrue(original[1] === first)
     XCTAssertTrue(original[2] === middle)
     XCTAssertTrue(original[3] === last)
+  }
+}
+
+
+extension RedBlackTreeMultiSetRemovalTests {
+
+  /// 具体的なIndexRangeのremoveSubrangeは、保存した両端の間を削除し、共有元を保つこと。
+  func test_removeSubrange_concreteIndexRange_keepsOutsideAndSharedOriginal() {
+    var tree: RedBlackTreeMultiSet<Int> = [0, 2, 2, 8, 10]
+    let range: RedBlackTreeMultiSet<Int>.IndexRange = tree.equalRange(2)
+    tree.insert(4)
+    tree.insert(6)
+    let original = tree
+
+    tree.removeSubrange(range)
+
+    XCTAssertEqual(Array(tree), [0, 8, 10])
+    XCTAssertEqual(Array(original), [0, 2, 2, 4, 6, 8, 10])
+  }
+
+  /// 具体的なIndexRangeの述語付き削除は、範囲内を順に評価し、一致する要素だけを消すこと。
+  func test_eraseConcreteIndexRangeWhere_removesMatchesAndKeepsSharedOriginal() {
+    var tree: RedBlackTreeMultiSet<Int> = [0, 2, 2, 8, 10]
+    let range: RedBlackTreeMultiSet<Int>.IndexRange = tree.equalRange(2)
+    tree.insert(4)
+    tree.insert(6)
+    let original = tree
+    var visited: [Int] = []
+
+    tree.erase(range) {
+      visited.append($0)
+      return $0 != 4
+    }
+
+    XCTAssertEqual(visited, [2, 2, 4, 6])
+    XCTAssertEqual(Array(tree), [0, 4, 8, 10])
+    XCTAssertEqual(Array(original), [0, 2, 2, 4, 6, 8, 10])
   }
 }

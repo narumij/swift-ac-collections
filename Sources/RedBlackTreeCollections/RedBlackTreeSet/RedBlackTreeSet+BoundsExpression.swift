@@ -131,6 +131,8 @@ extension RedBlackTreeSet {
   ///
   /// A range that evaluates to no ordered positions produces an empty view.
   ///
+  /// - Precondition: Do not replace the view itself with another view, either by
+  ///   assignment to this subscript or through an `inout` parameter.
   /// - Parameter bounds: A bound range expression evaluated in this set.
   /// - Returns: A view over the selected elements.
   @inlinable

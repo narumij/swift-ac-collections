@@ -68,6 +68,8 @@ extension RedBlackTreeDictionary {
 
   /// Accesses a view spanning the whole dictionary.
   ///
+  /// - Precondition: Do not replace the view itself with another view, either by
+  ///   assignment to this subscript or through an `inout` parameter.
   /// - Parameter bounds: The unbounded range expression (`...`).
   @inlinable
   public subscript(bounds: UnboundedRange) -> View {
@@ -83,6 +85,8 @@ extension RedBlackTreeDictionary {
   ///
   /// The index range must be valid and ordered; otherwise, a runtime error occurs.
   ///
+  /// - Precondition: Do not replace the view itself with another view, either by
+  ///   assignment to this subscript or through an `inout` parameter.
   /// - Parameter bounds: The concrete index range to access.
   @inlinable
   public subscript(bounds: IndexRange) -> View {
@@ -100,6 +104,8 @@ extension RedBlackTreeDictionary {
   ///
   /// The expression must resolve to a valid, ordered index range; otherwise, a runtime error occurs.
   ///
+  /// - Precondition: Do not replace the view itself with another view, either by
+  ///   assignment to this subscript or through an `inout` parameter.
   /// - Parameter bounds: The range expression to resolve and access.
   @inlinable
   public subscript(bounds: IndexRangeExpression) -> View {

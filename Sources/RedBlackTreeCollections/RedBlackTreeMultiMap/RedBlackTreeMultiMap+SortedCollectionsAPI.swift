@@ -46,8 +46,11 @@ extension RedBlackTreeMultiMap {
   public mutating func removeFirst(_ k: Int) {
     precondition(k >= 0 && k <= count, "Invalid removal count")
     guard k > 0 else { return }
-    let end = index(startIndex, offsetBy: k)
-    erase(startIndex..<end)
+    let start = __tree_.__begin_node_
+    let range = __tree_.___tree_adv_iter(start, k).map {
+      _NodeRange(lowerBound: start, upperBound: $0)
+    }
+    erase(_range: range)
   }
 
   /// Removes the last `k` elements in ascending order.
@@ -57,8 +60,11 @@ extension RedBlackTreeMultiMap {
   public mutating func removeLast(_ k: Int) {
     precondition(k >= 0 && k <= count, "Invalid removal count")
     guard k > 0 else { return }
-    let start = index(endIndex, offsetBy: -k)
-    erase(start..<endIndex)
+    let end = __tree_.__end_node
+    let range = __tree_.___tree_adv_iter(end, -k).map {
+      _NodeRange(lowerBound: $0, upperBound: end)
+    }
+    erase(_range: range)
   }
 
   /// Returns the position of the first pair whose key is strictly greater than `key`.

@@ -27,10 +27,10 @@ final class RedBlackTreeMultiSetSearchTests: RedBlackTreeTestCase {
     let multiset = RedBlackTreeMultiSet([1, 2, 2, 2, 3])
     let range = multiset.equalRange(2)
 
-    #if DEBUG
-    XCTAssertEqual(multiset.distance(from: range.lower, to: range.upper), 3)
-    XCTAssertEqual(multiset[range.lower], 2)
-    #endif
+    let view = multiset[range]
+    XCTAssertEqual(Array(view), [2, 2, 2])
+    XCTAssertEqual(view.startIndex, multiset.index(after: multiset.startIndex))
+    XCTAssertEqual(view.endIndex, multiset.index(before: multiset.endIndex))
   }
 
   func test_firstIndex_returnsFirstMatchingPosition() {

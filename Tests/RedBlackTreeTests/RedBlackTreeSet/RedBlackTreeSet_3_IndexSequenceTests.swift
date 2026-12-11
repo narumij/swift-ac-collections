@@ -37,7 +37,7 @@ final class RedBlackTreeSetIndexRangeTests: RedBlackTreeTestCase {
   }
 
   /// 発行元の木が解放されたIndexでも、CoWで分岐して生き残った木では対応する要素へ
-  /// 解決できること(`IndexValidity.md`の「デタッチ済み」行)。
+  /// 解決できること(`IndexValidity.md`の「元ストレージ解放済み」行)。
   func testIndexOutlivingItsOriginResolvesInSurvivingCopy() {
     @inline(never)
     func makeSurvivingCopyAndIndex() -> (
@@ -57,7 +57,7 @@ final class RedBlackTreeSetIndexRangeTests: RedBlackTreeTestCase {
   }
 
   /// 発行元の木が解放されたIndexは、生き残った木で対応するnodeが削除・再利用されて
-  /// いれば拒否されること(`IndexValidity.md`の「デタッチ済み + 世代違い」行)。
+  /// いれば拒否されること(`IndexValidity.md`の「元ストレージ解放済み + 世代違い」行)。
   func testIndexOutlivingItsOriginIsRejectedAfterSurvivingCopyRemovesAndReinsertsItsElement()
   {
     @inline(never)
@@ -142,7 +142,7 @@ final class RedBlackTreeSetIndexRangeTests: RedBlackTreeTestCase {
   }
 }
 
-// 従来の fence 版は初回公開が競合し得るため、EtcTests で TSan と分けて検査する。
+// 旧lazyDetachの初回公開競合に対する回帰テスト。現在のIndex生成でも一致を確認する。
 extension RedBlackTreeSetIndexRangeTests {
   /// letで共有した木から複数スレッドが同時に最初のIndexを作っても、同じ位置のIndexが一致すること
   /// （RBT-008: _lazyDetachの初回生成の競合。修正前はReleaseで食い違い、TSanでdata raceになった）。

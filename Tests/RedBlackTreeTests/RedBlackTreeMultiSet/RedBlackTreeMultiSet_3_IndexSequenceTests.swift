@@ -37,7 +37,7 @@ final class RedBlackTreeMultiSetIndexRangeTests: RedBlackTreeTestCase {
   }
 
   /// 発行元の木が解放されたIndexでも、CoWで分岐して生き残った木では対応する要素へ
-  /// 解決できること(`IndexValidity.md`の「デタッチ済み」行)。
+  /// 解決できること(`IndexValidity.md`の「元ストレージ解放済み」行)。
   func testIndexOutlivingItsOriginResolvesInSurvivingCopy() {
     @inline(never)
     func makeSurvivingCopyAndIndex() -> (
@@ -57,7 +57,7 @@ final class RedBlackTreeMultiSetIndexRangeTests: RedBlackTreeTestCase {
   }
 
   /// 発行元の木が解放されたIndexは、生き残った木で対応するnodeが削除・再利用されて
-  /// いれば拒否されること(`IndexValidity.md`の「デタッチ済み + 世代違い」行)。
+  /// いれば拒否されること(`IndexValidity.md`の「元ストレージ解放済み + 世代違い」行)。
   func testIndexOutlivingItsOriginIsRejectedAfterSurvivingCopyRemovesAndReinsertsItsElement()
   {
     @inline(never)
@@ -84,7 +84,7 @@ import XCTest
 
 final class RedBlackTreeMultiSetFormIndexLimitedTests: RedBlackTreeTestCase {
 
-  /// `formIndex(_:offsetBy:limitedBy:)`は、限界に届かなければ移動して`true`、届けば限界で止まって`false`を返すこと。
+  /// `formIndex(_:offsetBy:limitedBy:)`は、限界までの移動は`true`、超過する移動は限界で止まって`false`を返すこと。
   func testFormIndexOffsetByLimitedBy() {
     let m = RedBlackTreeMultiSet<Int>([1, 2, 2, 3])
     var i = m.startIndex

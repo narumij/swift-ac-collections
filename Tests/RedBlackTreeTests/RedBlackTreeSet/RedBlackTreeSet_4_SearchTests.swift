@@ -38,17 +38,16 @@ final class RedBlackTreeSetSearchTests: RedBlackTreeTestCase {
     XCTAssertEqual(indexAtOrAbove, set.endIndex)
   }
 
-  #if DEBUG
   /// equalRange(_:) が指定要素の範囲（下限と上限）を返すこと
   func test_equalRange_shouldReturnCorrectRange() {
     let set = RedBlackTreeSet([1, 2, 3, 4, 5])
 
     let r = set.equalRange(3)
-    let (lower, upper) = (r.lower, r.upper)
-    XCTAssertEqual(set[lower], 3)
-    XCTAssertEqual(upper, set.index(after: lower))
+    let view = set[r]
+    XCTAssertEqual(Array(view), [3])
+    XCTAssertEqual(view.startIndex, set.index(set.startIndex, offsetBy: 2))
+    XCTAssertEqual(view.endIndex, set.index(set.startIndex, offsetBy: 3))
   }
-  #endif
 
   /// firstIndex(of:) が要素の最初の位置を返すこと
   func test_firstIndex_of_shouldReturnCorrectIndex() {
@@ -123,15 +122,15 @@ extension RedBlackTreeSetSearchTests {
     XCTAssertEqual(sub + [], [3, 4, 5, 6])
   }
 
-  /// deprecated subscript(range) が正しく動作すること
-  func test_deprecatedSubscriptRange() {
+  /// 値の半開範囲を指定する添字が、その範囲の要素を返すこと
+  func test_subscriptValueRange() {
     let set = RedBlackTreeSet([1, 2, 3, 4, 5, 6, 7])
     let sub = set[3 ..< 6]
     XCTAssertEqual(sub + [], [3, 4, 5])
   }
 
-  /// deprecated subscript(closedRange) が正しく動作すること
-  func test_deprecatedSubscriptClosedRange() {
+  /// 値の閉範囲を指定する添字が、両端を含む要素を返すこと
+  func test_subscriptClosedValueRange() {
     let set = RedBlackTreeSet([1, 2, 3, 4, 5, 6, 7])
     let sub = set[3 ... 6]
     XCTAssertEqual(sub + [], [3, 4, 5, 6])

@@ -103,7 +103,6 @@ extension RedBlackTreeKeyOnlyRangeView {
 
   @inlinable
   var _raw_range: (_NodePtr, _NodePtr) {
-    // TODO: cross tree indexingが正しく効いてるか確認すること
     guard let _start = _sealed_start.purified.pointer,
       let _end = _sealed_end.purified.pointer
     else { return (__tree_.__end_node, __tree_.__end_node) }

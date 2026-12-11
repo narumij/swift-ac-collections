@@ -370,7 +370,6 @@ extension _BucketAllocator {
 
 extension _BucketAllocator {
 
-  // TODO: 取り急ぎの修正なので、再度吟味すること
   @usableFromInline
   package func flush(bucket b: _BucketPointer?) {
     var reserverHead = b

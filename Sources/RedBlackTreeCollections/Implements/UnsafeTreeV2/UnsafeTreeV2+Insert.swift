@@ -47,7 +47,6 @@ extension UnsafeTreeV2 {
     
     var __dummy = nullptr
 
-    // 問題が起きる可能性がすこしある
     var (__parent, __child) = __find_equal(__p, &__dummy, __key(__k))
 
     if __child.pointee != nullptr {

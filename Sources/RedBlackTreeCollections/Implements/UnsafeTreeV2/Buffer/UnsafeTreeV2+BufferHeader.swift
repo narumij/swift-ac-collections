@@ -224,7 +224,6 @@ extension UnsafeTreeV2BufferHeader {
 
 extension UnsafeTreeV2BufferHeader {
 
-  // TODO: 取り急ぎの修正なので、再度吟味すること
   @usableFromInline
   mutating func ___flushFreshPool() {
     freshBucketAllocator.flush(bucket: freshBucketHead)

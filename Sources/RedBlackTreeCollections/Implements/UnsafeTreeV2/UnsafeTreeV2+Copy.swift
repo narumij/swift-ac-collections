@@ -33,8 +33,7 @@ extension UnsafeTreeV2 {
   //
   // - Parameters:
   //   - minimumCapacity: 新しいバッファに確保する最小容量。
-  //     - `nil` の場合はコピー元と同じ容量を使用する。
-  //     - 指定された場合は `max(コピー元の容量, minimumCapacity)` が実際の確保サイズとなる。
+  //     - コピー元の初期化済みノード数と指定値の大きい方を、確保する最小容量とする。
   @inlinable
   internal func copy(minimumCapacity: Int) -> UnsafeTreeV2 {
     assert(__check(self), "一括チェックに合格すること")
@@ -73,8 +72,8 @@ extension UnsafeTreeV2BufferHeader {
   //
   // - Parameters:
   //   - minimumCapacity: 新しいバッファに確保する最小容量。
-  //     - `nil` の場合はコピー元と同じ容量を使用する。
-  //     - 指定された場合は `max(コピー元の容量, minimumCapacity)` が実際の確保サイズとなる。
+  //     - `nil` の場合はコピー元の初期化済みノード数を、確保する最小容量とする。
+  //     - 指定された場合は、その値と初期化済みノード数の大きい方を使用する。
   @inlinable
   internal func copy<Base>(minimumCapacity: Int? = nil) -> UnsafeTreeV2<Base> {
     UnsafeTreeV2<Base>._create(
@@ -87,8 +86,8 @@ extension UnsafeTreeV2BufferHeader {
   // - Parameters:
   //   - t: 木の要素値型（ヘッダは型消去されているため、引数で受け取る）
   //   - minimumCapacity: 新しいバッファに確保する最小容量。
-  //     - `nil` の場合はコピー元と同じ容量を使用する。
-  //     - 指定された場合は `max(コピー元の容量, minimumCapacity)` が実際の確保サイズとなる。
+  //     - `nil` の場合はコピー元の初期化済みノード数を、確保する最小容量とする。
+  //     - 指定された場合は、その値と初期化済みノード数の大きい方を使用する。
   @inlinable
   internal func copyBuffer<_PayloadValue>(_ t: _PayloadValue.Type, minimumCapacity: Int? = nil)
     -> UnsafeTreeV2Buffer
@@ -115,7 +114,7 @@ extension UnsafeTreeV2BufferHeader {
 
     // freshPool内のfreshBucketは0〜1個となる
     // CoW後の性能維持の為、freshBucket数は1を越えないこと
-    // バケット数が1に保たれていると、フォールバックの___raw_indexによるアクセスがO(1)になる
+    // バケット数が1に保たれていると、タグからノード位置を引き直すアクセスがO(1)になる
     #if DEBUG
     _UNSAFE_TREE_ASSERT_INTERNAL(_newBuffer.header.freshBucketCount <= 1, "バケット数が単一またはなしであること")
     #endif

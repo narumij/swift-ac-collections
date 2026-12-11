@@ -56,8 +56,8 @@ final class RedBlackTreeMultiSetIndexRangeTests: RedBlackTreeTestCase {
     XCTAssertEqual(copy[index], 1)
   }
 
-  /// 発行元の木が解放されたIndexは、生き残った木で対応するnodeが削除・再利用されて
-  /// いれば拒否されること(`IndexValidity.md`の「元ストレージ解放済み + 世代違い」行)。
+  /// 発行元の木が解放されたIndexは、生き残った木で対応する要素を削除した後、
+  /// 同じキーを挿入し直しても無効のままであること(`IndexValidity.md`の「元ストレージ解放済み + 世代違い」行)。
   func testIndexOutlivingItsOriginIsRejectedAfterSurvivingCopyRemovesAndReinsertsItsElement()
   {
     @inline(never)
@@ -66,8 +66,8 @@ final class RedBlackTreeMultiSetIndexRangeTests: RedBlackTreeTestCase {
     ) {
       let source: RedBlackTreeMultiSet = [0, 1, 1, 2]
       var copy = source
-      copy.remove(at: copy.firstIndex(of: 1)!)  // CoWが起き、copyでnodeが削除される
-      copy.insert(1)  // 同じslotが新しい世代で再利用される
+      copy.remove(at: copy.firstIndex(of: 1)!)  // copy側で対応する要素を削除する
+      copy.insert(1)  // 同じキーを挿入し直す
       return (copy, source.firstIndex(of: 1)!)
     }
 

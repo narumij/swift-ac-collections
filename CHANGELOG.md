@@ -936,7 +936,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - `Range<Index>`相当のシーケンスを追加
 ### Removed
-- Pointer(Index)のStridable対応を削除
+- Pointer(Index)のStrideable対応を削除
 - over,underを削除
 
 ## [0.1.17] - 2025-5-27
@@ -944,7 +944,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - over及びunderを追加
 - Pointerにover及びunderの判定を追加
 ### Changed
-- Pointer(Index)をStridableに対応
+- Pointer(Index)をStrideableに対応
 - BidirectionalCollection適合のIndexがIntからPointerに変更
 - enumerated()を`___enumerated`()にリネームし、非公開扱いに変更
 

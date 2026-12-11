@@ -359,3 +359,29 @@ private struct InsertionOrderRandom: RandomNumberGenerator {
     return z ^ (z &>> 31)
   }
 }
+
+extension RedBlackTreeMultiMapInsertionTests {
+
+  /// A hint at `startIndex` or `endIndex` is accepted, including on an empty map
+  /// and for a key equal to the first entry.
+  func test_insertWithHint_acceptsStartAndEndIndexBoundaries() {
+    var empty = RedBlackTreeMultiMap<Int, String>()
+    let intoEmpty = empty.insert((10, "a"), hint: empty.endIndex)
+    XCTAssertEqual(empty[intoEmpty].value, "a")
+    XCTAssertEqual(empty.map(\.key), [10])
+
+    var map: RedBlackTreeMultiMap = [(10, "a"), (20, "b")]
+    let atEnd = map.insert((30, "c"), hint: map.endIndex)
+    XCTAssertEqual(map[atEnd].value, "c")
+    XCTAssertEqual(map.index(after: atEnd), map.endIndex)
+
+    let newLeast = map.insert((5, "z"), hint: map.startIndex)
+    XCTAssertEqual(newLeast, map.startIndex)
+    XCTAssertEqual(map.map(\.key), [5, 10, 20, 30])
+
+    var group: RedBlackTreeMultiMap = [(1, "first")]
+    let atStart = group.insert((1, "new"), hint: group.startIndex)
+    XCTAssertEqual(atStart, group.startIndex)
+    XCTAssertEqual(group.map(\.value), ["new", "first"])
+  }
+}

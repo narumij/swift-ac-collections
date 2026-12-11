@@ -150,13 +150,6 @@ extension UnsafeTreeV2BufferHeader {
 
 extension UnsafeTreeV2BufferHeader {
 
-  /*
-   NOTE:
-   Normally, FreshPool may grow by adding multiple buckets.
-   However, immediately after CoW, callers MUST ensure that
-   only a single bucket exists to support index-based access.
-   */
-
   @inlinable
   mutating func pushFreshBucket(head: _BucketPointer) {
     freshBucketHead = head

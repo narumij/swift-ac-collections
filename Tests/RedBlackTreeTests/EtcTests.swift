@@ -159,6 +159,116 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
       }
     }
   }
+
+  // 共有元を解放したあと、別々のコピーから境界式で並行に削除する再現テスト。
+  func test_concurrentEraseBoundFromSetCopiesAfterSourceReleased() {
+    for _ in 0..<200 {
+      let copies: [EtcSetBox]
+      do {
+        let base = RedBlackTreeSet(0..<64)
+        copies = (0..<8).map { _ in EtcSetBox(base) }
+      }
+      DispatchQueue.concurrentPerform(iterations: 8) { t in
+        for i in 0..<32 { XCTAssertEqual(copies[t].set.erase(lowerBound(i)), i) }
+        XCTAssertEqual(copies[t].set.count, 32)
+      }
+    }
+  }
+
+  func test_concurrentEraseBoundFromMultiSetCopiesAfterSourceReleased() {
+    for _ in 0..<200 {
+      let copies: [EtcMultiSetBox]
+      do {
+        let base = RedBlackTreeMultiSet((0..<64).flatMap { [$0, $0] })
+        copies = (0..<8).map { _ in EtcMultiSetBox(base) }
+      }
+      DispatchQueue.concurrentPerform(iterations: 8) { t in
+        for i in 0..<32 { XCTAssertEqual(copies[t].set.erase(lowerBound(i)), i) }
+        XCTAssertEqual(copies[t].set.count, 96)
+      }
+    }
+  }
+
+  func test_concurrentEraseBoundFromDictionaryCopiesAfterSourceReleased() {
+    for _ in 0..<200 {
+      let copies: [EtcDictionaryBox]
+      do {
+        let base = RedBlackTreeDictionary(uniqueKeysWithValues: (0..<64).map { ($0, $0) })
+        copies = (0..<8).map { _ in EtcDictionaryBox(base) }
+      }
+      DispatchQueue.concurrentPerform(iterations: 8) { t in
+        for i in 0..<32 { XCTAssertEqual(copies[t].dict.erase(lowerBound(i))?.key, i) }
+        XCTAssertEqual(copies[t].dict.count, 32)
+      }
+    }
+  }
+
+  func test_concurrentEraseBoundFromMultiMapCopiesAfterSourceReleased() {
+    for _ in 0..<200 {
+      let copies: [EtcMultiMapBox]
+      do {
+        let base = RedBlackTreeMultiMap(keysWithValues: (0..<64).map { ($0, $0) })
+        copies = (0..<8).map { _ in EtcMultiMapBox(base) }
+      }
+      DispatchQueue.concurrentPerform(iterations: 8) { t in
+        for i in 0..<32 { XCTAssertEqual(copies[t].map.erase(lowerBound(i))?.key, i) }
+        XCTAssertEqual(copies[t].map.count, 32)
+      }
+    }
+  }
+
+  // 共有元を解放したあと、別々に保持した範囲ビューのコピーから並行に取り出す再現テスト。
+  // ビューを変数に取り出して共有したときに、ビュー側の一意化で複製が起きる。
+  // 解放済みの複製元ノードを読む問題は Debug のアサーションでは止まらず、ASan で検出する。
+  func test_concurrentRangeViewPopFirstFromSetCopiesAfterSourceReleased() {
+    for _ in 0..<200 {
+      let copies: [EtcBox<RedBlackTreeSet<Int>.SubSequence>]
+      do {
+        let base = RedBlackTreeSet(0..<64)
+        let view = base[lowerBound(0) ..< upperBound(63)]
+        copies = (0..<8).map { _ in EtcBox(view) }
+      }
+      DispatchQueue.concurrentPerform(iterations: 8) { t in
+        for i in 0..<32 { XCTAssertEqual(copies[t].value.popFirst(), i) }
+        XCTAssertEqual(copies[t].value.count, 32)
+      }
+    }
+  }
+
+  func test_concurrentRangeViewPopFirstFromDictionaryCopiesAfterSourceReleased() {
+    for _ in 0..<200 {
+      let copies: [EtcBox<RedBlackTreeDictionary<Int, Int>.SubSequence>]
+      do {
+        let base = RedBlackTreeDictionary(uniqueKeysWithValues: (0..<64).map { ($0, $0) })
+        let view = base[lowerBound(0) ..< upperBound(63)]
+        copies = (0..<8).map { _ in EtcBox(view) }
+      }
+      DispatchQueue.concurrentPerform(iterations: 8) { t in
+        for i in 0..<32 { XCTAssertEqual(copies[t].value.popFirst()?.key, i) }
+        XCTAssertEqual(copies[t].value.count, 32)
+      }
+    }
+  }
+
+  // 共有元を解放したあと、別々のコピーの値ビューで並行に入れ替える再現テスト。
+  func test_concurrentMappedValuesSwapAtInDictionaryCopiesAfterSourceReleased() {
+    for _ in 0..<200 {
+      let copies: [EtcDictionaryBox]
+      let first: RedBlackTreeDictionary<Int, Int>.Index
+      let last: RedBlackTreeDictionary<Int, Int>.Index
+      do {
+        let base = RedBlackTreeDictionary(uniqueKeysWithValues: (0..<64).map { ($0, $0) })
+        first = base.startIndex
+        last = base.index(before: base.endIndex)
+        copies = (0..<8).map { _ in EtcDictionaryBox(base) }
+      }
+      DispatchQueue.concurrentPerform(iterations: 8) { t in
+        copies[t].dict.values.swapAt(first, last)
+        XCTAssertEqual(copies[t].dict[0], 63)
+        XCTAssertEqual(copies[t].dict[63], 0)
+      }
+    }
+  }
   #endif
 
   // 再現：Index の dump と、その木の所有者による removeAll が競合する（TSan で検出）。
@@ -193,4 +303,14 @@ private final class EtcMultiSetBox: @unchecked Sendable {
 private final class EtcDictionaryBox: @unchecked Sendable {
   var dict: RedBlackTreeDictionary<Int, Int>
   init(_ dict: RedBlackTreeDictionary<Int, Int>) { self.dict = dict }
+}
+
+private final class EtcMultiMapBox: @unchecked Sendable {
+  var map: RedBlackTreeMultiMap<Int, Int>
+  init(_ map: RedBlackTreeMultiMap<Int, Int>) { self.map = map }
+}
+
+private final class EtcBox<Value>: @unchecked Sendable {
+  var value: Value
+  init(_ value: Value) { self.value = value }
 }

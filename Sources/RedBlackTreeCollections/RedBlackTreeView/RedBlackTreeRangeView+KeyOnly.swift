@@ -37,6 +37,7 @@ where Container: ___Root, Container.Base: ___TreeBase & ScalarValueTrait {
     self.__tree_ = __tree_
     self._sealed_start = _start
     self._sealed_end = _end
+    self._tag = .create()
   }
 
   public typealias Base = Container.Base
@@ -62,6 +63,9 @@ where Container: ___Root, Container.Base: ___TreeBase & ScalarValueTrait {
   var _sealed_start: _SealedPtr
   @usableFromInline
   var _sealed_end: _SealedPtr
+  
+  @usableFromInline
+  let _tag: _RedBlackTreeViewTag
 }
 
 #if _TREE_COPY_COUNTER

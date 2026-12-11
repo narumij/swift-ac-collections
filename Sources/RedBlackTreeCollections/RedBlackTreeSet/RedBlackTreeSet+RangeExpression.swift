@@ -261,8 +261,12 @@ extension RedBlackTreeSet {
     @inline(__always) _modify {
       do {
         var view = try makeViewWithValidate(range: range).get()
+        let tag = view._tag
         self = Self()  // yield中のCoWキャンセル。考えた人賢い
-        defer { self = Self(__tree_: view.__tree_) }
+        defer {
+          precondition(tag === view._tag)
+          self = Self(__tree_: view.__tree_)
+        }
         yield &view
       } catch {
         fatalError("\(error)")

@@ -61,7 +61,7 @@ print(numbers) // -> [5,6,7,8,9]
 
 ```swift
 var numbers = RedBlackTreeSet<Int>(0..<10)
-numbers[.start..<.find(5)].erase()
+numbers[.start ..< .find(5)].erase()
 print(numbers) // -> [5,6,7,8,9]
 ```
 

@@ -35,6 +35,16 @@ extension RedBlackTreeSet: SetAlgebra {
     .init(__tree_: __tree_.___meld_unique(other.__tree_))
   }
 
+  /// Adds the elements of the given set to the set.
+  ///
+  /// - Parameter other: The set whose elements are added.
+  /// - Important: This operation invalidates all existing indices, including `endIndex`.
+  /// - Complexity: O(*n* + *m*)
+  @inlinable
+  public mutating func formUnion(_ other: __owned RedBlackTreeSet<Element>) {
+    __tree_ = __tree_.___meld_unique(other.__tree_)
+  }
+
   /// Returns a new set with the elements that are common to both this set and the given set.
   ///
   /// - Parameter other: The set to compare with this set.
@@ -48,6 +58,16 @@ extension RedBlackTreeSet: SetAlgebra {
     .init(__tree_: __tree_.___intersection(other.__tree_))
   }
 
+  /// Removes the elements of this set that aren’t also in the given set.
+  ///
+  /// - Parameter other: The set whose elements are retained.
+  /// - Important: This operation invalidates all existing indices, including `endIndex`.
+  /// - Complexity: O(*n* + *m*)
+  @inlinable
+  public mutating func formIntersection(_ other: RedBlackTreeSet<Element>) {
+    __tree_ = __tree_.___intersection(other.__tree_)
+  }
+
   /// Returns a new set with the elements that are either in this set or in the given set, but not in both.
   ///
   /// - Parameter other: The set to compare with this set.
@@ -59,26 +79,6 @@ extension RedBlackTreeSet: SetAlgebra {
     -> RedBlackTreeSet<Element>
   {
     .init(__tree_: __tree_.___symmetric_difference(other.__tree_))
-  }
-
-  /// Adds the elements of the given set to the set.
-  ///
-  /// - Parameter other: The set whose elements are added.
-  /// - Important: This operation invalidates all existing indices, including `endIndex`.
-  /// - Complexity: O(*n* + *m*)
-  @inlinable
-  public mutating func formUnion(_ other: __owned RedBlackTreeSet<Element>) {
-    __tree_ = __tree_.___meld_unique(other.__tree_)
-  }
-
-  /// Removes the elements of this set that aren’t also in the given set.
-  ///
-  /// - Parameter other: The set whose elements are retained.
-  /// - Important: This operation invalidates all existing indices, including `endIndex`.
-  /// - Complexity: O(*n* + *m*)
-  @inlinable
-  public mutating func formIntersection(_ other: RedBlackTreeSet<Element>) {
-    __tree_ = __tree_.___intersection(other.__tree_)
   }
 
   /// Removes the elements of the set that are also in the given set and adds the members of the given set that are not already in the set.

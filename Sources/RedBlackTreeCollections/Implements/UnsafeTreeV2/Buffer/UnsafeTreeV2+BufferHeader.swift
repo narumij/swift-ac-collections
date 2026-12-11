@@ -254,36 +254,11 @@ extension UnsafeTreeV2BufferHeader {
 
 extension UnsafeTreeV2BufferHeader {
 
-  #if true
   @inlinable
   mutating func ___pushRecycle(_ p: _NodePtr) {
-    assert(p.__parent_.___is_null || p.__slow_end() == end_ptr, "木が異なるのは不可")
-    assert(p.pointee.___tracking_tag > .end, "特殊ポインタのリサイクル不可")
-    assert(recycleHead != p, "過剰リサイクル不可")
-    count &-= 1
-    assert(count >= 0)
-
-    // 解放時に世代変更することで、解放チェックと世代チェックの双方を世代チェックで満たせる
-    p.pointee.___recycle_count &+= 1
-
     freshBucketAllocator.deinitialize(p.advanced(by: 1), -1)
-
-    #if _TREE_ALLOCATION_COUNTER
-    payloadDeinitializedCount += 1
-    #endif
-
-    p.pointee.___has_payload_content = false
-    p.pointee.__left_ = recycleHead
-    recycleHead = p
-  }
-  #else
-  // TODO: 性能確認
-  @inlinable
-  mutating func ___pushRecycle(_ p: _NodePtr) {
-    freshBucketAllocator.deinitialize(p.advanced(by: 1))
     ___raw_pushRecycle(p)
   }
-  #endif
 
   @inlinable
   mutating func ___raw_pushRecycle(_ p: _NodePtr) {

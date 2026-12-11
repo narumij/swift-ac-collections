@@ -161,11 +161,11 @@ extension RedBlackTreeKeyValueRangeView {
   }
 }
 
-// そもそもCollections適合を捨ててるので、こちらで十分だが、迷っている
+// 記録不十分な時期にタスク量に忙殺され、誤判断のままになっていました。編集可能なViewは消します。ごめんなさい。
 extension RedBlackTreeKeyValueRangeView {
 
   public typealias Keys = UnsafeIterator.Trap.KeyObverse<Base>
-  public typealias Values = RedBlackTreeMappedValuesView<Container>
+  public typealias Values = UnsafeIterator.Trap.MappedValueObverse<Base>
 
   /// A lazy sequence of the keys inside this range, in ascending order.
   ///
@@ -178,36 +178,9 @@ extension RedBlackTreeKeyValueRangeView {
   }
 
   @inlinable
-  func makeValuesView() -> Values {
-    Values(__tree_: __tree_, _start: _sealed_start, _end: _sealed_end)
-  }
-
-  /// A mutable view of the mapped values inside this key-value range.
-  ///
-  /// Mutating through this property updates this range view. Mutating a
-  /// separately stored values view leaves this range view unchanged.
-  /// Assigning a value doesn't change its key or the collection's key order.
-  /// Removing a value through this property removes the corresponding key-value
-  /// pair from this range view.
-  ///
-  /// - Complexity: O(1) to create the view; O(*k* + log *n*) to traverse it,
-  ///   where *k* is the number of elements in the view and *n* is the base collection’s count.
-  @inlinable
   public var values: Values {
-    @inline(__always)
-    get { makeValuesView() }
-
-    @inline(__always)
-    _modify {
-      var view = makeValuesView()
-      __tree_ = .create()
-      defer {
-        __tree_ = view.__tree_
-        _sealed_start = view._sealed_start
-        _sealed_end = view._sealed_end
-      }
-      yield &view
-    }
+    let (_start, _end) = _raw_range
+    return .init(start: _start, end: _end, tree: __tree_)
   }
 }
 

@@ -31,6 +31,27 @@ extension RedBlackTreeMultiSet {
   public typealias IndexRangeExpression = RedBlackTreeIndexRangeExpression<Index>
 }
 
+// MARK: -
+
+extension RedBlackTreeMultiSet {
+
+  /// Returns the range of indices containing elements equal to `element`.
+  ///
+  /// The returned range contains every matching occurrence. If no element is
+  /// equal to `element`, the range is empty at the position where it could be inserted.
+  ///
+  /// - Parameter element: The element whose range to find.
+  /// - Returns: A half-open range from `lowerBound(element)` to `upperBound(element)`.
+  /// - Complexity: O(log *n*), where *n* is the number of elements.
+  @inlinable
+  public func equalRange(_ element: Element) -> IndexRange {
+    let (lower, upper) = __tree_.__equal_range_multi(element)
+    return .init(__tree_.indexRange(lowerBound: lower, upperBound: upper))
+  }
+}
+
+// MARK: -
+
 extension RedBlackTreeMultiSet {
 
   /// Returns whether the whole collection forms a valid subrange.
@@ -240,7 +261,7 @@ extension RedBlackTreeMultiSet {
   }
 
   @inlinable
-  func makeView(range: _SafeRange) -> Result<View, SealError> {
+  func makeViewWithValidate(range: _SafeRange) -> Result<View, SealError> {
     range
       .flatMap(__tree_.validated(range:))
       .map(makeView(range:))
@@ -252,13 +273,12 @@ extension RedBlackTreeMultiSet {
       .map(makeView(range:))
   }
 
-  // TODO: Setに合わせてリネームする
   @inlinable
   subscript(_safeRange range: _SafeRange) -> View {
 
     @inline(__always) get {
       do {
-        return try makeView(range: range).get()
+        return try makeViewWithValidate(range: range).get()
       } catch {
         fatalError("\(error)")
       }
@@ -266,7 +286,7 @@ extension RedBlackTreeMultiSet {
 
     @inline(__always) _modify {
       do {
-        var view = try makeView(range: range).get()
+        var view = try makeViewWithValidate(range: range).get()
         let tag = view._tag
         self = Self()  // yield中のCoWキャンセル。考えた人賢い
         defer {
@@ -306,5 +326,4 @@ extension RedBlackTreeMultiSet {
       }
     }
   }
-
 }

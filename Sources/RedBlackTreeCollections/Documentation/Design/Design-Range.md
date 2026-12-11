@@ -19,13 +19,13 @@ RedBlackTreeCollectionsでは、標準ライブラリの `Range`、`RangeExpress
 単に「開始Indexから終了Indexまで順方向にたどる」ための範囲を作るだけでも
 O(log N) のコストが発生する。
 
-また、Indexを `Stridable` に適合させると標準のRangeとSequenceによる反復が
+また、Indexを `Strideable` に適合させると標準のRangeとSequenceによる反復が
 利用可能になるが、その経路ではループの継続判定のたびに現在のIndexと終端の
 比較による範囲チェックが行われる。赤黒木のIndex比較は O(log N) なので、
 N要素の走査は期待する O(N) ではなく O(N log N) になる。範囲生成時だけでなく、
 ループ中にもこの比較コストが繰り返されることが問題である。
 
-このため、`UnsafeIndexV3` は `Stridable` に適合させない。
+このため、`UnsafeIndexV3` は `Strideable` に適合させない。
 
 ## 基本方針
 
@@ -137,7 +137,7 @@ limitは通常のend境界とは別の、呼び出し側が指定する走査上
 
 現時点では、次の方向は採用しない。
 
-- `UnsafeIndexV3` の `Stridable` 適合
+- `UnsafeIndexV3` の `Strideable` 適合
 - Boundを赤黒木のIndexとする標準の `Range` を反復用の基本型にすること
 - 独自範囲を標準Rangeへ変換してから反復すること
 - 各要素で端点の順序や範囲包含を O(log N) で検査すること
@@ -153,5 +153,5 @@ limitは通常のend境界とは別の、呼び出し側が指定する走査上
 - `RangeExpression` を独自実装する。
 - Copy on Writeを自然に避けられるAPIへ移行する。
 - `for` 文による範囲削除を避け、専用APIを利用する。
-- Indexと内部イテレータを `Stridable` にしない。
+- Indexと内部イテレータを `Strideable` にしない。
 - N要素の走査を O(N log N) ではなく O(N) に保つ。

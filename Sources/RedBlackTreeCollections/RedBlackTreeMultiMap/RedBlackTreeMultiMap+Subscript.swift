@@ -27,6 +27,8 @@ extension RedBlackTreeMultiMap {
   /// Values appear in their order within the equivalent-key group. Removing
   /// values through the view removes their corresponding key-value pairs.
   ///
+  /// - Precondition: Do not replace the view itself with another view, either by
+  ///   assignment to this subscript or through an `inout` parameter.
   /// - Parameter key: The key whose mapped values to access.
   /// - Complexity: O(log *n*)
   @inlinable
@@ -38,8 +40,12 @@ extension RedBlackTreeMultiMap {
     @inline(__always) _modify {
       let (lower, upper) = __tree_.__equal_range_multi(key)
       var view = makeValuesView(range: .init(lowerBound: lower, upperBound: upper))
+      let tag = view._tag
       self = Self()
-      defer { self = Self(__tree_: view.__tree_) }
+      defer {
+        precondition(tag === view._tag, "Cannot replace a range view with another view")
+        self = Self(__tree_: view.__tree_)
+      }
       yield &view
     }
   }

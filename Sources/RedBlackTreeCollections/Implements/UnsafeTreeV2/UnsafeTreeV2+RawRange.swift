@@ -68,3 +68,11 @@ extension UnsafeTreeV2 {
     )
   }
 }
+
+extension UnsafeTreeV2 {
+  
+  @inlinable
+  func indexRange(lowerBound: _NodePtr, upperBound: _NodePtr) -> _RawRange<UnsafeIndexV3> {
+    .init(lowerBound: index(lowerBound), upperBound: index(upperBound))
+  }
+}

@@ -5,17 +5,6 @@ import XCTest
 /// ジェネリックな共有Viewのため、代表としてDictionaryのインスタンスで検証する。
 final class RedBlackTreeMappedValuesViewTests: RedBlackTreeTestCase {
 
-  private struct ComparisonCountingKey: Comparable {
-    nonisolated(unsafe) static var comparisonCount = 0
-
-    let value: Int
-
-    static func < (lhs: Self, rhs: Self) -> Bool {
-      comparisonCount += 1
-      return lhs.value < rhs.value
-    }
-  }
-
   func test_valuesSwapAt_swapsValuesWithoutChangingKeys() {
     var dictionary: RedBlackTreeDictionary<Int, String> = [
       1: "a", 2: "b", 3: "c",
@@ -67,7 +56,7 @@ final class RedBlackTreeMappedValuesViewTests: RedBlackTreeTestCase {
     XCTAssertEqual(copy.map(\.value), ["a", "b", "c"])
   }
 
-  func test_subrangeValuesSwapAt_swapsValuesInsideExplicitIndexRange() {
+  func test_valuesSwapAt_selectedIndices_swapsValuesInsideExplicitIndexRange() {
     var dictionary: RedBlackTreeDictionary<Int, String> = [
       1: "outside-before", 2: "first", 3: "middle", 4: "last",
       5: "outside-after",
@@ -76,7 +65,7 @@ final class RedBlackTreeMappedValuesViewTests: RedBlackTreeTestCase {
     let upper = dictionary.index(dictionary.startIndex, offsetBy: 4)
     let last = dictionary.index(before: upper)
 
-    dictionary[lower ..< upper].values.swapAt(lower, last)
+    dictionary.values.swapAt(lower, last)
 
     XCTAssertEqual(dictionary.map(\.key), [1, 2, 3, 4, 5])
     XCTAssertEqual(
@@ -85,7 +74,7 @@ final class RedBlackTreeMappedValuesViewTests: RedBlackTreeTestCase {
     )
   }
 
-  func test_subrangeValuesSwapAt_preservesValueSemanticsAfterCopy() {
+  func test_valuesSwapAt_selectedIndices_preservesValueSemanticsAfterCopy() {
     var dictionary: RedBlackTreeDictionary<Int, String> = [
       1: "outside-before", 2: "first", 3: "last", 4: "outside-after",
     ]
@@ -94,7 +83,7 @@ final class RedBlackTreeMappedValuesViewTests: RedBlackTreeTestCase {
     let last = dictionary.index(before: upper)
     let copy = dictionary
 
-    dictionary[lower ..< upper].values.swapAt(lower, last)
+    dictionary.values.swapAt(lower, last)
 
     XCTAssertEqual(
       dictionary.map(\.value),
@@ -131,33 +120,6 @@ final class RedBlackTreeMappedValuesViewTests: RedBlackTreeTestCase {
 
     XCTAssertEqual(dictionary.map(\.value), ["changed", "b"])
     XCTAssertEqual(copy.map(\.value), ["a", "b"])
-  }
-
-  func test_subrangeValuesSingleIndexOperations_doNotCompareKeys() {
-    let dictionary = RedBlackTreeDictionary<ComparisonCountingKey, String>(
-      uniqueKeysWithValues: (0 ..< 5)
-        .map { (ComparisonCountingKey(value: $0), "\($0)") }
-    )
-    let lower = dictionary.index(after: dictionary.startIndex)
-    // Keep the View end on a live base-tree element so an old range check must compare keys.
-    let upper = dictionary.index(before: dictionary.endIndex)
-    let first = lower
-    let last = dictionary.index(before: upper)
-    var values = dictionary[lower ..< upper].values
-
-    ComparisonCountingKey.comparisonCount = 0
-    XCTAssertEqual(values[first], "1")
-    XCTAssertEqual(ComparisonCountingKey.comparisonCount, 0)
-
-    values[first] = "changed"
-    XCTAssertEqual(ComparisonCountingKey.comparisonCount, 0)
-    XCTAssertEqual(Array(values), ["changed", "2", "3"])
-    XCTAssertEqual(dictionary.map(\.value), ["0", "1", "2", "3", "4"])
-
-    values.swapAt(first, last)
-    XCTAssertEqual(ComparisonCountingKey.comparisonCount, 0)
-    XCTAssertEqual(Array(values), ["3", "2", "changed"])
-    XCTAssertEqual(dictionary.map(\.value), ["0", "1", "2", "3", "4"])
   }
 
   func test_valuesCount_matchesDictionaryCount() {
@@ -233,41 +195,6 @@ final class RedBlackTreeMappedValuesViewTests: RedBlackTreeTestCase {
     XCTAssertEqual(dictionary.map(\.key), [1])
   }
 
-  /// 部分範囲の`values`の`erase(where:)`は、述語のエラーをそのまま呼出元へ投げ、投げた後は述語を呼ばず、
-  /// 範囲外のkey/valueに触れないこと。共有していた元の辞書のkey/valueは変わらないこと。変更側の途中状態は
-  /// 契約がないため、範囲外のエントリが残り、元のエントリだけをkey順に持つことだけを確かめる（RBT-046 X2）
-  func
-    test_subrangeValuesEraseWhere_rethrowsPredicateErrorAndKeepsSharedOriginal()
-  {
-    struct StopError: Error, Equatable {}
-    var dictionary: RedBlackTreeDictionary<Int, String> = [
-      1: "outside-before", 2: "b", 3: "c", 4: "d", 5: "outside-after",
-    ]
-    let lower = dictionary.index(after: dictionary.startIndex)
-    let upper = dictionary.index(dictionary.startIndex, offsetBy: 4)
-    let original = dictionary
-    var visited: [String] = []
-
-    XCTAssertThrowsError(
-      try dictionary[lower ..< upper].values
-        .erase(where: { value in
-          visited.append(value)
-          if value == "c" { throw StopError() }
-          return value == "b"
-        })
-    ) { error in XCTAssertEqual(error as? StopError, StopError()) }
-    XCTAssertEqual(visited, ["b", "c"], "範囲内の先頭から順に呼ばれ、エラーの後は呼ばれないこと")
-    XCTAssertEqual(original.map(\.key), [1, 2, 3, 4, 5])
-    XCTAssertEqual(
-      original.map(\.value),
-      ["outside-before", "b", "c", "d", "outside-after"]
-    )
-    XCTAssertEqual(dictionary[1], "outside-before", "範囲より前のエントリは残ること")
-    XCTAssertEqual(dictionary[5], "outside-after", "範囲より後のエントリは残ること")
-    XCTAssertEqual(dictionary.map(\.key), dictionary.map(\.key).sorted())
-    XCTAssertTrue(dictionary.allSatisfy { original[$0.key] == $0.value })
-  }
-
   func test_valuesIsElementAndIsEnd_describeIndexValidity() {
     let dictionary: RedBlackTreeDictionary = [1: "a", 2: "b"]
     let start = dictionary.startIndex
@@ -281,43 +208,6 @@ final class RedBlackTreeMappedValuesViewTests: RedBlackTreeTestCase {
 }
 
 extension RedBlackTreeMappedValuesViewTests {
-  /// 範囲ビューの.valuesのerase(where:)でビューの先頭要素を消しても、残りの値はビューに残ること。
-  func test_eraseWhere_removingFirstElement_keepsRest() {
-    let dictionary = RedBlackTreeDictionary(
-      uniqueKeysWithValues: (0 ..< 10).map { ($0, $0 * 10) }
-    )
-    var values = dictionary[
-      dictionary.lowerBound(3) ..< dictionary.lowerBound(8)
-    ]
-    .values
-    values.erase(where: { $0 == 30 })
-    XCTAssertEqual(Array(values), [40, 50, 60, 70])
-  }
-
-  /// 共有中の空でない木で、範囲ビューの.values`erase(where:)`が何も消さないとき、木をコピーしないこと。述語は範囲内の各要素に1回ずつ順に呼ばれること（RBT-081）。
-  func test_eraseWhere_nothingMatches_keepsSharedStorage() {
-    let original: RedBlackTreeDictionary<Int, String> = [
-      1: "a", 2: "b", 3: "c", 4: "d", 5: "e",
-    ]
-    var shared = original
-    let lo = shared.index(after: shared.startIndex)
-    let hi = shared.index(lo, offsetBy: 3)
-    var visited: [String] = []
-
-    shared[lo ..< hi].values
-      .erase {
-        visited.append($0);
-        return false
-      }
-
-    XCTAssertEqual(visited, ["b", "c", "d"])
-    XCTAssertEqual(shared.map(\.key), [1, 2, 3, 4, 5])
-    XCTAssertTrue(
-      shared.isTriviallyIdentical(to: original),
-      "何も消さないViewのerase(where:)で木がコピーされた"
-    )
-  }
-
   /// `values[i]`で値をその場で変更するとき、値を取り出してコピーせず、格納された値を直接変更すること（RBT-093）。
   func test_subscript_modifyInPlace_doesNotCopyValue() {
     final class Ref {}
@@ -331,8 +221,8 @@ extension RedBlackTreeMappedValuesViewTests {
     XCTAssertEqual(dictionary.values[i].isUnique(), true)
   }
 
-  /// MultiMapの`values[i]`と、範囲ビューの`.values[i]`でも、値をその場で変更するときに値をコピーしないこと（RBT-093）。
-  func test_subscript_modifyInPlace_doesNotCopyValue_multiMapAndRangeView() {
+  /// MultiMapの`values[i]`でも、値をその場で変更するときに値をコピーしないこと（RBT-093）。
+  func test_subscript_modifyInPlace_doesNotCopyValue_multiMap() {
     final class Ref {}
     struct Probe {
       var ref = Ref()
@@ -344,12 +234,6 @@ extension RedBlackTreeMappedValuesViewTests {
     let m = multiMap.index(after: multiMap.startIndex)
     XCTAssertEqual(multiMap.values[m].isUnique(), true)
 
-    var dictionary: RedBlackTreeDictionary<Int, Probe> = [
-      0: Probe(), 1: Probe(), 2: Probe(),
-    ]
-    let lo = dictionary.index(after: dictionary.startIndex)
-    let hi = dictionary.index(lo, offsetBy: 2)
-    XCTAssertEqual(dictionary[lo ..< hi].values[lo].isUnique(), true)
   }
 
   /// 木を共有している辞書で`values[i]`を変更しても、共有元の値は変わらないこと（RBT-093）。
@@ -365,96 +249,8 @@ extension RedBlackTreeMappedValuesViewTests {
     XCTAssertEqual(original[0], [1])
   }
 
-  /// 部分範囲の.valuesの`erase(where:)`が最初の一致より前で投げても、エラーをそのまま呼出元へ投げ、投げた後は述語を呼ばず、
-  /// 範囲外のkey/valueに触れないこと。共有していた元の辞書のkey/valueは変わらないこと。変更側の途中状態は
-  /// 契約がないため、範囲外のエントリが残り、元のエントリだけをkey順に持つことだけを確かめる（RBT-094）
-  func
-    test_subrangeValuesEraseWhere_throwsBeforeFirstMatchAndKeepsSharedOriginal()
-  {
-    struct StopError: Error, Equatable {}
-    var dictionary: RedBlackTreeDictionary<Int, String> = [
-      1: "outside-before", 2: "b", 3: "c", 4: "d", 5: "outside-after",
-    ]
-    let lower = dictionary.index(after: dictionary.startIndex)
-    let upper = dictionary.index(dictionary.startIndex, offsetBy: 4)
-    let original = dictionary
-    var visited: [String] = []
-
-    XCTAssertThrowsError(
-      try dictionary[lower ..< upper].values
-        .erase(where: { value in
-          visited.append(value)
-          if value == "c" { throw StopError() }
-          return false
-        })
-    ) { error in XCTAssertEqual(error as? StopError, StopError()) }
-    XCTAssertEqual(visited, ["b", "c"])
-    XCTAssertEqual(original.map(\.key), [1, 2, 3, 4, 5])
-    XCTAssertEqual(
-      original.map(\.value),
-      ["outside-before", "b", "c", "d", "outside-after"]
-    )
-    XCTAssertEqual(dictionary[1], "outside-before")
-    XCTAssertEqual(dictionary[5], "outside-after")
-    XCTAssertEqual(dictionary.map(\.key), dictionary.map(\.key).sorted())
-    XCTAssertTrue(dictionary.allSatisfy { original[$0.key] == $0.value })
-  }
-
-  /// 共有中の木から取り出した範囲ビューの.valuesで、`erase(where:)`がビューの先頭を含めて要素を消すとき、
-  /// 述語は範囲内の各値に1回ずつ順に呼ばれ、ビューには残りの値が残り、元の辞書は変わらないこと（RBT-094）。
-  func test_eraseWhere_onStandaloneViewOfSharedTree_keepsRestAndOriginal() {
-    let original: RedBlackTreeDictionary<Int, String> = [
-      1: "a", 2: "b", 3: "c", 4: "d", 5: "e",
-    ]
-    var values = original[original.lowerBound(2) ..< original.lowerBound(5)]
-      .values
-    var visited: [String] = []
-
-    values.erase {
-      visited.append($0);
-      return $0 != "c"
-    }
-
-    XCTAssertEqual(visited, ["b", "c", "d"])
-    XCTAssertEqual(Array(values), ["c"])
-    XCTAssertEqual(values.count, 1)
-    XCTAssertEqual(original.map(\.value), ["a", "b", "c", "d", "e"])
-  }
-
-  /// 共有中の木から取り出した範囲ビューの.valuesで、`erase(where:)`の述語がすべての値に一致するとき、
-  /// ビューは空になってstartIndexとendIndexが一致し、元の辞書は変わらないこと（RBT-094）。
-  func test_eraseWhere_allMatchOnStandaloneViewOfSharedTree_emptiesView() {
-    let original: RedBlackTreeDictionary<Int, String> = [
-      1: "a", 2: "b", 3: "c", 4: "d", 5: "e",
-    ]
-    var values = original[original.lowerBound(2) ..< original.lowerBound(5)]
-      .values
-    var visited: [String] = []
-
-    values.erase {
-      visited.append($0);
-      return true
-    }
-
-    XCTAssertEqual(visited, ["b", "c", "d"])
-    XCTAssertTrue(values.isEmpty)
-    XCTAssertEqual(values.startIndex, values.endIndex)
-    XCTAssertEqual(original.map(\.value), ["a", "b", "c", "d", "e"])
-  }
 }
 
-extension RedBlackTreeMappedValuesViewTests {
-  /// MultiMapでも、範囲ビューの.valuesのerase(where:)で先頭要素を消して残りが残ること。
-  func test_eraseWhere_removingFirstElement_keepsRest_multiMap() {
-    let multiMap = RedBlackTreeMultiMap(
-      keysWithValues: (0 ..< 10).map { ($0, $0 * 10) }
-    )
-    var values = multiMap[multiMap.lowerBound(3) ..< multiMap.lowerBound(8)]
-      .values
-    values.erase(where: { $0 == 30 })
-    XCTAssertEqual(Array(values), [40, 50, 60, 70])
-  }
-}
 
 extension RedBlackTreeMappedValuesViewTests {
 
@@ -522,23 +318,6 @@ extension RedBlackTreeMappedValuesViewTests {
     XCTAssertFalse(long.elementsEqual([10]))
   }
 
-  func test_comparison_checksBothBoundsOfViewsSharingStorage() {
-    let dictionary: RedBlackTreeDictionary<Int, Int> = [1: 10, 2: 20, 3: 30]
-    let start = dictionary.startIndex
-    let middle = dictionary.index(after: start)
-    let end = dictionary.endIndex
-    let full = dictionary[start ..< end].values
-    let prefix = dictionary[start ..< middle].values
-    let suffix = dictionary[middle ..< end].values
-
-    XCTAssertEqual(full, dictionary[start ..< end].values)
-    XCTAssertFalse(full < dictionary[start ..< end].values)
-    XCTAssertNotEqual(full, prefix)
-    XCTAssertTrue(prefix < full)
-    XCTAssertNotEqual(full, suffix)
-    XCTAssertTrue(full < suffix)
-  }
-
   func test_comparison_observesCopyOnWriteMutation() {
     let dictionary: RedBlackTreeDictionary<Int, Int> = [1: 10, 2: 20]
     let original = dictionary.values
@@ -584,36 +363,6 @@ extension RedBlackTreeMappedValuesViewTests {
     XCTAssertFalse(values.isEnd(removed))
   }
 
-  /// `erase()`はView内のペアを消し、消した範囲の直後のIndexを返す。範囲外は残る。
-  func test_erase_returnsIndexAfterRemovedRangeAndKeepsOutside() {
-    var dict: RedBlackTreeDictionary = [1: "a", 2: "b", 3: "c", 4: "d"]
-    let lower = dict.index(forKey: 2)!, upper = dict.index(forKey: 4)!
-    let next = dict[lower ..< upper].values.erase()
-    XCTAssertEqual(dict[next].key, 4)
-    XCTAssertEqual(dict.map(\.key), [1, 4])
-  }
-
-  /// `removeAll()`はView内のペアだけを消し、範囲外は残す。
-  func test_removeAll_keepsPairsOutsideView() {
-    var dict: RedBlackTreeDictionary = [1: "a", 2: "b", 3: "c", 4: "d"]
-    let lower = dict.index(forKey: 2)!, upper = dict.index(forKey: 4)!
-    dict[lower ..< upper].values.removeAll()
-    XCTAssertEqual(dict.map(\.key), [1, 4])
-  }
-
-  /// `removeFirst(_:)` / `removeLast(_:)`はViewの先頭・末尾から指定件数のペアを消す。
-  func test_removeFirstAndLastCount_removePairsFromViewEnds() {
-    let original: RedBlackTreeDictionary = [1: "a", 2: "b", 3: "c", 4: "d", 5: "e"]
-    let lower = original.index(forKey: 2)!, upper = original.index(forKey: 5)!
-
-    var front = original
-    front[lower ..< upper].values.removeFirst(2)
-    XCTAssertEqual(front.map(\.key), [1, 4, 5])
-
-    var back = original
-    back[lower ..< upper].values.removeLast(2)
-    XCTAssertEqual(back.map(\.key), [1, 2, 5])
-  }
 }
 
 // MARK: - CustomStringConvertible / CustomDebugStringConvertible

@@ -30,16 +30,31 @@ extension RedBlackTreeDictionary {
   public typealias Index = RedBlackTreeKeyValueIndex<Base>
 }
 
-
 extension RedBlackTreeDictionary {
+
+  /// Returns whether the given index refers to an accessible element.
+  ///
+  /// `endIndex` is a valid collection boundary, but it is not an element,
+  /// so this method returns `false` for `endIndex`.
+  ///
+  /// - Parameter index: The index to validate.
+  /// - Returns: `true` if `index` identifies an accessible element of this dictionary; otherwise, `false`.
+  /// - Complexity: O(1)
   @inlinable
-  func ___index(_ p: _NodePtr) -> _TieWrap {
-    __tree_.index(p)
+  public func isElement(at index: Index) -> Bool {
+    __tree_.__purified_(index).accessible.error == nil
   }
 
+  /// Returns whether the given index is this dictionary's valid end position.
+  ///
+  /// An invalid or stale index returns `false`.
+  ///
+  /// - Parameter index: The index to validate.
+  /// - Returns: `true` if `index` is this dictionary's `endIndex`; otherwise, `false`.
+  /// - Complexity: O(1)
   @inlinable
-  func ___index_or_nil(_ p: _NodePtr) -> _TieWrap? {
-    __tree_.index_or_nil(p)
+  public func isEnd(_ index: Index) -> Bool {
+    __tree_.__purified_(index).pointer?.___is_end == true
   }
 }
 
@@ -161,23 +176,6 @@ extension RedBlackTreeDictionary {
 
 extension RedBlackTreeDictionary {
 
-  /// Returns the range of indices containing the element with the given key.
-  ///
-  /// A dictionary contains at most one matching key. If `key` isn't present,
-  /// the returned range is empty at the position where it could be inserted.
-  ///
-  /// - Parameter key: The key whose range to find.
-  /// - Returns: A half-open range from `lowerBound(key)` to `upperBound(key)`.
-  /// - Complexity: O(log *n*), where *n* is the number of elements.
-  @inlinable
-  public func equalRange(_ key: Key) -> IndexRange {
-    let (lower, upper) = __tree_.__equal_range_unique(key)
-    return .init(.init(lowerBound: ___index(lower), upperBound: ___index(upper)))
-  }
-}
-
-extension RedBlackTreeDictionary {
-
   /// Returns the position immediately before the given index.
   ///
   /// - Precondition: `i` is valid and is not `startIndex`.
@@ -275,34 +273,6 @@ extension RedBlackTreeDictionary {
 
 extension RedBlackTreeDictionary {
 
-  /// Returns whether the given index refers to an accessible element.
-  ///
-  /// `endIndex` is a valid collection boundary, but it is not an element,
-  /// so this method returns `false` for `endIndex`.
-  ///
-  /// - Parameter index: The index to validate.
-  /// - Returns: `true` if `index` identifies an accessible element of this dictionary; otherwise, `false`.
-  /// - Complexity: O(1)
-  @inlinable
-  public func isElement(at index: Index) -> Bool {
-    __tree_.__purified_(index).accessible.error == nil
-  }
-
-  /// Returns whether the given index is this dictionary's valid end position.
-  ///
-  /// An invalid or stale index returns `false`.
-  ///
-  /// - Parameter index: The index to validate.
-  /// - Returns: `true` if `index` is this dictionary's `endIndex`; otherwise, `false`.
-  /// - Complexity: O(1)
-  @inlinable
-  public func isEnd(_ index: Index) -> Bool {
-    __tree_.__purified_(index).pointer?.___is_end == true
-  }
-}
-
-extension RedBlackTreeDictionary {
-
   // CoW分の生木をずっともってしまうと重いので、!USE_LAZY_DETACH専用にする
 
   /// Returns the index of the given key-value pair's key, inserting the pair if necessary.
@@ -348,14 +318,17 @@ extension RedBlackTreeDictionary {
   }
 }
 
+// MARK: -
+
 extension RedBlackTreeDictionary {
+  
   @inlinable
   func ___index(_ p: _NodePtr) -> Index {
-    .init(___index(p))
+    .init(__tree_.index(p))
   }
 
   @inlinable
   func ___index_or_nil(_ p: _NodePtr) -> Index? {
-    ___index_or_nil(p).map { .init($0) }
+    __tree_.index_or_nil(p).map{ .init($0) }
   }
 }

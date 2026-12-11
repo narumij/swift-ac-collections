@@ -31,6 +31,27 @@ extension RedBlackTreeDictionary {
   public typealias IndexRangeExpression = RedBlackTreeIndexRangeExpression<Index>
 }
 
+// MARK: -
+
+extension RedBlackTreeDictionary {
+
+  /// Returns the range of indices containing the element with the given key.
+  ///
+  /// A dictionary contains at most one matching key. If `key` isn't present,
+  /// the returned range is empty at the position where it could be inserted.
+  ///
+  /// - Parameter key: The key whose range to find.
+  /// - Returns: A half-open range from `lowerBound(key)` to `upperBound(key)`.
+  /// - Complexity: O(log *n*), where *n* is the number of elements.
+  @inlinable
+  public func equalRange(_ key: Key) -> IndexRange {
+    let (lower, upper) = __tree_.__equal_range_unique(key)
+    return .init(__tree_.indexRange(lowerBound: lower, upperBound: upper))
+  }
+}
+
+// MARK: -
+
 extension RedBlackTreeDictionary {
 
   /// Returns whether the whole collection forms a valid subrange.
@@ -242,7 +263,7 @@ extension RedBlackTreeDictionary {
   }
 
   @inlinable
-  func makeView(range: _SafeRange) -> Result<View, SealError> {
+  func makeViewWithValidate(range: _SafeRange) -> Result<View, SealError> {
     range
       .flatMap(__tree_.validated(range:))
       .map(makeView(range:))
@@ -259,7 +280,7 @@ extension RedBlackTreeDictionary {
 
     @inline(__always) get {
       do {
-        return try makeView(range: range).get()
+        return try makeViewWithValidate(range: range).get()
       } catch {
         fatalError("\(error)")
       }
@@ -267,7 +288,7 @@ extension RedBlackTreeDictionary {
 
     @inline(__always) _modify {
       do {
-        var view = try makeView(range: range).get()
+        var view = try makeViewWithValidate(range: range).get()
         let tag = view._tag
         self = Self() // yield中のCoWキャンセル。考えた人賢い
         defer {

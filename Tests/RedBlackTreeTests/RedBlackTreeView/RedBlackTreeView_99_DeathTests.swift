@@ -165,9 +165,9 @@ struct RedBlackTreeViewPreconditionDeathTests {
       processExitsWith: .failure,
       observing: [\.standardErrorContent]
     ) {
-      var dict: RedBlackTreeDictionary = [1: "a", 2: "b", 3: "c", 4: "d", 5: "e"]
-      let lower = dict.index(forKey: 2)!, upper = dict.index(forKey: 5)!
-      dict[lower ..< upper].values.removeFirst(-1)
+      let dict: RedBlackTreeDictionary = [2: "b", 3: "c", 4: "d"]
+      var values = dict.values
+      values.removeFirst(-1)
     }
     expectNoInvalidMemoryAccess(result)
   }
@@ -178,9 +178,9 @@ struct RedBlackTreeViewPreconditionDeathTests {
       processExitsWith: .failure,
       observing: [\.standardErrorContent]
     ) {
-      var dict: RedBlackTreeDictionary = [1: "a", 2: "b", 3: "c", 4: "d", 5: "e"]
-      let lower = dict.index(forKey: 2)!, upper = dict.index(forKey: 5)!
-      dict[lower ..< upper].values.removeLast(-1)
+      let dict: RedBlackTreeDictionary = [2: "b", 3: "c", 4: "d"]
+      var values = dict.values
+      values.removeLast(-1)
     }
     expectNoInvalidMemoryAccess(result)
   }
@@ -243,9 +243,9 @@ struct RedBlackTreeViewPreconditionDeathTests {
       processExitsWith: .failure,
       observing: [\.standardErrorContent]
     ) {
-      var dict: RedBlackTreeDictionary = [1: "a", 2: "b", 3: "c", 4: "d", 5: "e"]
-      let lower = dict.index(forKey: 2)!, upper = dict.index(forKey: 5)!
-      dict[lower ..< upper].values.removeFirst(4)
+      let dict: RedBlackTreeDictionary = [2: "b", 3: "c", 4: "d"]
+      var values = dict.values
+      values.removeFirst(4)
     }
     expectNoInvalidMemoryAccess(result)
   }
@@ -256,9 +256,9 @@ struct RedBlackTreeViewPreconditionDeathTests {
       processExitsWith: .failure,
       observing: [\.standardErrorContent]
     ) {
-      var dict: RedBlackTreeDictionary = [1: "a", 2: "b", 3: "c", 4: "d", 5: "e"]
-      let lower = dict.index(forKey: 2)!, upper = dict.index(forKey: 5)!
-      dict[lower ..< upper].values.removeLast(4)
+      let dict: RedBlackTreeDictionary = [2: "b", 3: "c", 4: "d"]
+      var values = dict.values
+      values.removeLast(4)
     }
     expectNoInvalidMemoryAccess(result)
   }

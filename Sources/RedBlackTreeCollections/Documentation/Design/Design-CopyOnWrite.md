@@ -38,7 +38,6 @@ RedBlackTreeSet / Dictionary / MultiSet / MultiMap
 - `ensureUniqueAndCapacity()`: 挿入など、一意性と空き容量の両方が必要な変更
 - `ensureUniqueAndCapacity(to:)`: 必要容量が事前に分かる変更
 - `unsafeEnsureCapacity()`: 呼び出し元で一意性を確保済みの内部経路
-- `_strongEnsureUnique()`: `ensureUnique()` と同じ
 - `ensureUniqueKeepingPrevious()` / `ensureUniqueAndCapacityKeepingPrevious()`: CoW時にコピー元の木を返し、ポインタの対応付けが終わるまで保持できるようにする
 
 `isUnique()` は `ManagedBufferPointer.isUniqueReference()` を利用する。

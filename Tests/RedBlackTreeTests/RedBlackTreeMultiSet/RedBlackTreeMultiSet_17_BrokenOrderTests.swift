@@ -111,16 +111,16 @@ final class RedBlackTreeMultiSetBrokenOrderTests: RedBlackTreeTestCase {
     XCTAssertEqual(Array(tree).count, tree.count)
   }
 
-  /// 逆向きの範囲のViewで`removeFirst()`を呼んでも、止まらずに要素を返し、木は壊れず走査できること。
-  func test_reversedRange_removeFirstKeepsTreeTraversable() {
+  /// 逆向きの範囲のViewで`removeFirst()`を呼んでも、止まらずに要素を返し、元の木を引き続き走査できること。
+  func test_reversedRange_removeFirstKeepsSourceTreeTraversable() {
     let tree = make()
     var view = tree[reversedBounds]
     _ = view.removeFirst()
     XCTAssertEqual(Array(tree).count, tree.count)
   }
 
-  /// 逆向きの範囲のViewで`erase(where:)`・`removeAll(where:)`を呼んでも、止まらずに返り、木は壊れず走査できること。
-  func test_reversedRange_eraseWhereKeepsTreeTraversable() {
+  /// 逆向きの範囲のViewで`erase(where:)`・`removeAll(where:)`を呼んでも、止まらずに返り、元の木を引き続き走査できること。
+  func test_reversedRange_eraseWhereKeepsSourceTreeTraversable() {
     var tree = make()
     var erasing = tree[reversedBounds]
     erasing.erase(where: { _ in true })

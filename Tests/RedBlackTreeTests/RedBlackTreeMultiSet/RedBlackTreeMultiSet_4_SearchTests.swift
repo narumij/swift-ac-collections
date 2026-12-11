@@ -79,3 +79,28 @@ final class RedBlackTreeMultiSetFindTests: RedBlackTreeTestCase {
     )
   }
 }
+
+extension RedBlackTreeMultiSetSearchTests {
+
+  /// firstIndex(after:)は指定値より大きい最初の要素、lastIndex(before:)は指定値より小さい
+  /// 最後の要素を指し、該当がなければnilを返すこと。指定値と等しい要素は群ごと飛ばす。
+  func test_firstIndexAfterAndLastIndexBefore_skipEqualGroupAndReturnNilWhenNone() {
+    let set: RedBlackTreeMultiSet = [10, 20, 20, 20, 30]
+
+    let after = set.firstIndex(after: 20)
+    XCTAssertEqual(after.map { set[$0] }, 30)
+    XCTAssertEqual(after, set.index(before: set.endIndex))
+    XCTAssertNil(set.firstIndex(after: 30))
+
+    let before = set.lastIndex(before: 20)
+    XCTAssertEqual(before.map { set[$0] }, 10)
+    XCTAssertEqual(before, set.startIndex)
+    XCTAssertNil(set.lastIndex(before: 10))
+
+    XCTAssertEqual(set.lastIndex(before: 25), set.index(set.startIndex, offsetBy: 3))
+
+    let empty = RedBlackTreeMultiSet<Int>()
+    XCTAssertNil(empty.firstIndex(after: 0))
+    XCTAssertNil(empty.lastIndex(before: 0))
+  }
+}

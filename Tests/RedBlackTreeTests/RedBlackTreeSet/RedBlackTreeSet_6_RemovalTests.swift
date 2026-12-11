@@ -796,3 +796,21 @@ extension RedBlackTreeSetRemoveTests {
     }
   }
 }
+
+extension RedBlackTreeSetRemoveTests {
+
+  /// removeAll(where:)は条件を満たす要素だけを削除し、述語のエラーはそのまま投げ、
+  /// 共有していた元の集合は変えないこと。
+  func test_removeAllWhere_removesMatchesAndRethrows() {
+    var set = RedBlackTreeSet([1, 2, 3, 4, 5])
+    set.removeAll { $0 % 2 == 0 }
+    XCTAssertEqual(set + [], [1, 3, 5])
+
+    struct StopError: Error, Equatable {}
+    let original = set
+    XCTAssertThrowsError(try set.removeAll { _ in throw StopError() }) { error in
+      XCTAssertEqual(error as? StopError, StopError())
+    }
+    XCTAssertEqual(original + [], [1, 3, 5])
+  }
+}

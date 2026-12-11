@@ -631,3 +631,21 @@ extension RedBlackTreeMultiSetRemovalTests {
     XCTAssertTrue(set.isEmpty)
   }
 }
+
+extension RedBlackTreeMultiSetRemovalTests {
+
+  /// removeAll(where:)は条件を満たす要素を同値要素も含めてすべて削除し、述語のエラーは
+  /// そのまま投げ、共有していた元の集合は変えないこと。
+  func test_removeAllWhere_removesMatchesAndRethrows() {
+    var set: RedBlackTreeMultiSet = [1, 2, 2, 3, 4, 4, 5]
+    set.removeAll { $0 % 2 == 0 }
+    XCTAssertEqual(set + [], [1, 3, 5])
+
+    struct StopError: Error, Equatable {}
+    let original = set
+    XCTAssertThrowsError(try set.removeAll { _ in throw StopError() }) { error in
+      XCTAssertEqual(error as? StopError, StopError())
+    }
+    XCTAssertEqual(original + [], [1, 3, 5])
+  }
+}

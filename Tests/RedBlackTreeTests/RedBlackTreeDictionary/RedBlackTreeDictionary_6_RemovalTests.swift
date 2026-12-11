@@ -675,3 +675,22 @@ extension RedBlackTreeDictionaryRemovalTests {
     XCTAssertTrue(dict.isEmpty)
   }
 }
+
+extension RedBlackTreeDictionaryRemovalTests {
+
+  /// removeAll(where:)は条件を満たす組だけを削除し、述語のエラーはそのまま投げ、
+  /// 共有していた元の辞書は変えないこと。
+  func test_removeAllWhere_removesMatchesAndRethrows() {
+    var dict: RedBlackTreeDictionary = [1: "a", 2: "b", 3: "c", 4: "d"]
+    dict.removeAll { $0.value == "b" || $0.key == 4 }
+    XCTAssertEqual(dict.map(\.key), [1, 3])
+    XCTAssertEqual(dict.map(\.value), ["a", "c"])
+
+    struct StopError: Error, Equatable {}
+    let original = dict
+    XCTAssertThrowsError(try dict.removeAll { _ in throw StopError() }) { error in
+      XCTAssertEqual(error as? StopError, StopError())
+    }
+    XCTAssertEqual(original.map(\.key), [1, 3])
+  }
+}

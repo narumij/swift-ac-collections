@@ -663,3 +663,22 @@ extension RedBlackTreeMultiMapRemovalTests {
     XCTAssertTrue(map.isEmpty)
   }
 }
+
+extension RedBlackTreeMultiMapRemovalTests {
+
+  /// removeAll(where:)は条件を満たす組だけを削除し、同値キーの残りの組は保つこと。
+  /// 述語のエラーはそのまま投げ、共有していた元のマップは変えないこと。
+  func test_removeAllWhere_removesMatchesAndRethrows() {
+    var map: RedBlackTreeMultiMap = [(1, "a"), (2, "b"), (2, "c"), (2, "d"), (3, "e")]
+    map.removeAll { $0.value == "c" || $0.key == 3 }
+    XCTAssertEqual(map.map(\.key), [1, 2, 2])
+    XCTAssertEqual(map.map(\.value), ["a", "b", "d"])
+
+    struct StopError: Error, Equatable {}
+    let original = map
+    XCTAssertThrowsError(try map.removeAll { _ in throw StopError() }) { error in
+      XCTAssertEqual(error as? StopError, StopError())
+    }
+    XCTAssertEqual(original.map(\.value), ["a", "b", "d"])
+  }
+}

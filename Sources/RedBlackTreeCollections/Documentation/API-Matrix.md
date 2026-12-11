@@ -163,8 +163,10 @@ erase 系は本ライブラリ固有のIndex・Range・複数要素削除を扱�
 | `reversed()` | ✅ | ✅ | ✅ | ✅ | 逆順の列または配列を返す |
 | `mapValues(_:)` | — | — | ✅ | ✅ | 値を変換し、キー構造を保つMapを返す |
 | `compactMapValues(_:)` | — | — | ✅ | ✅ | 値をOptional変換し、`nil` の要素を除く |
-| `elementsEqual(_:)` | ✅ | ✅ | ✅ | ✅ | 同じ順序の要素列か比較する |
-| `lexicographicallyPrecedes(_:)` | ✅ | ✅ | ✅ | ✅ | 辞書式順序を比較する |
+| `elementsEqual(_:)` | ✅ | ✅ | — | — | 同じ順序の要素列か比較する |
+| `elementsEqual(_:by:)` | ✅ | ✅ | ✅ | ✅ | 指定した比較方法で同じ順序の要素列か比較する |
+| `lexicographicallyPrecedes(_:)` | ✅ | ✅ | — | — | 辞書式順序を比較する |
+| `lexicographicallyPrecedes(_:by:)` | ✅ | ✅ | ✅ | ✅ | 指定した比較方法で辞書式順序を比較する |
 | `==` | ✅ | ✅ | ✅ | ✅ | 内容が等しいか比較する |
 | `<` | ✅ | ✅ | ✅ | ✅ | 辞書式順序を比較する |
 | `hash(into:)` | ✅ | ✅ | ✅ | ✅ | 内容をHasherへ供給する |

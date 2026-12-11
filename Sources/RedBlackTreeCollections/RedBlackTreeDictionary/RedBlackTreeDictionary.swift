@@ -120,6 +120,8 @@
 ///
 /// The following assumes constant-time comparisons and element operations, and excludes copying shared storage for copy-on-write. Copying can retain deletion history, so its cost is not always determined by the current element count.
 ///
+/// These bounds also exclude resolving an index obtained from a different copy-on-write branch; that resolution can take time proportional to the number of storage buckets examined.
+///
 /// Creating a view does not copy elements into an array. Mutating a view stored in a separate variable can trigger copy-on-write.
 ///
 /// | Operation | Complexity |

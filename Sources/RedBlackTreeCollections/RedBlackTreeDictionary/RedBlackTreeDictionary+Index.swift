@@ -24,7 +24,9 @@ extension RedBlackTreeDictionary {
 
   /// - Important:
   ///   When an element or its corresponding node is removed, any related index becomes invalid.
-  ///   Using an invalid index may result in a runtime error or undefined behavior.
+  ///   An index must be valid in the collection where it is used.
+  ///   Use `isElement(at:)` or `isEnd(_:)` on that collection to check its position.
+  ///   Using an unrelated collection’s index violates a precondition and is not guaranteed to be detected.
   public typealias Index = RedBlackTreeKeyValueIndex<Base>
 }
 

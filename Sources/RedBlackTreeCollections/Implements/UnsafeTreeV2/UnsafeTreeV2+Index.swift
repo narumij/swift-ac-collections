@@ -168,10 +168,8 @@ extension UnsafeTreeV2 where Base: _ScalarBaseType {
   {
     let advanced = adv_iter(i._index, offsetBy: distance, limitedBy: limit._index)
     switch advanced {
-    case .success:
-      if case .success(let index) = advanced {
-        i = .init(index)
-      }
+    case .success(let index):
+      i = .init(index)
       return true
     case .failure(.limit):
       i = limit
@@ -192,10 +190,8 @@ extension UnsafeTreeV2 where Base: _KeyValueBaseType {
   {
     let advanced = adv_iter(i._index, offsetBy: distance, limitedBy: limit._index)
     switch advanced {
-    case .success:
-      if case .success(let index) = advanced {
-        i = .init(index)
-      }
+    case .success(let index):
+      i = .init(index)
       return true
     case .failure(.limit):
       i = limit

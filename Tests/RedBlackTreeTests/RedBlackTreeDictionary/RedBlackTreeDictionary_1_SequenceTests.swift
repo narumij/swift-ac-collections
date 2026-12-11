@@ -103,6 +103,7 @@ final class RedBlackTreeDictionaryReversedTests: RedBlackTreeTestCase {
     XCTAssertEqual(r.map(\.key), [3, 2, 1])
     XCTAssertEqual(r.map(\.value), ["c", "b", "a"])
     XCTAssertEqual(d.map(\.key), [1, 2, 3])
+    XCTAssertEqual(d.map(\.value), ["a", "b", "c"])
   }
 }
 

@@ -262,8 +262,12 @@ extension RedBlackTreeMultiMap {
     @inline(__always) _modify {
       do {
         var view = try makeView(range: range).get()
+        let tag = view._tag
         self = Self()  // yield中のCoWキャンセル。考えた人賢い
-        defer { self = Self(__tree_: view.__tree_) }
+        defer {
+          precondition(tag === view._tag, "Cannot replace a range view with another view")
+          self = Self(__tree_: view.__tree_)
+        }
         yield &view
       } catch {
         fatalError("\(error)")
@@ -285,8 +289,12 @@ extension RedBlackTreeMultiMap {
     @inline(__always) _modify {
       do {
         var view = try makeViewWithSanitize(range: range).get()
+        let tag = view._tag
         self = Self()  // yield中のCoWキャンセル。考えた人賢い
-        defer { self = Self(__tree_: view.__tree_) }
+        defer {
+          precondition(tag === view._tag, "Cannot replace a range view with another view")
+          self = Self(__tree_: view.__tree_)
+        }
         yield &view
       } catch {
         fatalError("\(error)")

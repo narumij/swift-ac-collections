@@ -176,8 +176,10 @@ public struct UnsafeNode {
   // end nodeのrecycle countをsalt置き場にすればいい
   // 再利用された回数
   //
-  // 一周して戻って未使用状態でインデックスから利用すると解放済みメモリアクセスとなる
-  // これを予防するため、カウントは上限値で止め、それ以降は常にタグ番号による解決を利用するようになっている
+  // 理法方法に、循環で使うケースと上限値で止めるケースとがある。
+  // 循環に問題ないことが判明すると循環を選択しがち。
+  // 当初は循環を想定していたが、AIからの懸念を受けて一度は上限で止める方式を導入した。
+  // その後、問題の整理を進め、循環でよいことを相談・確認したうえで元の方式に戻した。
   public var ___recycle_count: Seal = 0
 
   // Indicates whether the payload stored after this node is currently loaded.

@@ -31,5 +31,14 @@ struct Test {
       set[two ... two] = other[eight ... eight]
     }
   }
+
+  @Test
+  func assigningUnrelatedViewToSetBoundRange_terminatesProcess() async {
+    await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
+      var set: RedBlackTreeSet = [1, 2, 3]
+      let other: RedBlackTreeSet = [7, 8, 9]
+      set[equalRange(2)] = other[equalRange(8)]
+    }
+  }
 }
 #endif

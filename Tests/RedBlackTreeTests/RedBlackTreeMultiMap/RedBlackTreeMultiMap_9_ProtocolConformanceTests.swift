@@ -170,6 +170,7 @@ extension RedBlackTreeMultiMapProtocolConformanceTests {
     let map: RedBlackTreeMultiMap<Int, String> = [(1, "a")]
     requiresSendable(map)
     requiresSendable(map.startIndex)
+    requiresSendable(map[...])
     requiresSendable(map[...].startIndex)
     requiresSendable(map.values.startIndex)
   }

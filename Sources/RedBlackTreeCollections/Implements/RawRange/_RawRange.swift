@@ -113,3 +113,18 @@ extension _RawRange where Bound: Equatable {
   @inlinable
   var isEmpty: Bool { lowerBound == upperBound }
 }
+
+extension Result {
+
+  @inlinable
+  func flatMapThrowing<T>(
+    _ transform: (Success) throws -> Result<T, Failure>
+  ) rethrows -> Result<T, Failure> {
+    switch self {
+    case .success(let value):
+      return try transform(value)
+    case .failure(let error):
+      return .failure(error)
+    }
+  }
+}

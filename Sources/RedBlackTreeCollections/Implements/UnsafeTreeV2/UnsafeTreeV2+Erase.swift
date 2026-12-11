@@ -238,18 +238,3 @@ extension UnsafeTreeV2 where Base: _BaseNode_PtrCompInterface {
   }
 }
 
-// TODO: 以下を別ファイルに切り出す
-extension Result {
-
-  @inlinable
-  func flatMapThrowing<T>(
-    _ transform: (Success) throws -> Result<T, Failure>
-  ) rethrows -> Result<T, Failure> {
-    switch self {
-    case .success(let value):
-      return try transform(value)
-    case .failure(let error):
-      return .failure(error)
-    }
-  }
-}

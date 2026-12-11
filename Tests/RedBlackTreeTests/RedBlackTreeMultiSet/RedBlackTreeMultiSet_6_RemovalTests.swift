@@ -615,3 +615,19 @@ extension RedBlackTreeMultiSetRemovalTests {
     }
   }
 }
+
+extension RedBlackTreeMultiSetRemovalTests {
+
+  /// removeSubrange() がIndex範囲・範囲式・全範囲で、その範囲の要素だけを削除すること。
+  /// 同値要素の群の途中で切る範囲では、範囲外の同値要素が残ること。
+  func test_removeSubrange_indexRangeExpressionAndUnbounded() {
+    var set: RedBlackTreeMultiSet = [1, 2, 2, 2, 3]
+    let start = set.index(after: set.startIndex)
+    set.removeSubrange(start ..< set.index(start, offsetBy: 2))
+    XCTAssertEqual(set + [], [1, 2, 3])
+    set.removeSubrange(set.lowerBound(3)...)
+    XCTAssertEqual(set + [], [1, 2])
+    set.removeSubrange(...)
+    XCTAssertTrue(set.isEmpty)
+  }
+}

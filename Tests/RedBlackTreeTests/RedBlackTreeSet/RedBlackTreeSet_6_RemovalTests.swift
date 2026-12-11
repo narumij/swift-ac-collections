@@ -109,8 +109,19 @@ final class RedBlackTreeSetRemoveTests: RedBlackTreeTestCase {
     var set = RedBlackTreeSet([1, 2, 3, 4, 5])
     let start = set.index(after: set.startIndex)
     let end = set.index(start, offsetBy: 3)
-    set.erase(start ..< end)
+    set.removeSubrange(start ..< end)
     XCTAssertEqual(set.sorted(), [1, 5], "指定範囲の要素を削除すること")
+  }
+
+  /// removeSubrange() が範囲式と全範囲でも、その範囲の要素だけを削除すること
+  func test_removeSubrange_expressionAndUnbounded() {
+    var set = RedBlackTreeSet([1, 2, 3, 4, 5])
+    set.removeSubrange(set.lowerBound(4)...)
+    XCTAssertEqual(set.sorted(), [1, 2, 3])
+    set.removeSubrange(...set.lowerBound(1))
+    XCTAssertEqual(set.sorted(), [2, 3])
+    set.removeSubrange(...)
+    XCTAssertTrue(set.isEmpty)
   }
 
   /// removeAll() がセットを空にすること

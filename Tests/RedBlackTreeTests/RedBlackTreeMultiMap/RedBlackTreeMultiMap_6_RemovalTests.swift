@@ -646,3 +646,20 @@ extension RedBlackTreeMultiMapRemovalTests {
     }
   }
 }
+
+extension RedBlackTreeMultiMapRemovalTests {
+
+  /// removeSubrange() がIndex範囲・範囲式・全範囲で、その範囲の組だけを削除すること。
+  /// 同値キーの群の途中で切る範囲では、範囲外の同値キーの組が残ること。
+  func test_removeSubrange_indexRangeExpressionAndUnbounded() {
+    var map: RedBlackTreeMultiMap = [(1, "a"), (2, "b"), (2, "c"), (2, "d"), (3, "e")]
+    let start = map.index(after: map.startIndex)
+    map.removeSubrange(start ..< map.index(start, offsetBy: 2))
+    XCTAssertEqual(map.map(\.key), [1, 2, 3])
+    XCTAssertEqual(map.map(\.value), ["a", "d", "e"])
+    map.removeSubrange(map.lowerBound(3)...)
+    XCTAssertEqual(map.map(\.key), [1, 2])
+    map.removeSubrange(...)
+    XCTAssertTrue(map.isEmpty)
+  }
+}

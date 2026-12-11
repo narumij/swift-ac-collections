@@ -659,3 +659,19 @@ extension RedBlackTreeDictionaryRemovalTests {
     }
   }
 }
+
+extension RedBlackTreeDictionaryRemovalTests {
+
+  /// removeSubrange() がIndex範囲・範囲式・全範囲で、その範囲の組だけを削除すること。
+  func test_removeSubrange_indexRangeExpressionAndUnbounded() {
+    var dict: RedBlackTreeDictionary = [1: "a", 2: "b", 3: "c", 4: "d", 5: "e"]
+    let start = dict.index(after: dict.startIndex)
+    dict.removeSubrange(start ..< dict.index(start, offsetBy: 2))
+    XCTAssertEqual(dict.map(\.key), [1, 4, 5])
+    XCTAssertEqual(dict.map(\.value), ["a", "d", "e"])
+    dict.removeSubrange(dict.lowerBound(5)...)
+    XCTAssertEqual(dict.map(\.key), [1, 4])
+    dict.removeSubrange(...)
+    XCTAssertTrue(dict.isEmpty)
+  }
+}

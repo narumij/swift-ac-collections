@@ -50,3 +50,30 @@ final class RedBlackTreeMultiMapConcurrencyTests: RedBlackTreeTestCase {
     }
   }
 }
+
+// 共有元を手放したあと、別々のコピーを並行に変更しても、各コピーが正しい結果になること。
+// Thread Sanitizerでは、最後の所有者への移行を同期として認識しない報告が出るため保留する。
+// 同じ報告は普通のクラスとisKnownUniquelyReferencedだけのCoWでも再現する（RBT-121 #1602・#1604）。
+#if !THREAD_SANITIZER
+extension RedBlackTreeMultiMapConcurrencyTests {
+
+  func test_concurrentEraseBoundFromMultiMapCopiesAfterSourceReleased() {
+    for _ in 0..<200 {
+      let copies: [CopyBox<RedBlackTreeMultiMap<Int, Int>>]
+      do {
+        let base = RedBlackTreeMultiMap(keysWithValues: (0..<64).map { ($0, $0) })
+        copies = (0..<8).map { _ in CopyBox(base) }
+      }
+      DispatchQueue.concurrentPerform(iterations: 8) { t in
+        for i in 0..<32 { XCTAssertEqual(copies[t].value.erase(lowerBound(i))?.key, i) }
+        XCTAssertEqual(copies[t].value.count, 32)
+      }
+    }
+  }
+}
+#endif
+
+private final class CopyBox<Value>: @unchecked Sendable {
+  var value: Value
+  init(_ value: Value) { self.value = value }
+}

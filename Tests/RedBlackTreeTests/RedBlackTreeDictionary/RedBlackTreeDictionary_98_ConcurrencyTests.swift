@@ -68,3 +68,110 @@ final class RedBlackTreeDictionaryConcurrencyTests: RedBlackTreeTestCase {
     }
   }
 }
+
+// 共有元を手放したあと、別々のコピーを並行に変更しても、各コピーが正しい結果になること。
+// Thread Sanitizerでは、最後の所有者への移行を同期として認識しない報告が出るため保留する。
+// 同じ報告は普通のクラスとisKnownUniquelyReferencedだけのCoWでも再現する（RBT-121 #1602・#1604）。
+#if !THREAD_SANITIZER
+extension RedBlackTreeDictionaryConcurrencyTests {
+
+  // 共有元を解放したあと、別々のコピーへ並行に subscript で書き込む再現テスト。
+  func test_concurrentSubscriptUpdateIntoDictionaryCopiesAfterSourceReleased() {
+    for _ in 0..<200 {
+      let copies: [CopyBox<RedBlackTreeDictionary<Int, Int>>]
+      do {
+        let base = RedBlackTreeDictionary(uniqueKeysWithValues: (0..<64).map { ($0, $0) })
+        copies = (0..<8).map { _ in CopyBox(base) }
+      }
+      DispatchQueue.concurrentPerform(iterations: 8) { t in
+        for i in 0..<64 { copies[t].value[i] = -i }
+        XCTAssertEqual(copies[t].value.count, 64)
+        XCTAssertEqual(copies[t].value[10], -10)
+      }
+    }
+  }
+
+  func test_concurrentSubscriptInsertIntoDictionaryCopiesAfterSourceReleased() {
+    for _ in 0..<200 {
+      let copies: [CopyBox<RedBlackTreeDictionary<Int, Int>>]
+      do {
+        let base = RedBlackTreeDictionary(uniqueKeysWithValues: (0..<64).map { ($0, $0) })
+        copies = (0..<8).map { _ in CopyBox(base) }
+      }
+      DispatchQueue.concurrentPerform(iterations: 8) { t in
+        for i in 0..<64 { copies[t].value[1000 * (t + 1) + i] = i }
+        XCTAssertEqual(copies[t].value.count, 128)
+      }
+    }
+  }
+
+  func test_concurrentSubscriptRemoveFromDictionaryCopiesAfterSourceReleased() {
+    for _ in 0..<200 {
+      let copies: [CopyBox<RedBlackTreeDictionary<Int, Int>>]
+      do {
+        let base = RedBlackTreeDictionary(uniqueKeysWithValues: (0..<64).map { ($0, $0) })
+        copies = (0..<8).map { _ in CopyBox(base) }
+      }
+      DispatchQueue.concurrentPerform(iterations: 8) { t in
+        for i in 0..<32 { copies[t].value[i] = nil }
+        XCTAssertEqual(copies[t].value.count, 32)
+        XCTAssertNil(copies[t].value[10])
+      }
+    }
+  }
+
+  func test_concurrentEraseBoundFromDictionaryCopiesAfterSourceReleased() {
+    for _ in 0..<200 {
+      let copies: [CopyBox<RedBlackTreeDictionary<Int, Int>>]
+      do {
+        let base = RedBlackTreeDictionary(uniqueKeysWithValues: (0..<64).map { ($0, $0) })
+        copies = (0..<8).map { _ in CopyBox(base) }
+      }
+      DispatchQueue.concurrentPerform(iterations: 8) { t in
+        for i in 0..<32 { XCTAssertEqual(copies[t].value.erase(lowerBound(i))?.key, i) }
+        XCTAssertEqual(copies[t].value.count, 32)
+      }
+    }
+  }
+
+  func test_concurrentRangeViewPopFirstFromDictionaryCopiesAfterSourceReleased() {
+    for _ in 0..<200 {
+      let copies: [CopyBox<RedBlackTreeDictionary<Int, Int>.SubSequence>]
+      do {
+        let base = RedBlackTreeDictionary(uniqueKeysWithValues: (0..<64).map { ($0, $0) })
+        let view = base[lowerBound(0) ..< upperBound(63)]
+        copies = (0..<8).map { _ in CopyBox(view) }
+      }
+      DispatchQueue.concurrentPerform(iterations: 8) { t in
+        for i in 0..<32 { XCTAssertEqual(copies[t].value.popFirst()?.key, i) }
+        XCTAssertEqual(copies[t].value.count, 32)
+      }
+    }
+  }
+
+  // 共有元を解放したあと、別々のコピーの値ビューで並行に入れ替える再現テスト。
+  func test_concurrentMappedValuesSwapAtInDictionaryCopiesAfterSourceReleased() {
+    for _ in 0..<200 {
+      let copies: [CopyBox<RedBlackTreeDictionary<Int, Int>>]
+      let first: RedBlackTreeDictionary<Int, Int>.Index
+      let last: RedBlackTreeDictionary<Int, Int>.Index
+      do {
+        let base = RedBlackTreeDictionary(uniqueKeysWithValues: (0..<64).map { ($0, $0) })
+        first = base.startIndex
+        last = base.index(before: base.endIndex)
+        copies = (0..<8).map { _ in CopyBox(base) }
+      }
+      DispatchQueue.concurrentPerform(iterations: 8) { t in
+        copies[t].value.values.swapAt(first, last)
+        XCTAssertEqual(copies[t].value[0], 63)
+        XCTAssertEqual(copies[t].value[63], 0)
+      }
+    }
+  }
+}
+#endif
+
+private final class CopyBox<Value>: @unchecked Sendable {
+  var value: Value
+  init(_ value: Value) { self.value = value }
+}

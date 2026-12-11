@@ -617,3 +617,32 @@ extension RedBlackTreeMultiMapRemovalTests {
     }
   }
 }
+
+extension RedBlackTreeMultiMapRemovalTests {
+
+  /// `removeFirst(_:)` counts entries, not keys, and may split the entries of one key.
+  func test_removeFirstCount_removesPrefixIncludingZeroSplitGroupAndAll() {
+    let entries = [(1, "a"), (2, "b"), (2, "c"), (2, "d"), (3, "e")]
+    for count in [0, 2, 5] {
+      var map = RedBlackTreeMultiMap(keysWithValues: entries)
+      map.removeFirst(count)
+      XCTAssertEqual(map.map(\.key), entries.dropFirst(count).map(\.0))
+      XCTAssertEqual(map.map(\.value), entries.dropFirst(count).map(\.1))
+      map.removeFirst(0)
+      XCTAssertEqual(map.count, entries.count - count)
+    }
+  }
+
+  /// `removeLast(_:)` counts entries, not keys, and may split the entries of one key.
+  func test_removeLastCount_removesSuffixIncludingZeroSplitGroupAndAll() {
+    let entries = [(1, "a"), (2, "b"), (2, "c"), (2, "d"), (3, "e")]
+    for count in [0, 2, 5] {
+      var map = RedBlackTreeMultiMap(keysWithValues: entries)
+      map.removeLast(count)
+      XCTAssertEqual(map.map(\.key), entries.dropLast(count).map(\.0))
+      XCTAssertEqual(map.map(\.value), entries.dropLast(count).map(\.1))
+      map.removeLast(0)
+      XCTAssertEqual(map.count, entries.count - count)
+    }
+  }
+}

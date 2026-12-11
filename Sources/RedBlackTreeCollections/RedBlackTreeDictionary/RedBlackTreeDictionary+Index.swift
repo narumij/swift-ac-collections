@@ -31,6 +31,34 @@ extension RedBlackTreeDictionary {
 }
 
 extension RedBlackTreeDictionary {
+
+  /// Returns whether the given index refers to an accessible element.
+  ///
+  /// `endIndex` is a valid collection boundary, but it is not an element,
+  /// so this method returns `false` for `endIndex`.
+  ///
+  /// - Parameter index: The index to validate.
+  /// - Returns: `true` if `index` identifies an accessible element of this dictionary; otherwise, `false`.
+  /// - Complexity: O(1)
+  @inlinable
+  public func isElement(at index: Index) -> Bool {
+    __tree_.__purified_(index).accessible.error == nil
+  }
+
+  /// Returns whether the given index is this dictionary's valid end position.
+  ///
+  /// An invalid or stale index returns `false`.
+  ///
+  /// - Parameter index: The index to validate.
+  /// - Returns: `true` if `index` is this dictionary's `endIndex`; otherwise, `false`.
+  /// - Complexity: O(1)
+  @inlinable
+  public func isEnd(_ index: Index) -> Bool {
+    __tree_.__purified_(index).pointer?.___is_end == true
+  }
+}
+
+extension RedBlackTreeDictionary {
   /// Returns the index of the element with the given key.
   ///
   /// - Parameter key: The key to find.
@@ -242,34 +270,6 @@ extension RedBlackTreeDictionary {
 }
 
 // MARK: -
-
-extension RedBlackTreeDictionary {
-
-  /// Returns whether the given index refers to an accessible element.
-  ///
-  /// `endIndex` is a valid collection boundary, but it is not an element,
-  /// so this method returns `false` for `endIndex`.
-  ///
-  /// - Parameter index: The index to validate.
-  /// - Returns: `true` if `index` identifies an accessible element of this dictionary; otherwise, `false`.
-  /// - Complexity: O(1)
-  @inlinable
-  public func isElement(at index: Index) -> Bool {
-    __tree_.__purified_(index).accessible.error == nil
-  }
-
-  /// Returns whether the given index is this dictionary's valid end position.
-  ///
-  /// An invalid or stale index returns `false`.
-  ///
-  /// - Parameter index: The index to validate.
-  /// - Returns: `true` if `index` is this dictionary's `endIndex`; otherwise, `false`.
-  /// - Complexity: O(1)
-  @inlinable
-  public func isEnd(_ index: Index) -> Bool {
-    __tree_.__purified_(index).pointer?.___is_end == true
-  }
-}
 
 extension RedBlackTreeDictionary {
 

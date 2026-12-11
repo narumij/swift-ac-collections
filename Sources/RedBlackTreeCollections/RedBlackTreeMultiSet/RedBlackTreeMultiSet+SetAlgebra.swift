@@ -62,6 +62,34 @@ extension RedBlackTreeMultiSet {
 
 extension RedBlackTreeMultiSet {
 
+  /// Returns the intersection of two multisets.
+  ///
+  /// For each element, the result keeps the lesser of the two multiplicities.
+  ///
+  /// - Parameter other: The multiset to intersect with this multiset.
+  /// - Returns: A new multiset containing the common occurrences.
+  /// - Complexity: O(*n* + *m*)
+  @inlinable
+  public func intersection(
+    _ other: RedBlackTreeMultiSet<Element>
+  ) -> RedBlackTreeMultiSet<Element> {
+    .init(__tree_: __tree_.___intersection(other.__tree_))
+  }
+
+  /// Replaces this multiset with its intersection with another multiset.
+  ///
+  /// For each element, the result keeps the lesser of the two multiplicities.
+  ///
+  /// - Parameter other: The multiset whose occurrences are retained.
+  /// - Important: This operation invalidates all existing indices, including `endIndex`.
+  /// - Complexity: O(*n* + *m*)
+  @inlinable
+  public mutating func formIntersection(_ other: RedBlackTreeMultiSet<Element>)
+  { __tree_ = __tree_.___intersection(other.__tree_) }
+}
+
+extension RedBlackTreeMultiSet {
+
   /// Returns the symmetric difference of two multisets.
   ///
   /// For each element, the result keeps the absolute difference between the
@@ -89,34 +117,6 @@ extension RedBlackTreeMultiSet {
   public mutating func formSymmetricDifference(
     _ other: __owned RedBlackTreeMultiSet<Element>
   ) { __tree_ = __tree_.___symmetric_difference(other.__tree_) }
-}
-
-extension RedBlackTreeMultiSet {
-
-  /// Returns the intersection of two multisets.
-  ///
-  /// For each element, the result keeps the lesser of the two multiplicities.
-  ///
-  /// - Parameter other: The multiset to intersect with this multiset.
-  /// - Returns: A new multiset containing the common occurrences.
-  /// - Complexity: O(*n* + *m*)
-  @inlinable
-  public func intersection(
-    _ other: RedBlackTreeMultiSet<Element>
-  ) -> RedBlackTreeMultiSet<Element> {
-    .init(__tree_: __tree_.___intersection(other.__tree_))
-  }
-
-  /// Replaces this multiset with its intersection with another multiset.
-  ///
-  /// For each element, the result keeps the lesser of the two multiplicities.
-  ///
-  /// - Parameter other: The multiset whose occurrences are retained.
-  /// - Important: This operation invalidates all existing indices, including `endIndex`.
-  /// - Complexity: O(*n* + *m*)
-  @inlinable
-  public mutating func formIntersection(_ other: RedBlackTreeMultiSet<Element>)
-  { __tree_ = __tree_.___intersection(other.__tree_) }
 }
 
 extension RedBlackTreeMultiSet {

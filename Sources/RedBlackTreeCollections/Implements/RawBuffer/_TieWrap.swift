@@ -31,12 +31,12 @@ public struct _TieWrap {
   package let rawValue: _NodePtrSealing
 
   @usableFromInline
-  package let end: _NodePtrSealing
+  let end: End
 
   @inlinable
   package init(rawValue: RawValue, end: UnsafeMutablePointer<UnsafeNode>) {
     self.rawValue = rawValue
-    self.end = .init(_p: end)
+    self.end = .init(end: end)
   }
 }
 
@@ -119,7 +119,7 @@ extension _TieWrap {
 
   private init(unsafeNull: _NodePtrSealing) {
     rawValue = unsafeNull
-    end = unsafeNull
+    end = .empty
   }
 }
 #endif

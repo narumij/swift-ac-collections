@@ -26,7 +26,7 @@ extension UnsafeMutablePointer where Pointee == UnsafeTreeV2BufferHeader {
   func index(_ p: UnsafeMutablePointer<UnsafeNode>) -> Result<_TieWrap, SealError> {
     .success(index(p))
   }
-
+  
   @inlinable
   func index(_ p: UnsafeMutablePointer<UnsafeNode>) -> _TieWrap {
     assert(p != .nullptr)
@@ -36,5 +36,13 @@ extension UnsafeMutablePointer where Pointee == UnsafeTreeV2BufferHeader {
   @inlinable
   func index_or_nil(_ p: UnsafeMutablePointer<UnsafeNode>) -> _TieWrap? {
     p.___has_payload_content ? .some(index(p)) : .none
+  }
+}
+
+extension UnsafeMutablePointer where Pointee == UnsafeTreeV2BufferHeader {
+
+  @inlinable
+  var tieWrapEnd: _TieWrap.End {
+    .init(end: pointee.end_ptr)
   }
 }

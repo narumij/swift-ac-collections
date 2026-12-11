@@ -225,6 +225,7 @@ extension Result where Success == _NodePtrSealing, Failure == SealError {
   package var pointer: UnsafeMutablePointer<UnsafeNode>? {
     // TODO: 利用側でpurified十分か繰り返し確認すること
     try? map { $0.pointer }.get()
+    // このtodoは、この先も戒めになることと、未完を残すことで末永く在ることを祈る日本的な何かとして、残す。
   }
 
   @inlinable

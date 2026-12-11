@@ -648,3 +648,37 @@ extension RedBlackTreeMultiSetRemovalTests {
     XCTAssertEqual(original + [], [1, 3, 5])
   }
 }
+
+
+extension RedBlackTreeMultiSetRemovalTests {
+
+  /// 件数指定の削除は、同値群の中でも先頭・末尾の個体から取り除くこと。
+  func test_removeFirstAndLastCount_removeEquivalentInstancesFromTheirEnds() {
+    final class Member: Comparable {
+      let key: Int
+      init(_ key: Int) { self.key = key }
+      static func == (lhs: Member, rhs: Member) -> Bool { lhs.key == rhs.key }
+      static func < (lhs: Member, rhs: Member) -> Bool { lhs.key < rhs.key }
+    }
+    let first = Member(2), middle = Member(2), last = Member(2)
+    let source = RedBlackTreeMultiSet([Member(1), first, middle, last, Member(3)])
+    var front = source
+    front.removeFirst(2)
+    let afterFront = Array(front)
+    XCTAssertEqual(afterFront.map(\.key), [2, 2, 3])
+    XCTAssertTrue(afterFront[0] === middle)
+    XCTAssertTrue(afterFront[1] === last)
+
+    var back = source
+    back.removeLast(2)
+    let afterBack = Array(back)
+    XCTAssertEqual(afterBack.map(\.key), [1, 2, 2])
+    XCTAssertTrue(afterBack[1] === first)
+    XCTAssertTrue(afterBack[2] === middle)
+    let original = Array(source)
+    XCTAssertEqual(original.map(\.key), [1, 2, 2, 2, 3])
+    XCTAssertTrue(original[1] === first)
+    XCTAssertTrue(original[2] === middle)
+    XCTAssertTrue(original[3] === last)
+  }
+}

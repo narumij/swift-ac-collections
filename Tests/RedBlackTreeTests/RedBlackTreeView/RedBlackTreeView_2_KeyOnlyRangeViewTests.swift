@@ -373,3 +373,17 @@ extension RedBlackTreeKeyOnlyRangeViewTests {
     XCTAssertFalse(stored.debugDescription.isEmpty)
   }
 }
+
+
+extension RedBlackTreeKeyOnlyRangeViewTests {
+
+  /// 木の途中の空範囲をeraseしても、木は変わらず、その位置のIndexを返すこと。
+  func test_eraseEmptyRange_returnsItsPositionAndKeepsSource() {
+    var set: RedBlackTreeSet = [1, 3]
+    let position = set.lowerBound(2)
+    let next = set[position ..< position].erase()
+    XCTAssertEqual(next, position)
+    XCTAssertEqual(set[next], 3)
+    XCTAssertEqual(Array(set), [1, 3])
+  }
+}

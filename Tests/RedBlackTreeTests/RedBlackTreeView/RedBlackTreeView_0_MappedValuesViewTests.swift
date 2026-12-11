@@ -545,3 +545,34 @@ extension RedBlackTreeMappedValuesViewTests {
     XCTAssertTrue(whole < map[2])
   }
 }
+
+
+extension RedBlackTreeMappedValuesViewTests {
+
+  /// erase()と最後のpopLast()で空にしたValuesは、両端が一致し、共有元を変更しないこと。
+  func test_viewEmptiedByEraseOrPopLast_hasEqualBounds() {
+    let map: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (2, "b"), (3, "c")]
+    var erased = map[2]
+    _ = erased.erase()
+    XCTAssertTrue(erased.isEmpty)
+    XCTAssertEqual(erased.startIndex, erased.endIndex)
+
+    var popped = map[2]
+    XCTAssertEqual(popped.popLast(), "b")
+    XCTAssertTrue(popped.isEmpty)
+    XCTAssertEqual(popped.startIndex, popped.endIndex)
+    XCTAssertEqual(map.map(\.key), [1, 2, 3])
+    XCTAssertEqual(map.map(\.value), ["a", "b", "c"])
+  }
+
+  /// 木の途中の空キー群をeraseしても、木は変わらず、その位置のIndexを返すこと。
+  func test_eraseEmptyKeyGroup_returnsItsPositionAndKeepsSource() {
+    var map: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (3, "c")]
+    let position = map.lowerBound(2)
+    let next = map[2].erase()
+    XCTAssertEqual(next, position)
+    XCTAssertEqual(map[next].key, 3)
+    XCTAssertEqual(map.map(\.key), [1, 3])
+    XCTAssertEqual(map.map(\.value), ["a", "c"])
+  }
+}

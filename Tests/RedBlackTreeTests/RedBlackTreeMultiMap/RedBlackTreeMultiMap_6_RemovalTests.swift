@@ -295,14 +295,15 @@ extension RedBlackTreeMultiMapRemovalTests {
       (1, "a"), (2, "b"), (2, "c"),
     ]
     var shared = original
-    var visited: [String] = []
+    var visited: [(Int, String)] = []
 
     shared.erase {
-      visited.append($0.value);
+      visited.append(($0.key, $0.value))
       return false
     }
 
-    XCTAssertEqual(visited, ["a", "b", "c"])
+    XCTAssertEqual(visited.map { $0.0 }, [1, 2, 2])
+    XCTAssertEqual(visited.map { $0.1 }, ["a", "b", "c"])
     XCTAssertEqual(shared.map(\.key), [1, 2, 2])
     XCTAssertTrue(
       shared.isTriviallyIdentical(to: original),
@@ -316,14 +317,15 @@ extension RedBlackTreeMultiMapRemovalTests {
       (1, "a"), (2, "b"), (2, "c"), (3, "d"),
     ]
     var shared = original
-    var visited: [String] = []
+    var visited: [(Int, String)] = []
 
     shared.erase {
-      visited.append($0.value);
+      visited.append(($0.key, $0.value))
       return $0.key % 2 == 0
     }
 
-    XCTAssertEqual(visited, ["a", "b", "c", "d"])
+    XCTAssertEqual(visited.map { $0.0 }, [1, 2, 2, 3])
+    XCTAssertEqual(visited.map { $0.1 }, ["a", "b", "c", "d"])
     XCTAssertEqual(shared.map(\.key), [1, 3])
     XCTAssertEqual(original.map(\.key), [1, 2, 2, 3])
   }
@@ -336,14 +338,15 @@ extension RedBlackTreeMultiMapRemovalTests {
     var shared = original
     let lo = shared.index(after: shared.startIndex)
     let hi = shared.index(lo, offsetBy: 3)
-    var visited: [String] = []
+    var visited: [(Int, String)] = []
 
     shared.erase(lo ..< hi) {
-      visited.append($0.value);
+      visited.append(($0.key, $0.value))
       return false
     }
 
-    XCTAssertEqual(visited, ["b", "c", "d"])
+    XCTAssertEqual(visited.map { $0.0 }, [2, 2, 3])
+    XCTAssertEqual(visited.map { $0.1 }, ["b", "c", "d"])
     XCTAssertEqual(shared.map(\.key), [1, 2, 2, 3, 4])
     XCTAssertTrue(
       shared.isTriviallyIdentical(to: original),
@@ -358,14 +361,15 @@ extension RedBlackTreeMultiMapRemovalTests {
     ]
     var shared = original
     let lo = shared.index(after: shared.startIndex)
-    var visited: [String] = []
+    var visited: [(Int, String)] = []
 
     shared.erase(lo...) {
-      visited.append($0.value);
+      visited.append(($0.key, $0.value))
       return false
     }
 
-    XCTAssertEqual(visited, ["b", "c", "d", "e"])
+    XCTAssertEqual(visited.map { $0.0 }, [2, 2, 3, 4])
+    XCTAssertEqual(visited.map { $0.1 }, ["b", "c", "d", "e"])
     XCTAssertEqual(shared.map(\.key), [1, 2, 2, 3, 4])
     XCTAssertTrue(
       shared.isTriviallyIdentical(to: original),

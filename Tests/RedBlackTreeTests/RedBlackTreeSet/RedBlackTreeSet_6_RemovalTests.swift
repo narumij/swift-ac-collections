@@ -36,29 +36,27 @@ final class RedBlackTreeSetRemoveTests: RedBlackTreeTestCase {
     XCTAssertNil(popped, "空セットの場合、popFirst() は nil を返すこと")
   }
 
-  /// popFirst() が要素を正しく取り出し、セットが更新されること
+  /// popFirst() が先頭の要素を取り出し、セットが更新されること
   func test_popFirst_nonEmpty() {
     var set = RedBlackTreeSet([1, 2, 3])
     let popped = set.popFirst()
-    XCTAssertNotNil(popped, "空でないセットでは popMin() が要素を返すこと")
-    XCTAssertTrue([1, 2, 3].contains(popped!), "取り出した要素が元のセット内の要素であること")
+    XCTAssertEqual(popped, 1, "空でないセットでは先頭の要素を返すこと")
     XCTAssertEqual(set.count, 2, "popFirst() 実行後、要素数が 1 減少すること")
     XCTAssertFalse(set.contains(popped!), "取り出した要素はセットから削除されていること")
   }
 
-  /// popFirst() が空セットの場合に nil を返すこと
+  /// popLast() が空セットの場合に nil を返すこと
   func test_popLast_empty() {
     var set = RedBlackTreeSet<Int>()
     let popped = set.popLast()
     XCTAssertNil(popped, "空セットの場合、popLast() は nil を返すこと")
   }
 
-  /// popLast() / removeLast() が要素を正しく取り出し、セットが更新されること
+  /// popLast() が末尾の要素を取り出し、セットが更新されること
   func test_popLast_nonEmpty() {
     var set = RedBlackTreeSet([1, 2, 3])
     let popped = set.popLast()
-    XCTAssertNotNil(popped, "空でないセットでは末尾の要素を返すこと")
-    XCTAssertTrue([1, 2, 3].contains(popped!), "取り出した要素が元のセット内の要素であること")
+    XCTAssertEqual(popped, 3, "空でないセットでは末尾の要素を返すこと")
     XCTAssertEqual(set.count, 2, "実行後、要素数が 1 減少すること")
     XCTAssertFalse(set.contains(popped!), "取り出した要素はセットから削除されていること")
   }

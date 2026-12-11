@@ -163,7 +163,7 @@ extension RedBlackTreeSetSetAlgebraTests {
     XCTAssertEqual(result.sorted(), [1, 2])
   }
 
-  /// formSubtract(_:) が正しく動作すること（勝手に生えるメソッド）
+  /// subtract(_:) が正しく動作すること（勝手に生えるメソッド）
   func test_subtract_removesElementsInOtherInPlace() {
     var a = RedBlackTreeSet([1, 2, 3, 4, 5])
     let b = RedBlackTreeSet([3, 4, 5, 6, 7])

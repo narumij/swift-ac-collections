@@ -82,7 +82,7 @@ final class RedBlackTreeSetInsertionTests: RedBlackTreeTestCase {
     )
   }
 
-  /// 複数要素をinsert(contentsOf:)で挿入した場合、全要素が含まれること
+  /// 複数要素をmerge(_:)で挿入した場合、全要素が含まれること
   func test_insert_multipleElements() {
     // 事前条件: 空集合を用意
     var set = RedBlackTreeSet<Int>()
@@ -97,7 +97,7 @@ final class RedBlackTreeSetInsertionTests: RedBlackTreeTestCase {
     XCTAssertEqual(set + [], [1, 2, 3, 4, 5])
   }
 
-  /// 別のRedBlackTreeSetの要素をinsert(contentsOf:)で追加できること
+  /// 別のRedBlackTreeSetの要素をmerge(_:)で追加できること
   func test_insert_fromAnotherSet() {
     // 事前条件: setA = [1,3], setB = [2,4]
     var setA = RedBlackTreeSet([1, 3])
@@ -113,7 +113,7 @@ final class RedBlackTreeSetInsertionTests: RedBlackTreeTestCase {
     XCTAssertEqual(setA + [], [1, 2, 3, 4])
   }
 
-  /// 別のRedBlackTreeMultiSetの要素をinsert(contentsOf:)で追加できること
+  /// 別のRedBlackTreeMultiSetの要素をmerge(_:)で追加できること
   func test_insert_fromMultiSet() {
     // 事前条件: set = [1,3], multiSet = [2,4,4]
     var set = RedBlackTreeSet([1, 3])

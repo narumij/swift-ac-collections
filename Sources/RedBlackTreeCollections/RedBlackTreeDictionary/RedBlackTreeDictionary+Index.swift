@@ -30,19 +30,6 @@ extension RedBlackTreeDictionary {
   public typealias Index = RedBlackTreeKeyValueIndex<Base>
 }
 
-
-extension RedBlackTreeDictionary {
-  @inlinable
-  func ___index(_ p: _NodePtr) -> _TieWrap {
-    __tree_.index(p)
-  }
-
-  @inlinable
-  func ___index_or_nil(_ p: _NodePtr) -> _TieWrap? {
-    __tree_.index_or_nil(p)
-  }
-}
-
 extension RedBlackTreeDictionary {
   /// Returns the index of the element with the given key.
   ///
@@ -156,23 +143,6 @@ extension RedBlackTreeDictionary {
   @inlinable
   public func find(_ key: Key) -> Index {
     ___index(__tree_.find(key))
-  }
-}
-
-extension RedBlackTreeDictionary {
-
-  /// Returns the range of indices containing the element with the given key.
-  ///
-  /// A dictionary contains at most one matching key. If `key` isn't present,
-  /// the returned range is empty at the position where it could be inserted.
-  ///
-  /// - Parameter key: The key whose range to find.
-  /// - Returns: A half-open range from `lowerBound(key)` to `upperBound(key)`.
-  /// - Complexity: O(log *n*), where *n* is the number of elements.
-  @inlinable
-  public func equalRange(_ key: Key) -> IndexRange {
-    let (lower, upper) = __tree_.__equal_range_unique(key)
-    return .init(.init(lowerBound: ___index(lower), upperBound: ___index(upper)))
   }
 }
 
@@ -348,14 +318,36 @@ extension RedBlackTreeDictionary {
   }
 }
 
+// MARK: -
+
 extension RedBlackTreeDictionary {
+
+  /// Returns the range of indices containing the element with the given key.
+  ///
+  /// A dictionary contains at most one matching key. If `key` isn't present,
+  /// the returned range is empty at the position where it could be inserted.
+  ///
+  /// - Parameter key: The key whose range to find.
+  /// - Returns: A half-open range from `lowerBound(key)` to `upperBound(key)`.
+  /// - Complexity: O(log *n*), where *n* is the number of elements.
+  @inlinable
+  public func equalRange(_ key: Key) -> IndexRange {
+    let (lower, upper) = __tree_.__equal_range_unique(key)
+    return .init(__tree_.indexRange(lowerBound: lower, upperBound: upper))
+  }
+}
+
+// MARK: -
+
+extension RedBlackTreeDictionary {
+  
   @inlinable
   func ___index(_ p: _NodePtr) -> Index {
-    .init(___index(p))
+    .init(__tree_.index(p))
   }
 
   @inlinable
   func ___index_or_nil(_ p: _NodePtr) -> Index? {
-    ___index_or_nil(p).map { .init($0) }
+    __tree_.index_or_nil(p).map{ .init($0) }
   }
 }

@@ -30,20 +30,6 @@ extension RedBlackTreeMultiMap {
   public typealias Index = RedBlackTreeKeyValueIndex<Base>
 }
 
-
-extension RedBlackTreeMultiMap {
-
-  @inlinable
-  func ___index(_ p: _NodePtr) -> _TieWrap {
-    __tree_.index(p)
-  }
-
-  @inlinable
-  func ___index_or_nil(_ p: _NodePtr) -> _TieWrap? {
-    __tree_.index_or_nil(p)
-  }
-}
-
 extension RedBlackTreeMultiMap {
 
   /// Returns the index of the first element with the given key.
@@ -153,24 +139,6 @@ extension RedBlackTreeMultiMap {
   @inlinable
   public func find(_ key: Key) -> Index {
     ___index(__tree_.find(key))
-  }
-}
-
-extension RedBlackTreeMultiMap {
-
-  /// Returns the range of indices containing elements with the given key.
-  ///
-  /// The returned range contains every key-value pair whose key is equal to
-  /// `key`. If the key isn't present, the range is empty at the position where
-  /// it could be inserted.
-  ///
-  /// - Parameter key: The key whose range to find.
-  /// - Returns: A half-open range from `lowerBound(key)` to `upperBound(key)`.
-  /// - Complexity: O(log *n*), where *n* is the number of elements.
-  @inlinable
-  public func equalRange(_ key: Key) -> IndexRange {
-    let (lower, upper) = __tree_.__equal_range_multi(key)
-    return .init(.init(lowerBound: ___index(lower), upperBound: ___index(upper)))
   }
 }
 
@@ -347,14 +315,37 @@ extension RedBlackTreeMultiMap {
   }
 }
 
+// MARK: -
+
 extension RedBlackTreeMultiMap {
+
+  /// Returns the range of indices containing elements with the given key.
+  ///
+  /// The returned range contains every key-value pair whose key is equal to
+  /// `key`. If the key isn't present, the range is empty at the position where
+  /// it could be inserted.
+  ///
+  /// - Parameter key: The key whose range to find.
+  /// - Returns: A half-open range from `lowerBound(key)` to `upperBound(key)`.
+  /// - Complexity: O(log *n*), where *n* is the number of elements.
+  @inlinable
+  public func equalRange(_ key: Key) -> IndexRange {
+    let (lower, upper) = __tree_.__equal_range_multi(key)
+    return .init(__tree_.indexRange(lowerBound: lower, upperBound: upper))
+  }
+}
+
+// MARK: -
+
+extension RedBlackTreeMultiMap {
+  
   @inlinable
   func ___index(_ p: _NodePtr) -> Index {
-    .init(___index(p))
+    .init(__tree_.index(p))
   }
 
   @inlinable
   func ___index_or_nil(_ p: _NodePtr) -> Index? {
-    ___index_or_nil(p).map { .init($0) }
+    __tree_.index_or_nil(p).map{ .init($0) }
   }
 }

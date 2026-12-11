@@ -39,7 +39,7 @@ For multi collections, `eraseUnique(_:)` removes one equivalent element, while `
 
 ## Working with Ranges
 
-Set and multiset ranges produce ``RedBlackTreeKeyOnlyRangeView``. Dictionary and multimap ranges produce ``RedBlackTreeKeyValueRangeView``, whose `values` property provides a mutable ``RedBlackTreeMappedValuesView``.
+Set and multiset ranges produce ``RedBlackTreeKeyOnlyRangeView``. Dictionary and multimap ranges produce ``RedBlackTreeKeyValueRangeView``, whose `values` property provides a read-only lazy sequence of the mapped values.
 
 An index range is already resolved against a particular tree. A bound expression describes a position using an element or key and is resolved when the operation is performed. Prefer bound expressions when an operation does not otherwise need to retain an index.
 
@@ -59,4 +59,4 @@ set[.lowerBound(3) ..< .lowerBound(7)].erase()
 // set now contains [1, 7].
 ```
 
-The same distinction applies to `values`. For example, `dictionary.values[i] = value` updates the dictionary, whereas mutating `var values = dictionary.values` updates only that stored view. When `values` belongs to a range view, a mutation through the property updates that range view.
+The same distinction applies to `values`. For example, `dictionary.values[i] = value` updates the dictionary, whereas mutating `var values = dictionary.values` updates only that stored view.

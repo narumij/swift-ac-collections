@@ -192,18 +192,6 @@ extension UnsafeTreeV2BufferHeader {
 
 extension UnsafeTreeV2BufferHeader {
 
-  /*
-   IMPORTANT:
-   After a Copy-on-Write operation, node access is performed via index-based
-   lookup. To guarantee O(1) address resolution and avoid bucket traversal,
-   the FreshPool must contain exactly ONE bucket at this point.
-
-   Invariant:
-     - During and immediately after CoW, `reserverBucketCount == 1`
-     - Index-based access relies on a single contiguous bucket
-
-   Violating this invariant may cause excessive traversal or undefined behavior.
-  */
   @inlinable
   subscript(___tracking_tag: _TrackingTag) -> _NodePtr {
     assert(___tracking_tag >= 0, "特殊ノードの取得要求をされないこと")

@@ -38,7 +38,7 @@ package enum _NodePathBitmap {
 
   @inlinable
   package init(_ p: _NodePtr) {
-    self = p.___is_end ? .end : .path(p.___ptr_bitmap())
+    self = p.___is_end ? .end : .path(p.___ptr_path_bitmap())
   }
 }
 
@@ -67,14 +67,14 @@ extension UnsafeMutablePointer where Pointee == UnsafeNode {
 
   #if USE_PATH_BITMAP_64
   @inlinable
-  internal func ___ptr_bitmap() -> UInt64 {
-    ___ptr_bitmap_64()
+  internal func ___ptr_path_bitmap() -> UInt64 {
+    ___ptr_path_bitmap_64()
   }
   #else
   @available(macOS 15.0, *)
   @inlinable
-  internal func ___ptr_bitmap() -> UInt128 {
-    ___ptr_bitmap_128()
+  internal func ___ptr_path_bitmap() -> UInt128 {
+    ___ptr_path_bitmap_128()
   }
   #endif
 }

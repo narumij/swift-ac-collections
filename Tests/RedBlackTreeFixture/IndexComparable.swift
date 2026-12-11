@@ -17,7 +17,7 @@
       if end != rhs_end {
         return Int(bitPattern: end) < Int(bitPattern: rhs_end)
       }
-      return ___ptr_comp_bitmap(pointer, rhs.pointer)
+      return ___ptr_comp_path_bitmap(pointer, rhs.pointer)
     }
   }
 
@@ -27,7 +27,7 @@
     // 平衡木だから比較がO(log n)で済むけれど、雑な木や普通のリンクリストだと無理なんじゃないかと
     // O(1)期待があるので、値比較を主とし、このポインタ比較実装はフォールバックとしての利用が望ましい
     public static func < (lhs: _NodePtrSealing, rhs: _NodePtrSealing) -> Bool {
-      ___ptr_comp_bitmap(lhs.pointer, rhs.pointer)
+      ___ptr_comp_path_bitmap(lhs.pointer, rhs.pointer)
     }
   }
 

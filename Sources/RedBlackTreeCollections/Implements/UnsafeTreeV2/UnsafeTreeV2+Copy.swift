@@ -20,33 +20,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-// TODO: Swift 6.4でCoW周辺のコード生成を再計測する。
-// Swift 6.3では、copy処理のinline指定、未使用オーバーロードの有無、
-// ファイル配置によって性能が変動した。
-// ensureUnique()のホットパスからコピー処理を分離する現在の構成と、
-// @inline(never)の有無をベンチマークで比較すること。
-
 extension UnsafeTreeV2 {
-
-  // デッドコードだけど削るとなぜか性能落ちるので温存
-  // 木のコピーを作成する
-  //
-  // - Parameters:
-  //   - minimumCapacity: 新しいバッファに確保する最小容量。
-  //     - コピー元の初期化済みノード数と指定値の大きい方を、確保する最小容量とする。
-  @inlinable
-  internal func copy(minimumCapacity: Int) -> UnsafeTreeV2 {
-    assert(__check(self), "一括チェックに合格すること")
-    let tree = _buffer.withUnsafeMutablePointerToHeader { header in
-      UnsafeTreeV2._create(
-        unsafeBufferObject:
-            header.pointee.copyBuffer(Base._PayloadValue.self, minimumCapacity: minimumCapacity))
-    }
-    _UNSAFE_TREE_ASSERT_INTERNAL(count == 0 || initializedCount == tree.initializedCount, "コピー前後で初期化済み数が一致すること")
-    _UNSAFE_TREE_ASSERT_INTERNAL(count == 0 || __equiv(self, tree), "コピー前後で等価であること")
-    _UNSAFE_TREE_ASSERT_INTERNAL(__check(tree), "一括チェックに合格すること")
-    return tree
-  }
 
   @inlinable
   @inline(never)  // 呼び出し元ホットパスのレジスタ圧低下を狙っている

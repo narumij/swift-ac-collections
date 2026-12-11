@@ -118,7 +118,7 @@ where Base: _UnsafeNodePtrType & _BaseNode_KeyInterface, Base._Key: Comparable {
       // ポインタ化によりこちらのほうが速くなった
       return ___ptr_comp_unique(l, r) || (!___ptr_comp_unique(r, l) && ___ptr_comp_multi(l, r))
     #else
-      return ___ptr_comp_unique(l, r) || (!___ptr_comp_unique(r, l) && ___ptr_comp_bitmap(l, r))
+      return ___ptr_comp_unique(l, r) || (!___ptr_comp_unique(r, l) && ___ptr_comp_path_bitmap(l, r))
     #endif
   }
 
@@ -147,17 +147,17 @@ where Base: _UnsafeNodePtrType & _BaseNode_KeyInterface, Base._Key: Comparable {
     
     #if USE_PATH_BITMAP_64
     let (f, p, l) = (
-      __f.___ptr_bitmap_64(),
-      __p.___ptr_bitmap_64(),
-      __l.___ptr_bitmap_64()
+      __f.___ptr_path_bitmap_64(),
+      __p.___ptr_path_bitmap_64(),
+      __l.___ptr_path_bitmap_64()
     )
 
     return f <= p && p <= l
     #else
       let (f, p, l) = (
-        __f.___ptr_bitmap_128(),
-        __p.___ptr_bitmap_128(),
-        __l.___ptr_bitmap_128()
+        __f.___ptr_path_bitmap_128(),
+        __p.___ptr_path_bitmap_128(),
+        __l.___ptr_path_bitmap_128()
       )
 
       return f <= p && p <= l

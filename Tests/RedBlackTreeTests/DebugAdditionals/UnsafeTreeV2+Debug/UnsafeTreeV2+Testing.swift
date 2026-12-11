@@ -81,4 +81,26 @@
       }
     }
   }
+
+  extension UnsafeTreeV2 {
+
+    // 木のコピーを作成する
+    //
+    // - Parameters:
+    //   - minimumCapacity: 新しいバッファに確保する最小容量。
+    //     - コピー元の初期化済みノード数と指定値の大きい方を、確保する最小容量とする。
+    internal func copy(minimumCapacity: Int) -> UnsafeTreeV2 {
+      assert(__check(self), "一括チェックに合格すること")
+      let tree = _buffer.withUnsafeMutablePointerToHeader { header in
+        UnsafeTreeV2._create(
+          unsafeBufferObject:
+              header.pointee.copyBuffer(Base._PayloadValue.self, minimumCapacity: minimumCapacity))
+      }
+      _UNSAFE_TREE_ASSERT_INTERNAL(count == 0 || initializedCount == tree.initializedCount, "コピー前後で初期化済み数が一致すること")
+      _UNSAFE_TREE_ASSERT_INTERNAL(count == 0 || __equiv(self, tree), "コピー前後で等価であること")
+      _UNSAFE_TREE_ASSERT_INTERNAL(__check(tree), "一括チェックに合格すること")
+      return tree
+    }
+
+  }
 #endif

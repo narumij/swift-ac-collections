@@ -57,7 +57,7 @@ extension _TieWrap: Hashable {
 extension _TieWrap {
 
   @inlinable
-  package var purified: Result<Self, SealError> {
+  package var _purified: Result<Self, SealError> {
     rawValue.isUnsealed ? .failure(.unsealed) : .success(self)
   }
 }
@@ -83,11 +83,11 @@ extension _TieWrap {
   ) -> Self { .init(rawValue: .init(_p: _p), end: end_ptr) }
 
   @inlinable
-  package var sealed: _SealedPtr { rawValue.purified }
+  package var purified: _SealedPtr { rawValue.purified }
 
   @usableFromInline
   package var isValid: Bool {
-    switch purified {
+    switch _purified {
     case .success: true
     default: false
     }

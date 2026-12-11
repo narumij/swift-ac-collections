@@ -34,222 +34,91 @@ extension UnsafeTreeV2 {
   }
 }
 
-// MARK: -
-
 extension UnsafeTreeV2 {
 
   @inlinable
   @discardableResult
-  mutating func ___erase_range(_ __first: _NodePtr, _ __last: _NodePtr) -> _SafePtr {
-
-    var __first = __first
-    while __first != __last {
-      guard __first.___has_payload_content else {
-        return .failure(.other)
-      }
-      __first = erase(__first)
-    }
-    return .success(__last)
+  package mutating func ___unchecked_remove(at ptr: _NodePtr)
+  -> (__r: _NodePtr, payload: _PayloadValue)
+  {
+    let ___e = Base.__payload_(ptr)
+    let __r = erase(ptr)
+    return (__r, ___e)
   }
 
   @inlinable
-  @discardableResult
-  mutating func ___erase_range_if(
-    _ __first: _SafePtr,
-    _ __last: _SafePtr,
-    _ shouldBeRemoved: (_PayloadValue) throws -> Bool
-  ) rethrows -> _SafePtr {
-
-    var __first = __first
-    while __first != __last {
-      guard __first.___has_payload_content else {
-        return .failure(.other)
-      }
-      if try shouldBeRemoved(__value_(__first.pointer!).pointee) {
-        __first = erase(__first.accessible.pointer!).unchecked
-      } else {
-        __first = ___tree_next_iter(__first.accessible.pointer!)
-      }
-    }
-    return __last
+  package mutating func ___unchecked_remove_(at ptr: _NodePtr) -> _PayloadValue {
+    let ___e = Base.__payload_(ptr)
+    _ = erase(ptr)
+    return ___e
   }
-
-  @inlinable
-  @discardableResult
-  mutating func ___erase_view_range_if(
-    _ __first: inout _SafePtr,
-    _ __last: _SafePtr,
-    _ shouldBeRemoved: (_PayloadValue) throws -> Bool
-  ) rethrows -> _SafePtr {
-    var current = __first
-    while current != __last {
-      guard current.___has_payload_content else {
-        return .failure(.other)
-      }
-      if try shouldBeRemoved(__value_(current.pointer!).pointee) {
-        let next = erase(current.accessible.pointer!).unchecked
-        if current == __first { __first = next }
-        current = next
-      } else {
-        current = ___tree_next_iter(current.accessible.pointer!)
-      }
-    }
-    return __last
-  }
-
 }
 
 extension UnsafeTreeV2 {
 
   @inlinable
-  @discardableResult
-  mutating func ___erase_view_range_if_with_many_care(
-    _ __first: inout _SafePtr,
-    _ __last: inout _SafePtr,
-    _ shouldBeRemoved: (_PayloadValue) throws -> Bool
-  ) rethrows -> _SafePtr {
+  package mutating func ___remove_first() -> _PayloadValue? {
+    guard __begin_node_ != __end_node else { return nil }
+    return ___unchecked_remove_(at: __begin_node_)
+  }
 
-    var current = __first
-    while current != __last {
-      guard current.___has_payload_content else {
-        return .failure(.other)
-      }
-      if try shouldBeRemoved(__value_(current.pointer!).pointee) {
-        break
-      }
-      current = ___tree_next_iter(current.accessible.pointer!)
-    }
-    guard current != __last else {
-      return __last
-    }
-    if let previous = ensureUniqueKeepingPrevious() {
-      withExtendedLifetime(previous) {
-        __first = __simple_retrieve(__first.pointer!).unchecked
-        __last = __simple_retrieve(__last.pointer!).unchecked
-        current = __simple_retrieve(current.pointer!).unchecked
-      }
-    }
-    let next = erase(current.accessible.pointer!).unchecked
-    if current == __first {
-      __first = next
-      return try ___erase_view_range_if(&__first, __last, shouldBeRemoved)
-    }
-    return try ___erase_range_if(next, __last, shouldBeRemoved)
+  @inlinable
+  package mutating func ___remove_last() -> _PayloadValue? {
+    guard __begin_node_ != __end_node else { return nil }
+    return ___unchecked_remove_(at: __tree_prev_iter(__end_node))
   }
 }
 
-extension UnsafeTreeV2 where Base: _BaseNode_PtrCompInterface {
+extension UnsafeTreeV2 {
 
   @inlinable
-  mutating func ___erase_range_with_many_care(_range range: _SafeRange) throws -> _NodePtr {
-      var __r = try range.get()
-      if __r.isEmpty {
-        return __r.upperBound
-      }
-      if count > 0, let previous = ensureUniqueKeepingPrevious() {
-        withExtendedLifetime(previous) {
-          __r = __simple_retrieve(__r)
-        }
-      }
-      guard isValid(range: __r) else {
-        throw SealError.unknown
-      }
-      assert(count == 0 || isUnique())
-      return try ___erase_range(__r.lowerBound, __r.upperBound).get()
-  }
-
-  @inlinable
-  mutating func ___erase_sanitize_range_with_many_care(_range range: _SafeRange) -> _NodePtr? {
-    guard var __r = try? sanitize(range).get() else {
+  mutating func ___remove_if_present(_ __k: _Key) -> _PayloadValue? {
+    var __i = find(__k)
+    if __i == end {
       return nil
     }
-    if __r.isEmpty {
-      return __r.upperBound
-    }
-    if count > 0, let previous = ensureUniqueKeepingPrevious() {
-      withExtendedLifetime(previous) {
-        __r = __simple_retrieve(__r)
-      }
-    }
-    assert(count == 0 || isUnique())
-    return try? ___erase_range(__r.lowerBound, __r.upperBound).get()
-  }
-
-  @inlinable
-  @discardableResult
-  mutating func ___erase_range_if_with_many_care(
-    _ __first: _SafePtr,
-    _ __last: _SafePtr,
-    _ shouldBeRemoved: (_PayloadValue) throws -> Bool
-  ) rethrows -> _SafePtr {
-
-    var __first = __first
-    var __last = __last
-    while __first != __last {
-      guard __first.___has_payload_content else {
-        return .failure(.other)
-      }
-      if try shouldBeRemoved(__value_(__first.pointer!).pointee) {
-        break
-      }
-      __first = ___tree_next_iter(__first.accessible.pointer!)
-    }
-    guard __first != __last else {
-      return __last
-    }
     if let previous = ensureUniqueKeepingPrevious() {
       withExtendedLifetime(previous) {
-        __first = __simple_retrieve(__first.pointer!).unchecked
-        __last = __simple_retrieve(__last.pointer!).unchecked
+        __i = __simple_retrieve(__i)
       }
     }
-    __first = erase(__first.accessible.pointer!).unchecked
-    // 2個目以降の削除は短縮処理で行う
-    return try ___erase_range_if(__first, __last, shouldBeRemoved)
-  }
-
-  @inlinable
-  @discardableResult
-  mutating func ___erase_validate_range_if_with_many_care(
-    _ range: _SafeRange,
-    _ shouldBeRemoved: (_PayloadValue) throws -> Bool
-  ) rethrows -> _SafePtr {
-
-    try range
-      .flatMap(validated(range:))
-      .flatMapThrowing { range in
-        try ___erase_range_if_with_many_care(
-          range.lowerBound.unchecked, range.upperBound.unchecked, shouldBeRemoved)
-      }
-  }
-
-  @inlinable
-  @discardableResult
-  mutating func ___erase_sanitize_range_if_with_many_care(
-    _ range: _SafeRange,
-    _ shouldBeRemoved: (_PayloadValue) throws -> Bool
-  ) rethrows -> _SafePtr {
-
-    try sanitize(range)
-      .flatMapThrowing { range in
-        try ___erase_range_if_with_many_care(
-          range.lowerBound.unchecked, range.upperBound.unchecked, shouldBeRemoved)
-      }
+    let ___e = Base.__payload_(__i)
+    _ = erase(__i)
+    return ___e
   }
 }
 
-// TODO: 以下を別ファイルに切り出す
-extension Result {
+extension UnsafeTreeV2 {
 
   @inlinable
-  func flatMapThrowing<T>(
-    _ transform: (Success) throws -> Result<T, Failure>
-  ) rethrows -> Result<T, Failure> {
-    switch self {
-    case .success(let value):
-      return try transform(value)
-    case .failure(let error):
-      return .failure(error)
+  mutating func ___erase_unique_if_present(_ __k: _Key) -> Bool {
+    var __i = find(__k)
+    if __i == end {
+      return false
     }
+    if let previous = ensureUniqueKeepingPrevious() {
+      withExtendedLifetime(previous) {
+        __i = __simple_retrieve(__i)
+      }
+    }
+    _ = erase(__i)
+    return true
+  }
+
+  @inlinable
+  mutating func ___erase_multi_if_present(_ __k: _Key) -> Int {
+    var __p = __equal_range_multi(__k)
+    guard __p.0 != __p.1 else { return 0 }
+    if let previous = ensureUniqueKeepingPrevious() {
+      withExtendedLifetime(previous) {
+        (__p.0,__p.1) = (__simple_retrieve(__p.0),__simple_retrieve(__p.1))
+      }
+    }
+    var __r = 0
+    while __p.0 != __p.1 {
+      defer { __r &+= 1 }
+      __p.0 = erase(__p.0)
+    }
+    return __r
   }
 }

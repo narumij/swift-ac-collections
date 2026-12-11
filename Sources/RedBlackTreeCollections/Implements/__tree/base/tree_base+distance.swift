@@ -96,7 +96,7 @@ extension _BaseNode_SignedDistanceProtocol where Self: ~Copyable {
     guard __first != __last else { return 0 }
     var (__first, __last) = (__first, __last)
     var sign = 1
-    if __last.___ptr_bitmap_64() < __first.___ptr_bitmap_64() {
+    if __last.___ptr_path_bitmap_64() < __first.___ptr_path_bitmap_64() {
       swap(&__first, &__last)
       sign = -1
     }
@@ -111,7 +111,7 @@ extension _BaseNode_SignedDistanceProtocol where Self: ~Copyable {
     guard __first != __last else { return 0 }
     var (__first, __last) = (__first, __last)
     var sign = 1
-    if __last.___ptr_bitmap_128() < __first.___ptr_bitmap_128() {
+    if __last.___ptr_path_bitmap_128() < __first.___ptr_path_bitmap_128() {
       swap(&__first, &__last)
       sign = -1
     }

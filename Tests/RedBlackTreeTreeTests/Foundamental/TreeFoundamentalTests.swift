@@ -641,7 +641,7 @@ final class TreeFoundamentalTests: TreeTestCase, _UnsafeNodePtrType {
 
   // MARK: - unsafe_node+pointer+compare.swift
 
-  /// `___ptr_height`/`___ptr_comp_multi`/`___ptr_comp_bitmap`を、実際の中間順走査での
+  /// `___ptr_height`/`___ptr_comp_multi`/`___ptr_comp_path_bitmap`を、実際の中間順走査での
   /// 位置(ground truth)と比較して検証する。関数同士を比べるのではなく、走査で得た
   /// 実際の順序と比較することで、循環参照的な検証を避ける。
   func testCompare_heightAndOrderingMatchInOrderTraversal() {
@@ -678,9 +678,9 @@ final class TreeFoundamentalTests: TreeTestCase, _UnsafeNodePtrType {
           "___ptr_comp_multi: l=\(values[l] ?? -1), r=\(values[r] ?? -1)"
         )
         XCTAssertEqual(
-          ___ptr_comp_bitmap(l, r),
+          ___ptr_comp_path_bitmap(l, r),
           expected,
-          "___ptr_comp_bitmap: l=\(values[l] ?? -1), r=\(values[r] ?? -1)"
+          "___ptr_comp_path_bitmap: l=\(values[l] ?? -1), r=\(values[r] ?? -1)"
         )
       }
     }

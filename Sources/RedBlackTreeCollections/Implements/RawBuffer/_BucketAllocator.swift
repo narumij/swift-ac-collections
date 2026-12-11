@@ -531,7 +531,6 @@ extension _BucketAllocator {
     #endif
   }
 
-  // TODO: 取り急ぎの修正なので、再度吟味すること
   @inlinable
   func _deinitializeNodeAndValues_flush(storage: UnsafeMutableRawPointer, _ b: _BucketPointer) {
     var it = b._counts(storage: storage, nodeLayout: nodeLayout, pairLayout: pairLayout)
@@ -544,9 +543,7 @@ extension _BucketAllocator {
         #endif
       }
       p.pointee.___has_payload_content = false
-
       p.pointee.___recycle_count &+= 1
-
       p.deinitialize(count: 1)
 
       #if _TREE_ALLOCATION_COUNTER

@@ -168,7 +168,8 @@ extension Result where Success == UnsafeMutablePointer<UnsafeNode>, Failure == S
 //
 // 外部的には、これをさらに寿命管理付きでラップして用いる
 // 内部的にはこれを用いる理由は特にない、はず
-public typealias _SealedPtr = Result<_NodePtrSealing, SealError>
+@usableFromInline
+package typealias _SealedPtr = Result<_NodePtrSealing, SealError>
 
 extension Result where Success == _NodePtrSealing, Failure == SealError {
 
@@ -206,8 +207,8 @@ extension Result where Success == _NodePtrSealing, Failure == SealError {
   @inlinable
   package var purified: Result { flatMap { $0.purified } }
 
-    @inlinable
-    package var deepPurified: Result { flatMap { $0.deepPurified } }
+  @inlinable
+  package var deepPurified: Result { flatMap { $0.deepPurified } }
 }
 
 extension Result where Success == _NodePtrSealing, Failure == SealError {
@@ -224,6 +225,7 @@ extension Result where Success == _NodePtrSealing, Failure == SealError {
   package var pointer: UnsafeMutablePointer<UnsafeNode>? {
     // TODO: 利用側でpurified十分か繰り返し確認すること
     try? map { $0.pointer }.get()
+    // このtodoは、この先も戒めになることと、未完を残すことで末永く在ることを祈る日本的な何かとして、残す。
   }
 
   @inlinable

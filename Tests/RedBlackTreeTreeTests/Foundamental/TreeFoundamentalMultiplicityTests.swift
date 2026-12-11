@@ -240,7 +240,7 @@ final class TreeFoundamentalMultiplicityTests: TreeTestCase, _UnsafeNodePtrType 
     XCTAssertFalse(MultiSUT.___ptr_range_comp(first, before, end))
   }
 
-  /// `USE_PATH_BITMAP_64`有効時の経路(`___ptr_bitmap_64`)で、閉区間の包含判定を検証する。
+  /// `USE_PATH_BITMAP_64`有効時の経路(`___ptr_path_bitmap_64`)で、閉区間の包含判定を検証する。
   func testMultiHelper_ptrRangeComp_closedRangeViaBitmap() {
     var fixture = makeFixture()
     let end = fixture.endPtr()
@@ -268,8 +268,8 @@ final class TreeFoundamentalMultiplicityTests: TreeTestCase, _UnsafeNodePtrType 
     let right = root.__right_
     let topBit = UInt128(1) << (UInt128.bitWidth - 1)
 
-    XCTAssertEqual(root.___ptr_bitmap_128(), topBit)
-    XCTAssertEqual(left.___ptr_bitmap_128(), topBit >> 1)
-    XCTAssertEqual(right.___ptr_bitmap_128(), topBit | (topBit >> 1))
+    XCTAssertEqual(root.___ptr_path_bitmap_128(), topBit)
+    XCTAssertEqual(left.___ptr_path_bitmap_128(), topBit >> 1)
+    XCTAssertEqual(right.___ptr_path_bitmap_128(), topBit | (topBit >> 1))
   }
 }

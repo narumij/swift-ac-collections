@@ -81,15 +81,13 @@ package func ___ptr_height(_ __p: UnsafeMutablePointer<UnsafeNode>) -> Int {
 
 extension UnsafeMutablePointer where Pointee == UnsafeNode {
 
-  // TODO: bitmapをpath_bitmapにリネームする
-
   // 128bit幅でかつ、必要なレジスタ数が削減されている
   // ルートからノードまでのパスをビットでコード化した値を返す
   //
   // leftを0、rightを1、末端を1とし、ルートから左詰めした数値
   @available(macOS 15.0, *)
   @inlinable
-  package func ___ptr_bitmap_128() -> UInt128 {
+  package func ___ptr_path_bitmap_128() -> UInt128 {
     _TREE_ASSERT_INTERNAL(!___is_null, "Node shouldn't be null")
     _TREE_ASSERT_INTERNAL(!___is_end, "Node shouldn't be end")
     var __f: UInt128 = 1 &<< (UInt128.bitWidth &- 1)
@@ -107,7 +105,7 @@ extension UnsafeMutablePointer where Pointee == UnsafeNode {
   //
   // leftを0、rightを1、末端を1とし、ルートから左詰めした数値
   @inlinable
-  internal func ___ptr_bitmap_64() -> UInt64 {
+  internal func ___ptr_path_bitmap_64() -> UInt64 {
     _TREE_ASSERT_INTERNAL(!___is_null, "Node shouldn't be null")
     _TREE_ASSERT_INTERNAL(!___is_end, "Node shouldn't be end")
     var __f: UInt64 = 1 &<< (UInt64.bitWidth &- 1)
@@ -122,7 +120,7 @@ extension UnsafeMutablePointer where Pointee == UnsafeNode {
 }
 
 @inlinable
-package func ___ptr_comp_bitmap(
+package func ___ptr_comp_path_bitmap(
   _ __l: UnsafeMutablePointer<UnsafeNode>,
   _ __r: UnsafeMutablePointer<UnsafeNode>
 ) -> Bool {
@@ -130,11 +128,11 @@ package func ___ptr_comp_bitmap(
   _TREE_ASSERT_INTERNAL(!__r.___is_null, "Right node shouldn't be null")
 
   #if USE_PATH_BITMAP_64
-  return (__l.___is_end ? .max : __l.___ptr_bitmap_64())
-    < (__r.___is_end ? .max : __r.___ptr_bitmap_64())
+  return (__l.___is_end ? .max : __l.___ptr_path_bitmap_64())
+    < (__r.___is_end ? .max : __r.___ptr_path_bitmap_64())
   #else
-    return (__l.___is_end ? .max : __l.___ptr_bitmap_128())
-      < (__r.___is_end ? .max : __r.___ptr_bitmap_128())
+    return (__l.___is_end ? .max : __l.___ptr_path_bitmap_128())
+      < (__r.___is_end ? .max : __r.___ptr_path_bitmap_128())
   #endif
 }
 

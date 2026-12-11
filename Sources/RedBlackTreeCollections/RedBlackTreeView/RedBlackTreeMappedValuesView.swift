@@ -248,7 +248,8 @@ extension RedBlackTreeMappedValuesView {
   @inlinable
   @discardableResult
   public mutating func popFirst() -> Element? {
-    guard _raw_range.0 != _raw_range.1 else { return nil }
+    let range = _raw_range
+    guard range.0 != range.1 else { return nil }
     _ensureUnique()
     let (_start, _) = _raw_range
     guard _start != __tree_.__end_node else { return nil }
@@ -267,7 +268,8 @@ extension RedBlackTreeMappedValuesView {
   @inlinable
   @discardableResult
   public mutating func popLast() -> Element? {
-    guard _raw_range.0 != _raw_range.1 else { return nil }
+    let range = _raw_range
+    guard range.0 != range.1 else { return nil }
     _ensureUnique()
     let (_start, _end) = _raw_range
     guard let last = __tree_.___tree_prev_iter(_end).pointer else { return nil }
@@ -316,7 +318,8 @@ extension RedBlackTreeMappedValuesView {
   @inlinable
   @discardableResult
   public mutating func erase() -> Index {
-    guard _raw_range.0 != _raw_range.1 else { return ___index(_raw_range.1) }
+    let range = _raw_range
+    guard range.0 != range.1 else { return ___index(range.1) }
     _ensureUnique()
     let (_start, _end) = _raw_range
     // ややチェックが甘いので末端チェック付き削除が必要

@@ -187,7 +187,7 @@ extension UnsafeTreeV2 {
   @inlinable
   package func __purified_(_ arrival: _TieWrap) -> _SealedPtr {
     approves(arrival) && arrival.isBlessed
-      ? arrival.sealed.purified
+      ? arrival.purified
       : __retrieve_(arrival.tag).deepPurified
   }
   

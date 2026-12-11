@@ -207,8 +207,8 @@ extension Result where Success == _NodePtrSealing, Failure == SealError {
   @inlinable
   package var purified: Result { flatMap { $0.purified } }
 
-    @inlinable
-    package var deepPurified: Result { flatMap { $0.deepPurified } }
+  @inlinable
+  package var deepPurified: Result { flatMap { $0.deepPurified } }
 }
 
 extension Result where Success == _NodePtrSealing, Failure == SealError {

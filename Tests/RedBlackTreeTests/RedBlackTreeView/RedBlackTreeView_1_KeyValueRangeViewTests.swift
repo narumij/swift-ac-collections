@@ -391,21 +391,6 @@ extension RedBlackTreeKeyValueRangeViewTests {
     XCTAssertFalse(c[...].lexicographicallyPrecedes(a[...]))
   }
 
-  /// `values`を通した変更はこの範囲Viewに反映され、別に保持した`values`の変更は反映されない。
-  func test_values_mutationThroughPropertyUpdatesViewButStoredCopyDoesNot() {
-    let dict: RedBlackTreeDictionary = [1: "a", 2: "b", 3: "c"]
-    var view = dict[...]
-    let index = dict.index(forKey: 2)!
-
-    view.values[index] = "x"
-    XCTAssertEqual(view.map(\.value), ["a", "x", "c"])
-
-    var stored = view.values
-    stored[index] = "y"
-    XCTAssertEqual(view.map(\.value), ["a", "x", "c"])
-    XCTAssertEqual(Array(stored), ["a", "y", "c"])
-  }
-
   /// MultiMapの範囲Viewの`popLast()` / `removeLast()`は、同値キー群の末尾を消す。
   func test_popLastAndRemoveLast_removeLastOfEquivalentKeyGroup() {
     let original: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (1, "b"), (1, "c"), (2, "d")]

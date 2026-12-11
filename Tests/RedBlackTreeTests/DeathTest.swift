@@ -119,5 +119,58 @@ struct Test {
     }
   }
 
+  @Test
+  func assigningUnrelatedValuesToDictionary_terminatesProcess() async {
+    await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
+      var collection: RedBlackTreeDictionary = [1: "a", 2: "b"]
+      let other: RedBlackTreeDictionary = [7: "x", 8: "y"]
+      collection.values = other.values
+    }
+  }
+
+  @Test
+  func replacingThroughInoutUnrelatedValuesToDictionary_terminatesProcess() async {
+    await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
+      var collection: RedBlackTreeDictionary = [1: "a", 2: "b"]
+      let other: RedBlackTreeDictionary = [7: "x", 8: "y"]
+      func replace(_ target: inout RedBlackTreeDictionary<Int, String>.Values,
+                   with replacement: RedBlackTreeDictionary<Int, String>.Values) {
+        target = replacement
+      }
+      replace(&collection.values, with: other.values)
+    }
+  }
+
+  @Test
+  func assigningUnrelatedValuesToMultiMap_terminatesProcess() async {
+    await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
+      var collection: RedBlackTreeMultiMap = [(1, "a"), (2, "b")]
+      let other: RedBlackTreeMultiMap = [(7, "x"), (8, "y")]
+      collection.values = other.values
+    }
+  }
+
+  @Test
+  func replacingThroughInoutUnrelatedValuesToMultiMap_terminatesProcess() async {
+    await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
+      var collection: RedBlackTreeMultiMap = [(1, "a"), (2, "b")]
+      let other: RedBlackTreeMultiMap = [(7, "x"), (8, "y")]
+      func replace(_ target: inout RedBlackTreeMultiMap<Int, String>.Values,
+                   with replacement: RedBlackTreeMultiMap<Int, String>.Values) {
+        target = replacement
+      }
+      replace(&collection.values, with: other.values)
+    }
+  }
+
+  @Test
+  func assigningKeyGroupToMultiMapValues_terminatesProcess() async {
+    await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
+      var collection: RedBlackTreeMultiMap = [(1, "a"), (2, "b")]
+      let other: RedBlackTreeMultiMap = [(7, "x"), (8, "y"), (8, "z")]
+      collection.values = other[8]
+    }
+  }
+
 }
 #endif

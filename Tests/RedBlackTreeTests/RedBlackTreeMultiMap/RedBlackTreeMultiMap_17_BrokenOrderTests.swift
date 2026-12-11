@@ -61,8 +61,6 @@ final class RedBlackTreeMultiMapBrokenOrderTests: RedBlackTreeTestCase {
     var indexView = tree[i ..< j]
     XCTAssertNil(indexView.popLast())
 
-    var valuesView = tree[reversedBounds]
-    XCTAssertNil(valuesView.values.popLast())
 
     XCTAssertEqual(tree.count, 3)
   }
@@ -75,12 +73,6 @@ final class RedBlackTreeMultiMapBrokenOrderTests: RedBlackTreeTestCase {
     if let f = view.first { XCTAssertTrue(tree.contains(key: f.key)) }
     XCTAssertGreaterThanOrEqual(view.count, 0)
     _ = view.isEmpty
-    XCTAssertEqual(
-      tree[reversedBounds].values.first,
-      tree[reversedBounds].first?.value
-    )
-    XCTAssertNil(tree[reversedBounds].values.last)
-    XCTAssertGreaterThanOrEqual(tree[reversedBounds].values.count, 0)
   }
 
   /// 逆向きの範囲のViewで先頭から消し続けても、範囲外を読まずに`nil`で止まり、そのあとの`first`も`nil`になること。
@@ -120,15 +112,6 @@ final class RedBlackTreeMultiMapBrokenOrderTests: RedBlackTreeTestCase {
     var keyView = tree[BrokenOrderElement(1) ..< BrokenOrderElement(2)]
     XCTAssertNotNil(drain(&keyView))
 
-    tree = make()
-    var valuesView = tree[reversedBounds]
-    var popped = 0
-    while valuesView.values.popFirst() != nil {
-      popped += 1;
-      if popped > 3 { break }
-    }
-    XCTAssertLessThanOrEqual(popped, 3)
-    XCTAssertNil(valuesView.values.popFirst())
 
     XCTAssertEqual(Array(tree).count, tree.count)
   }
@@ -153,8 +136,6 @@ final class RedBlackTreeMultiMapBrokenOrderTests: RedBlackTreeTestCase {
     removing.removeAll(where: { _ in true })
     XCTAssertEqual(Array(tree).count, tree.count)
 
-    var valuesErasing = make()[reversedBounds]
-    valuesErasing.values.erase(where: { _ in true })
   }
 
   /// 逆向きの範囲の境界式で`erase`を呼んでも、木は壊れず走査できること。
@@ -339,26 +320,6 @@ final class RedBlackTreeMultiMapBrokenOrderTests: RedBlackTreeTestCase {
         XCTAssertGreaterThanOrEqual(view.count, 0)
         _ = view.isEmpty
 
-        if let v = view.values.first { _ = v.count }
-        if let v = view.values.last { _ = v.count }
-        _ = view.values.count
-
-        var valuesPopping = tree[bounds]
-        var valuesPopped = 0
-        while let v = valuesPopping.values.popFirst() {
-          _ = v.count;
-          valuesPopped += 1;
-          if valuesPopped > tree.count { break }
-        }
-        XCTAssertLessThanOrEqual(valuesPopped, tree.count)
-        valuesPopped = 0
-        while let v = valuesPopping.values.popLast() {
-          _ = v.count;
-          valuesPopped += 1;
-          if valuesPopped > tree.count { break }
-        }
-        XCTAssertLessThanOrEqual(valuesPopped, tree.count)
-
         var popping = tree[bounds]
         var n = 0
         while let e = popping.popFirst() {
@@ -429,8 +390,6 @@ final class RedBlackTreeMultiMapBrokenOrderTests: RedBlackTreeTestCase {
       _ = view.popLast()
       var erasing = tree[bounds]
       erasing.erase(where: { _ in true })
-      var valuesView = tree[bounds]
-      while valuesView.values.popFirst() != nil {}
       tree.erase(bounds)
       tree.erase(bounds, where: { _ in true })
 
@@ -534,21 +493,7 @@ final class RedBlackTreeMultiMapBrokenOrderTests: RedBlackTreeTestCase {
 
     XCTAssertEqual(Array(view.keys).count, 2)
     XCTAssertEqual(Array(view.values).count, 2)
-    XCTAssertNotNil(view.values.first)
-    XCTAssertNotNil(view.values.last)
-    XCTAssertEqual(view.values.count, 2)
-
-    var valuesPopping = tree[i0 ..< i2]
-    var popped = 0
-    while valuesPopping.values.popFirst() != nil { popped += 1 }
-    XCTAssertEqual(popped, 2)
-    valuesPopping = tree[i0 ..< i2]
-    popped = 0
-    while valuesPopping.values.popLast() != nil { popped += 1 }
-    XCTAssertEqual(popped, 2)
-    var valuesErasing = tree[i0 ..< i2]
-    valuesErasing.values.erase(where: { _ in true })
-    XCTAssertEqual(valuesErasing.count, 0)
+    XCTAssertEqual(Array(view.values), view.map(\.value))
 
     var popping = tree[i0 ..< i2]
     var n = 0

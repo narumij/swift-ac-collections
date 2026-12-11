@@ -118,30 +118,9 @@ extension RedBlackTreeDictionary {
 
 extension RedBlackTreeDictionary {
 
-  #if false
-  // 標準に倣うと、Collections適合が必要なのでこちらになる
-  public typealias Keys = [Key]
-  public typealias Values = [Value]
-
-  /// A collection containing just the keys of the dictionary.
-  ///
-  /// - Complexity: O(`count`)
-  @inlinable
-  public var keys: [Key] {
-    __tree_.___copy_all_to_array(Base.__key_)
-  }
-
-  /// A collection containing just the values of the dictionary.
-  ///
-  /// - Complexity: O(`count`)
-  @inlinable
-  public var values: [Value] {
-    __tree_.___copy_all_to_array(Base.__mapped_value_)
-  }
-  #else
-  // そもそもCollections適合を捨ててるので、こちらで十分だが、迷っている
+  // 本体のValuesは編集可能にする。swapAtしたいので。
   public typealias Keys = RedBlackTreeIterator.Keys<Base>
-  //      public typealias Values = RedBlackTreeIteratorV2.MappedValues<Base>
+  public typealias Values = RedBlackTreeMappedValuesView<Self>
 
   /// A lazy sequence of keys in ascending order.
   ///
@@ -150,13 +129,6 @@ extension RedBlackTreeDictionary {
   public var keys: Keys {
     .init(start: _start, end: _end, tree: __tree_)
   }
-
-  //      @inlinable
-  //      public var values: Values {
-  //        .init(start: _start, end: _end, tree: __tree_)
-  //      }
-
-  public typealias Values = RedBlackTreeMappedValuesView<Self>
 
   @inlinable
   func makeValuesView(range: _NodeRange) -> Values {
@@ -171,19 +143,29 @@ extension RedBlackTreeDictionary {
   /// Mutating this property modifies the collection. Mutating a separately
   /// stored copy of the view leaves the collection unchanged.
   ///
+  /// - Precondition: Do not replace the view itself with another view, either by
+  ///   assignment to this property or through an `inout` parameter.
   /// - Complexity: O(1) to create the view; O(`count`) to traverse it.
   @inlinable
   public var values: Values {
-      @inline(__always) get {
+    @inline(__always) get {
       return makeValuesView(range: ___node_range)
     }
-
-      @inline(__always) _modify {
+    
+    @inline(__always) _modify {
       var view = makeValuesView(range: ___node_range)
+      let tag = view._tag
       self = Self()
-      defer { self = Self(__tree_: view.__tree_) }
+      defer {
+        /*
+         標準辞書は、a.values = b.valuesを受け入れる上にキーごと入れ替わるらしい。
+         それに倣うのもありだが、一旦禁止にする。
+         1.0.0以後で緩める判断はできるが、締める判断はできなくなるので、選択肢が残る方を選択
+         */
+        precondition(tag === view._tag, "Cannot replace a values view with another view")
+        self = Self(__tree_: view.__tree_)
+      }
       yield &view
     }
   }
-  #endif
 }

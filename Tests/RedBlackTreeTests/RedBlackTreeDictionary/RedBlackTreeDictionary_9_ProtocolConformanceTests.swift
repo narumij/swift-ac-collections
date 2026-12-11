@@ -214,8 +214,7 @@ extension RedBlackTreeDictionaryProtocolConformanceTests {
 // MARK: - Index Equatable / Hashable
 extension RedBlackTreeDictionaryProtocolConformanceTests {
 
-  /// Indices are equal only when they denote the same position; positions holding
-  /// equal keys are still different indices.
+  /// Indices are equal only when they denote the same position.
   func test_index_equatableAndHashable_distinguishPositions() {
     let c: RedBlackTreeDictionary<Int, String> = [1: "a", 2: "b"]
     let first = c.startIndex

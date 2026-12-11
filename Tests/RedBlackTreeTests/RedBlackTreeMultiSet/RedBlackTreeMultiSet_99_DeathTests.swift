@@ -817,3 +817,36 @@ extension RedBlackTreeMultiSetDeathTests {
   }
 }
 #endif
+
+#if DEATH_TEST
+/// Using an index whose element was removed must stop without invalid memory access.
+enum RedBlackTreeMultiSetRemovedIndexOperation: String, CaseIterable, Codable, Sendable {
+  case subscriptRead, indexAfter, indexBefore, distanceFrom, distanceTo, removeAt
+}
+
+extension RedBlackTreeMultiSetDeathTests {
+
+  @Test(arguments: RedBlackTreeMultiSetRemovedIndexOperation.allCases)
+  func removedIndex_terminatesWithoutInvalidMemoryAccess(
+    _ operation: RedBlackTreeMultiSetRemovedIndexOperation
+  ) async {
+    let result = await #expect(
+      processExitsWith: .failure,
+      observing: [\.standardErrorContent]
+    ) { [operation = operation as RedBlackTreeMultiSetRemovedIndexOperation] in
+      var c: RedBlackTreeMultiSet = [1, 2, 2, 3]
+      let removed = c.index(after: c.startIndex)
+      c.remove(at: removed)
+      switch operation {
+      case .subscriptRead: _ = c[removed]
+      case .indexAfter: _ = c.index(after: removed)
+      case .indexBefore: _ = c.index(before: removed)
+      case .distanceFrom: _ = c.distance(from: removed, to: c.endIndex)
+      case .distanceTo: _ = c.distance(from: c.startIndex, to: removed)
+      case .removeAt: _ = c.remove(at: removed)
+      }
+    }
+    expectNoInvalidMemoryAccess(result)
+  }
+}
+#endif

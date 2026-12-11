@@ -34,11 +34,14 @@ public struct _NodePtrSealing {
   // 八百万な方々
   public typealias _NodePtr = UnsafeMutablePointer<UnsafeNode>
   // ご神体
-  @usableFromInline package var pointer: _NodePtr
+  @usableFromInline
+  package var pointer: _NodePtr
   // 封印
-  @usableFromInline package var seal: UnsafeNode.Seal
+  @usableFromInline
+  package var seal: UnsafeNode.Seal
 
-  @usableFromInline var trackingTag: _TrackingTag
+  @usableFromInline
+  var trackingTag: _TrackingTag
 
   // UnsafeNode.SealはUInt32となっていて、オーバーフローして一周すると、
   // かたわれどきが生じて同一判定となるが、これは仕様
@@ -54,12 +57,12 @@ public struct _NodePtrSealing {
   }
 
   #if DEBUG
-    @inlinable
-    init(unsafe _p: _NodePtr) {
-      pointer = _p
-      seal = _p.pointee.___recycle_count
-      trackingTag = _p.trackingTag
-    }
+  @inlinable
+  init(unsafe _p: _NodePtr) {
+    pointer = _p
+    seal = _p.pointee.___recycle_count
+    trackingTag = _p.trackingTag
+  }
   #endif
 
   // 過去の状態で封印する
@@ -103,45 +106,26 @@ public struct _NodePtrSealing {
   // お清め
   @inlinable
   var purified: _SealedPtr {
-    #if true
     // 基本的にここにnullは到達しない
     assert(!pointer.___is_null)
     // validなpointerがendやnullに変化することはない
     return isUnsealed ? .failure(.unsealed) : .success(self)
-    //    if pointer.___is_garbaged {
-    //      return .failure(.garbaged)
-    //    }
-    //    if pointer.pointee.___recycle_count != seal {
-    //      return .failure(.unsealed)
-    //    }
-    //    return .success(self)
-    #else
+  }
+
+  @inlinable
+  var deepPurified: _SealedPtr {
     // 基本的にここにnullは到達しない
     assert(!pointer.___is_null)
-    if isUnsealed {
-      return .failure(.unsealed)
+    if pointer.___is_end {
+      return .success(self)
     } else if !pointer.___has_payload_content {
       return .failure(.garbaged)
+    } else if isUnsealed {
+      return .failure(.unsealed)
     } else {
       return .success(self)
     }
-    #endif
   }
-
-    @inlinable
-    var deepPurified: _SealedPtr {
-      // 基本的にここにnullは到達しない
-      assert(!pointer.___is_null)
-      if pointer.___is_end {
-        return .success(self)
-      } else if !pointer.___has_payload_content {
-        return .failure(.garbaged)
-      } else if isUnsealed {
-        return .failure(.unsealed)
-      } else {
-        return .success(self)
-      }
-    }
 
   // 引換券
   @inlinable

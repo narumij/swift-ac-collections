@@ -60,7 +60,7 @@ final class RedBlackTreeSetIndexValidityXCTests: RedBlackTreeTestCase {
     XCTAssertFalse(set.isElement(at: stale))
   }
 
-  func testIndexOutlivingItsStorageIsDetachedAndRejectedByAnotherReceiver() {
+  func testIndexOutlivingItsStorageIsRejectedByEmptyReceiver() {
     typealias Index = RedBlackTreeSet<Int>.Index
 
     @inline(never)
@@ -76,10 +76,8 @@ final class RedBlackTreeSetIndexValidityXCTests: RedBlackTreeTestCase {
     XCTAssertFalse(receiver.isEnd(detached))
   }
 
-  /// `RedBlackTreeSet_3`のF3/F4仕様テストの前提: 生き残ったCoWコピーがあっても、
-  /// 発行元のバッファが解放されたIndexは本当にdetachedになっていること。
-  /// これが崩れると、F3/F4の仕様テストはdetachedでない経路を通って成功してしまう。
-  func testIndexFromFreedOriginIsDetachedWhileCopySurvives() {
+  /// 発行元を手放した後も、CoWコピーに残る要素へIndexを解決できること。
+  func testIndexFromFreedOriginResolvesInSurvivingCopy() {
     typealias Index = RedBlackTreeSet<Int>.Index
 
     @inline(never)
@@ -96,10 +94,9 @@ final class RedBlackTreeSetIndexValidityXCTests: RedBlackTreeTestCase {
     XCTAssertTrue(copy.isElement(at: index))
   }
 
-  /// F4の前提: copyでnodeを削除・再利用した場合も、Indexはdetachedであり、
-  /// copyの対応slotは確保済みのまま存在すること(拒否が世代照合によるものであること)。
+  /// コピー側で対象要素を削除・再挿入した後、発行元のIndexは拒否されること。
   func
-    testIndexFromFreedOriginIsDetachedAndRejectedByGenerationInSurvivingCopy()
+    testIndexFromFreedOriginIsRejectedAfterRemovalAndReinsertionInCopy()
   {
     typealias Index = RedBlackTreeSet<Int>.Index
 
@@ -114,7 +111,7 @@ final class RedBlackTreeSetIndexValidityXCTests: RedBlackTreeTestCase {
 
     let (copy, index) = makeSurvivingCopyAndIndex()
 
-    XCTAssertEqual(copy.count, 3, "削除したslotは再利用され、copyは3要素を持つ")
+    XCTAssertEqual(copy.count, 3, "削除・再挿入後のcopyは3要素を持つ")
     XCTAssertFalse(copy.isElement(at: index))
   }
 

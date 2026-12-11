@@ -58,7 +58,7 @@ final class RedBlackTreeSetIndexRangeTests: RedBlackTreeTestCase {
 
   /// 発行元の木が解放されたIndexは、生き残った木で対応するnodeが削除・再利用されて
   /// いれば拒否されること(`IndexValidity.md`の「デタッチ済み + 世代違い」行)。
-  func testIndexOutlivingItsOriginIsRejectedAfterSurvivingCopyRecyclesItsNode()
+  func testIndexOutlivingItsOriginIsRejectedAfterSurvivingCopyRemovesAndReinsertsItsElement()
   {
     @inline(never)
     func makeSurvivingCopyAndIndex() -> (

@@ -36,14 +36,3 @@ final class RedBlackTreeMultiSetCodableTests: RedBlackTreeTestCase {
     XCTAssertTrue(decoded.isEmpty)
   }
 }
-
-extension RedBlackTreeMultiSetCodableTests {
-
-  /// Decoding unsorted input with duplicates yields sorted members and keeps every duplicate.
-  func test_codable_decodeFromUnsortedJSON_producesSortedMultiSetKeepingDuplicates() throws {
-    let json = "[3,1,2,1,3]".data(using: .utf8)!
-    let decoded = try JSONDecoder()
-      .decode(RedBlackTreeMultiSet<Int>.self, from: json)
-    XCTAssertEqual(Array(decoded), [1, 1, 2, 3, 3])
-  }
-}

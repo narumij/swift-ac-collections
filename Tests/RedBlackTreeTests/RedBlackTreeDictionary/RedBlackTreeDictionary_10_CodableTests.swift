@@ -24,6 +24,7 @@ final class RedBlackTreeDictionaryCodableTests: RedBlackTreeTestCase {
     let decoded = try JSONDecoder()
       .decode(RedBlackTreeDictionary<Int, String>.self, from: json)
     XCTAssertEqual(decoded.map(\.key), [1, 2])
+    XCTAssertEqual(decoded.map(\.value), ["a", "b"])
   }
 
   /// 重複キーを含む入力はdecodeに失敗すること(2026-12-09、先勝ちから変更)

@@ -31,6 +31,28 @@ extension RedBlackTreeMultiMap {
   public typealias IndexRangeExpression = RedBlackTreeIndexRangeExpression<Index>
 }
 
+// MARK: -
+
+extension RedBlackTreeMultiMap {
+
+  /// Returns the range of indices containing elements with the given key.
+  ///
+  /// The returned range contains every key-value pair whose key is equal to
+  /// `key`. If the key isn't present, the range is empty at the position where
+  /// it could be inserted.
+  ///
+  /// - Parameter key: The key whose range to find.
+  /// - Returns: A half-open range from `lowerBound(key)` to `upperBound(key)`.
+  /// - Complexity: O(log *n*), where *n* is the number of elements.
+  @inlinable
+  public func equalRange(_ key: Key) -> IndexRange {
+    let (lower, upper) = __tree_.__equal_range_multi(key)
+    return .init(__tree_.indexRange(lowerBound: lower, upperBound: upper))
+  }
+}
+
+// MARK: -
+
 extension RedBlackTreeMultiMap {
 
   /// Returns whether the whole collection forms a valid subrange.

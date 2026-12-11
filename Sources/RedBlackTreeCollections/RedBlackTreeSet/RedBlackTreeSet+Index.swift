@@ -326,25 +326,6 @@ extension RedBlackTreeSet {
 
 extension RedBlackTreeSet {
 
-  /// Returns the range of indices containing `element`.
-  ///
-  /// A set contains at most one matching element. If `element` isn't present,
-  /// the returned range is empty at the position where it could be inserted.
-  ///
-  /// - Parameter element: The element whose range to find.
-  /// - Returns: A half-open range from `lowerBound(element)` to `upperBound(element)`.
-  /// - Complexity: O(log *n*), where *n* is the number of elements.
-  @inlinable
-  public func equalRange(_ element: Element) -> IndexRange {
-    let (lower, upper) = __tree_.__equal_range_unique(element)
-    return .init(__tree_.indexRange(lowerBound: lower, upperBound: upper))
-  }
-}
-
-// MARK: -
-
-extension RedBlackTreeSet {
-
   @inlinable
   func ___index(_ p: _NodePtr) -> Index {
     .init(__tree_.index(p))

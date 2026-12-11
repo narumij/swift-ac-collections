@@ -316,25 +316,6 @@ extension RedBlackTreeMultiSet {
 
 extension RedBlackTreeMultiSet {
 
-  /// Returns the range of indices containing elements equal to `element`.
-  ///
-  /// The returned range contains every matching occurrence. If no element is
-  /// equal to `element`, the range is empty at the position where it could be inserted.
-  ///
-  /// - Parameter element: The element whose range to find.
-  /// - Returns: A half-open range from `lowerBound(element)` to `upperBound(element)`.
-  /// - Complexity: O(log *n*), where *n* is the number of elements.
-  @inlinable
-  public func equalRange(_ element: Element) -> IndexRange {
-    let (lower, upper) = __tree_.__equal_range_multi(element)
-    return .init(__tree_.indexRange(lowerBound: lower, upperBound: upper))
-  }
-}
-
-// MARK: -
-
-extension RedBlackTreeMultiSet {
-
   @inlinable
   func ___index(_ p: _NodePtr) -> Index {
     .init(__tree_.index(p))

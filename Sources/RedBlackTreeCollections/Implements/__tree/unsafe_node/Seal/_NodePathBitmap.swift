@@ -28,9 +28,9 @@ package enum _NodePathBitmap {
   public typealias _NodePtr = UnsafeMutablePointer<UnsafeNode>
 
   #if USE_PATH_BITMAP_64
-    public typealias NodePathBitmap = UInt64
+  public typealias NodePathBitmap = UInt64
   #else
-    public typealias NodePathBitmap = UInt128
+  public typealias NodePathBitmap = UInt128
   #endif
 
   case path(NodePathBitmap)
@@ -45,7 +45,7 @@ package enum _NodePathBitmap {
 extension _NodePathBitmap: Comparable {}
 
 extension _NodePathBitmap {
-  
+
   @inlinable
   package static func lessThan(
     lhs: (node: UnsafeMutablePointer<UnsafeNode>, bitmap: _NodePathBitmap?),
@@ -66,15 +66,15 @@ extension _NodePathBitmap {
 extension UnsafeMutablePointer where Pointee == UnsafeNode {
 
   #if USE_PATH_BITMAP_64
-    @inlinable
-    internal func ___ptr_bitmap() -> UInt64 {
-      ___ptr_bitmap_64()
-    }
+  @inlinable
+  internal func ___ptr_bitmap() -> UInt64 {
+    ___ptr_bitmap_64()
+  }
   #else
-    @available(macOS 15.0, *)
-    @inlinable
-    internal func ___ptr_bitmap() -> UInt128 {
-      ___ptr_bitmap_128()
-    }
+  @available(macOS 15.0, *)
+  @inlinable
+  internal func ___ptr_bitmap() -> UInt128 {
+    ___ptr_bitmap_128()
+  }
   #endif
 }

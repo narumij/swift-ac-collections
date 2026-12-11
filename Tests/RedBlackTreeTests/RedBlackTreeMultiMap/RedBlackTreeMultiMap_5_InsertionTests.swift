@@ -276,8 +276,7 @@ final class RedBlackTreeMultiMapInsertionTests: RedBlackTreeTestCase {
   }
 
   /// 空のMultiMapに対して`erase(exactly:)`を呼んでもトラップせず、`nil`を返すこと。
-  /// トラップしない以上、無駄なCoW(共有される空シングルトンバッファからの退避)も
-  /// 発生しないこと。
+  /// コピー回数の計測を有効にした構成では、バッファをコピーしないことも確認する。
   func test_eraseExactly_onEmptyMapReturnsNilWithoutTrapping() {
     var map = RedBlackTreeMultiMap<Int, String>()
 
@@ -357,5 +356,31 @@ private struct InsertionOrderRandom: RandomNumberGenerator {
     z = (z ^ (z &>> 30)) &* 0xBF58_476D_1CE4_E5B9
     z = (z ^ (z &>> 27)) &* 0x94D0_49BB_1331_11EB
     return z ^ (z &>> 31)
+  }
+}
+
+extension RedBlackTreeMultiMapInsertionTests {
+
+  /// A hint at `startIndex` or `endIndex` is accepted, including on an empty map
+  /// and for a key equal to the first entry.
+  func test_insertWithHint_acceptsStartAndEndIndexBoundaries() {
+    var empty = RedBlackTreeMultiMap<Int, String>()
+    let intoEmpty = empty.insert((10, "a"), hint: empty.endIndex)
+    XCTAssertEqual(empty[intoEmpty].value, "a")
+    XCTAssertEqual(empty.map(\.key), [10])
+
+    var map: RedBlackTreeMultiMap = [(10, "a"), (20, "b")]
+    let atEnd = map.insert((30, "c"), hint: map.endIndex)
+    XCTAssertEqual(map[atEnd].value, "c")
+    XCTAssertEqual(map.index(after: atEnd), map.endIndex)
+
+    let newLeast = map.insert((5, "z"), hint: map.startIndex)
+    XCTAssertEqual(newLeast, map.startIndex)
+    XCTAssertEqual(map.map(\.key), [5, 10, 20, 30])
+
+    var group: RedBlackTreeMultiMap = [(1, "first")]
+    let atStart = group.insert((1, "new"), hint: group.startIndex)
+    XCTAssertEqual(atStart, group.startIndex)
+    XCTAssertEqual(group.map(\.value), ["new", "first"])
   }
 }

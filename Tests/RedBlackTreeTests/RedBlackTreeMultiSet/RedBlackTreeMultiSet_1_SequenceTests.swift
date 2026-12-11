@@ -3,14 +3,14 @@ import RedBlackTreeCollections
 
 final class RedBlackTreeMultiSetSequenceTests: RedBlackTreeTestCase {
 
-  // MARK: - map動作チェックと併せて、初期化内容のチェック
+  // MARK: - 列挙と併せて、初期化内容のチェック
 
-  /// 空の初期化が成功し、isEmptyがtrueであること
+  /// 空の初期化が成功し、列挙結果が空であること
   func test_emptyInitialization() {
     // 事前条件: 空のマルチセットを初期化
     let multiset = RedBlackTreeMultiSet<Int>()
 
-    // 実行: mapで全要素取得
+    // 実行: 配列への連結で全要素取得
     let mappedElements = multiset + []
 
     // 事後条件: 空であること
@@ -22,10 +22,10 @@ final class RedBlackTreeMultiSetSequenceTests: RedBlackTreeTestCase {
     // 事前条件: 最小容量10で初期化
     let multiset = RedBlackTreeMultiSet<Int>(minimumCapacity: 10)
 
-    // 実行: mapで全要素取得
+    // 実行: 配列への連結で全要素取得
     let mappedElements = multiset + []
 
-    // 事後条件: 空であること、容量が最低10以上
+    // 事後条件: 空であること
     XCTAssertEqual(mappedElements, [], "要素が無いこと")
   }
 
@@ -34,7 +34,7 @@ final class RedBlackTreeMultiSetSequenceTests: RedBlackTreeTestCase {
     // 事前条件: Sequence [3, 1, 2, 1, 3]
     let multiset = RedBlackTreeMultiSet<Int>([3, 1, 2, 1, 3])
 
-    // 実行: mapで全要素取得
+    // 実行: 配列への連結で全要素取得
     let mappedElements = multiset + []
 
     // 事後条件: 重複含めソート済み [1, 1, 2, 3, 3]
@@ -42,12 +42,12 @@ final class RedBlackTreeMultiSetSequenceTests: RedBlackTreeTestCase {
     XCTAssertEqual(mappedElements, expected, "要素がソート済みであること")
   }
 
-  /// AnySequenceSequenceからの初期化が重複を含め順序通りの要素を正しく保持すること
+  /// AnySequenceからの初期化が重複を含め順序通りの要素を正しく保持すること
   func test_anySequenceInitialization() {
     // 事前条件: Sequence [3, 1, 2, 1, 3]
     let multiset = RedBlackTreeMultiSet<Int>(AnySequence([3, 1, 2, 1, 3]))
 
-    // 実行: mapで全要素取得
+    // 実行: 配列への連結で全要素取得
     let mappedElements = multiset + []
 
     // 事後条件: 重複含めソート済み [1, 1, 2, 3, 3]
@@ -60,7 +60,7 @@ final class RedBlackTreeMultiSetSequenceTests: RedBlackTreeTestCase {
     // 事前条件: Range [1...3]
     let multiset = RedBlackTreeMultiSet<Int>(1 ... 3)
 
-    // 実行: mapで全要素取得
+    // 実行: 配列への連結で全要素取得
     let mappedElements = multiset + []
 
     // 事後条件: ソート済み [1, 2, 3]
@@ -68,14 +68,14 @@ final class RedBlackTreeMultiSetSequenceTests: RedBlackTreeTestCase {
     XCTAssertEqual(mappedElements, expected, "要素がソート済みであること")
   }
 
-  /// Rangeからの初期化が範囲通りの要素を正しく保持すること
+  /// 降順のSequenceから初期化しても、昇順に列挙されること
   func test_reverseRangeInitialization() {
-    // 事前条件: Range [1...3]
+    // 事前条件: 3から1まで降順に列挙するSequence
     let multiset = RedBlackTreeMultiSet<Int>(
       stride(from: 3, through: 1, by: -1)
     )
 
-    // 実行: mapで全要素取得
+    // 実行: 配列への連結で全要素取得
     let mappedElements = multiset + []
 
     // 事後条件: ソート済み [1, 2, 3]
@@ -83,9 +83,9 @@ final class RedBlackTreeMultiSetSequenceTests: RedBlackTreeTestCase {
     XCTAssertEqual(mappedElements, expected, "要素がソート済みであること")
   }
 
-  // MARK: - map以外の動作チェック
+  // MARK: - その他のSequence操作
 
-  /// forでRedBlackTreeSetの要素を正しく列挙できること
+  /// forでRedBlackTreeMultiSetの要素を正しく列挙できること
   func test_empty_set_for() {
     // 事前条件: 集合に[]を用意すること
     let set = RedBlackTreeMultiSet<Int>()
@@ -98,7 +98,7 @@ final class RedBlackTreeMultiSetSequenceTests: RedBlackTreeTestCase {
     XCTAssertEqual(elements, [], "空配列であること")
   }
 
-  /// forでRedBlackTreeSetの要素を正しく列挙できること
+  /// forでRedBlackTreeMultiSetの要素を正しく列挙できること
   func test_set_for() {
     // 事前条件: 集合に[1, 2, 2, 3, 4, 5, 5]を用意すること
     let set = RedBlackTreeMultiSet<Int>([1, 2, 2, 3, 4, 5, 5])
@@ -111,7 +111,7 @@ final class RedBlackTreeMultiSetSequenceTests: RedBlackTreeTestCase {
     XCTAssertEqual(elements, [1, 2, 2, 3, 4, 5, 5], "初期値通りであること")
   }
 
-  /// forEachでRedBlackTreeSetの要素を正しく列挙できること
+  /// forEachでRedBlackTreeMultiSetの要素を正しく列挙できること
   func test_empty_set_forEach() {
     // 事前条件: 集合に[]を用意すること
     let set = RedBlackTreeMultiSet<Int>()
@@ -124,7 +124,7 @@ final class RedBlackTreeMultiSetSequenceTests: RedBlackTreeTestCase {
     XCTAssertEqual(elements, [], "空配列であること")
   }
 
-  /// forEachでRedBlackTreeSetの要素を正しく列挙できること
+  /// forEachでRedBlackTreeMultiSetの要素を正しく列挙できること
   func test_set_forEach() {
     // 事前条件: 集合に[1, 2, 2, 3, 4, 5, 5]を用意すること
     let set = RedBlackTreeMultiSet<Int>([1, 2, 2, 3, 4, 5, 5])
@@ -137,7 +137,7 @@ final class RedBlackTreeMultiSetSequenceTests: RedBlackTreeTestCase {
     XCTAssertEqual(elements, [1, 2, 2, 3, 4, 5, 5], "初期値通りであること")
   }
 
-  /// filterでRedBlackTreeSetの要素を正しく絞り込めること
+  /// filterでRedBlackTreeMultiSetの要素を正しく絞り込めること
   func test_empty_set_filter() {
     // 事前条件: 集合に[]を用意すること
     let set = RedBlackTreeMultiSet<Int>()
@@ -149,7 +149,7 @@ final class RedBlackTreeMultiSetSequenceTests: RedBlackTreeTestCase {
     XCTAssertEqual(elements, [], "空配列であること")
   }
 
-  /// filterでRedBlackTreeSetの要素を正しく絞り込めること
+  /// filterでRedBlackTreeMultiSetの要素を正しく絞り込めること
   func test_set_filter() {
     // 事前条件: 集合に[1, 2, 2, 3, 4, 5, 5]を用意すること
     let set = RedBlackTreeMultiSet<Int>([1, 2, 2, 3, 4, 5, 5])
@@ -161,7 +161,7 @@ final class RedBlackTreeMultiSetSequenceTests: RedBlackTreeTestCase {
     XCTAssertEqual(elements, [2, 2, 4], "偶数のみであること")
   }
 
-  /// reduceでRedBlackTreeSetの要素を正しくたたみこめること
+  /// reduceでRedBlackTreeMultiSetの要素を正しくたたみこめること
   func test_empty_set_reduce() {
     // 事前条件: 集合に[]を用意すること
     let set = RedBlackTreeMultiSet<Int>()
@@ -173,7 +173,7 @@ final class RedBlackTreeMultiSetSequenceTests: RedBlackTreeTestCase {
     XCTAssertEqual(element, 0, "初期値であること")
   }
 
-  /// reduceでRedBlackTreeSetの要素を正しくたたみこめること
+  /// reduceでRedBlackTreeMultiSetの要素を正しくたたみこめること
   func test_set_reduce() {
     // 事前条件: 集合に[1, 2, 2, 3, 4, 5, 5]を用意すること
     let set = RedBlackTreeMultiSet<Int>([1, 2, 2, 3, 4, 5, 5])

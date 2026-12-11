@@ -33,6 +33,8 @@ func growth(from count: Int, to minimum: Int) -> Int {
     // アロケーション発生タイミングを分散することで要素あたりのコストを下げたい
     // つまり、+1が混じらないようにしている
     
+    // 数列が間違ってるらしいが、なんか複数の考えが混じってそうなのでそのままにする(2026/12/11)
+    
     // scale factor 4.0 when small amount
     return Swift.max(minimum, count &<< 2)
   }

@@ -26,7 +26,9 @@ final class RedBlackTreeMultiMapTransformingAndCombiningTests: RedBlackTreeTestC
 
     let result = original.inserting(contentsOf: [(1, "c"), (2, "d")])
 
+    XCTAssertEqual(original.map(\.key), [1, 1])
     XCTAssertEqual(original.map(\.value), ["a", "b"])
+    XCTAssertEqual(result.map(\.key), [1, 1, 1, 2])
     XCTAssertEqual(result.map(\.value), ["a", "b", "c", "d"])
   }
 

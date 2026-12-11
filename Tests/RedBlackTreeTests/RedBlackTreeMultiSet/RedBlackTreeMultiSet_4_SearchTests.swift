@@ -27,10 +27,10 @@ final class RedBlackTreeMultiSetSearchTests: RedBlackTreeTestCase {
     let multiset = RedBlackTreeMultiSet([1, 2, 2, 2, 3])
     let range = multiset.equalRange(2)
 
-    #if DEBUG
-    XCTAssertEqual(multiset.distance(from: range.lower, to: range.upper), 3)
-    XCTAssertEqual(multiset[range.lower], 2)
-    #endif
+    let view = multiset[range]
+    XCTAssertEqual(Array(view), [2, 2, 2])
+    XCTAssertEqual(view.startIndex, multiset.index(after: multiset.startIndex))
+    XCTAssertEqual(view.endIndex, multiset.index(before: multiset.endIndex))
   }
 
   func test_firstIndex_returnsFirstMatchingPosition() {
@@ -77,5 +77,30 @@ final class RedBlackTreeMultiSetFindTests: RedBlackTreeTestCase {
       RedBlackTreeMultiSet<Int>().find(0),
       RedBlackTreeMultiSet<Int>().endIndex
     )
+  }
+}
+
+extension RedBlackTreeMultiSetSearchTests {
+
+  /// firstIndex(after:)は指定値より大きい最初の要素、lastIndex(before:)は指定値より小さい
+  /// 最後の要素を指し、該当がなければnilを返すこと。指定値と等しい要素は群ごと飛ばす。
+  func test_firstIndexAfterAndLastIndexBefore_skipEqualGroupAndReturnNilWhenNone() {
+    let set: RedBlackTreeMultiSet = [10, 20, 20, 20, 30]
+
+    let after = set.firstIndex(after: 20)
+    XCTAssertEqual(after.map { set[$0] }, 30)
+    XCTAssertEqual(after, set.index(before: set.endIndex))
+    XCTAssertNil(set.firstIndex(after: 30))
+
+    let before = set.lastIndex(before: 20)
+    XCTAssertEqual(before.map { set[$0] }, 10)
+    XCTAssertEqual(before, set.startIndex)
+    XCTAssertNil(set.lastIndex(before: 10))
+
+    XCTAssertEqual(set.lastIndex(before: 25), set.index(set.startIndex, offsetBy: 3))
+
+    let empty = RedBlackTreeMultiSet<Int>()
+    XCTAssertNil(empty.firstIndex(after: 0))
+    XCTAssertNil(empty.lastIndex(before: 0))
   }
 }

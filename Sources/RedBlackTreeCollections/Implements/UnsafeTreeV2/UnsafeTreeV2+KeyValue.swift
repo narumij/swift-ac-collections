@@ -41,11 +41,9 @@ extension UnsafeTreeV2 where Base: PairValueTrait {
       var (__parent, __child) = __find_equal(key)
       var __node = __child.pointee
 
-      if __node != nullptr {
-        if let previous = ensureUniqueKeepingPrevious() {
-          withExtendedLifetime(previous) {
-            __node = __simple_retrieve(__node)
-          }
+      if __node != nullptr, let previous = ensureUniqueKeepingPrevious() {
+        withExtendedLifetime(previous) {
+          __node = __simple_retrieve(__node)
         }
       }
 

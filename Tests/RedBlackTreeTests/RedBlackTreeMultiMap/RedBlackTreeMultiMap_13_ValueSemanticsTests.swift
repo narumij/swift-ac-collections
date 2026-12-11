@@ -13,6 +13,8 @@ final class RedBlackTreeMultiMapValueSemanticsTests: RedBlackTreeTestCase {
 
     XCTAssertEqual(Array(original.map(\.key)), [1, 2, 2, 3])
     XCTAssertEqual(Array(copy.map(\.key)), [1, 3, 99])
+    XCTAssertEqual(original.map(\.value), ["a", "b", "b2", "c"])
+    XCTAssertEqual(copy.map(\.value), ["a", "c", "z"])
   }
 
   /// コピーした後、元の側とコピーの側をそれぞれクロージャの中で変更しても、互いに影響しないこと

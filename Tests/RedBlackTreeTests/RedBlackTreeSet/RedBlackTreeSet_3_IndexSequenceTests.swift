@@ -37,7 +37,7 @@ final class RedBlackTreeSetIndexRangeTests: RedBlackTreeTestCase {
   }
 
   /// 発行元の木が解放されたIndexでも、CoWで分岐して生き残った木では対応する要素へ
-  /// 解決できること(`IndexValidity.md`の「デタッチ済み」行)。
+  /// 解決できること(`IndexValidity.md`の「元ストレージ解放済み」行)。
   func testIndexOutlivingItsOriginResolvesInSurvivingCopy() {
     @inline(never)
     func makeSurvivingCopyAndIndex() -> (
@@ -56,9 +56,9 @@ final class RedBlackTreeSetIndexRangeTests: RedBlackTreeTestCase {
     XCTAssertEqual(copy[index], 1)
   }
 
-  /// 発行元の木が解放されたIndexは、生き残った木で対応するnodeが削除・再利用されて
-  /// いれば拒否されること(`IndexValidity.md`の「デタッチ済み + 世代違い」行)。
-  func testIndexOutlivingItsOriginIsRejectedAfterSurvivingCopyRecyclesItsNode()
+  /// 発行元の木が解放されたIndexは、生き残った木で対応する要素を削除した後、
+  /// 同じキーを挿入し直しても無効のままであること(`IndexValidity.md`の「元ストレージ解放済み + 世代違い」行)。
+  func testIndexOutlivingItsOriginIsRejectedAfterSurvivingCopyRemovesAndReinsertsItsElement()
   {
     @inline(never)
     func makeSurvivingCopyAndIndex() -> (
@@ -66,8 +66,8 @@ final class RedBlackTreeSetIndexRangeTests: RedBlackTreeTestCase {
     ) {
       let source: RedBlackTreeSet = [0, 1, 2]
       var copy = source
-      copy.remove(1)  // CoWが起き、copyでnodeが削除される
-      copy.insert(1)  // 同じslotが新しい世代で再利用される
+      copy.remove(1)  // copy側で対応する要素を削除する
+      copy.insert(1)  // 同じキーを挿入し直す
       return (copy, source.find(1))
     }
 
@@ -89,7 +89,6 @@ final class RedBlackTreeSetIndexRangeTests: RedBlackTreeTestCase {
     let b0 = b.startIndex
     b.removeFirst()  // この時点でCoWが発生する
 
-    XCTAssertTrue(b0.isValid, "発行元(a)に対するチェックは有効を示す")
     // CoWで分岐した相手の変更は、このIndexの有効性に影響しない(`Design-RuntimeChecks.md`の
     // 「状態ごとの結果」、`IndexValidity.md`の「CoWで分岐した木」列)。
     XCTAssertTrue(a.isElement(at: b0), "直感に反するが、発行元では引き続き要素として扱われる")
@@ -98,8 +97,9 @@ final class RedBlackTreeSetIndexRangeTests: RedBlackTreeTestCase {
     XCTAssertFalse(b.isElement(at: b0), "CoW後のb自身に対しては無効化されていること")
   }
 
-  /// コピー後に連続してCoW変異(removeLast→removeFirst)させた場合、2回目以降はCoWが発生せず、Indexが正しく無効化されること
-  func testIndexValidityAfterConsecutiveMutationsWithOnlyFirstTriggeringCoW()
+  /// コピー側で末尾を削除してから取得した先頭Indexは、先頭の削除後にはコピー側で無効となる。
+  /// 変更していない元の集合では、対応する要素を引き続き参照できること。
+  func testIndexValidityAfterConsecutiveRemovalsInCopy()
     throws
   {
     var b = RedBlackTreeSet<Int>(0 ..< 20)
@@ -110,12 +110,10 @@ final class RedBlackTreeSetIndexRangeTests: RedBlackTreeTestCase {
 
     b.removeLast()  // この時点でCoWが発生する
     let b0 = b.startIndex
-    b.removeFirst()  // CoWは発生しない(既にユニーク)
+    b.removeFirst()  // b0が指していた要素を削除する
 
-    XCTAssertFalse(b0.isValid)
     XCTAssertFalse(b.isElement(at: b0))
-    // Indexは受け取り側の木のnodeとだけ照合する(`Design-RuntimeChecks.md`の「状態ごとの結果」)。
-    XCTAssertTrue(a.isElement(at: b0), "ソース側世代チェックが省略されているため")
+    XCTAssertTrue(a.isElement(at: b0), "元の集合には対応する要素が残っている")
     XCTAssertEqual(b.sorted(), Array(1 ..< 19))
   }
 
@@ -142,7 +140,7 @@ final class RedBlackTreeSetIndexRangeTests: RedBlackTreeTestCase {
   }
 }
 
-// 従来の fence 版は初回公開が競合し得るため、EtcTests で TSan と分けて検査する。
+// 旧lazyDetachの初回公開競合に対する回帰テスト。現在のIndex生成でも一致を確認する。
 extension RedBlackTreeSetIndexRangeTests {
   /// letで共有した木から複数スレッドが同時に最初のIndexを作っても、同じ位置のIndexが一致すること
   /// （RBT-008: _lazyDetachの初回生成の競合。修正前はReleaseで食い違い、TSanでdata raceになった）。

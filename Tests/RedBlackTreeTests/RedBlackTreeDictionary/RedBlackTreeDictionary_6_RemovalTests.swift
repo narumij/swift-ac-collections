@@ -149,8 +149,7 @@ final class RedBlackTreeDictionaryRemovalTests: RedBlackTreeTestCase {
     XCTAssertEqual(dictionary.map(\.key), [2, 3])
   }
 
-  /// 空の辞書への削除操作はトラップしない以上、無駄なCoW(共有される空シングルトン
-  /// バッファからの退避)も発生させないこと。
+  /// 空のコンテナに対する削除操作で、バッファをコピーしないこと。
   func test_removalMethods_onEmptyDictionary_doNotTriggerCopyOnWrite() {
     #if _TREE_COPY_COUNTER
     var empty = RedBlackTreeDictionary<Int, String>()
@@ -657,5 +656,40 @@ extension RedBlackTreeDictionaryRemovalTests {
       tree.removeLast(0)
       XCTAssertEqual(tree.count, 4 - count)
     }
+  }
+}
+
+extension RedBlackTreeDictionaryRemovalTests {
+
+  /// removeSubrange() がIndex範囲・範囲式・全範囲で、その範囲の組だけを削除すること。
+  func test_removeSubrange_indexRangeExpressionAndUnbounded() {
+    var dict: RedBlackTreeDictionary = [1: "a", 2: "b", 3: "c", 4: "d", 5: "e"]
+    let start = dict.index(after: dict.startIndex)
+    dict.removeSubrange(start ..< dict.index(start, offsetBy: 2))
+    XCTAssertEqual(dict.map(\.key), [1, 4, 5])
+    XCTAssertEqual(dict.map(\.value), ["a", "d", "e"])
+    dict.removeSubrange(dict.lowerBound(5)...)
+    XCTAssertEqual(dict.map(\.key), [1, 4])
+    dict.removeSubrange(...)
+    XCTAssertTrue(dict.isEmpty)
+  }
+}
+
+extension RedBlackTreeDictionaryRemovalTests {
+
+  /// removeAll(where:)は条件を満たす組だけを削除し、述語のエラーはそのまま投げ、
+  /// 共有していた元の辞書は変えないこと。
+  func test_removeAllWhere_removesMatchesAndRethrows() {
+    var dict: RedBlackTreeDictionary = [1: "a", 2: "b", 3: "c", 4: "d"]
+    dict.removeAll { $0.value == "b" || $0.key == 4 }
+    XCTAssertEqual(dict.map(\.key), [1, 3])
+    XCTAssertEqual(dict.map(\.value), ["a", "c"])
+
+    struct StopError: Error, Equatable {}
+    let original = dict
+    XCTAssertThrowsError(try dict.removeAll { _ in throw StopError() }) { error in
+      XCTAssertEqual(error as? StopError, StopError())
+    }
+    XCTAssertEqual(original.map(\.key), [1, 3])
   }
 }

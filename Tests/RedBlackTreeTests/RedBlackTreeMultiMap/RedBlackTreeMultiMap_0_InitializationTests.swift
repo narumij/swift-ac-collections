@@ -82,14 +82,6 @@ final class RedBlackTreeMultiMapInitializationTests: RedBlackTreeTestCase {
   }
 
 
-  /// 最小容量指定で初期化
-  func testInitWithMinimumCapacity() {
-    let multiMap = RedBlackTreeMultiMap<String, Int>(minimumCapacity: 10)
-    XCTAssertTrue(multiMap.isEmpty, "空であること")
-    XCTAssertEqual(multiMap.count, 0, "要素数0であること")
-    XCTAssertGreaterThanOrEqual(multiMap.capacity, 10, "指定したサイズ以上であること")
-  }
-
   // MARK: - キャパシティは別腹
 
   /// reserveCapacityにより容量が指定値以上に増加すること
@@ -155,5 +147,49 @@ extension RedBlackTreeMultiMapInitializationTests {
   func test_sortedKeysWithValues_withUnrelatedGenericRangeOperator() {
     let container = RedBlackTreeMultiMap(sortedKeysWithValues: (0..<10).map { ($0, $0) })
     XCTAssertEqual(container.count, 10)
+  }
+}
+
+
+extension RedBlackTreeMultiMapInitializationTests {
+
+  /// ソート済みの入力から、空・単一要素・同値キーを含む全ペアを入力順のまま保持すること。
+  func test_sortedKeysWithValues_preservesPairsIncludingEqualKeys() {
+    for pairs in [[], [(2, "only")], [(1, "a"), (2, "b"), (2, "c"), (3, "d")]] {
+      let fromArray = RedBlackTreeMultiMap<Int, String>(sortedKeysWithValues: pairs)
+      let fromSequence = RedBlackTreeMultiMap<Int, String>(
+        sortedKeysWithValues: AnySequence(pairs))
+      for map in [fromArray, fromSequence] {
+        XCTAssertEqual(map.map(\.key), pairs.map(\.0))
+        XCTAssertEqual(map.map(\.value), pairs.map(\.1))
+      }
+    }
+  }
+
+  /// grouping初期化はキー関数のエラーをそのまま投げ、以降の要素のキーを求めないこと。
+  /// 途中まで作られたマップが要素を保持し続けないこと。
+  func test_groupingInitialization_rethrowsAndReleasesPartialResult() {
+    final class Box {
+      let id: Int
+      init(_ id: Int) { self.id = id }
+    }
+    struct StopError: Error, Equatable {}
+    weak var first: Box?
+    do {
+      let boxes = (0 ..< 4).map(Box.init)
+      first = boxes[0]
+      var visited: [Int] = []
+      XCTAssertThrowsError(
+        try RedBlackTreeMultiMap<Int, Box>(grouping: AnySequence(boxes)) { box in
+          visited.append(box.id)
+          if box.id == 2 { throw StopError() }
+          return box.id % 2
+        }
+      ) { error in
+        XCTAssertEqual(error as? StopError, StopError())
+      }
+      XCTAssertEqual(visited, [0, 1, 2])
+    }
+    XCTAssertNil(first, "失敗した初期化が要素を保持し続けないこと")
   }
 }

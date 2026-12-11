@@ -86,7 +86,7 @@ final class RedBlackTreeMultiMapIndexRangeTests: RedBlackTreeTestCase {
     XCTAssertTrue(copy.isEnd(source.endIndex))
   }
 
-  /// コピー後に片方をCoW変異させた場合、変異させた側では削除済みnodeのIndexが
+  /// コピー後に片方をCoW変異させた場合、変異させた側では削除した要素のIndexが
   /// 拒否され、変異させていない側では引き続き要素として扱われること
   /// (`IndexValidity.md`の「世代違い」行)。
   func testIndexValidityAgainstOriginIsUnaffectedByCopyThenMutateCoW() {
@@ -100,7 +100,7 @@ final class RedBlackTreeMultiMapIndexRangeTests: RedBlackTreeTestCase {
   }
 
   /// 発行元の木が解放されたIndexでも、CoWで分岐して生き残った木では対応する要素へ
-  /// 解決できること(`IndexValidity.md`の「デタッチ済み」行)。
+  /// 解決できること(`IndexValidity.md`の「元ストレージ解放済み」行)。
   func testIndexOutlivingItsOriginResolvesInSurvivingCopy() {
     @inline(never)
     func makeSurvivingCopyAndIndex() -> (
@@ -122,9 +122,9 @@ final class RedBlackTreeMultiMapIndexRangeTests: RedBlackTreeTestCase {
     XCTAssertEqual(copy[index].value, "b")
   }
 
-  /// 発行元の木が解放されたIndexは、生き残った木で対応するnodeが削除・再利用されて
-  /// いれば拒否されること(`IndexValidity.md`の「デタッチ済み + 世代違い」行)。
-  func testIndexOutlivingItsOriginIsRejectedAfterSurvivingCopyRecyclesItsNode()
+  /// 発行元の木が解放されたIndexは、生き残った木で対応する要素を削除した後、
+  /// 同じキーを挿入し直しても無効のままであること(`IndexValidity.md`の「元ストレージ解放済み + 世代違い」行)。
+  func testIndexOutlivingItsOriginIsRejectedAfterSurvivingCopyRemovesAndReinsertsItsElement()
   {
     @inline(never)
     func makeSurvivingCopyAndIndex() -> (
@@ -134,8 +134,8 @@ final class RedBlackTreeMultiMapIndexRangeTests: RedBlackTreeTestCase {
         (0, "a"), (1, "b"), (1, "c"), (2, "d"),
       ]
       var copy = source
-      copy.remove(at: copy.firstIndex(of: 1)!)  // CoWが起き、copyでnodeが削除される
-      copy.insert((1, "z"))  // 同じslotが新しい世代で再利用される
+      copy.remove(at: copy.firstIndex(of: 1)!)  // copy側で対応する要素を削除する
+      copy.insert((1, "z"))  // 同じキーを挿入し直す
       return (copy, source.firstIndex(of: 1)!)
     }
 

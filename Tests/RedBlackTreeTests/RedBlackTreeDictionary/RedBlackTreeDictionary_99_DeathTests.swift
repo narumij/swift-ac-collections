@@ -928,3 +928,51 @@ extension RedBlackTreeDictionaryPreconditionDeathTests {
   }
 }
 #endif
+
+#if DEATH_TEST
+extension RedBlackTreeDictionaryDeathTests {
+
+  // 範囲Viewを別途生成したViewで置き換えて、本体全体を書き戻す操作を拒否する。
+  @Test
+  func assigningUnrelatedViewToDictionaryIndexRange_terminatesProcess() async {
+    await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
+      var collection: RedBlackTreeDictionary = [1: "a", 2: "b", 3: "c"]
+      let other: RedBlackTreeDictionary = [7: "x", 8: "y", 9: "z"]
+      let two = collection.firstIndex(of: 2)!
+      let eight = other.firstIndex(of: 8)!
+      collection[two ... two] = other[eight ... eight]
+    }
+  }
+
+  @Test
+  func assigningUnrelatedViewToDictionaryBoundRange_terminatesProcess() async {
+    await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
+      var collection: RedBlackTreeDictionary = [1: "a", 2: "b", 3: "c"]
+      let other: RedBlackTreeDictionary = [7: "x", 8: "y", 9: "z"]
+      collection[equalRange(2)] = other[equalRange(8)]
+    }
+  }
+
+  @Test
+  func assigningUnrelatedValuesToDictionary_terminatesProcess() async {
+    await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
+      var collection: RedBlackTreeDictionary = [1: "a", 2: "b"]
+      let other: RedBlackTreeDictionary = [7: "x", 8: "y"]
+      collection.values = other.values
+    }
+  }
+
+  @Test
+  func replacingThroughInoutUnrelatedValuesToDictionary_terminatesProcess() async {
+    await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
+      var collection: RedBlackTreeDictionary = [1: "a", 2: "b"]
+      let other: RedBlackTreeDictionary = [7: "x", 8: "y"]
+      func replace(_ target: inout RedBlackTreeDictionary<Int, String>.Values,
+                   with replacement: RedBlackTreeDictionary<Int, String>.Values) {
+        target = replacement
+      }
+      replace(&collection.values, with: other.values)
+    }
+  }
+}
+#endif

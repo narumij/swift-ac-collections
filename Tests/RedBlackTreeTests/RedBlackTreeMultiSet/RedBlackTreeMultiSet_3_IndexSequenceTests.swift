@@ -37,7 +37,7 @@ final class RedBlackTreeMultiSetIndexRangeTests: RedBlackTreeTestCase {
   }
 
   /// 発行元の木が解放されたIndexでも、CoWで分岐して生き残った木では対応する要素へ
-  /// 解決できること(`IndexValidity.md`の「デタッチ済み」行)。
+  /// 解決できること(`IndexValidity.md`の「元ストレージ解放済み」行)。
   func testIndexOutlivingItsOriginResolvesInSurvivingCopy() {
     @inline(never)
     func makeSurvivingCopyAndIndex() -> (
@@ -56,9 +56,9 @@ final class RedBlackTreeMultiSetIndexRangeTests: RedBlackTreeTestCase {
     XCTAssertEqual(copy[index], 1)
   }
 
-  /// 発行元の木が解放されたIndexは、生き残った木で対応するnodeが削除・再利用されて
-  /// いれば拒否されること(`IndexValidity.md`の「デタッチ済み + 世代違い」行)。
-  func testIndexOutlivingItsOriginIsRejectedAfterSurvivingCopyRecyclesItsNode()
+  /// 発行元の木が解放されたIndexは、生き残った木で対応する要素を削除した後、
+  /// 同じキーを挿入し直しても無効のままであること(`IndexValidity.md`の「元ストレージ解放済み + 世代違い」行)。
+  func testIndexOutlivingItsOriginIsRejectedAfterSurvivingCopyRemovesAndReinsertsItsElement()
   {
     @inline(never)
     func makeSurvivingCopyAndIndex() -> (
@@ -66,8 +66,8 @@ final class RedBlackTreeMultiSetIndexRangeTests: RedBlackTreeTestCase {
     ) {
       let source: RedBlackTreeMultiSet = [0, 1, 1, 2]
       var copy = source
-      copy.remove(at: copy.firstIndex(of: 1)!)  // CoWが起き、copyでnodeが削除される
-      copy.insert(1)  // 同じslotが新しい世代で再利用される
+      copy.remove(at: copy.firstIndex(of: 1)!)  // copy側で対応する要素を削除する
+      copy.insert(1)  // 同じキーを挿入し直す
       return (copy, source.firstIndex(of: 1)!)
     }
 
@@ -84,7 +84,7 @@ import XCTest
 
 final class RedBlackTreeMultiSetFormIndexLimitedTests: RedBlackTreeTestCase {
 
-  /// `formIndex(_:offsetBy:limitedBy:)`は、限界に届かなければ移動して`true`、届けば限界で止まって`false`を返すこと。
+  /// `formIndex(_:offsetBy:limitedBy:)`は、限界までの移動は`true`、超過する移動は限界で止まって`false`を返すこと。
   func testFormIndexOffsetByLimitedBy() {
     let m = RedBlackTreeMultiSet<Int>([1, 2, 2, 3])
     var i = m.startIndex

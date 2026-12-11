@@ -791,3 +791,62 @@ struct RedBlackTreeMultiSetPreconditionDeathTests {
   }
 }
 #endif
+
+#if DEATH_TEST
+extension RedBlackTreeMultiSetDeathTests {
+
+  // 範囲Viewを別途生成したViewで置き換えて、本体全体を書き戻す操作を拒否する。
+  @Test
+  func assigningUnrelatedViewToMultiSetIndexRange_terminatesProcess() async {
+    await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
+      var collection: RedBlackTreeMultiSet = [1, 2, 3]
+      let other: RedBlackTreeMultiSet = [7, 8, 9]
+      let two = collection.firstIndex(of: 2)!
+      let eight = other.firstIndex(of: 8)!
+      collection[two ... two] = other[eight ... eight]
+    }
+  }
+
+  @Test
+  func assigningUnrelatedViewToMultiSetBoundRange_terminatesProcess() async {
+    await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
+      var collection: RedBlackTreeMultiSet = [1, 2, 3]
+      let other: RedBlackTreeMultiSet = [7, 8, 9]
+      collection[equalRange(2)] = other[equalRange(8)]
+    }
+  }
+}
+#endif
+
+#if DEATH_TEST
+/// Using an index whose element was removed must stop without invalid memory access.
+enum RedBlackTreeMultiSetRemovedIndexOperation: String, CaseIterable, Codable, Sendable {
+  case subscriptRead, indexAfter, indexBefore, distanceFrom, distanceTo, removeAt
+}
+
+extension RedBlackTreeMultiSetDeathTests {
+
+  @Test(arguments: RedBlackTreeMultiSetRemovedIndexOperation.allCases)
+  func removedIndex_terminatesWithoutInvalidMemoryAccess(
+    _ operation: RedBlackTreeMultiSetRemovedIndexOperation
+  ) async {
+    let result = await #expect(
+      processExitsWith: .failure,
+      observing: [\.standardErrorContent]
+    ) { [operation = operation as RedBlackTreeMultiSetRemovedIndexOperation] in
+      var c: RedBlackTreeMultiSet = [1, 2, 2, 3]
+      let removed = c.index(after: c.startIndex)
+      c.remove(at: removed)
+      switch operation {
+      case .subscriptRead: _ = c[removed]
+      case .indexAfter: _ = c.index(after: removed)
+      case .indexBefore: _ = c.index(before: removed)
+      case .distanceFrom: _ = c.distance(from: removed, to: c.endIndex)
+      case .distanceTo: _ = c.distance(from: c.startIndex, to: removed)
+      case .removeAt: _ = c.remove(at: removed)
+      }
+    }
+    expectNoInvalidMemoryAccess(result)
+  }
+}
+#endif

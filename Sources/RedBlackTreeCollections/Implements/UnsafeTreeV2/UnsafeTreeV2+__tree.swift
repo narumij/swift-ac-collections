@@ -20,11 +20,11 @@
 //
 //===----------------------------------------------------------------------===//
 
-// MARK: - TreeNodeValueProtocol
+// MARK: - _TreeNode_KeyProtocol
 
 extension UnsafeTreeV2: _TreeNode_KeyProtocol {}
 
-// MARK: - BeginNodeProtocol
+// MARK: - BeginNodeInterface
 
 extension UnsafeTreeV2 {
 
@@ -45,7 +45,7 @@ extension UnsafeTreeV2 {
   }
 }
 
-// MARK: - EndNodeProtocol
+// MARK: - EndNodeInterface
 
 extension UnsafeTreeV2 {
 
@@ -55,7 +55,7 @@ extension UnsafeTreeV2 {
   }
 }
 
-// MARK: - RootProtocol
+// MARK: - RootInterface
 
 extension UnsafeTreeV2 {
 
@@ -65,7 +65,7 @@ extension UnsafeTreeV2 {
     unsafeAddress { UnsafePointer(__root_ptr()) }
   }
 
-  // MARK: - RootPtrProtocol
+  // MARK: - RootPtrInterface
 
   @inlinable
   package func __root_ptr() -> _NodeRef {
@@ -73,7 +73,7 @@ extension UnsafeTreeV2 {
   }
 }
 
-// MARK: - SizeProtocol
+// MARK: - SizeInterface
 
 extension UnsafeTreeV2 {
 
@@ -88,7 +88,7 @@ extension UnsafeTreeV2 {
   }
 }
 
-// MARK: - AllocatorProtocol
+// MARK: - AllocationInterface / DellocationInterface
 
 extension UnsafeTreeV2 {
 

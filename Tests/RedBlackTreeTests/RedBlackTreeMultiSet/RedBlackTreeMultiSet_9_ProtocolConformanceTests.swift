@@ -225,3 +225,21 @@ extension RedBlackTreeMultiSetProtocolConformanceTests {
     XCTAssertEqual(decoded, original)
   }
 }
+
+// MARK: - Index Equatable / Hashable
+extension RedBlackTreeMultiSetProtocolConformanceTests {
+
+  /// Indices are equal only when they denote the same position; positions holding
+  /// equal keys are still different indices.
+  func test_index_equatableAndHashable_distinguishPositions() {
+    let c: RedBlackTreeMultiSet<Int> = [1, 1, 2]
+    let first = c.startIndex
+    let second = c.index(after: first)
+
+    XCTAssertEqual(first, c.startIndex)
+    XCTAssertNotEqual(first, second)
+    XCTAssertNotEqual(first, c.endIndex)
+    XCTAssertEqual(first.hashValue, c.startIndex.hashValue)
+    XCTAssertEqual(Set([first, c.startIndex, second, c.endIndex]).count, 3)
+  }
+}

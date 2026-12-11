@@ -116,16 +116,16 @@ final class RedBlackTreeMultiMapBrokenOrderTests: RedBlackTreeTestCase {
     XCTAssertEqual(Array(tree).count, tree.count)
   }
 
-  /// 逆向きの範囲のViewで`removeFirst()`を呼んでも、止まらずに要素を返し、木は壊れず走査できること。
-  func test_reversedRange_removeFirstKeepsTreeTraversable() {
+  /// 逆向きの範囲のViewで`removeFirst()`を呼んでも、止まらずに要素を返し、元の木を引き続き走査できること。
+  func test_reversedRange_removeFirstKeepsSourceTreeTraversable() {
     let tree = make()
     var view = tree[reversedBounds]
     _ = view.removeFirst()
     XCTAssertEqual(Array(tree).count, tree.count)
   }
 
-  /// 逆向きの範囲のViewで`erase(where:)`・`removeAll(where:)`を呼んでも、止まらずに返り、木は壊れず走査できること。
-  func test_reversedRange_eraseWhereKeepsTreeTraversable() {
+  /// 逆向きの範囲のViewで`erase(where:)`・`removeAll(where:)`を呼んでも、止まらずに返り、元の木を引き続き走査できること。
+  func test_reversedRange_eraseWhereKeepsSourceTreeTraversable() {
     var tree = make()
     var erasing = tree[reversedBounds]
     erasing.erase(where: { _ in true })
@@ -352,9 +352,9 @@ final class RedBlackTreeMultiMapBrokenOrderTests: RedBlackTreeTestCase {
     }
   }
 
-  /// 順序が壊れていても、ヒント付きの挿入・更新は、どの位置をヒントにしても止まらずに返り、
+  /// 順序が壊れていても、ヒント付きの挿入は、先頭・終端・検索で得た位置をヒントにしても止まらずに返り、
   /// 木は正しい赤黒木のまま走査できること（スモークテスト）。
-  func test_hintedInsertAndUpdate_keepTreeValid() {
+  func test_hintedInsert_keepTreeValid() {
     var tree = make(seededValues(30, seed: 16))
     for v in seededValues(300, seed: 17) {
       let h = tree.lowerBound(BrokenOrderElement((v * 7) % 201))

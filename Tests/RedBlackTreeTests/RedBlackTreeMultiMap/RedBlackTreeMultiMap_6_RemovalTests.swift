@@ -15,8 +15,7 @@ final class RedBlackTreeMultiMapRemovalTests: RedBlackTreeTestCase {
     XCTAssertNil(empty.popLast())
   }
 
-  /// 空のMultiMapへの削除操作はトラップしない以上、無駄なCoW(共有される空
-  /// シングルトンバッファからの退避)も発生させないこと。
+  /// 空のコンテナに対する削除操作で、バッファをコピーしないこと。
   func test_popFirstAndPopLast_onEmptyMultiMap_doNotTriggerCopyOnWrite() {
     #if _TREE_COPY_COUNTER
     var empty = RedBlackTreeMultiMap<Int, String>()
@@ -296,14 +295,14 @@ extension RedBlackTreeMultiMapRemovalTests {
       (1, "a"), (2, "b"), (2, "c"),
     ]
     var shared = original
-    var visited: [Int] = []
+    var visited: [String] = []
 
     shared.erase {
-      visited.append($0.key);
+      visited.append($0.value);
       return false
     }
 
-    XCTAssertEqual(visited, [1, 2, 2])
+    XCTAssertEqual(visited, ["a", "b", "c"])
     XCTAssertEqual(shared.map(\.key), [1, 2, 2])
     XCTAssertTrue(
       shared.isTriviallyIdentical(to: original),
@@ -317,14 +316,14 @@ extension RedBlackTreeMultiMapRemovalTests {
       (1, "a"), (2, "b"), (2, "c"), (3, "d"),
     ]
     var shared = original
-    var visited: [Int] = []
+    var visited: [String] = []
 
     shared.erase {
-      visited.append($0.key);
+      visited.append($0.value);
       return $0.key % 2 == 0
     }
 
-    XCTAssertEqual(visited, [1, 2, 2, 3])
+    XCTAssertEqual(visited, ["a", "b", "c", "d"])
     XCTAssertEqual(shared.map(\.key), [1, 3])
     XCTAssertEqual(original.map(\.key), [1, 2, 2, 3])
   }
@@ -337,14 +336,14 @@ extension RedBlackTreeMultiMapRemovalTests {
     var shared = original
     let lo = shared.index(after: shared.startIndex)
     let hi = shared.index(lo, offsetBy: 3)
-    var visited: [Int] = []
+    var visited: [String] = []
 
     shared.erase(lo ..< hi) {
-      visited.append($0.key);
+      visited.append($0.value);
       return false
     }
 
-    XCTAssertEqual(visited, [2, 2, 3])
+    XCTAssertEqual(visited, ["b", "c", "d"])
     XCTAssertEqual(shared.map(\.key), [1, 2, 2, 3, 4])
     XCTAssertTrue(
       shared.isTriviallyIdentical(to: original),
@@ -359,14 +358,14 @@ extension RedBlackTreeMultiMapRemovalTests {
     ]
     var shared = original
     let lo = shared.index(after: shared.startIndex)
-    var visited: [Int] = []
+    var visited: [String] = []
 
     shared.erase(lo...) {
-      visited.append($0.key);
+      visited.append($0.value);
       return false
     }
 
-    XCTAssertEqual(visited, [2, 2, 3, 4])
+    XCTAssertEqual(visited, ["b", "c", "d", "e"])
     XCTAssertEqual(shared.map(\.key), [1, 2, 2, 3, 4])
     XCTAssertTrue(
       shared.isTriviallyIdentical(to: original),
@@ -615,5 +614,70 @@ extension RedBlackTreeMultiMapRemovalTests {
       XCTAssertTrue(unique.isEmpty, name)
       XCTAssertEqual(unique.capacity, capacity, name)
     }
+  }
+}
+
+extension RedBlackTreeMultiMapRemovalTests {
+
+  /// `removeFirst(_:)` counts entries, not keys, and may split the entries of one key.
+  func test_removeFirstCount_removesPrefixIncludingZeroSplitGroupAndAll() {
+    let entries = [(1, "a"), (2, "b"), (2, "c"), (2, "d"), (3, "e")]
+    for count in [0, 2, 5] {
+      var map = RedBlackTreeMultiMap(keysWithValues: entries)
+      map.removeFirst(count)
+      XCTAssertEqual(map.map(\.key), entries.dropFirst(count).map(\.0))
+      XCTAssertEqual(map.map(\.value), entries.dropFirst(count).map(\.1))
+      map.removeFirst(0)
+      XCTAssertEqual(map.count, entries.count - count)
+    }
+  }
+
+  /// `removeLast(_:)` counts entries, not keys, and may split the entries of one key.
+  func test_removeLastCount_removesSuffixIncludingZeroSplitGroupAndAll() {
+    let entries = [(1, "a"), (2, "b"), (2, "c"), (2, "d"), (3, "e")]
+    for count in [0, 2, 5] {
+      var map = RedBlackTreeMultiMap(keysWithValues: entries)
+      map.removeLast(count)
+      XCTAssertEqual(map.map(\.key), entries.dropLast(count).map(\.0))
+      XCTAssertEqual(map.map(\.value), entries.dropLast(count).map(\.1))
+      map.removeLast(0)
+      XCTAssertEqual(map.count, entries.count - count)
+    }
+  }
+}
+
+extension RedBlackTreeMultiMapRemovalTests {
+
+  /// removeSubrange() がIndex範囲・範囲式・全範囲で、その範囲の組だけを削除すること。
+  /// 同値キーの群の途中で切る範囲では、範囲外の同値キーの組が残ること。
+  func test_removeSubrange_indexRangeExpressionAndUnbounded() {
+    var map: RedBlackTreeMultiMap = [(1, "a"), (2, "b"), (2, "c"), (2, "d"), (3, "e")]
+    let start = map.index(after: map.startIndex)
+    map.removeSubrange(start ..< map.index(start, offsetBy: 2))
+    XCTAssertEqual(map.map(\.key), [1, 2, 3])
+    XCTAssertEqual(map.map(\.value), ["a", "d", "e"])
+    map.removeSubrange(map.lowerBound(3)...)
+    XCTAssertEqual(map.map(\.key), [1, 2])
+    map.removeSubrange(...)
+    XCTAssertTrue(map.isEmpty)
+  }
+}
+
+extension RedBlackTreeMultiMapRemovalTests {
+
+  /// removeAll(where:)は条件を満たす組だけを削除し、同値キーの残りの組は保つこと。
+  /// 述語のエラーはそのまま投げ、共有していた元のマップは変えないこと。
+  func test_removeAllWhere_removesMatchesAndRethrows() {
+    var map: RedBlackTreeMultiMap = [(1, "a"), (2, "b"), (2, "c"), (2, "d"), (3, "e")]
+    map.removeAll { $0.value == "c" || $0.key == 3 }
+    XCTAssertEqual(map.map(\.key), [1, 2, 2])
+    XCTAssertEqual(map.map(\.value), ["a", "b", "d"])
+
+    struct StopError: Error, Equatable {}
+    let original = map
+    XCTAssertThrowsError(try map.removeAll { _ in throw StopError() }) { error in
+      XCTAssertEqual(error as? StopError, StopError())
+    }
+    XCTAssertEqual(original.map(\.value), ["a", "b", "d"])
   }
 }

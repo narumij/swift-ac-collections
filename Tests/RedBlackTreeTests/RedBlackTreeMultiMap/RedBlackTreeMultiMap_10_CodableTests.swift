@@ -25,6 +25,7 @@ final class RedBlackTreeMultiMapCodableTests: RedBlackTreeTestCase {
     let decoded = try JSONDecoder()
       .decode(RedBlackTreeMultiMap<Int, String>.self, from: json)
     XCTAssertEqual(decoded.map(\.key), [1, 1, 2])
+    XCTAssertEqual(decoded.map(\.value), ["a", "c", "b"])
     XCTAssertEqual(decoded.count, 3)
   }
 

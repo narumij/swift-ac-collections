@@ -15,8 +15,7 @@ final class RedBlackTreeMultiSetRemovalTests: RedBlackTreeTestCase {
     XCTAssertNil(empty.popLast())
   }
 
-  /// 空集合への削除操作はトラップしない以上、無駄なCoW(共有される空シングルトン
-  /// バッファからの退避)も発生させないこと。
+  /// 空のコンテナに対する削除操作で、バッファをコピーしないこと。
   func test_popFirstAndPopLast_onEmptyMultiSet_doNotTriggerCopyOnWrite() {
     #if _TREE_COPY_COUNTER
     var empty = RedBlackTreeMultiSet<Int>()
@@ -586,5 +585,66 @@ extension RedBlackTreeMultiSetRemovalTests {
       XCTAssertTrue(unique.isEmpty, name)
       XCTAssertEqual(unique.capacity, capacity, name)
     }
+  }
+}
+
+extension RedBlackTreeMultiSetRemovalTests {
+
+  /// `removeFirst(_:)` counts members, not distinct values, and may split a group of duplicates.
+  func test_removeFirstCount_removesPrefixIncludingZeroSplitGroupAndAll() {
+    let elements = [1, 2, 2, 2, 3]
+    for count in [0, 2, 5] {
+      var set = RedBlackTreeMultiSet(elements)
+      set.removeFirst(count)
+      XCTAssertEqual(Array(set), Array(elements.dropFirst(count)))
+      set.removeFirst(0)
+      XCTAssertEqual(set.count, elements.count - count)
+    }
+  }
+
+  /// `removeLast(_:)` counts members, not distinct values, and may split a group of duplicates.
+  func test_removeLastCount_removesSuffixIncludingZeroSplitGroupAndAll() {
+    let elements = [1, 2, 2, 2, 3]
+    for count in [0, 2, 5] {
+      var set = RedBlackTreeMultiSet(elements)
+      set.removeLast(count)
+      XCTAssertEqual(Array(set), Array(elements.dropLast(count)))
+      set.removeLast(0)
+      XCTAssertEqual(set.count, elements.count - count)
+    }
+  }
+}
+
+extension RedBlackTreeMultiSetRemovalTests {
+
+  /// removeSubrange() がIndex範囲・範囲式・全範囲で、その範囲の要素だけを削除すること。
+  /// 同値要素の群の途中で切る範囲では、範囲外の同値要素が残ること。
+  func test_removeSubrange_indexRangeExpressionAndUnbounded() {
+    var set: RedBlackTreeMultiSet = [1, 2, 2, 2, 3]
+    let start = set.index(after: set.startIndex)
+    set.removeSubrange(start ..< set.index(start, offsetBy: 2))
+    XCTAssertEqual(set + [], [1, 2, 3])
+    set.removeSubrange(set.lowerBound(3)...)
+    XCTAssertEqual(set + [], [1, 2])
+    set.removeSubrange(...)
+    XCTAssertTrue(set.isEmpty)
+  }
+}
+
+extension RedBlackTreeMultiSetRemovalTests {
+
+  /// removeAll(where:)は条件を満たす要素を同値要素も含めてすべて削除し、述語のエラーは
+  /// そのまま投げ、共有していた元の集合は変えないこと。
+  func test_removeAllWhere_removesMatchesAndRethrows() {
+    var set: RedBlackTreeMultiSet = [1, 2, 2, 3, 4, 4, 5]
+    set.removeAll { $0 % 2 == 0 }
+    XCTAssertEqual(set + [], [1, 3, 5])
+
+    struct StopError: Error, Equatable {}
+    let original = set
+    XCTAssertThrowsError(try set.removeAll { _ in throw StopError() }) { error in
+      XCTAssertEqual(error as? StopError, StopError())
+    }
+    XCTAssertEqual(original + [], [1, 3, 5])
   }
 }

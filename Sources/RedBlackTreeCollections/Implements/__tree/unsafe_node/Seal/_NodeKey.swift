@@ -40,7 +40,7 @@ where Base._NodePtr == UnsafeMutablePointer<UnsafeNode>, Base._Key: Comparable {
 extension _NodeKey: Comparable {}
 
 extension _NodeKey {
-  
+
   @inlinable
   package static func lessThan(
     lhs: (node: UnsafeMutablePointer<UnsafeNode>, bitmap: _NodePathBitmap?),
@@ -55,18 +55,18 @@ extension _NodeKey {
     if lhs.node == rhs.node {
       return (false, lhs.bitmap, rhs.bitmap)
     }
-    
+
     let lk = _NodeKey(lhs.node)
     let rk = _NodeKey(rhs.node)
-    
+
     if lk < rk {
       return (true, lhs.bitmap, rhs.bitmap)
     }
-    
+
     if lk > rk {
       return (false, lhs.bitmap, rhs.bitmap)
     }
-    
+
     return _NodePathBitmap.lessThan(lhs: lhs, rhs: rhs)
   }
 

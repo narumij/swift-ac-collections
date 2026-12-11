@@ -74,7 +74,7 @@ extension UnsafeTreeV2KeyValueHandle {
   }
 }
 
-// MARK: - TreeNodeValueProtocol
+// MARK: - _TreeNode_KeyInterface / _TreePayloadValue_KeyInterface
 
 extension UnsafeTreeV2KeyValueHandle {
 

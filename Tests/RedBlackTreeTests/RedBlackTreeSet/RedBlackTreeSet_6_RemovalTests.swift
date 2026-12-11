@@ -36,29 +36,27 @@ final class RedBlackTreeSetRemoveTests: RedBlackTreeTestCase {
     XCTAssertNil(popped, "空セットの場合、popFirst() は nil を返すこと")
   }
 
-  /// popFirst() が要素を正しく取り出し、セットが更新されること
+  /// popFirst() が先頭の要素を取り出し、セットが更新されること
   func test_popFirst_nonEmpty() {
     var set = RedBlackTreeSet([1, 2, 3])
     let popped = set.popFirst()
-    XCTAssertNotNil(popped, "空でないセットでは popMin() が要素を返すこと")
-    XCTAssertTrue([1, 2, 3].contains(popped!), "取り出した要素が元のセット内の要素であること")
+    XCTAssertEqual(popped, 1, "空でないセットでは先頭の要素を返すこと")
     XCTAssertEqual(set.count, 2, "popFirst() 実行後、要素数が 1 減少すること")
     XCTAssertFalse(set.contains(popped!), "取り出した要素はセットから削除されていること")
   }
 
-  /// popFirst() が空セットの場合に nil を返すこと
+  /// popLast() が空セットの場合に nil を返すこと
   func test_popLast_empty() {
     var set = RedBlackTreeSet<Int>()
     let popped = set.popLast()
     XCTAssertNil(popped, "空セットの場合、popLast() は nil を返すこと")
   }
 
-  /// popLast() / removeLast() が要素を正しく取り出し、セットが更新されること
+  /// popLast() が末尾の要素を取り出し、セットが更新されること
   func test_popLast_nonEmpty() {
     var set = RedBlackTreeSet([1, 2, 3])
     let popped = set.popLast()
-    XCTAssertNotNil(popped, "空でないセットでは末尾の要素を返すこと")
-    XCTAssertTrue([1, 2, 3].contains(popped!), "取り出した要素が元のセット内の要素であること")
+    XCTAssertEqual(popped, 3, "空でないセットでは末尾の要素を返すこと")
     XCTAssertEqual(set.count, 2, "実行後、要素数が 1 減少すること")
     XCTAssertFalse(set.contains(popped!), "取り出した要素はセットから削除されていること")
   }
@@ -111,8 +109,19 @@ final class RedBlackTreeSetRemoveTests: RedBlackTreeTestCase {
     var set = RedBlackTreeSet([1, 2, 3, 4, 5])
     let start = set.index(after: set.startIndex)
     let end = set.index(start, offsetBy: 3)
-    set.erase(start ..< end)
+    set.removeSubrange(start ..< end)
     XCTAssertEqual(set.sorted(), [1, 5], "指定範囲の要素を削除すること")
+  }
+
+  /// removeSubrange() が範囲式と全範囲でも、その範囲の要素だけを削除すること
+  func test_removeSubrange_expressionAndUnbounded() {
+    var set = RedBlackTreeSet([1, 2, 3, 4, 5])
+    set.removeSubrange(set.lowerBound(4)...)
+    XCTAssertEqual(set.sorted(), [1, 2, 3])
+    set.removeSubrange(...set.lowerBound(1))
+    XCTAssertEqual(set.sorted(), [2, 3])
+    set.removeSubrange(...)
+    XCTAssertTrue(set.isEmpty)
   }
 
   /// removeAll() がセットを空にすること
@@ -178,7 +187,7 @@ final class RedBlackTreeSetRemoveTests: RedBlackTreeTestCase {
     XCTAssertEqual(DeinitializeCounter.count, 0)
   }
 
-  /// popFirst/popLast/remove(_:)/remove(at:)/removeFirst/removeLastが、保持していた
+  /// popFirst/popLast/remove(_:)/removeFirst/removeAllが、保持していた
   /// 参照型要素を正しく解放すること(二重解放やリークがないこと)
   func test_variousRemovalMethods_releaseRetainedReferenceElementsExactlyOnce()
   {
@@ -223,8 +232,7 @@ final class RedBlackTreeSetRemoveTests: RedBlackTreeTestCase {
     XCTAssertEqual(DeinitializeCounter.count, 0)
   }
 
-  /// 空集合への削除操作はトラップしない以上、無駄なCoW(共有される空シングルトン
-  /// バッファからの退避)も発生させないこと。
+  /// 空のコンテナに対する削除操作で、バッファをコピーしないこと。
   func test_removalMethods_onEmptySet_doNotTriggerCopyOnWrite() {
     #if _TREE_COPY_COUNTER
     var set = RedBlackTreeSet<Int>()
@@ -269,18 +277,9 @@ final class RedBlackTreeSetRemoveTests: RedBlackTreeTestCase {
 
 extension RedBlackTreeSetRemoveTests {
 
-  /// removeFirstが空のときはエラーを投げること
-  ///
-  /// - Note: 実際にはエラーを投げず、事前条件違反としてプロセスを停止する。XCTestでは停止を
-  ///   検証できないため、本文は空のままにしてある。停止の検証は
-  ///   `RedBlackTreeSet_99_DeathTests.swift`の`removingFirstFromEmptySet_terminatesProcess`が行う。
-  ///   `-Ounchecked`では停止を保証しない(`Design-RuntimeChecks.md`)。
-  func test_removeFirst_throws_whenEmpty() {
-    //    var set = RedBlackTreeSet<Int>()
-    //    XCTAssertThrowsError({
-    //      _ = set.removeFirst()
-    //    }(), "removeFirst() should preconditionFailure when empty")
-  }
+  // 空のremoveFirst/removeLastの停止は_99_DeathTestsの
+  // removingFirstFromEmptySet_terminatesProcess / removingLastFromEmptySet_terminatesProcessで確認する。
+  // -Ouncheckedでは停止を保証しない。
 
   /// removeFirstが1要素のとき正しく動作すること
   func test_removeFirst_singleElement() {
@@ -296,19 +295,6 @@ extension RedBlackTreeSetRemoveTests {
     let removed = set.removeFirst()
     XCTAssertEqual(removed, 1)
     XCTAssertEqual(set.sorted(), [2, 3])
-  }
-
-  /// removeLastが空のときはエラーを投げること
-  ///
-  /// - Note: 実際にはエラーを投げず、事前条件違反としてプロセスを停止する。XCTestでは停止を
-  ///   検証できないため、本文は空のままにしてある。停止の検証は
-  ///   `RedBlackTreeSet_99_DeathTests.swift`の`removingLastFromEmptySet_terminatesProcess`が行う。
-  ///   `-Ounchecked`では停止を保証しない(`Design-RuntimeChecks.md`)。
-  func test_removeLast_throws_whenEmpty() {
-    //    var set = RedBlackTreeSet<Int>()
-    //    XCTAssertThrowsError({
-    //      _ = set.removeLast()
-    //    }(), "removeLast() should preconditionFailure when empty")
   }
 
 }
@@ -785,5 +771,23 @@ extension RedBlackTreeSetRemoveTests {
       tree.removeLast(0)
       XCTAssertEqual(tree.count, 4 - count)
     }
+  }
+}
+
+extension RedBlackTreeSetRemoveTests {
+
+  /// removeAll(where:)は条件を満たす要素だけを削除し、述語のエラーはそのまま投げ、
+  /// 共有していた元の集合は変えないこと。
+  func test_removeAllWhere_removesMatchesAndRethrows() {
+    var set = RedBlackTreeSet([1, 2, 3, 4, 5])
+    set.removeAll { $0 % 2 == 0 }
+    XCTAssertEqual(set + [], [1, 3, 5])
+
+    struct StopError: Error, Equatable {}
+    let original = set
+    XCTAssertThrowsError(try set.removeAll { _ in throw StopError() }) { error in
+      XCTAssertEqual(error as? StopError, StopError())
+    }
+    XCTAssertEqual(original + [], [1, 3, 5])
   }
 }

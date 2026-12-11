@@ -104,6 +104,8 @@ protocol FindHintLeafProtocol_ptr: ~Copyable,
 
 extension FindHintLeafProtocol_ptr where Self: ~Copyable {
 
+  // コメントと実装にずれがあるらしいが、C++由来なのでそのまま
+  
   /// Find leaf place to insert closest to `__hint`
   /// First check prior to `__hint`.
   /// Next check after `__hint`.

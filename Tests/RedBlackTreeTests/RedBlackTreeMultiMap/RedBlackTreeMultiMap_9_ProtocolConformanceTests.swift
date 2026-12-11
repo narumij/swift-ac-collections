@@ -214,3 +214,21 @@ extension RedBlackTreeMultiMapProtocolConformanceTests {
     XCTAssertFalse(longer.lexicographicallyPrecedes(shorter, by: <))
   }
 }
+
+// MARK: - Index Equatable / Hashable
+extension RedBlackTreeMultiMapProtocolConformanceTests {
+
+  /// Indices are equal only when they denote the same position; positions holding
+  /// equal keys are still different indices.
+  func test_index_equatableAndHashable_distinguishPositions() {
+    let c: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (1, "b"), (2, "c")]
+    let first = c.startIndex
+    let second = c.index(after: first)
+
+    XCTAssertEqual(first, c.startIndex)
+    XCTAssertNotEqual(first, second)
+    XCTAssertNotEqual(first, c.endIndex)
+    XCTAssertEqual(first.hashValue, c.startIndex.hashValue)
+    XCTAssertEqual(Set([first, c.startIndex, second, c.endIndex]).count, 3)
+  }
+}

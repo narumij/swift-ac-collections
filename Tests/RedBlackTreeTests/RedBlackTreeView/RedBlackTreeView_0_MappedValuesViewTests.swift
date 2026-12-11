@@ -56,45 +56,6 @@ final class RedBlackTreeMappedValuesViewTests: RedBlackTreeTestCase {
     XCTAssertEqual(copy.map(\.value), ["a", "b", "c"])
   }
 
-  func test_valuesSwapAt_selectedIndices_swapsValuesInsideExplicitIndexRange() {
-    var dictionary: RedBlackTreeDictionary<Int, String> = [
-      1: "outside-before", 2: "first", 3: "middle", 4: "last",
-      5: "outside-after",
-    ]
-    let lower = dictionary.index(dictionary.startIndex, offsetBy: 1)
-    let upper = dictionary.index(dictionary.startIndex, offsetBy: 4)
-    let last = dictionary.index(before: upper)
-
-    dictionary.values.swapAt(lower, last)
-
-    XCTAssertEqual(dictionary.map(\.key), [1, 2, 3, 4, 5])
-    XCTAssertEqual(
-      dictionary.map(\.value),
-      ["outside-before", "last", "middle", "first", "outside-after"]
-    )
-  }
-
-  func test_valuesSwapAt_selectedIndices_preservesValueSemanticsAfterCopy() {
-    var dictionary: RedBlackTreeDictionary<Int, String> = [
-      1: "outside-before", 2: "first", 3: "last", 4: "outside-after",
-    ]
-    let lower = dictionary.index(dictionary.startIndex, offsetBy: 1)
-    let upper = dictionary.index(dictionary.startIndex, offsetBy: 3)
-    let last = dictionary.index(before: upper)
-    let copy = dictionary
-
-    dictionary.values.swapAt(lower, last)
-
-    XCTAssertEqual(
-      dictionary.map(\.value),
-      ["outside-before", "last", "first", "outside-after"]
-    )
-    XCTAssertEqual(
-      copy.map(\.value),
-      ["outside-before", "first", "last", "outside-after"]
-    )
-  }
-
   func test_valuesSubscript_getReturnsValueAtPosition() {
     let dictionary: RedBlackTreeDictionary = [1: "a", 2: "b", 3: "c"]
     let index = dictionary.index(dictionary.startIndex, offsetBy: 1)
@@ -150,8 +111,7 @@ final class RedBlackTreeMappedValuesViewTests: RedBlackTreeTestCase {
     XCTAssertNil(empty.values.popLast())
   }
 
-  /// 空のビューに対する削除系操作は、トラップしない以上、無駄なCoW
-  /// (共有される空シングルトンバッファからの退避)も発生させないこと。
+  /// 空のビューに対する削除操作で、バッファをコピーしないこと。
   func test_valuesRemovalMethods_onEmptyView_doNotTriggerCopyOnWrite() {
     #if _TREE_COPY_COUNTER
     var empty = RedBlackTreeDictionary<Int, String>()
@@ -382,5 +342,206 @@ extension RedBlackTreeMappedValuesViewTests {
     }
     XCTAssertFalse(dictionary.values.description.isEmpty)
     XCTAssertFalse(dictionary.values.debugDescription.isEmpty)
+  }
+}
+
+// MARK: - 部分範囲（MultiMapのキー添字）
+
+/// 範囲Viewの`values`が読み取り専用になったため、本体の一部だけを表すValuesは
+/// MultiMapのキー添字`map[key]`だけになった。範囲外を持つValuesの仕様はこちらで確かめる。
+extension RedBlackTreeMappedValuesViewTests {
+
+  private struct ComparisonCountingKey: Comparable {
+    nonisolated(unsafe) static var comparisonCount = 0
+
+    let value: Int
+
+    static func < (lhs: Self, rhs: Self) -> Bool {
+      comparisonCount += 1
+      return lhs.value < rhs.value
+    }
+  }
+
+  private func makeKeyGroupMap() -> RedBlackTreeMultiMap<Int, String> {
+    [(1, "outside-before"), (2, "b"), (2, "c"), (2, "d"), (3, "outside-after")]
+  }
+
+  /// 取り出したキー群のValuesで、位置1つの読み書きと`swapAt`はキーを比較しないこと。
+  func test_keyGroupSingleIndexOperations_doNotCompareKeys() {
+    let map = RedBlackTreeMultiMap<ComparisonCountingKey, String>(
+      keysWithValues: [(0, "0"), (1, "1"), (1, "2"), (1, "3"), (2, "4")]
+        .map { (ComparisonCountingKey(value: $0), $1) }
+    )
+    var values = map[ComparisonCountingKey(value: 1)]
+    let first = values.startIndex
+    let last = map.index(before: values.endIndex)
+
+    ComparisonCountingKey.comparisonCount = 0
+    XCTAssertEqual(values[first], "1")
+    XCTAssertEqual(ComparisonCountingKey.comparisonCount, 0)
+
+    values[first] = "changed"
+    XCTAssertEqual(ComparisonCountingKey.comparisonCount, 0)
+    XCTAssertEqual(Array(values), ["changed", "2", "3"])
+
+    values.swapAt(first, last)
+    XCTAssertEqual(ComparisonCountingKey.comparisonCount, 0)
+    XCTAssertEqual(Array(values), ["3", "2", "changed"])
+    XCTAssertEqual(map.map(\.value), ["0", "1", "2", "3", "4"])
+  }
+
+  /// `map[key][i]`で値をその場で変更するとき、値をコピーしないこと（RBT-093）。
+  func test_keyGroupSubscript_modifyInPlace_doesNotCopyValue() {
+    final class Ref {}
+    struct Probe {
+      var ref = Ref()
+      mutating func isUnique() -> Bool { isKnownUniquelyReferenced(&ref) }
+    }
+    var map: RedBlackTreeMultiMap<Int, Probe> = [
+      (0, Probe()), (1, Probe()), (1, Probe()), (2, Probe()),
+    ]
+    let i = map.index(after: map.index(after: map.startIndex))
+    XCTAssertEqual(map[1][i].isUnique(), true)
+  }
+
+  /// キー群の`erase()`はキー群のペアだけを消し、消した範囲の直後のIndexを返すこと。
+  func test_keyGroupErase_returnsIndexAfterRemovedRangeAndKeepsOutside() {
+    var map = makeKeyGroupMap()
+    let next = map[2].erase()
+    XCTAssertEqual(map[next].key, 3)
+    XCTAssertEqual(map.map(\.value), ["outside-before", "outside-after"])
+  }
+
+  /// キー群の`removeAll()`はキー群のペアだけを消すこと。
+  func test_keyGroupRemoveAll_keepsPairsOutside() {
+    var map = makeKeyGroupMap()
+    map[2].removeAll()
+    XCTAssertEqual(map.map(\.value), ["outside-before", "outside-after"])
+  }
+
+  /// `removeFirst(_:)` / `removeLast(_:)`はキー群の先頭・末尾から指定件数のペアを消すこと。
+  func test_keyGroupRemoveFirstAndLastCount_removePairsFromGroupEnds() {
+    var front = makeKeyGroupMap()
+    front[2].removeFirst(2)
+    XCTAssertEqual(front.map(\.value), ["outside-before", "d", "outside-after"])
+
+    var back = makeKeyGroupMap()
+    back[2].removeLast(2)
+    XCTAssertEqual(back.map(\.value), ["outside-before", "b", "outside-after"])
+  }
+
+  /// キー群の`erase(where:)`で先頭を消しても、取り出したValuesには残りが残ること。
+  func test_keyGroupEraseWhere_removingFirstElement_keepsRest() {
+    let map = makeKeyGroupMap()
+    var values = map[2]
+    values.erase(where: { $0 == "b" })
+    XCTAssertEqual(Array(values), ["c", "d"])
+  }
+
+  /// 共有中の木で、キー群の`erase(where:)`が何も消さないとき、木をコピーしないこと。
+  /// 述語はキー群の各値に1回ずつ順に呼ばれること（RBT-081）。
+  func test_keyGroupEraseWhere_nothingMatches_keepsSharedStorage() {
+    let original = makeKeyGroupMap()
+    var shared = original
+    var visited: [String] = []
+
+    shared[2].erase {
+      visited.append($0)
+      return false
+    }
+
+    XCTAssertEqual(visited, ["b", "c", "d"])
+    XCTAssertTrue(
+      shared.isTriviallyIdentical(to: original),
+      "何も消さないerase(where:)で木がコピーされた"
+    )
+  }
+
+  /// キー群の`erase(where:)`は述語のエラーをそのまま投げ、投げた後は述語を呼ばず、
+  /// キー群の外のペアに触れないこと。共有していた元のMultiMapは変わらないこと。
+  /// 変更側の途中状態は契約がないため、外のペアが残り、元のペアだけを持つことだけを確かめる（RBT-046 X2）。
+  func test_keyGroupEraseWhere_rethrowsPredicateErrorAndKeepsSharedOriginal() {
+    struct StopError: Error, Equatable {}
+    var map = makeKeyGroupMap()
+    let original = map
+    var visited: [String] = []
+
+    XCTAssertThrowsError(
+      try map[2].erase(where: { value in
+        visited.append(value)
+        if value == "c" { throw StopError() }
+        return value == "b"
+      })
+    ) { error in XCTAssertEqual(error as? StopError, StopError()) }
+    XCTAssertEqual(visited, ["b", "c"], "キー群の先頭から順に呼ばれ、エラーの後は呼ばれないこと")
+    XCTAssertEqual(original.map(\.value), ["outside-before", "b", "c", "d", "outside-after"])
+    XCTAssertEqual(map.first?.value, "outside-before")
+    XCTAssertEqual(map.last?.value, "outside-after")
+    XCTAssertTrue(map.allSatisfy { pair in original.contains { $0 == pair } })
+  }
+
+  /// 最初の一致より前で投げた場合も、同じく投げた後は述語を呼ばず、外のペアと共有元を変えないこと（RBT-094）。
+  func test_keyGroupEraseWhere_throwsBeforeFirstMatchAndKeepsSharedOriginal() {
+    struct StopError: Error, Equatable {}
+    var map = makeKeyGroupMap()
+    let original = map
+    var visited: [String] = []
+
+    XCTAssertThrowsError(
+      try map[2].erase(where: { value in
+        visited.append(value)
+        if value == "c" { throw StopError() }
+        return false
+      })
+    ) { error in XCTAssertEqual(error as? StopError, StopError()) }
+    XCTAssertEqual(visited, ["b", "c"])
+    XCTAssertEqual(original.map(\.value), ["outside-before", "b", "c", "d", "outside-after"])
+    XCTAssertEqual(map.first?.value, "outside-before")
+    XCTAssertEqual(map.last?.value, "outside-after")
+    XCTAssertTrue(map.allSatisfy { pair in original.contains { $0 == pair } })
+  }
+
+  /// 共有中の木から取り出したキー群のValuesで`erase(where:)`しても、
+  /// Valuesには残りが残り、元のMultiMapは変わらないこと（RBT-094）。
+  func test_keyGroupEraseWhere_onStandaloneValuesOfSharedTree_keepsRestAndOriginal() {
+    let original = makeKeyGroupMap()
+    var values = original[2]
+    var visited: [String] = []
+
+    values.erase {
+      visited.append($0)
+      return $0 != "c"
+    }
+
+    XCTAssertEqual(visited, ["b", "c", "d"])
+    XCTAssertEqual(Array(values), ["c"])
+    XCTAssertEqual(values.count, 1)
+    XCTAssertEqual(original.map(\.value), ["outside-before", "b", "c", "d", "outside-after"])
+  }
+
+  /// 取り出したキー群のValuesで、述語がすべてに一致すると、Valuesは空になり
+  /// startIndexとendIndexが一致し、元のMultiMapは変わらないこと（RBT-094）。
+  func test_keyGroupEraseWhere_allMatchOnStandaloneValues_emptiesValues() {
+    let original = makeKeyGroupMap()
+    var values = original[2]
+
+    values.erase { _ in true }
+
+    XCTAssertTrue(values.isEmpty)
+    XCTAssertEqual(values.startIndex, values.endIndex)
+    XCTAssertEqual(original.map(\.value), ["outside-before", "b", "c", "d", "outside-after"])
+  }
+
+  /// 同じ木を共有するValuesどうしの比較は、それぞれが表す範囲の値で行うこと。
+  func test_comparison_checksBothBoundsOfValuesSharingStorage() {
+    let map: RedBlackTreeMultiMap<Int, Int> = [(1, 10), (2, 20), (3, 30)]
+    let whole = map.values
+
+    XCTAssertEqual(whole, map.values)
+    XCTAssertFalse(whole < map.values)
+    XCTAssertNotEqual(whole, map[1])
+    XCTAssertTrue(map[1] < whole)
+    XCTAssertNotEqual(whole, map[2])
+    XCTAssertTrue(whole < map[2])
   }
 }

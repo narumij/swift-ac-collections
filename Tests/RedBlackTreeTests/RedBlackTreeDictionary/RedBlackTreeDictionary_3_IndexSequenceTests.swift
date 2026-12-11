@@ -81,7 +81,7 @@ final class RedBlackTreeDictionaryIndexRangeTests: RedBlackTreeTestCase {
   }
 
   /// 発行元の木が解放されたIndexでも、CoWで分岐して生き残った木では対応する要素へ
-  /// 解決できること(`IndexValidity.md`の「デタッチ済み」行)。
+  /// 解決できること(`IndexValidity.md`の「元ストレージ解放済み」行)。
   func testIndexOutlivingItsOriginResolvesInSurvivingCopy() {
     @inline(never)
     func makeSurvivingCopyAndIndex() -> (
@@ -102,9 +102,9 @@ final class RedBlackTreeDictionaryIndexRangeTests: RedBlackTreeTestCase {
     XCTAssertEqual(copy[index].value, "b")
   }
 
-  /// 発行元の木が解放されたIndexは、生き残った木で対応するnodeが削除・再利用されて
-  /// いれば拒否されること(`IndexValidity.md`の「デタッチ済み + 世代違い」行)。
-  func testIndexOutlivingItsOriginIsRejectedAfterSurvivingCopyRecyclesItsNode()
+  /// 発行元の木が解放されたIndexは、生き残った木で対応する要素を削除した後、
+  /// 同じキーを挿入し直しても無効のままであること(`IndexValidity.md`の「元ストレージ解放済み + 世代違い」行)。
+  func testIndexOutlivingItsOriginIsRejectedAfterSurvivingCopyRemovesAndReinsertsItsElement()
   {
     @inline(never)
     func makeSurvivingCopyAndIndex() -> (
@@ -113,8 +113,8 @@ final class RedBlackTreeDictionaryIndexRangeTests: RedBlackTreeTestCase {
     ) {
       let source: RedBlackTreeDictionary = [0: "a", 1: "b", 2: "c"]
       var copy = source
-      copy.remove(at: copy.index(forKey: 1)!)  // CoWが起き、copyでnodeが削除される
-      copy.insert((1, "z"))  // 同じslotが新しい世代で再利用される
+      copy.remove(at: copy.index(forKey: 1)!)  // copy側で対応する要素を削除する
+      copy.insert((1, "z"))  // 同じキーを挿入し直す
       return (copy, source.index(forKey: 1)!)
     }
 

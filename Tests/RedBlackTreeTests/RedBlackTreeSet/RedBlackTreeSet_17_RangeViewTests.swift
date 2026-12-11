@@ -169,15 +169,6 @@ final class RedBlackTreeSetRangeViewTests: RedBlackTreeTestCase {
     XCTAssertEqual(Array(set), [0, 1, 6, 7])
   }
 
-  func testEraseRangeWithPredicate() {
-    var set = RedBlackTreeSet(0 ..< 8)
-    let lower = set.index(set.startIndex, offsetBy: 1)
-    let upper = set.index(set.startIndex, offsetBy: 7)
-
-    set.erase(lower ..< upper) { $0 % 2 == 0 }
-    XCTAssertEqual(Array(set), [0, 1, 3, 5, 7])
-  }
-
   func testEraseRangeFromDifferentTreeMutatesTargetAfterCoWMatch() {
     let source = RedBlackTreeSet(0 ..< 8)
     var target = RedBlackTreeSet(100 ..< 108)

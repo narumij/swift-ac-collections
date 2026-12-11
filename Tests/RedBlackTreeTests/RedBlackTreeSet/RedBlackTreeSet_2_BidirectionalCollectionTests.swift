@@ -3,7 +3,7 @@ import XCTest
 
 final class RedBlackTreeSetBidirectionalCollectionTests: RedBlackTreeTestCase {
 
-  /// startIndexとendIndexの正しさ、および範囲外インデックスの確認を行うこと
+  /// startIndexが先頭を指し、endIndexの直前が末尾を指すこと
   func test_startIndex_endIndex() {
     // 事前条件: 集合に[1,2,3]
     let set = RedBlackTreeSet([1, 2, 3])
@@ -24,8 +24,7 @@ final class RedBlackTreeSetBidirectionalCollectionTests: RedBlackTreeTestCase {
     let lastIndex = set.index(before: end)
     XCTAssertEqual(set[lastIndex], 3)
 
-    // - endIndex自体は範囲外でアクセス不可である（コメントのみ記載）
-    // XCTAssertThrowsError { _ = set[end] } // コメント: 実行すると範囲外アクセスでクラッシュのため、説明のみ
+    // endIndexへの要素アクセスの拒否は、終了テストで確認する。
   }
 
   /// countが要素数と一致すること
@@ -136,7 +135,7 @@ final class RedBlackTreeSetBidirectionalCollectionTests: RedBlackTreeTestCase {
     var idx = set.startIndex
     let limit = set.index(after: set.startIndex)  // 2番目までを制限
 
-    // 実行: offsetBy(2, limitedBy: limit) → 制限超過で移動不可
+    // 実行: offsetBy(2, limitedBy: limit) → limitまで移動して失敗
     let didMove = set.formIndex(&idx, offsetBy: 2, limitedBy: limit)
 
     // 事後条件:

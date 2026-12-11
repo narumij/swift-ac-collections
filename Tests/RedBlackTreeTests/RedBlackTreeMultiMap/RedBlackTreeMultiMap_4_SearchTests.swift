@@ -84,3 +84,25 @@ final class RedBlackTreeMultiMapFindTests: RedBlackTreeTestCase {
     XCTAssertEqual(m.find(9), m.endIndex)
   }
 }
+
+extension RedBlackTreeMultiMapSearchTests {
+
+  /// firstIndex(after:)は指定キーより大きい最初の組、lastIndex(before:)は指定キーより小さい
+  /// 最後の組を指し、該当がなければnilを返すこと。指定キーと等しい組は群ごと飛ばす。
+  func test_firstIndexAfterAndLastIndexBefore_skipEqualKeyGroupAndReturnNilWhenNone() {
+    let map: RedBlackTreeMultiMap = [(10, "a"), (20, "b"), (20, "c"), (20, "d"), (30, "e")]
+
+    XCTAssertEqual(map.firstIndex(after: 20).map { map[$0].value }, "e")
+    XCTAssertNil(map.firstIndex(after: 30))
+
+    XCTAssertEqual(map.lastIndex(before: 20).map { map[$0].value }, "a")
+    XCTAssertNil(map.lastIndex(before: 10))
+
+    XCTAssertEqual(map.lastIndex(before: 25).map { map[$0].value }, "d")
+    XCTAssertEqual(map.firstIndex(after: 15).map { map[$0].value }, "b")
+
+    let empty = RedBlackTreeMultiMap<Int, String>()
+    XCTAssertNil(empty.firstIndex(after: 0))
+    XCTAssertNil(empty.lastIndex(before: 0))
+  }
+}

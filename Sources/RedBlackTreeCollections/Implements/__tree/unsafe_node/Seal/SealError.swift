@@ -102,7 +102,7 @@ package func errorMessage<E: Error>(_ e: E) -> String {
 }
 
 extension Result where Failure == SealError {
-  
+
   @inlinable
   func unsafeGet() -> Success {
     switch self {

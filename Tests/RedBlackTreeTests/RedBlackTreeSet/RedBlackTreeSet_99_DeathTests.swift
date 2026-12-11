@@ -541,7 +541,8 @@ private func indexAfterSlotReused65536Times() -> (
   return (set, stale)
 }
 
-// RBT-104: 同じ場所を何度使い回しても、消した要素のIndexは中身や古いリンクを読む前に停止すること。
+// RBT-104: 同じ場所で65536回削除したあと、空のままの場所を指す古いIndexを拒否すること。
+// 世代が周回して別の要素が入った場合まで、失効の検出を保証するテストではない。
 struct RedBlackTreeSetHeavilyReusedSlotDeathTests {
 
   @Test
@@ -814,6 +815,32 @@ extension RedBlackTreeSetPreconditionDeathTests {
       tree.formIndex(&index, offsetBy: 1)
     }
     expectNoInvalidMemoryAccess(result)
+  }
+}
+#endif
+
+#if DEATH_TEST
+extension RedBlackTreeSetDeathTests {
+
+  // 範囲Viewを別途生成したViewで置き換えて、本体全体を書き戻す操作を拒否する。
+  @Test
+  func assigningUnrelatedViewToSetIndexRange_terminatesProcess() async {
+    await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
+      var set: RedBlackTreeSet = [1, 2, 3]
+      let other: RedBlackTreeSet = [7, 8, 9]
+      let two = set.firstIndex(of: 2)!
+      let eight = other.firstIndex(of: 8)!
+      set[two ... two] = other[eight ... eight]
+    }
+  }
+
+  @Test
+  func assigningUnrelatedViewToSetBoundRange_terminatesProcess() async {
+    await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
+      var set: RedBlackTreeSet = [1, 2, 3]
+      let other: RedBlackTreeSet = [7, 8, 9]
+      set[equalRange(2)] = other[equalRange(8)]
+    }
   }
 }
 #endif

@@ -243,9 +243,9 @@ struct RedBlackTreeViewPreconditionDeathTests {
       processExitsWith: .failure,
       observing: [\.standardErrorContent]
     ) {
-      let dict: RedBlackTreeDictionary = [2: "b", 3: "c", 4: "d"]
-      var values = dict.values
-      values.removeFirst(4)
+      // 木には5組あり、キー2の群は3組。群の件数を超える指定で止まること。
+      var map: RedBlackTreeMultiMap = [(1, "a"), (2, "b"), (2, "c"), (2, "d"), (3, "e")]
+      map[2].removeFirst(4)
     }
     expectNoInvalidMemoryAccess(result)
   }
@@ -256,9 +256,9 @@ struct RedBlackTreeViewPreconditionDeathTests {
       processExitsWith: .failure,
       observing: [\.standardErrorContent]
     ) {
-      let dict: RedBlackTreeDictionary = [2: "b", 3: "c", 4: "d"]
-      var values = dict.values
-      values.removeLast(4)
+      // 木には5組あり、キー2の群は3組。群の件数を超える指定で止まること。
+      var map: RedBlackTreeMultiMap = [(1, "a"), (2, "b"), (2, "c"), (2, "d"), (3, "e")]
+      map[2].removeLast(4)
     }
     expectNoInvalidMemoryAccess(result)
   }

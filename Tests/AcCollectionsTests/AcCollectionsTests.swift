@@ -1,8 +1,13 @@
 import AcCollections
 import XCTest
 
-#if DEBUG
-  @testable import RedBlackTreeCollections
+#if _TREE_ALLOCATION_COUNTER
+  @testable import var RedBlackTreeCollections.allocatedCount
+  @testable import var RedBlackTreeCollections.deallocatedCount
+  @testable import var RedBlackTreeCollections.nodeInitializedCount
+  @testable import var RedBlackTreeCollections.nodeDeinitializedCount
+  @testable import var RedBlackTreeCollections.payloadInitializedCount
+  @testable import var RedBlackTreeCollections.payloadDeinitializedCount
 #endif
 
 /// `AcCollections` is a facade consisting only of `@_exported import` declarations, and its dedicated target had

@@ -3,14 +3,14 @@ import XCTest
 
 final class RedBlackTreeSetSequenceTests: RedBlackTreeTestCase {
 
-  // MARK: - map動作チェックと併せて、初期化内容のチェック
+  // MARK: - 列挙と併せて、初期化内容のチェック
 
   /// 空のセットの内容が空であること
   func test_emptyInitialization() {
-    // 事前条件: 空のマルチセットを初期化
+    // 事前条件: 空のセットを初期化
     let set = RedBlackTreeSet<Int>()
 
-    // 実行: mapで全要素取得
+    // 実行: 配列への連結で全要素取得
     let mappedElements = set + []
 
     // 事後条件:
@@ -22,7 +22,7 @@ final class RedBlackTreeSetSequenceTests: RedBlackTreeTestCase {
     // 事前条件: 最小容量10で初期化
     let set = RedBlackTreeSet<Int>(minimumCapacity: 10)
 
-    // 実行: mapで全要素取得
+    // 実行: 配列への連結で全要素取得
     let mappedElements = set + []
 
     // 事後条件:
@@ -31,10 +31,10 @@ final class RedBlackTreeSetSequenceTests: RedBlackTreeTestCase {
 
   /// 内容が重複なく昇順であること(Array)
   func test_sequenceInitialization() {
-    // 事前条件: Sequence [3, 1, 2, 1, 3]
+    // 事前条件: Sequence [3, 1, 2, 1, 3, 4, 4, 5]
     let set = RedBlackTreeSet<Int>([3, 1, 2, 1, 3, 4, 4, 5])
 
-    // 実行: mapで全要素取得
+    // 実行: 配列への連結で全要素取得
     let mappedElements = set + []
 
     // 事後条件:
@@ -44,10 +44,10 @@ final class RedBlackTreeSetSequenceTests: RedBlackTreeTestCase {
 
   /// 内容が重複なく昇順であること(AnySequence)
   func test_anySequenceInitialization() {
-    // 事前条件: Sequence [3, 1, 2, 1, 3]
+    // 事前条件: Sequence [3, 1, 2, 1, 3, 4, 4, 5]
     let set = RedBlackTreeSet<Int>(AnySequence([3, 1, 2, 1, 3, 4, 4, 5]))
 
-    // 実行: mapで全要素取得
+    // 実行: 配列への連結で全要素取得
     let mappedElements = set + []
 
     // 事後条件:
@@ -57,10 +57,10 @@ final class RedBlackTreeSetSequenceTests: RedBlackTreeTestCase {
 
   /// 内容が重複なく昇順であること(Range)
   func test_rangeInitialization() {
-    // 事前条件: Range [1...3]
+    // 事前条件: Range [1...4]
     let set = RedBlackTreeSet<Int>(1 ... 4)
 
-    // 実行: mapで全要素取得
+    // 実行: 配列への連結で全要素取得
     let mappedElements = set + []
 
     // 事後条件:
@@ -70,10 +70,10 @@ final class RedBlackTreeSetSequenceTests: RedBlackTreeTestCase {
 
   /// 内容が重複なく昇順であること(逆Range)
   func test_reverseRangeInitialization() {
-    // 事前条件: for(i = 3; i >= 0; --i) { }
+    // 事前条件: 3から1まで降順に列挙するSequence
     let set = RedBlackTreeSet<Int>(stride(from: 3, through: 1, by: -1))
 
-    // 実行: mapで全要素取得
+    // 実行: 配列への連結で全要素取得
     let mappedElements = set + []
 
     // 事後条件: ソート済み [1, 2, 3]
@@ -109,7 +109,7 @@ final class RedBlackTreeSetSequenceTests: RedBlackTreeTestCase {
     XCTAssertEqual(mappedElements, sortedElements, "一致すること")
   }
 
-  // MARK: - map以外の動作チェック
+  // MARK: - その他のSequence操作
 
   /// forでRedBlackTreeSetの要素を正しく列挙できること
   func test_empty_set_for() {

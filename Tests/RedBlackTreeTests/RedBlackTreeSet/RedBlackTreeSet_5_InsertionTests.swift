@@ -82,8 +82,8 @@ final class RedBlackTreeSetInsertionTests: RedBlackTreeTestCase {
     )
   }
 
-  /// 複数要素をinsert(contentsOf:)で挿入した場合、全要素が含まれること
-  func test_insert_multipleElements() {
+  /// 複数要素をmerge(_:)で挿入した場合、全要素が含まれること
+  func test_merge_multipleElements() {
     // 事前条件: 空集合を用意
     var set = RedBlackTreeSet<Int>()
 
@@ -97,8 +97,8 @@ final class RedBlackTreeSetInsertionTests: RedBlackTreeTestCase {
     XCTAssertEqual(set + [], [1, 2, 3, 4, 5])
   }
 
-  /// 別のRedBlackTreeSetの要素をinsert(contentsOf:)で追加できること
-  func test_insert_fromAnotherSet() {
+  /// 別のRedBlackTreeSetの要素をmerge(_:)で追加できること
+  func test_merge_fromAnotherSet() {
     // 事前条件: setA = [1,3], setB = [2,4]
     var setA = RedBlackTreeSet([1, 3])
     let setB = RedBlackTreeSet([2, 4])
@@ -113,8 +113,8 @@ final class RedBlackTreeSetInsertionTests: RedBlackTreeTestCase {
     XCTAssertEqual(setA + [], [1, 2, 3, 4])
   }
 
-  /// 別のRedBlackTreeMultiSetの要素をinsert(contentsOf:)で追加できること
-  func test_insert_fromMultiSet() {
+  /// 別のRedBlackTreeMultiSetの要素をmerge(_:)で追加できること
+  func test_merge_fromMultiSet() {
     // 事前条件: set = [1,3], multiSet = [2,4,4]
     var set = RedBlackTreeSet([1, 3])
     let multiSet = RedBlackTreeMultiSet([2, 4, 4])
@@ -215,7 +215,7 @@ final class RedBlackTreeSetInsertionTests: RedBlackTreeTestCase {
     XCTAssertEqual(set + [], [1, 2])
   }
 
-  /// update(with:)で既存要素が更新されず、新規要素は追加されること
+  /// update(with:)で既存要素は置換されて旧要素を返し、新規要素は追加されてnilを返すこと
   func test_update_withElement() {
     // 事前条件: 集合に[1,3]を用意
     var set = RedBlackTreeSet([1, 3])
@@ -226,7 +226,7 @@ final class RedBlackTreeSetInsertionTests: RedBlackTreeTestCase {
 
     // 事後条件:
     // - updateNew == nil（新規要素）
-    // - updateExisting == 3（既存要素で更新されず）
+    // - updateExisting == 3（置換前の要素）
     // - 要素数 == 3
     // - 要素は昇順（順序保証仕様）
     XCTAssertNil(updateNew)
@@ -259,6 +259,8 @@ final class RedBlackTreeSetInsertionTests: RedBlackTreeTestCase {
     XCTAssertTrue(inserted.memberAfterInsert === original)
     XCTAssertFalse(rejected.inserted)
     XCTAssertTrue(rejected.memberAfterInsert === original)
+    XCTAssertEqual(set.count, 1)
+    XCTAssertTrue(set.first === original)
   }
 
   /// ヒント付きinsertが新規要素と重複要素を正しく扱うこと
@@ -394,8 +396,7 @@ final class RedBlackTreeSetInsertionTests: RedBlackTreeTestCase {
   }
 
   /// 空のSetに対して`erase(exactly:)`を呼んでもトラップせず、`nil`を返すこと。
-  /// トラップしない以上、無駄なCoW(共有される空シングルトンバッファからの退避)も
-  /// 発生しないこと。
+  /// コピー回数の計測を有効にした構成では、バッファをコピーしないことも確認する。
   func test_eraseExactly_onEmptySetReturnsNilWithoutCopy() {
     var set = RedBlackTreeSet<Int>()
 

@@ -106,3 +106,35 @@ extension RedBlackTreeSetProtocolConformanceTests {
     XCTAssertFalse(longer.lexicographicallyPrecedes(shorter))
   }
 }
+
+// MARK: - Range views across trees
+extension RedBlackTreeSetProtocolConformanceTests {
+
+  func test_equatable_rangeViewsFromDifferentTreesCompareByElements() {
+    let aa = RedBlackTreeSet<Int>(0 ... 5)
+    let bb = RedBlackTreeSet<Int>(3 ... 8)
+
+    XCTAssertEqual(
+      aa[aa.lowerBound(3) ..< aa.lowerBound(6)],
+      bb[bb.lowerBound(3) ..< bb.lowerBound(6)]
+    )
+    XCTAssertNotEqual(
+      aa[aa.lowerBound(2) ..< aa.lowerBound(6)],
+      bb[bb.lowerBound(3) ..< bb.lowerBound(6)]
+    )
+  }
+
+  func test_comparable_rangeViewsFromDifferentTreesOrderByElements() {
+    let aa = RedBlackTreeSet<Int>(0 ... 5)
+    let bb = RedBlackTreeSet<Int>(3 ... 8)
+
+    XCTAssertTrue(
+      aa[aa.lowerBound(2) ..< aa.lowerBound(6)]
+        < bb[bb.lowerBound(3) ..< bb.lowerBound(6)]
+    )
+    XCTAssertFalse(
+      bb[bb.lowerBound(3) ..< bb.lowerBound(6)]
+        < aa[aa.lowerBound(2) ..< aa.lowerBound(6)]
+    )
+  }
+}

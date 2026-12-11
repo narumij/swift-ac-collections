@@ -198,3 +198,15 @@ extension RedBlackTreeDictionaryProtocolConformanceTests {
     XCTAssertFalse(longer.lexicographicallyPrecedes(shorter, by: <))
   }
 }
+
+// MARK: - Range views across trees
+extension RedBlackTreeDictionaryProtocolConformanceTests {
+
+  func test_comparable_rangeViewsFromDifferentTreesOrderByElements() {
+    let aa = RedBlackTreeDictionary<Int, Int>(uniqueKeysWithValues: (0 ... 5).map { ($0, $0) })
+    let bb = RedBlackTreeDictionary<Int, Int>(uniqueKeysWithValues: (3 ... 8).map { ($0, $0) })
+
+    XCTAssertTrue(aa[aa.lowerBound(2) ..< aa.lowerBound(6)] < bb[bb.lowerBound(3) ..< bb.lowerBound(6)])
+    XCTAssertFalse(bb[bb.lowerBound(3) ..< bb.lowerBound(6)] < aa[aa.lowerBound(2) ..< aa.lowerBound(6)])
+  }
+}

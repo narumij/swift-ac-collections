@@ -1,8 +1,7 @@
 // RedBlackTreeSetAlgebraFullTests.swift
 // swift-tools-version:5.10
 //
-// すべての SetAlgebra API を網羅するテスト。
-// 既存の CornerCaseTests と併用して OK。
+// 集合演算・関係演算を標準Setと比較し、集合の代数法則を確認するテスト。
 
 import RedBlackTreeCollections
 import XCTest
@@ -26,7 +25,7 @@ final class RedBlackTreeSetAlgebraStressTests: RedBlackTreeTestCase {
     )
   }
 
-  // MARK: ── API 9 個の機能比較 ─────────────────────────────────────────
+  // MARK: ── 非変更系の集合演算 4 種の機能比較 ─────────────────────────────────────────
 
   func testAllSetAlgebraOperationsEquivalence() {
     var rng = SplitMix64(seed: 0xFACE_FEED)
@@ -88,13 +87,13 @@ final class RedBlackTreeSetAlgebraStressTests: RedBlackTreeTestCase {
       sLSub.subtract(sR)
       assertEquiv(lhsSub, RedBlackTreeSet(sLSub))
 
-      // “rhs は無変化” を保証
-      assertEquiv(rhs, rhs)  // 型安全のためダミーチェック
-      XCTAssertEqual(rhs.sorted(), RedBlackTreeSet(sR).sorted())
+      // 共有していた元の集合と相手は変わらない。
+      assertEquiv(lhs, sL)
+      assertEquiv(rhs, sR)
     }
   }
 
-  // MARK: ── 関係演算 3 種 ─────────────────────────────────────────────
+  // MARK: ── 関係演算 5 種 ─────────────────────────────────────────────
 
   func testRelationOperationsMatchSwiftSet() {
     var rng = SplitMix64(seed: 0x0DDC_0FFE)

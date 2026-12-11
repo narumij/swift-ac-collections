@@ -29,8 +29,7 @@ final class RedBlackTreeKeyOnlyRangeViewTests: RedBlackTreeTestCase {
     XCTAssertEqual(Array(set), [2])
   }
 
-  /// 空のビューに対する削除系操作は、トラップしない以上、無駄なCoW
-  /// (共有される空シングルトンバッファからの退避)も発生させないこと。
+  /// 空のビューに対する削除操作で、バッファをコピーしないこと。
   func test_removalMethods_onEmptyView_doNotTriggerCopyOnWrite() {
     #if _TREE_COPY_COUNTER
     var empty = RedBlackTreeSet<Int>()
@@ -50,7 +49,7 @@ final class RedBlackTreeKeyOnlyRangeViewTests: RedBlackTreeTestCase {
     #endif
   }
 
-  func test_eraseWhere_onStandaloneViewRemovesOnlyMatchingElements() {
+  func test_eraseWhere_throughSubscriptRemovesOnlyMatchingElements() {
     var set: RedBlackTreeSet = [1, 2, 3, 4]
 
     set[...].erase(where: { $0.isMultiple(of: 2) })

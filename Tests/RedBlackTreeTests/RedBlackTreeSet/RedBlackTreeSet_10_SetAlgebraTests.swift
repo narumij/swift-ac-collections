@@ -69,7 +69,7 @@ final class RedBlackTreeSetSetAlgebraTests: RedBlackTreeTestCase {
 
 extension RedBlackTreeSetSetAlgebraTests {
 
-  /// formUnionで一方の集合が空のとき、もう一方がそのまま残ること
+  /// formUnionで相手の集合が空のとき、受け手の要素がそのまま残ること
   func test_formUnion_withEmptySet() {
     var set1 = RedBlackTreeSet([1, 2, 3])
     let set2 = RedBlackTreeSet<Int>()
@@ -155,7 +155,7 @@ extension RedBlackTreeSetSetAlgebraTests {
     XCTAssertEqual(Array(result), [1, 2, 3])
   }
 
-  /// subtract(_:) が正しく動作すること（勝手に生えるメソッド）
+  /// subtracting(_:) が相手に含まれる要素を除いた集合を返すこと
   func test_subtracting_removesElementsInOther() {
     let a = RedBlackTreeSet([1, 2, 3, 4, 5])
     let b = RedBlackTreeSet([3, 4, 5, 6, 7])

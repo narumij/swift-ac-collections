@@ -25,12 +25,7 @@ extension UnsafeTreeV2 {
 
     // CoWの発火回数を観察するためのプロパティ
     package var copyCount: UInt {
-      get { _buffer.header.copyCount }
-      set {
-        _buffer.withUnsafeMutablePointerToHeader {
-          $0.pointee.copyCount = newValue
-        }
-      }
+      _buffer.header.copyCount
     }
 }
 #endif

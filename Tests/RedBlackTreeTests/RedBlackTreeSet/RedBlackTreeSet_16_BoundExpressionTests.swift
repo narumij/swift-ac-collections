@@ -387,7 +387,7 @@ final class RedBlackTreeSetBoundPublicBehaviorTests: RedBlackTreeTestCase {
     XCTAssertNil(observed)
   }
 
-  func testBoundCopiesAcrossInlineAndArrayStorage() {
+  func testAppendingToBoundCopiesKeepsEarlierExpressionsUnchanged() {
     let tree = RedBlackTreeSet<Int>(0 ..< 8)
     let first = RedBlackTreeBoundExpression<Int>.lowerBound(3)
     let second = first.before

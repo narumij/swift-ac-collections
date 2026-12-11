@@ -35,11 +35,6 @@ extension UnsafeTreeV2 {
   }
 
   @inlinable
-  internal mutating func _strongEnsureUnique() {
-    return ensureUnique()
-  }
-
-  @inlinable
   internal mutating func ensureUniqueKeepingPrevious() -> UnsafeTreeV2? {
     let isUnique = isUnique()
     guard !isUnique else { return nil }

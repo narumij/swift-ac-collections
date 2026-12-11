@@ -25,8 +25,47 @@ extension RedBlackTreeDictionary {
     let start = index(endIndex, offsetBy: -k)
     erase(start..<endIndex)
   }
+}
 
+extension RedBlackTreeDictionary {
+  /// Removes the members selected by a valid, ascending index range.
+  ///
+  /// - Complexity: O(log *n* + *k* log *n*) in the worst case, where *k* is the number of
+  ///   removed elements and *n* is the collection’s count.
+  @inlinable
+  public mutating func removeSubrange(_ bounds: IndexRange) {
+    erase(bounds)
+  }
 
+  /// Removes the members selected by a valid index range expression.
+  ///
+  /// - Complexity: O(log *n* + *k* log *n*) in the worst case, where *k* is the number of
+  ///   removed elements and *n* is the collection’s count.
+  @inlinable
+  public mutating func removeSubrange(_ bounds: IndexRangeExpression) {
+    erase(bounds)
+  }
+
+  /// Removes all members.
+  ///
+  /// - Complexity: O(log *n* + *k* log *n*) in the worst case, where *k* is the number of
+  ///   removed elements and *n* is the collection’s count.
+  @inlinable
+  public mutating func removeSubrange(_ bounds: UnboundedRange) {
+    erase(bounds)
+  }
+
+  /// Removes each member for which `shouldBeRemoved` returns `true`.
+  /// Rethrows errors from the predicate; the intermediate removal state is unspecified.
+  ///
+  /// - Complexity: O(n log n)
+  @inlinable
+  public mutating func removeAll(where shouldBeRemoved: (Element) throws -> Bool) rethrows {
+    try erase(where: shouldBeRemoved)
+  }
+}
+
+extension RedBlackTreeDictionary {
   /// Creates a dictionary, keeping the last key-value pair for each equivalent key.
   @inlinable
   public init<S: Sequence>(keysWithValues pairs: S) where S.Element == (Key, Value) {
@@ -92,43 +131,5 @@ extension RedBlackTreeDictionary {
     let result = try body(&value)
     updateValue(value, forKey: key)
     return result
-  }
-}
-
-extension RedBlackTreeDictionary {
-  /// Removes the members selected by a valid, ascending index range.
-  ///
-  /// - Complexity: O(log *n* + *k* log *n*) in the worst case, where *k* is the number of
-  ///   removed elements and *n* is the collection’s count.
-  @inlinable
-  public mutating func removeSubrange(_ bounds: IndexRange) {
-    erase(bounds)
-  }
-
-  /// Removes the members selected by a valid index range expression.
-  ///
-  /// - Complexity: O(log *n* + *k* log *n*) in the worst case, where *k* is the number of
-  ///   removed elements and *n* is the collection’s count.
-  @inlinable
-  public mutating func removeSubrange(_ bounds: IndexRangeExpression) {
-    erase(bounds)
-  }
-
-  /// Removes all members.
-  ///
-  /// - Complexity: O(log *n* + *k* log *n*) in the worst case, where *k* is the number of
-  ///   removed elements and *n* is the collection’s count.
-  @inlinable
-  public mutating func removeSubrange(_ bounds: UnboundedRange) {
-    erase(bounds)
-  }
-
-  /// Removes each member for which `shouldBeRemoved` returns `true`.
-  /// Rethrows errors from the predicate; the intermediate removal state is unspecified.
-  ///
-  /// - Complexity: O(n log n)
-  @inlinable
-  public mutating func removeAll(where shouldBeRemoved: (Element) throws -> Bool) rethrows {
-    try erase(where: shouldBeRemoved)
   }
 }

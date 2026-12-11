@@ -263,7 +263,7 @@ extension RedBlackTreeDictionary {
   }
 
   @inlinable
-  func makeView(range: _SafeRange) -> Result<View, SealError> {
+  func makeViewWithValidate(range: _SafeRange) -> Result<View, SealError> {
     range
       .flatMap(__tree_.validated(range:))
       .map(makeView(range:))
@@ -280,7 +280,7 @@ extension RedBlackTreeDictionary {
 
     @inline(__always) get {
       do {
-        return try makeView(range: range).get()
+        return try makeViewWithValidate(range: range).get()
       } catch {
         fatalError("\(error)")
       }
@@ -288,7 +288,7 @@ extension RedBlackTreeDictionary {
 
     @inline(__always) _modify {
       do {
-        var view = try makeView(range: range).get()
+        var view = try makeViewWithValidate(range: range).get()
         let tag = view._tag
         self = Self() // yield中のCoWキャンセル。考えた人賢い
         defer {

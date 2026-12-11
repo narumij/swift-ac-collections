@@ -77,7 +77,7 @@ final class RedBlackTreeMultiMapRangeViewTests: RedBlackTreeTestCase {
     XCTAssertEqual(map.map(\.value), ["c", "d"])
   }
 
-  func test_rangeValuesSwapAt_changesOnlyValuesInsideRange() {
+  func test_keyValuesSwapAt_changesOnlyValuesForThatKey() {
     var map: RedBlackTreeMultiMap = [
       (0, "outside-before"), (1, "first"), (1, "middle"), (1, "last"),
       (2, "outside-after"),
@@ -118,7 +118,7 @@ final class RedBlackTreeMultiMapRangeViewTests: RedBlackTreeTestCase {
     XCTAssertTrue(map.isEmpty)
   }
 
-  func test_rangeValuesSwapAt_preservesValueSemanticsAfterCopy() {
+  func test_keyValuesSwapAt_preservesValueSemanticsAfterCopy() {
     var map: RedBlackTreeMultiMap = [(1, "first"), (1, "middle"), (1, "last")]
     let range = map[1]
     let first = range.startIndex
@@ -147,5 +147,31 @@ extension RedBlackTreeMultiMapRangeViewTests {
     XCTAssertTrue(view.isEmpty)
     XCTAssertEqual(view.map(\.value), [])
     XCTAssertEqual(view.reversed().map(\.value), [])
+  }
+}
+
+extension RedBlackTreeMultiMapRangeViewTests {
+
+  func test_rangeKeysAndValues_distinguishEqualKeysByPosition() {
+    let map: RedBlackTreeMultiMap = [
+      (0, "z"), (1, "a"), (1, "b"), (1, "c"), (2, "x"),
+    ]
+    let lower = map.index(map.startIndex, offsetBy: 2)
+    let upper = map.index(map.startIndex, offsetBy: 4)
+    let view = map[lower ..< upper]
+
+    XCTAssertEqual(Array(view.keys), [1, 1])
+    XCTAssertEqual(Array(view.values), ["b", "c"])
+  }
+
+  func test_rangeValues_keepContentsAfterBaseIsMutated() {
+    var map: RedBlackTreeMultiMap = [(1, "a"), (1, "b"), (2, "c")]
+    let values = map[...].values
+
+    map.insert(key: 1, value: "added")
+    _ = map.removeFirst()
+
+    XCTAssertEqual(Array(values), ["a", "b", "c"])
+    XCTAssertEqual(Array(map.values), ["b", "added", "c"])
   }
 }

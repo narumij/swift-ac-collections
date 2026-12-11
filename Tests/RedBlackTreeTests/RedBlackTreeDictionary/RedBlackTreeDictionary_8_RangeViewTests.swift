@@ -108,3 +108,27 @@ final class RedBlackTreeDictionaryRangeViewTests: RedBlackTreeTestCase {
     XCTAssertEqual(dictionary.map(\.key), [1, 3])
   }
 }
+
+extension RedBlackTreeDictionaryRangeViewTests {
+
+  func test_rangeKeysAndValues_containOnlyEntriesInsideView() {
+    let dictionary: RedBlackTreeDictionary = [3: "c", 1: "a", 2: "b", 4: "d"]
+    let lower = dictionary.index(after: dictionary.startIndex)
+    let upper = dictionary.index(before: dictionary.endIndex)
+    let view = dictionary[lower ..< upper]
+
+    XCTAssertEqual(Array(view.keys), [2, 3])
+    XCTAssertEqual(Array(view.values), ["b", "c"])
+  }
+
+  func test_rangeValues_keepContentsAfterBaseIsMutated() {
+    var dictionary: RedBlackTreeDictionary = [1: "a", 2: "b", 3: "c"]
+    let values = dictionary[...].values
+
+    dictionary[2] = "changed"
+    dictionary[4] = "d"
+
+    XCTAssertEqual(Array(values), ["a", "b", "c"])
+    XCTAssertEqual(Array(dictionary.values), ["a", "changed", "c", "d"])
+  }
+}

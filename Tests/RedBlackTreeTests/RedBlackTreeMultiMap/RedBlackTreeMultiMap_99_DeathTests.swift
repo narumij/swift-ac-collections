@@ -783,3 +783,78 @@ struct RedBlackTreeMultiMapPreconditionDeathTests {
   }
 }
 #endif
+
+#if DEATH_TEST
+extension RedBlackTreeMultiMapDeathTests {
+
+  // 範囲Viewを別途生成したViewで置き換えて、本体全体を書き戻す操作を拒否する。
+  @Test
+  func assigningUnrelatedViewToMultiMapIndexRange_terminatesProcess() async {
+    await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
+      var collection: RedBlackTreeMultiMap = [(1, "a"), (2, "b"), (3, "c")]
+      let other: RedBlackTreeMultiMap = [(7, "x"), (8, "y"), (9, "z")]
+      let two = collection.firstIndex(of: 2)!
+      let eight = other.firstIndex(of: 8)!
+      collection[two ... two] = other[eight ... eight]
+    }
+  }
+
+  @Test
+  func assigningUnrelatedViewToMultiMapBoundRange_terminatesProcess() async {
+    await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
+      var collection: RedBlackTreeMultiMap = [(1, "a"), (2, "b"), (3, "c")]
+      let other: RedBlackTreeMultiMap = [(7, "x"), (8, "y"), (9, "z")]
+      collection[equalRange(2)] = other[equalRange(8)]
+    }
+  }
+
+  @Test
+  func assigningUnrelatedViewToMultiMapKey_terminatesProcess() async {
+    await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
+      var collection: RedBlackTreeMultiMap = [(1, "a"), (2, "b"), (2, "c")]
+      let other: RedBlackTreeMultiMap = [(7, "x"), (8, "y"), (8, "z")]
+      collection[2] = other[8]
+    }
+  }
+
+  @Test
+  func assigningUnrelatedEmptyViewToMultiMapKey_terminatesProcess() async {
+    await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
+      var collection: RedBlackTreeMultiMap = [(1, "a"), (2, "b"), (2, "c")]
+      let other: RedBlackTreeMultiMap = [(7, "x"), (8, "y"), (8, "z")]
+      collection[2] = other[99]
+    }
+  }
+
+  @Test
+  func assigningUnrelatedValuesToMultiMap_terminatesProcess() async {
+    await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
+      var collection: RedBlackTreeMultiMap = [(1, "a"), (2, "b")]
+      let other: RedBlackTreeMultiMap = [(7, "x"), (8, "y")]
+      collection.values = other.values
+    }
+  }
+
+  @Test
+  func replacingThroughInoutUnrelatedValuesToMultiMap_terminatesProcess() async {
+    await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
+      var collection: RedBlackTreeMultiMap = [(1, "a"), (2, "b")]
+      let other: RedBlackTreeMultiMap = [(7, "x"), (8, "y")]
+      func replace(_ target: inout RedBlackTreeMultiMap<Int, String>.Values,
+                   with replacement: RedBlackTreeMultiMap<Int, String>.Values) {
+        target = replacement
+      }
+      replace(&collection.values, with: other.values)
+    }
+  }
+
+  @Test
+  func assigningKeyGroupToMultiMapValues_terminatesProcess() async {
+    await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
+      var collection: RedBlackTreeMultiMap = [(1, "a"), (2, "b")]
+      let other: RedBlackTreeMultiMap = [(7, "x"), (8, "y"), (8, "z")]
+      collection.values = other[8]
+    }
+  }
+}
+#endif

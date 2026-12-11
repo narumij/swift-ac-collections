@@ -62,8 +62,9 @@ extension RedBlackTreeDictionaryProtocolConformanceTests {
     XCTAssertTrue(mirror.children.allSatisfy { $0.label == nil })
     let pairs = mirror.children.compactMap { $0.value as? (key: Int, value: String) }
     XCTAssertEqual(pairs.count, dict.count)
-    XCTAssertEqual(Set(pairs.map(\.key)), [1, 2])
-    XCTAssertEqual(Set(pairs.map(\.value)), ["a", "b"])
+    let sortedPairs = pairs.sorted { $0.key < $1.key }
+    XCTAssertEqual(sortedPairs.map(\.key), [1, 2])
+    XCTAssertEqual(sortedPairs.map(\.value), ["a", "b"])
   }
 
   /// 空のDictionaryの子は0件であること

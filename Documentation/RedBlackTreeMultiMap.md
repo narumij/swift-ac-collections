@@ -136,7 +136,7 @@ for value in pairs.values {
 ```
 
 The `keys` property returns a lazily mapped sequence.
-The `values` property returns a mutable `RedBlackTreeMappedValuesView`.
+The `values` property returns a read-only sequence of mapped values in the range.
 Neither copies the elements into an array.
 
 The range view is not read-only. Calling a mutating operation directly on the original

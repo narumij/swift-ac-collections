@@ -143,8 +143,7 @@ for value in pairs.values {
 
 `keys` はキーを遅延走査するための Sequence を返します。
 
-`values` は値を走査するだけでなく、
-mapped valueを変更できる `RedBlackTreeMappedValuesView` を返します。
+`values` は範囲内の値を走査するための読み取り専用 Sequence を返します。
 
 range view 自体も読み取り専用ではありません。
 元の multimap の subscript に対して変更操作を直接呼び出すと、

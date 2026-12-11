@@ -18,7 +18,7 @@
 | --- | --- | --- | --- |
 | `RedBlackTreeKeyOnlyRangeView` | Set / MultiSet | Key | Keyの範囲をMutable Viewとして扱う |
 | `RedBlackTreeKeyValueRangeView` | MultiMap / Dictionary | `(Key, Value)` | Key-Valueの範囲をMutable Viewとして扱う |
-| `RedBlackTreeMappedValuesView` | MultiMap / Dictionary / KeyValue Range View | Value | mapped valueをMutable Viewとして扱う。MultiMapの `subscript(key:)`、Map系とKeyValue Range Viewの `values` が返す |
+| `RedBlackTreeMappedValuesView` | MultiMap / Dictionary | Value | mapped valueをMutable Viewとして扱う。MultiMapの `subscript(key:)`、Map系本体の `values` が返す |
 
 ## 基本状態と参照
 
@@ -30,7 +30,7 @@
 | `subscript(position:)` | — | — | ✅ | Index位置の要素を参照する |
 | `subscript(position:)` setter | — | — | ✅ | Index位置のmapped valueを更新する |
 | `keys` | — | ✅ | — | KeyValue Viewのキーを遅延走査する |
-| `values` | — | ✅ | — | mapped valueを扱うMappedValues Viewを返す |
+| `values` | — | ✅ | — | KeyValue Viewの値を遅延走査する読み取り専用Sequenceを返す |
 
 ## Index
 

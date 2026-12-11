@@ -188,7 +188,7 @@ extension UnsafeTreeV2 {
   @inlinable
   func approves(_ index: _TieWrap) -> Bool {
     _buffer.withUnsafeMutablePointerToHeader {
-      .init(_p: $0.pointee.end_ptr) == index.end
+      $0.tieWrapEnd == index.end
     }
   }
 }

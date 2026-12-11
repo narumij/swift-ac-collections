@@ -131,80 +131,32 @@ extension RedBlackTreeSetSetAlgebraTests {
 
 extension RedBlackTreeSetSetAlgebraTests {
 
-  /// union操作のスモークテスト
-  func test_smoke_union() {
-    let a = RedBlackTreeSet([1, 3, 5])
-    let b = RedBlackTreeSet([2, 4, 6])
-    let result = a.union(b)
-    XCTAssertFalse(result.isEmpty)
-  }
-
-  /// intersection操作のスモークテスト
-  func test_smoke_intersection() {
-    let a = RedBlackTreeSet([1, 2, 3])
-    let b = RedBlackTreeSet([3, 4, 5])
-    let result = a.intersection(b)
-    XCTAssertFalse(result.isEmpty || result.isEmpty)
-  }
-
-  /// symmetricDifference操作のスモークテスト
-  func test_smoke_symmetricDifference() {
-    let a = RedBlackTreeSet([1, 2, 3])
-    let b = RedBlackTreeSet([3, 4, 5])
-    let result = a.symmetricDifference(b)
-    XCTAssertFalse(result.isEmpty || result.isEmpty)
-  }
-
-  /// formUnion操作のスモークテスト
-  func test_smoke_formUnion() {
-    var a = RedBlackTreeSet([1, 3, 5])
-    let b = RedBlackTreeSet([2, 4, 6])
-    a.formUnion(b)
-    XCTAssertFalse(a.isEmpty)
-  }
-
-  /// formIntersection操作のスモークテスト
-  func test_smoke_formIntersection() {
-    var a = RedBlackTreeSet([1, 2, 3])
-    let b = RedBlackTreeSet([3, 4, 5])
-    a.formIntersection(b)
-    XCTAssertFalse(a.isEmpty || a.isEmpty)
-  }
-
-  /// formSymmetricDifference操作のスモークテスト
-  func test_smoke_formSymmetricDifference() {
-    var a = RedBlackTreeSet([1, 2, 3])
-    let b = RedBlackTreeSet([3, 4, 5])
-    a.formSymmetricDifference(b)
-    XCTAssertFalse(a.isEmpty || a.isEmpty)
-  }
-
-  /// union操作で空集合を使ったスモークテスト
-  func test_smoke_union_withEmpty() {
+  /// union操作で受け手が空集合の場合
+  func test_union_withEmptyReceiver() {
     let a = RedBlackTreeSet<Int>()
     let b = RedBlackTreeSet([1, 2, 3])
     let result = a.union(b)
-    XCTAssertFalse(result.isEmpty)
+    XCTAssertEqual(Array(result), [1, 2, 3])
   }
 
-  /// intersection操作で空集合を使ったスモークテスト
-  func test_smoke_intersection_withEmpty() {
+  /// intersection操作で受け手が空集合の場合
+  func test_intersection_withEmptyReceiver() {
     let a = RedBlackTreeSet<Int>()
     let b = RedBlackTreeSet([1, 2, 3])
     let result = a.intersection(b)
     XCTAssertTrue(result.isEmpty)
   }
 
-  /// symmetricDifference操作で空集合を使ったスモークテスト
-  func test_smoke_symmetricDifference_withEmpty() {
+  /// symmetricDifference操作で受け手が空集合の場合
+  func test_symmetricDifference_withEmptyReceiver() {
     let a = RedBlackTreeSet<Int>()
     let b = RedBlackTreeSet([1, 2, 3])
     let result = a.symmetricDifference(b)
-    XCTAssertFalse(result.isEmpty)
+    XCTAssertEqual(Array(result), [1, 2, 3])
   }
 
   /// subtract(_:) が正しく動作すること（勝手に生えるメソッド）
-  func test_smoke_subtract() {
+  func test_subtracting_removesElementsInOther() {
     let a = RedBlackTreeSet([1, 2, 3, 4, 5])
     let b = RedBlackTreeSet([3, 4, 5, 6, 7])
     let result = a.subtracting(b)
@@ -212,7 +164,7 @@ extension RedBlackTreeSetSetAlgebraTests {
   }
 
   /// formSubtract(_:) が正しく動作すること（勝手に生えるメソッド）
-  func test_smoke_formSubtract() {
+  func test_subtract_removesElementsInOtherInPlace() {
     var a = RedBlackTreeSet([1, 2, 3, 4, 5])
     let b = RedBlackTreeSet([3, 4, 5, 6, 7])
     a.subtract(b)

@@ -5,20 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.9.7] - 2026-12-12
 
 ### Added
 - TSanで保留している並行CoWテストの範囲・根拠・再確認条件と、修正済みの寿命不具合との違いを設計文書に追加
 - 赤黒木4型の並行読み取り・別々のコピーへの並行変更と、元の木の全削除に並行するIndexの`dump`を確認する回帰テストを追加
 
 ### Changed
+- コレクションズの仕様テストを整理し、名前・説明を検査内容に合わせて更新。重複や製品コードを検査していないテストを整理し、4型の操作・Index・範囲Viewの確認不足を補強
 - Dictionary・MultiMapのKeyValue範囲Viewの`values`を、編集可能なViewから読み取り専用の遅延Sequenceへ変更。本体の`values`とMultiMapのキー添字は編集可能なViewを維持し、関連する日英文書・API表・Docコメントを更新
 - 赤黒木4型の対応するメソッドの配置を揃え、Index範囲生成・ノード回収の内部処理を整理。UnsafeTreeV2のテスト用プロパティとコピー回数の設定処理をTests側へ移動
 - 赤黒木のIndex内部を、遅延生成する共有参照から、ノードと終端のポインタ・タグ・世代を保持する方式へ変更。Index生成時の共有参照の初期化処理を廃止
-- Setの成功・失敗検索ベンチマークで、`endIndex`を検索ループの前に取得するよう変更
 - TSanの実験経路廃止に伴い、通常経路と重複する実験用CIジョブを削除。共有元解放後のコピーへの並行変更テスト16件は、CoWの所有権移行に関するTSan報告のため`THREAD_SANITIZER`指定時だけ保留し、通常テスト・ASanでは継続
 
 ### Fixed
+- `AcCollections`の再公開テストで、赤黒木モジュールの直接importにより再公開の欠落を見逃す問題を修正。内部キー比較テストも、テスト側の同等な実装ではなく製品の既定実装を検査するよう修正
+- メモリ配置の比較テストで、テスト用バッファの手動解放が呼ばれずメモリが残る問題を修正
 - 赤黒木4型のIndex・Boundによる範囲添字、MultiMapのキー添字、Dictionary・MultiMap本体の`values`で、別Viewへの丸ごと差し替えを`precondition`で拒否。右辺の木全体が書き戻され、左辺の対象範囲外まで置き換わる問題に対処し、差し替え禁止のDocコメントとDeath Testを追加
 - Indexの失効・CoW・メモリ安全性の文書を現行実装に合わせて更新。4型のDocコメントで失効検出の保証範囲を揃え、別のCoW分岐から取得したIndexの解決費用を計算量の前提に補足
 - API表でDictionary・MultiMapの`elementsEqual(_:)`・`lexicographicallyPrecedes(_:)`を利用可能としていた記載を訂正し、`by:`付きの形式と区別

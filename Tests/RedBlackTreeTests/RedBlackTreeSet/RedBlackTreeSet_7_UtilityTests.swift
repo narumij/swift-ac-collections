@@ -21,17 +21,17 @@ final class RedBlackTreeSetUtilityTests: RedBlackTreeTestCase {
     XCTAssertGreaterThanOrEqual(set.capacity, 10)
   }
 
-  /// isValid(index:) が有効インデックスを正しく判定すること
-  func test_isValid_index_valid() {
+  /// isElement(at:) が要素を指すIndexにtrueを返すこと
+  func test_isElement_true_forElementIndex() {
     let set = RedBlackTreeSet([1, 2, 3])
     let index = set.startIndex
-    XCTAssertTrue(set.isValid(index))
+    XCTAssertTrue(set.isElement(at: index))
   }
 
-  /// isValid(index:) が無効インデックスを正しく判定すること
-  func test_isValid_index_invalid() {
+  /// endIndexは有効な終端だが要素を指さないため、isElement(at:)がfalseを返すこと
+  func test_isElement_false_forEndIndex() {
     let set = RedBlackTreeSet([1, 2, 3])
-    let invalidIndex = set.endIndex
-    XCTAssertFalse(set.isValid(invalidIndex))
+    let end = set.endIndex
+    XCTAssertFalse(set.isElement(at: end))
   }
 }

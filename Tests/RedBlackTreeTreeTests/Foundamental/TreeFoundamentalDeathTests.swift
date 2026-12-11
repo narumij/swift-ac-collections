@@ -72,7 +72,7 @@ struct TreeFoundamentalDeathTests {
   @Test
   func creatingBitmapForNullPointer_terminatesProcess() async {
     await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
-      _ = UnsafeMutablePointer<UnsafeNode>.nullptr.___ptr_bitmap_64()
+      _ = UnsafeMutablePointer<UnsafeNode>.nullptr.___ptr_path_bitmap_64()
     }
   }
 
@@ -81,7 +81,7 @@ struct TreeFoundamentalDeathTests {
     await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
       let node = UnsafeMutablePointer<UnsafeNode>.allocate(capacity: 1)
       node.initialize(to: .create(tag: 0, nullptr: .nullptr))
-      _ = ___ptr_comp_bitmap(.nullptr, node)
+      _ = ___ptr_comp_path_bitmap(.nullptr, node)
     }
   }
 
@@ -90,14 +90,14 @@ struct TreeFoundamentalDeathTests {
     await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
       let node = UnsafeMutablePointer<UnsafeNode>.allocate(capacity: 1)
       node.initialize(to: .create(tag: 0, nullptr: .nullptr))
-      _ = ___ptr_comp_bitmap(node, .nullptr)
+      _ = ___ptr_comp_path_bitmap(node, .nullptr)
     }
   }
 
   @Test
   func creating128BitBitmapForNullPointer_terminatesProcess() async {
     await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
-      _ = UnsafeMutablePointer<UnsafeNode>.nullptr.___ptr_bitmap_128()
+      _ = UnsafeMutablePointer<UnsafeNode>.nullptr.___ptr_path_bitmap_128()
     }
   }
 

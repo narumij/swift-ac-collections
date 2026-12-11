@@ -89,7 +89,7 @@ import XCTest
     }
 
     /// `lessThanSlow`/`<`(Comparable、DEBUG限定)が、木構造上の位置関係
-    /// (`___ptr_comp_bitmap`と同じ大小関係)を正しく返すこと。
+    /// (`___ptr_comp_path_bitmap`と同じ大小関係)を正しく返すこと。
     func testLessThanSlowAndComparable_matchTreePosition() {
       var fixture = makeFixture()
       let end = fixture.endPtr()

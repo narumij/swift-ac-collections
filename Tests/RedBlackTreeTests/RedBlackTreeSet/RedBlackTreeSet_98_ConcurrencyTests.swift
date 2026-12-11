@@ -127,7 +127,7 @@ extension RedBlackTreeSetConcurrencyTests {
 
   // 共有元を解放したあと、別々のコピーへ並行に insert する回帰テスト。
   // コピー元の寿命を保持する修正後もTSan報告が残る。
-  // 実際の競合か、所有権移行をTSanが認識できない問題かは未確定。
+  // 通常のCoWでも同じ報告が再現しており、上記の理由で保留する。
   func test_concurrentInsertIntoCopiesAfterSourceReleased() {
     for _ in 0..<200 {
       let copies: [CopyBox<RedBlackTreeSet<Int>>]
@@ -226,7 +226,7 @@ extension RedBlackTreeSetConcurrencyTests {
 
 extension RedBlackTreeSetConcurrencyTests {
 
-  // 再現：Index の dump と、その木の所有者による removeAll が競合する（TSan で検出）。
+  // 回帰：Index の dump と、その木の所有者による removeAll の競合を以前TSanで検出した。
   // dump は Mirror 経由で内部の description に届き、以前は _LazyTie の isDetached を読んでいた。
   func test_dumpIndexWhileOwnerRemovesAll() {
     for _ in 0..<200 {

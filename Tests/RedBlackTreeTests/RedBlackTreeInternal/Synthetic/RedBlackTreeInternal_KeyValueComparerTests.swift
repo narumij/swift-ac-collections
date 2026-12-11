@@ -26,9 +26,6 @@ final class KeyValueComparerTests: RedBlackTreeTestCase, KeyValueTrait, UniqueMu
     value.pointer(to: \.key)!
   }
 
-  static func value_comp(_ l: _Key, _ r: _Key) -> Bool {
-    l.internalKey < r.internalKey
-  }
   typealias _MappedValue = Int
   struct _Key {
     var internalKey: Int
@@ -37,7 +34,8 @@ final class KeyValueComparerTests: RedBlackTreeTestCase, KeyValueTrait, UniqueMu
 
   let keys: [_Key] = (0..<3).map { .init(internalKey: $0) }
 
-  func testExample() throws {
+  // KeyValueTraitが継承する製品側の既定比較を、独自のComparableキーで確認する。
+  func testDefaultValueComparisonUsesKeyOrdering() throws {
 
     XCTAssertTrue(Self.value_comp(keys[0], keys[1]))
     XCTAssertTrue(Self.value_comp(keys[1], keys[2]))

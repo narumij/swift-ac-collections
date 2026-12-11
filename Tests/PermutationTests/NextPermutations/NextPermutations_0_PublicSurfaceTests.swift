@@ -9,8 +9,7 @@
 // - Array、Range、startIndexが0でないSlice、Int以外のIndexを持つCollectionから作れる
 //
 // 直接の公開初期化ができないこと、ownerが`~Copyable`であること、`Sequence`に適合しないことは
-// 実行時testでは表せない。`Utilities/Maintenance/VerifyPermutationCompilerDiagnostics.sh`の
-// compile-fail fixtureで検証する。
+// 実行時testでは表せず、このfileの検証対象には含めない。
 
 import NextPermutationModule
 import XCTest

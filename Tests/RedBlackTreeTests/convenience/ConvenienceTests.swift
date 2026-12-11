@@ -8,6 +8,8 @@
 import RedBlackTreeCollections
 import XCTest
 
+// このフォルダのテスト専用便利メソッドと、公開APIの組合せを確認する。
+// 便利メソッド自体を製品APIとして保証するものではない。
 final class ConvenienceTests: RedBlackTreeTestCase {
 
   override func setUpWithError() throws {
@@ -109,7 +111,7 @@ final class ConvenienceTests: RedBlackTreeTestCase {
     //    XCTAssertEqual(seq.map{ $0 }, [1, 2, 3, 4, 5, 6])
   }
 
-  func testSubSeq2() throws {
+  func testElementRangeMatchesRequestedHalfOpenInterval() throws {
     let count = 10_000
     let set: RedBlackTreeSet<Int> = .init((0 ..< count).reversed())
     for _ in 0 ..< 1 {
@@ -123,9 +125,9 @@ final class ConvenienceTests: RedBlackTreeTestCase {
       // distanceを実装することで、クラッシュせずに動く
       //      let seq: RedBlackTreeSet<Int>.___SubSequence = set[a ..< b]
       let seq = set.elements(in: a ..< b)
-      XCTAssertEqual(seq + [], seq.sorted())
-      XCTAssertEqual((seq + []).reversed(), seq.reversed())
-      XCTAssertTrue(seq.allSatisfy { $0 >= a })
+      let expected = Array(a..<b)
+      XCTAssertEqual(seq + [], expected)
+      XCTAssertEqual(Array(seq.reversed()), Array(expected.reversed()))
     }
   }
 

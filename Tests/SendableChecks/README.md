@@ -8,8 +8,13 @@ Dictionary と MultiMap の `values` は、値だけでなくキーも `Sendable
 
 ```sh
 swift build
-python3 Tests/SendableChecks/check.py --modules "$(swift build --show-bin-path)/Modules"
+sendable_bin="$(swift build --show-bin-path)" || exit 1
+sendable_modules="$sendable_bin"
+if [ -e "$sendable_bin/Modules/RedBlackTreeCollections.swiftmodule" ]; then
+  sendable_modules="$sendable_bin/Modules"
+fi
+python3 Tests/SendableChecks/check.py --modules "$sendable_modules"
 ```
 
-ビルド時と同じ処理系を使う。必要なら `--swiftc /path/to/swiftc` で指定できる。
+ビルド時と同じ処理系・ビルド方式を使う。`--build-system native`を指定する場合は、上の両方の`swift build`に指定する。必要なら `--swiftc /path/to/swiftc` で指定できる。
 実行時の並行安全性を検査するものではない。

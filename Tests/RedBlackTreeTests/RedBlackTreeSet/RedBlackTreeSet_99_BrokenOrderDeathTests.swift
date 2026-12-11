@@ -218,7 +218,7 @@ struct RedBlackTreeSetBrokenOrderDeathTests {
 
 
   /// 決まった種の乱数で作ったIndex範囲の`erase`を繰り返すと、止まる組と止まらない組が混ざるが、
-  /// どこで止まってもSIGTRAPであること。最後に必ず止まる逆向きの範囲を置き、止まらずに終わることはない。
+  /// どこで止まってもexpectedSwiftTrapSignalであること。最後に必ず止まる逆向きの範囲を置き、止まらずに終わることはない。
   @Test
   func randomIndexRangeEraseEndsWithTrap() async {
     await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {

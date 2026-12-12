@@ -73,7 +73,7 @@ extension RedBlackTreeDictionary {
     uniquingKeysWith combine: (Value, Value) throws -> Value
   ) rethrows where S: Sequence, S.Element == (Key, Value) {
 
-    #if false
+    #if true
     try __tree_.___insert_range_unique_if_not_present(
       other,
       uniquingKeysWith: combine

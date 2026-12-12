@@ -80,7 +80,7 @@ extension RedBlackTreeSet {
   ///   and *m* is the size of the current tree.
   @inlinable
   public mutating func merge<S>(_ other: S) where S: Sequence, S.Element == Element {
-    #if false
+    #if true
     __tree_.___insert_range_unique_if_not_present(other)
     #else
     var it = other.makeIterator()

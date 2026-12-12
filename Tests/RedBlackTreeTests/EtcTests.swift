@@ -49,7 +49,6 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
     XCTAssertEqual(copy, original)
   }
 
-  #if USE_SET_MERGE_IF_NOT_PRESENT
   /// 重複だけのマージでは、満杯でも木をコピーしたり容量を増やしたりしない。
   func test_set_merge_duplicatesOnlyKeepsSharedStorage() {
     var original = RedBlackTreeSet<Int>(minimumCapacity: 8)
@@ -90,7 +89,6 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
     XCTAssertTrue(set.contains(3))
     XCTAssertEqual(set[existing], 4)
   }
-  #endif
 
 }
 

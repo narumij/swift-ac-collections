@@ -37,7 +37,7 @@ extension RedBlackTreeSet {
   @inlinable
   public mutating func merge(_ other: RedBlackTreeSet<Element>) {
     guard !other.isEmpty else { return }
-    #if USE_SET_MERGE_IF_NOT_PRESENT
+    #if true
     __tree_.___insert_range_unique_if_not_present(
       other: other.__tree_,
       other.__tree_.__begin_node_,

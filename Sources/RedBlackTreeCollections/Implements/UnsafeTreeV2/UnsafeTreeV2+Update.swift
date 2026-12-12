@@ -85,7 +85,7 @@ extension UnsafeTreeV2 {
   }
 
   @inlinable
-  mutating func __replace2_<T>(_ __r: _NodePtr, _ f: (inout Self, _NodePtr) -> T) -> T {
+  mutating func __replace_<T>(_ __r: _NodePtr, _ f: (inout Self, _NodePtr) -> T) -> T {
     var __node = __r
     if let previous = ensureUniqueKeepingPrevious() {
       withExtendedLifetime(previous) {

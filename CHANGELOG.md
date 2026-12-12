@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - 赤黒木の具体的なIndex範囲、同値要素の順序・個体、集合演算、結合結果、範囲Viewとコピー元の保持を確認するテストを補強
 - Dictionary・MultiMapの範囲ViewのSendable適合確認を追加
-- Set・Dictionaryの結合時の容量と、MultiMapの`reserveCapacity(_:)`でストレージの共有状態によって異なる容量の扱いを確認するテストを追加
+- Set・Dictionaryの結合時の容量（`Sequence`版を含む）と、MultiMapの`reserveCapacity(_:)`でストレージの共有状態によって異なる容量の扱いを確認するテストを追加
 
 ### Changed
 - 赤黒木の単要素削除と範囲削除の内部実装を整理し、個数指定削除で内部のポインタ範囲を利用。Viewの空判定では取得済みの範囲を使い、CoW後の削除位置は引き直す。容量指定のコピー補助をテスト側へ移動し、ノードのbitmap補助名をpath_bitmapに統一
@@ -20,6 +20,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Set・Dictionaryの`update`とDictionaryの`updateValue`で、既存要素の置換時に容量を余分に増やさないよう修正（hint付きも対象）
 - Set・Dictionaryの`merge`・`merging`で、重複要素や既存キーの処理による不要な容量増加を抑制。Setでは追加要素がない場合にストレージの共有を維持
+- Dictionary同士の`merge`で、結合元の先頭のキーが既存のキーと重なり、`combine`がエラーを投げた場合にストレージの共有を維持するよう修正
+- 赤黒木4型で、隣り合うIndexを逆順に指定した閉範囲を有効な空範囲と判定する問題を修正
+- Set・MultiSetの`isEnd(_:)`の説明を、Indexを解決できない場合に`false`を返すと訂正（動作変更なし）
 - 赤黒木4型の計算量説明にIndexやhintの解決費用を明記。別のCoW分岐に由来するIndexや、同じ木でも削除済み・再利用前のIndexでは、走査したバケット数に比例する時間がかかることを補足（動作変更なし）
 - 破棄済みpayloadを読むテストと、具体的なIndex範囲・範囲式の検査対象の取り違えを修正。回転・範囲Viewのテスト説明を実際の検査範囲に合わせて訂正
 

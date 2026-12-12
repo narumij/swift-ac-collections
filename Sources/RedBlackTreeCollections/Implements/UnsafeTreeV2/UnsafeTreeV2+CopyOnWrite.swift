@@ -155,4 +155,18 @@ extension UnsafeTreeV2 {
     }
     return __f(&self, __r, __c)
   }
+
+  @inlinable
+  mutating func withEnsuredUnique<T>(
+    _ __r: _NodeRange,
+    _ __f: (inout Self, _NodeRange) throws -> T
+  ) rethrows -> T {
+    var __r = __r
+    if count > 0, let previous = ensureUniqueKeepingPrevious() {
+      withExtendedLifetime(previous) {
+        __r = __simple_retrieve(__r)
+      }
+    }
+    return try __f(&self, __r)
+  }
 }

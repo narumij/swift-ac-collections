@@ -126,37 +126,31 @@ extension UnsafeTreeV2 where Base: _BaseNode_PtrCompInterface {
 
   @inlinable
   mutating func ___erase_range_with_many_care(_range range: _SafeRange) throws -> _NodePtr {
-      var __r = try range.get()
-      if __r.isEmpty {
-        return __r.upperBound
-      }
-      if count > 0, let previous = ensureUniqueKeepingPrevious() {
-        withExtendedLifetime(previous) {
-          __r = __simple_retrieve(__r)
-        }
-      }
-      guard isValid(range: __r) else {
+    let __r = try range.get()
+    if __r.isEmpty {
+      return __r.upperBound
+    }
+    return try withEnsuredUnique(__r) { __tree, __r in
+      guard __tree.isValid(range: __r) else {
         throw SealError.unknown
       }
-      assert(count == 0 || isUnique())
-      return try ___erase_range(__r.lowerBound, __r.upperBound).get()
+      assert(__tree.count == 0 || __tree.isUnique())
+      return try __tree.___erase_range(__r.lowerBound, __r.upperBound).get()
+    }
   }
 
   @inlinable
   mutating func ___erase_sanitize_range_with_many_care(_range range: _SafeRange) -> _NodePtr? {
-    guard var __r = try? sanitize(range).get() else {
+    guard let __r = try? sanitize(range).get() else {
       return nil
     }
     if __r.isEmpty {
       return __r.upperBound
     }
-    if count > 0, let previous = ensureUniqueKeepingPrevious() {
-      withExtendedLifetime(previous) {
-        __r = __simple_retrieve(__r)
-      }
+    return withEnsuredUnique(__r) { __tree, __r in
+      assert(__tree.count == 0 || __tree.isUnique())
+      return try? __tree.___erase_range(__r.lowerBound, __r.upperBound).get()
     }
-    assert(count == 0 || isUnique())
-    return try? ___erase_range(__r.lowerBound, __r.upperBound).get()
   }
 
   @inlinable

@@ -188,14 +188,15 @@ final class RedBlackTreeMultiMapBoundPublicBehaviorTests: RedBlackTreeTestCase {
       (1, "a"), (2, "b"), (2, "c"), (3, "d"), (4, "e"),
     ]
     var shared = original
-    var visited: [String] = []
+    var visited: [(Int, String)] = []
 
     shared.erase(lowerBound(2) ..< upperBound(3)) {
-      visited.append($0.value);
+      visited.append(($0.key, $0.value))
       return false
     }
 
-    XCTAssertEqual(visited, ["b", "c", "d"])
+    XCTAssertEqual(visited.map { $0.0 }, [2, 2, 3])
+    XCTAssertEqual(visited.map { $0.1 }, ["b", "c", "d"])
     XCTAssertEqual(shared.map(\.key), [1, 2, 2, 3, 4])
     XCTAssertTrue(
       shared.isTriviallyIdentical(to: original),

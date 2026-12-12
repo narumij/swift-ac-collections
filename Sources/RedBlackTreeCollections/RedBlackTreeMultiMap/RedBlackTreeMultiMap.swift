@@ -136,7 +136,7 @@
 ///
 /// These bounds assume constant-time comparisons and element operations, and exclude copying shared storage for copy-on-write. Copying retains deletion history and is not always bounded by the current count alone. Creating a view does not copy elements into an array, but a later mutation can require copy-on-write.
 ///
-/// These bounds also exclude resolving an index obtained from a different copy-on-write branch; that resolution can take time proportional to the number of storage buckets examined.
+/// These bounds also exclude index resolution that scans storage buckets. This can occur for an index from a different copy-on-write branch, or an index whose element has been removed and whose storage slot has not yet been reused, even in the same collection. The additional cost is proportional to the number of buckets examined.
 ///
 /// | Operation | Complexity |
 /// | --- | --- |

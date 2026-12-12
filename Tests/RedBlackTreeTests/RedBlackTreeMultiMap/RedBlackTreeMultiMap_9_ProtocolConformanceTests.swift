@@ -115,6 +115,20 @@ extension RedBlackTreeMultiMapProtocolConformanceTests {
     XCTAssertNotEqual(a, b)
   }
 
+  func test_equatable_sameValuesWithDifferentKeysAreNotEqual() {
+    let a: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (1, "b")]
+    let b: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (2, "b")]
+    XCTAssertNotEqual(a, b)
+    XCTAssertNotEqual(b, a)
+  }
+
+  func test_equatable_extraDuplicatePairMakesMapsUnequal() {
+    let a: RedBlackTreeMultiMap<Int, String> = [(1, "a")]
+    let b: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (1, "a")]
+    XCTAssertNotEqual(a, b)
+    XCTAssertNotEqual(b, a)
+  }
+
   func test_equatable_rangeViewsFromDifferentTreesCompareByElements() {
     let aa = RedBlackTreeMultiMap<Int, Int>(keysWithValues: (0...5).map { ($0, $0) })
     let bb = RedBlackTreeMultiMap<Int, Int>(keysWithValues: (3...8).map { ($0, $0) })
@@ -170,6 +184,7 @@ extension RedBlackTreeMultiMapProtocolConformanceTests {
     let map: RedBlackTreeMultiMap<Int, String> = [(1, "a")]
     requiresSendable(map)
     requiresSendable(map.startIndex)
+    requiresSendable(map[...])
     requiresSendable(map[...].startIndex)
     requiresSendable(map.values.startIndex)
   }

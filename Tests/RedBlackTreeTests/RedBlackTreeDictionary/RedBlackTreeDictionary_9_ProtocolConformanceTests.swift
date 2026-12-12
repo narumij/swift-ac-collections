@@ -155,6 +155,7 @@ extension RedBlackTreeDictionaryProtocolConformanceTests {
     let dict: RedBlackTreeDictionary<Int, String> = [1: "a"]
     requiresSendable(dict)
     requiresSendable(dict.startIndex)
+    requiresSendable(dict[...])
     requiresSendable(dict[...].startIndex)
     requiresSendable(dict.values.startIndex)
   }

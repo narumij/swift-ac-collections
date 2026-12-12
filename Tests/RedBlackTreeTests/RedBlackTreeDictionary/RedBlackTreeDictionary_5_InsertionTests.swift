@@ -55,10 +55,10 @@ final class RedBlackTreeDictionaryInsertionTests: RedBlackTreeTestCase {
     XCTAssertEqual(dictionary[1], ["one", "another"])
   }
 
-  /// デフォルト値付きsubscriptの`_modify`が、挿入に伴う二重ローテーション後も
-  /// 新しく挿入したノードの値をyieldすることを確認する。
+  /// デフォルト値付きsubscriptによる加算結果が、挿入に伴う二重ローテーション後も
+  /// 新しく挿入したキーの値に反映されることを確認する。
   ///
-  /// キー3、1の順で作った木へキー2を挿入すると、挿入直前の形は次のようになる。
+  /// キー3、1の順で作った木へキー2を挿入すると、挿入直後・回転前の形は次のようになる。
   ///
   /// ```
   ///     3
@@ -82,10 +82,9 @@ final class RedBlackTreeDictionaryInsertionTests: RedBlackTreeTestCase {
   /// このとき、探索時に保存した`__child`自体は引き続き「ノード1の右子」を指すが、
   /// ローテーションによってそのスロットの`pointee`はnullへ書き換えられている。
   /// したがって挿入後に`__child.pointee`からmapped valueを取得すると、ノード2では
-  /// ない場所をyieldしてしまい、`+= 1`が挿入済みの値へ反映されない。
+  /// ない場所を更新しようとしてしまい、`+= 1`が挿入済みの値へ反映されない。
   ///
-  /// 挿入ノードのポインタはローテーション前に退避し、修復後もそのポインタを使って
-  /// mapped valueをyieldする必要がある。
+  /// このテストは、回転後に古い子スロットを再参照して更新先を取り違える誤りを検出する。
   func test_defaultSubscript_returnsInsertedValueAfterDoubleRotation() {
     var dictionary: RedBlackTreeDictionary<Int, Int> = [3: 30, 1: 10]
 
@@ -99,7 +98,7 @@ final class RedBlackTreeDictionaryInsertionTests: RedBlackTreeTestCase {
   /// 左子スロットを指すが、ノード3での右回転とノード1での左回転によって、その
   /// スロットもnullへ書き換えられる。片側の回転だけを考慮した修正を検出する。
   func
-    test_defaultSubscript_noHitModify_yieldsInsertedValueAfterRightLeftDoubleRotation()
+    test_defaultSubscript_updatesInsertedValueAfterRightLeftDoubleRotation()
   {
     var dictionary: RedBlackTreeDictionary<Int, Int> = [1: 10, 3: 30]
 
@@ -109,9 +108,9 @@ final class RedBlackTreeDictionaryInsertionTests: RedBlackTreeTestCase {
     XCTAssertEqual(dictionary.map(\.key), [1, 2, 3])
   }
 
-  /// 未登録キーを左外側へ挿入して右単回転が発生するケース。二重回転だけに特化せず、
-  /// no-hitから構築したノードを`_modify`が一貫してyieldすることを確認する。
-  func test_defaultSubscript_noHitModify_yieldsInsertedValueAfterRightRotation()
+  /// 未登録キーを左外側へ挿入して右単回転が発生するケース。
+  /// 回転後も、挿入したキーの値に加算結果が反映されることを確認する。
+  func test_defaultSubscript_updatesInsertedValueAfterRightRotation()
   {
     var dictionary: RedBlackTreeDictionary<Int, Int> = [3: 30, 2: 20]
 
@@ -121,9 +120,9 @@ final class RedBlackTreeDictionaryInsertionTests: RedBlackTreeTestCase {
     XCTAssertEqual(dictionary.map(\.key), [1, 2, 3])
   }
 
-  /// 右単回転の左右対称となる左単回転のケース。左右どちらの挿入経路でも、探索時の
-  /// childスロットではなく、実際に構築したノードを更新していることを保証する。
-  func test_defaultSubscript_noHitModify_yieldsInsertedValueAfterLeftRotation()
+  /// 右単回転の左右対称となる左単回転のケース。
+  /// 回転後も、挿入したキーの値に加算結果が反映されることを確認する。
+  func test_defaultSubscript_updatesInsertedValueAfterLeftRotation()
   {
     var dictionary: RedBlackTreeDictionary<Int, Int> = [1: 10, 2: 20]
 

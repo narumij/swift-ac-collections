@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- 赤黒木の具体的なIndex範囲、同値要素の順序・個体、集合演算、結合結果、範囲Viewとコピー元の保持を確認するテストを補強
+- Dictionary・MultiMapの範囲ViewのSendable適合確認を追加
+
+### Changed
+- 赤黒木の単要素削除と範囲削除の内部実装を整理し、個数指定削除で内部のポインタ範囲を利用。Viewの空判定では取得済みの範囲を使い、CoW後の削除位置は引き直す。容量指定のコピー補助をテスト側へ移動し、ノードのbitmap補助名をpath_bitmapに統一
+
+### Fixed
+- 同じ木でも削除済み・再利用前のIndexの解決にはバケット走査が必要になる場合があることを、4型の計算量説明に補足（動作変更なし）
+- 破棄済みpayloadを読むテストと、具体的なIndex範囲・範囲式の検査対象の取り違えを修正。回転・範囲Viewのテスト説明を実際の検査範囲に合わせて訂正
+
 ## [0.9.7] - 2026-12-12
 
 ### Added

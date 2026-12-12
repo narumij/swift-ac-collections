@@ -44,7 +44,7 @@ private func seededValues(_ count: Int, seed: UInt64) -> [Int] {
 /// `<`が全順序にならない要素で、範囲が逆向きになる場合の振る舞い。
 final class RedBlackTreeDictionaryBrokenOrderTests: RedBlackTreeTestCase {
 
-  /// 逆向きの範囲のViewでも、`last`と`popLast()`は範囲外を読まずに`nil`を返し、要素を消さないこと。
+  /// この入力で`last`と取り出したViewの`popLast()`が`nil`を返し、元の木の件数は3のままであること。
   func test_reversedRange_lastAndPopLastReturnNil() {
     let tree = make()
 

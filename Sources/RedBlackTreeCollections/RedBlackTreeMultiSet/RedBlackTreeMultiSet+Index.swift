@@ -42,7 +42,7 @@ extension RedBlackTreeMultiSet {
   ///
   /// - Parameter index: The index to validate.
   /// - Returns: `true` if `index` identifies an accessible element of this multiset; otherwise, `false`.
-  /// - Complexity: O(1)
+  /// - Complexity: O(1).
   @inlinable
   public func isElement(at index: Index) -> Bool {
     __tree_.__purified_(index).accessible.error == nil
@@ -54,7 +54,7 @@ extension RedBlackTreeMultiSet {
   ///
   /// - Parameter index: The index to validate.
   /// - Returns: `true` if `index` is this multiset's `endIndex`; otherwise, `false`.
-  /// - Complexity: O(1)
+  /// - Complexity: O(1).
   @inlinable
   public func isEnd(_ index: Index) -> Bool {
     __tree_.__purified_(index).pointer?.___is_end == true
@@ -299,7 +299,7 @@ extension RedBlackTreeMultiSet {
   /// - Parameter index: An index that was created for this multiset.
   /// - Returns: The index that followed `index` before removal, or `nil` if
   ///   `index` doesn't refer to an accessible element of the multiset.
-  /// - Complexity: Amortized O(1)
+  /// - Complexity: Amortized O(1).
   /// - SeeAlso: `index(inserting:)`, which returns an index to pass to this method.
   @inlinable
   @discardableResult

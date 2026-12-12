@@ -462,3 +462,18 @@ extension RedBlackTreeKeyValueRangeViewTests {
     }
   }
 }
+
+
+extension RedBlackTreeKeyValueRangeViewTests {
+
+  /// 木の途中の空範囲をeraseしても、木は変わらず、その位置のIndexを返すこと。
+  func test_eraseEmptyRange_returnsItsPositionAndKeepsSource() {
+    var set: RedBlackTreeDictionary = [1: "a", 3: "c"]
+    let position = set.lowerBound(2)
+    let next = set[position ..< position].erase()
+    XCTAssertEqual(next, position)
+    XCTAssertEqual(set[next].key, 3)
+    XCTAssertEqual(set.map(\.key), [1, 3])
+    XCTAssertEqual(set.map(\.value), ["a", "c"])
+  }
+}

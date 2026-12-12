@@ -87,14 +87,17 @@ import XCTest
         [100, 200, 300, 400])
     }
 
-    /// `destroy(_:)`で破棄した直後も、メモリ上の値自体はまだ読めること
-    /// (破棄は即座にゼロクリアするのではなく、recycle pool管理上の状態を変えるだけ)。
+    /// destroyでpayloadを破棄し、次の構築では新しい値を保持すること。
     func testDestroy0() async throws {
       let storage = UnsafeTreeV2<Base>.create(minimumCapacity: 4)
       let ptr = storage.__construct_node(100)
       XCTAssertEqual(storage.__value_(ptr).pointee, 100)
       storage.destroy(ptr)
-      XCTAssertEqual(storage.__value_(ptr).pointee, 100)
+      XCTAssertEqual(storage.count, 0)
+      XCTAssertFalse(ptr.pointee.___has_payload_content)
+      let next = storage.__construct_node(200)
+      XCTAssertEqual(storage.count, 1)
+      XCTAssertEqual(storage.__value_(next).pointee, 200)
     }
 
     #if _TREE_ALLOCATION_COUNTER

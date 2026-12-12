@@ -68,6 +68,34 @@ final class RedBlackTreeMultiSetSetAlgebraTests: RedBlackTreeTestCase {
     XCTAssertEqual(Array(lhs), [2, 2, 3, 3])
   }
 
+  /// 同値要素は左の先頭から両入力の少ない方の個数だけ残すこと（RBT-074）。
+  func test_intersection_keepsLeadingOccurrencesFromLeft() {
+    struct Tagged: Comparable {
+      let key: Int
+      let tag: String
+      static func < (a: Self, b: Self) -> Bool { a.key < b.key }
+      static func == (a: Self, b: Self) -> Bool { a.key == b.key }
+    }
+    let lhs = RedBlackTreeMultiSet([
+      Tagged(key: 2, tag: "a1"), Tagged(key: 2, tag: "a2"),
+      Tagged(key: 2, tag: "a3"), Tagged(key: 3, tag: "a4"),
+    ])
+    let rhs = RedBlackTreeMultiSet([
+      Tagged(key: 2, tag: "b1"), Tagged(key: 2, tag: "b2"),
+      Tagged(key: 3, tag: "b3"), Tagged(key: 3, tag: "b4"),
+    ])
+
+    XCTAssertEqual(lhs.intersection(rhs).map(\.tag), ["a1", "a2", "a4"])
+    XCTAssertEqual(lhs.map(\.tag), ["a1", "a2", "a3", "a4"])
+    XCTAssertEqual(rhs.map(\.tag), ["b1", "b2", "b3", "b4"])
+
+    var formed = lhs
+    formed.formIntersection(rhs)
+    XCTAssertEqual(formed.map(\.tag), ["a1", "a2", "a4"])
+    XCTAssertEqual(lhs.map(\.tag), ["a1", "a2", "a3", "a4"])
+    XCTAssertEqual(rhs.map(\.tag), ["b1", "b2", "b3", "b4"])
+  }
+
   func test_difference_subtractsMultiplicitiesWithoutGoingBelowZero() {
     let lhs = RedBlackTreeMultiSet([1, 2, 2, 2, 3])
     let rhs = RedBlackTreeMultiSet([2, 2, 3, 3, 4])

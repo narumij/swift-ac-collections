@@ -606,5 +606,87 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
     XCTAssertEqual(map.map(\.key), [1, 1, 1, 2, 2])
     XCTAssertEqual(map.map(\.value), [10, 11, 12, 10, 11])
   }
+
+  func test_multiMap_lessThan_commonPrefixAndFirstDifferingKey() {
+    let prefix: RedBlackTreeMultiMap<Int, Int> = [(1, 0), (1, 9)]
+    let lhs: RedBlackTreeMultiMap<Int, Int> = [(1, 0), (1, 9), (3, 0)]
+    let rhs: RedBlackTreeMultiMap<Int, Int> = [(1, 0), (2, 1)]
+
+    XCTAssertTrue(prefix < lhs)
+    XCTAssertFalse(lhs < prefix)
+    XCTAssertTrue(lhs < rhs)
+    XCTAssertFalse(rhs < lhs)
+  }
+
+  func test_decodingPairs_distinguishesNullValueFromMissingValue() throws {
+    typealias DictionaryType = RedBlackTreeDictionary<Int, Int?>
+    typealias MultiMap = RedBlackTreeMultiMap<Int, Int?>
+    let decoder = JSONDecoder()
+    let data = Data("[[1,10],[2,null],[3,30]]".utf8)
+    let dictionary = try decoder.decode(DictionaryType.self, from: data)
+    let map = try decoder.decode(MultiMap.self, from: data)
+
+    XCTAssertEqual(dictionary.map(\.key), [1, 2, 3])
+    XCTAssertEqual(dictionary.map(\.value), [10, nil, 30])
+    XCTAssertEqual(map.map(\.key), [1, 2, 3])
+    XCTAssertEqual(map.map(\.value), [10, nil, 30])
+
+    for pair in ["[2]", "[]"] {
+      let incomplete = Data("[[1,10],\(pair),[3,30]]".utf8)
+      XCTAssertThrowsError(try decoder.decode(DictionaryType.self, from: incomplete))
+      XCTAssertThrowsError(try decoder.decode(MultiMap.self, from: incomplete))
+    }
+  }
+
+  func test_multiMap_iteratorKeepsUnreadPairsAfterErasingKeyGroup() throws {
+    var map: RedBlackTreeMultiMap<Int, Int> = [(1, 0), (1, 1), (2, 2)]
+    var iterator = map.makeIterator()
+    let first = try XCTUnwrap(iterator.next())
+    XCTAssertEqual(first.key, 1)
+    XCTAssertEqual(first.value, 0)
+
+    XCTAssertEqual(map.eraseMulti(1), 2)
+
+    let second = try XCTUnwrap(iterator.next())
+    XCTAssertEqual(second.key, 1)
+    XCTAssertEqual(second.value, 1)
+    let last = try XCTUnwrap(iterator.next())
+    XCTAssertEqual(last.key, 2)
+    XCTAssertEqual(last.value, 2)
+    XCTAssertNil(iterator.next())
+    XCTAssertEqual(map.map(\.key), [2])
+    XCTAssertEqual(map.map(\.value), [2])
+  }
+
+  func test_dictionary_updateValuePreservesStoredKeyForEquivalentKey() {
+    struct Key: Comparable {
+      let order: Int
+      let label: String
+      static func == (lhs: Self, rhs: Self) -> Bool { lhs.order == rhs.order }
+      static func < (lhs: Self, rhs: Self) -> Bool { lhs.order < rhs.order }
+    }
+    let original: RedBlackTreeDictionary<Key, Int> = [Key(order: 1, label: "old"): 10]
+    let key = Key(order: 1, label: "new")
+
+    for useHint in [false, true] {
+      var copy = original
+      let previous = useHint
+        ? copy.updateValue(99, forKey: key, hint: copy.endIndex)
+        : copy.updateValue(99, forKey: key)
+
+      XCTAssertEqual(previous, 10)
+      XCTAssertEqual(copy.map(\.key.label), ["old"])
+      XCTAssertEqual(copy[key], 99)
+      XCTAssertEqual(original.map(\.key.label), ["old"])
+      XCTAssertEqual(original[key], 10)
+    }
+  }
+
+  func test_dictionary_uniquingKeysCombinesWithPreviousResult() {
+    let pairs = [(1, 1), (1, 2), (2, 9), (1, 3)]
+    let dictionary = RedBlackTreeDictionary(pairs, uniquingKeysWith: { $0 * 10 + $1 })
+
+    XCTAssertEqual(dictionary, [1: 123, 2: 9])
+  }
 }
 

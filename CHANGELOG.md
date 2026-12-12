@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 赤黒木の単要素削除と範囲削除の内部実装を整理し、個数指定削除で内部のポインタ範囲を利用。Viewの空判定では取得済みの範囲を使い、CoW後の削除位置は引き直す。容量指定のコピー補助をテスト側へ移動し、ノードのbitmap補助名をpath_bitmapに統一
 - 赤黒木の挿入・削除などでCoW直後にノードを引き直す際、コピー先のノードが単一バケットに収まることを利用し、タグから位置を直接計算するよう変更
 - 赤黒木の挿入・更新・削除で、CoW後に単一ノードや範囲の位置を引き直す処理を共通化
+- 赤黒木の公開列挙型`SealError`で、`.unknown`を`.missing`に変更し、`.other`を`.invalidRange`と`.inaccessible`に分けて診断メッセージを具体化。未使用の`.outOfBounds`と`.detached`を削除
 
 ### Fixed
 - Set・Dictionaryの`update`とDictionaryの`updateValue`で、既存要素の置換時に容量を余分に増やさないよう修正（hint付きも対象）

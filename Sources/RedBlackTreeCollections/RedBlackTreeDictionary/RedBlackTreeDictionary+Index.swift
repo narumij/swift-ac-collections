@@ -39,7 +39,8 @@ extension RedBlackTreeDictionary {
   ///
   /// - Parameter index: The index to validate.
   /// - Returns: `true` if `index` identifies an accessible element of this dictionary; otherwise, `false`.
-  /// - Complexity: O(1).
+  /// - Complexity: O(1) for a valid index into the same storage. In the worst case,
+  ///   linear in the number of storage buckets.
   @inlinable
   public func isElement(at index: Index) -> Bool {
     __tree_.__purified_(index).accessible.error == nil
@@ -51,7 +52,8 @@ extension RedBlackTreeDictionary {
   ///
   /// - Parameter index: The index to validate.
   /// - Returns: `true` if `index` is this dictionary's `endIndex`; otherwise, `false`.
-  /// - Complexity: O(1).
+  /// - Complexity: O(1) for a valid index into the same storage. In the worst case,
+  ///   linear in the number of storage buckets.
   @inlinable
   public func isEnd(_ index: Index) -> Bool {
     __tree_.__purified_(index).pointer?.___is_end == true
@@ -112,6 +114,7 @@ extension RedBlackTreeDictionary {
   /// - Precondition: Both indices are valid for this dictionary.
   /// - Complexity: O(log *n* + *k*), where *n* is the collection’s count
   ///   and *k* is the absolute distance between the indices.
+  ///   Index resolution adds to this cost.
   @inlinable
     public func distance(from start: Index, to end: Index)
     -> Int
@@ -180,6 +183,7 @@ extension RedBlackTreeDictionary {
   ///
   /// - Precondition: `i` is valid and is not `startIndex`.
   /// - Complexity: O(log n) in the worst case, where n is the collection’s count.
+  ///   Index resolution adds to this cost.
   @inlinable
   public func index(before i: Index) -> Index {
     .init(__tree_.prev_iter(i._index))
@@ -189,6 +193,7 @@ extension RedBlackTreeDictionary {
   ///
   /// - Precondition: `i` is valid and is not `endIndex`.
   /// - Complexity: O(log n) in the worst case, where n is the collection’s count.
+  ///   Index resolution adds to this cost.
   @inlinable
   public func index(after i: Index) -> Index {
     .init(__tree_.next_iter(i._index))
@@ -199,6 +204,7 @@ extension RedBlackTreeDictionary {
   /// - Precondition: `i` is valid, and the result lies in `startIndex...endIndex`.
   /// - Complexity: O(*k* + log *n*), where *k* is the absolute value of `distance`
   ///   and *n* is the collection’s count.
+  ///   Index resolution adds to this cost.
   @inlinable
   public func index(_ i: Index, offsetBy distance: Int) -> Index {
     .init(__tree_.adv_iter(i._index, offsetBy: distance))
@@ -213,6 +219,7 @@ extension RedBlackTreeDictionary {
   ///   the result lies in `startIndex...endIndex`.
   /// - Complexity: O(*k* + log *n*), where *k* is the absolute value of `distance`
   ///   and *n* is the collection’s count.
+  ///   Index resolution adds to this cost.
   @inlinable
   public func index(
       _ i: Index, offsetBy distance: Int, limitedBy limit: Index
@@ -227,6 +234,7 @@ extension RedBlackTreeDictionary {
   ///
   /// - Precondition: `i` is valid and is not `startIndex`.
   /// - Complexity: O(log n) in the worst case, where n is the collection’s count.
+  ///   Index resolution adds to this cost.
   @inlinable
   public func formIndex(before i: inout Index) {
     i = .init(__tree_.prev_iter(i._index))
@@ -236,6 +244,7 @@ extension RedBlackTreeDictionary {
   ///
   /// - Precondition: `i` is valid and is not `endIndex`.
   /// - Complexity: O(log n) in the worst case, where n is the collection’s count.
+  ///   Index resolution adds to this cost.
   @inlinable
   public func formIndex(after i: inout Index) {
     i = .init(__tree_.next_iter(i._index))
@@ -246,6 +255,7 @@ extension RedBlackTreeDictionary {
   /// - Precondition: `i` is valid, and the result lies in `startIndex...endIndex`.
   /// - Complexity: O(*k* + log *n*), where *k* is the absolute value of `distance`
   ///   and *n* is the collection’s count.
+  ///   Index resolution adds to this cost.
   @inlinable
   public func formIndex(_ i: inout Index, offsetBy distance: Int) {
     i = .init(__tree_.adv_iter(i._index, offsetBy: distance))
@@ -260,6 +270,7 @@ extension RedBlackTreeDictionary {
   ///   the result lies in `startIndex...endIndex`.
   /// - Complexity: O(*k* + log *n*), where *k* is the absolute value of `distance`
   ///   and *n* is the collection’s count.
+  ///   Index resolution adds to this cost.
   @inlinable
   public func formIndex(
       _ i: inout Index, offsetBy distance: Int, limitedBy limit: Index
@@ -305,7 +316,7 @@ extension RedBlackTreeDictionary {
   /// - Parameter index: An index that was created for this dictionary.
   /// - Returns: The index that followed `index` before removal, or `nil` if
   ///   `index` doesn't refer to an accessible key-value pair of the dictionary.
-  /// - Complexity: Amortized O(1).
+  /// - Complexity: Amortized O(1) plus the cost of index resolution.
   /// - SeeAlso: `index(inserting:)`, which returns an index to pass to this method.
   @inlinable
   @discardableResult

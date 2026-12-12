@@ -57,7 +57,8 @@ extension RedBlackTreeMultiMap {
   ///
   /// - Parameter position: A valid element index of this multimap.
   /// - Precondition: `position` identifies an element in this multimap and isn't `endIndex`.
-  ///
+  /// - Complexity: O(1) for a valid index into the same storage. In the worst case,
+  ///   linear in the number of storage buckets.
   @inlinable
   public subscript(position: Index) -> Element {
     @inline(__always)

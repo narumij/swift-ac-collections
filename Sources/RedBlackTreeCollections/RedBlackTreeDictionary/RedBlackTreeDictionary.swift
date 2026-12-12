@@ -120,15 +120,19 @@
 ///
 /// The following assumes constant-time comparisons and element operations, and excludes copying shared storage for copy-on-write. Copying can retain deletion history, so its cost is not always determined by the current element count.
 ///
-/// These bounds also exclude index resolution that scans storage buckets. This can occur for an index from a different copy-on-write branch, or an index whose element has been removed and whose storage slot has not yet been reused, even in the same collection. The additional cost is proportional to the number of buckets examined.
+/// Resolving a valid index into the same storage takes O(1) time. An index from another
+/// copy-on-write branch can require a scan of storage buckets. This can also happen in
+/// the same collection after an element is removed and before its slot is reused.
+/// Resolution takes time proportional to the number of buckets examined, up to all
+/// buckets in the receiving collection.
 ///
 /// Creating a view does not copy elements into an array. Mutating a view stored in a separate variable can trigger copy-on-write.
 ///
 /// | Operation | Complexity |
 /// | --- | --- |
 /// | `isEmpty`, `count`, `startIndex`, `endIndex` | O(1) |
-/// | Key lookup, lower/upper bound, insertion, key-based update/removal | O(log n) |
-/// | Removal at a known index; rebalancing | Amortized O(1) |
+/// | Key lookup, lower/upper bound, insertion, key-based update/removal | O(log n) plus the cost of resolving a hint, if supplied |
+/// | Removal at a known index, including rebalancing | Amortized O(1) plus index resolution |
 /// | `filter`, `mapValues`, `compactMapValues` | O(n), plus closure costs |
 /// | `merge`, `merging` with m existing and n incoming pairs | O(n log(m+n)), plus closure and storage-copy costs |
 ///
@@ -348,6 +352,7 @@ extension RedBlackTreeDictionary {
   ///   - hint: A valid index of this dictionary to use as an insertion hint.
   /// - Returns: Whether insertion occurred and the index of the inserted or existing pair.
   /// - Precondition: `hint` is valid for this dictionary.
+  /// - Complexity: O(log *n*) in the worst case, plus the cost of resolving the hint.
   @inlinable
   @discardableResult
   public mutating func insert(key: Key, value: Value, hint: Index)
@@ -366,6 +371,7 @@ extension RedBlackTreeDictionary {
   ///   - hint: A valid index of this dictionary to use as an insertion hint.
   /// - Returns: Whether insertion occurred and the index of the inserted or existing pair.
   /// - Precondition: `hint` is valid for this dictionary.
+  /// - Complexity: O(log *n*) in the worst case, plus the cost of resolving the hint.
   @inlinable
   @discardableResult
   public mutating func insert(_ newMember: Element, hint: Index)
@@ -391,6 +397,7 @@ extension RedBlackTreeDictionary {
   ///   - hint: A valid index of this dictionary to use as an insertion hint.
   /// - Returns: The replaced pair, or `nil` if `newMember` was newly inserted.
   /// - Precondition: `hint` is valid for this dictionary.
+  /// - Complexity: O(log *n*) in the worst case, plus the cost of resolving the hint.
   @inlinable
   @discardableResult
   public mutating func update(_ newMember: Element, hint: Index)
@@ -447,6 +454,7 @@ extension RedBlackTreeDictionary {
   ///   - hint: A valid index of this dictionary to use as an insertion hint.
   /// - Returns: The previous value, or `nil` if a new key-value pair was inserted.
   /// - Precondition: `hint` is valid for this dictionary.
+  /// - Complexity: O(log *n*) in the worst case, plus the cost of resolving the hint.
   @inlinable
   @discardableResult
   public mutating func updateValue(
@@ -544,7 +552,7 @@ extension RedBlackTreeDictionary {
   ///   to an element, not the dictionary's `endIndex`.
   /// - Returns: The removed key-value pair.
   /// - Precondition: `index` is valid for this dictionary and isn't `endIndex`.
-  /// - Complexity: Amortized O(1)
+  /// - Complexity: Amortized O(1) plus the cost of index resolution.
   @inlinable
   @discardableResult
   public mutating func remove(at index: Index) -> Element {
@@ -602,7 +610,7 @@ extension RedBlackTreeDictionary {
   /// - Returns: The index that followed `ptr` before removal, or `endIndex`
   ///   if the removed key-value pair was last.
   /// - Precondition: `ptr` is valid for this dictionary and isn't `endIndex`.
-  /// - Complexity: Amortized O(1)
+  /// - Complexity: Amortized O(1) plus the cost of index resolution.
   @discardableResult
   @inlinable
   public mutating func erase(_ ptr: Index) -> Index {

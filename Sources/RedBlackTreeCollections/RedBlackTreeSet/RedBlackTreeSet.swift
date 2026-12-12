@@ -114,13 +114,17 @@
 ///
 /// These bounds assume constant-time comparisons and element operations, and exclude copying shared storage for copy-on-write. Copying retains deletion history and is not always bounded by the current count alone. Creating a view does not copy elements into an array, but a later mutation can require copy-on-write.
 ///
-/// These bounds also exclude index resolution that scans storage buckets. This can occur for an index from a different copy-on-write branch, or an index whose element has been removed and whose storage slot has not yet been reused, even in the same collection. The additional cost is proportional to the number of buckets examined.
+/// Resolving a valid index into the same storage takes O(1) time. An index from another
+/// copy-on-write branch can require a scan of storage buckets. This can also happen in
+/// the same collection after an element is removed and before its slot is reused.
+/// Resolution takes time proportional to the number of buckets examined, up to all
+/// buckets in the receiving collection.
 ///
 /// | Operation | Complexity |
 /// | --- | --- |
 /// | `isEmpty`, `count`, `startIndex`, `endIndex` | O(1) |
-/// | Lookup, lower/upper bound, insertion, lookup and removal of one element | O(log n) |
-/// | Removal at a known index; rebalancing | Amortized O(1) |
+/// | Lookup, lower/upper bound, insertion, lookup and removal of one element | O(log n) plus the cost of resolving a hint, if supplied |
+/// | Removal at a known index, including rebalancing | Amortized O(1) plus index resolution |
 /// | Union, intersection, difference, symmetric difference | O(n+m) |
 ///
 /// ## Red-Black Tree
@@ -320,6 +324,7 @@ extension RedBlackTreeSet {
   ///   - hint: A valid index of this set to use as an insertion hint.
   /// - Returns: Whether insertion occurred and the index of the inserted or existing element.
   /// - Precondition: `hint` is valid for this set.
+  /// - Complexity: O(log *n*) in the worst case, plus the cost of resolving the hint.
   @inlinable
   @discardableResult
   public mutating func insert(_ newMember: Element, hint: Index)
@@ -342,6 +347,7 @@ extension RedBlackTreeSet {
   ///   - hint: A valid index of this set to use as an insertion hint.
   /// - Returns: The replaced element, or `nil` if `newMember` was newly inserted.
   /// - Precondition: `hint` is valid for this set.
+  /// - Complexity: O(log *n*) in the worst case, plus the cost of resolving the hint.
   @inlinable
   @discardableResult
   public mutating func update(_ newMember: Element, hint: Index) -> Element? {
@@ -447,7 +453,7 @@ extension RedBlackTreeSet {
   ///   element, not the set's `endIndex`.
   /// - Returns: The removed element.
   /// - Precondition: `index` is valid for this set and isn't `endIndex`.
-  /// - Complexity: Amortized O(1)
+  /// - Complexity: Amortized O(1) plus the cost of index resolution.
   @inlinable
   @discardableResult
   public mutating func remove(at index: Index) -> Element {
@@ -490,7 +496,7 @@ extension RedBlackTreeSet {
   /// - Returns: The index that followed `ptr` before removal, or `endIndex`
   ///   if the removed element was last.
   /// - Precondition: `ptr` is valid for this set and isn't `endIndex`.
-  /// - Complexity: Amortized O(1)
+  /// - Complexity: Amortized O(1) plus the cost of index resolution.
   @discardableResult
   @inlinable
   public mutating func erase(_ ptr: Index) -> Index {

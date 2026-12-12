@@ -136,13 +136,17 @@
 ///
 /// These bounds assume constant-time comparisons and element operations, and exclude copying shared storage for copy-on-write. Copying retains deletion history and is not always bounded by the current count alone. Creating a view does not copy elements into an array, but a later mutation can require copy-on-write.
 ///
-/// These bounds also exclude index resolution that scans storage buckets. This can occur for an index from a different copy-on-write branch, or an index whose element has been removed and whose storage slot has not yet been reused, even in the same collection. The additional cost is proportional to the number of buckets examined.
+/// Resolving a valid index into the same storage takes O(1) time. An index from another
+/// copy-on-write branch can require a scan of storage buckets. This can also happen in
+/// the same collection after an element is removed and before its slot is reused.
+/// Resolution takes time proportional to the number of buckets examined, up to all
+/// buckets in the receiving collection.
 ///
 /// | Operation | Complexity |
 /// | --- | --- |
 /// | `isEmpty`, `count`, `startIndex`, `endIndex` | O(1) |
-/// | Lookup, lower/upper bound, insertion, lookup and removal of one element | O(log n) |
-/// | Removal at a known index; rebalancing | Amortized O(1) |
+/// | Lookup, lower/upper bound, insertion, lookup and removal of one element | O(log n) plus the cost of resolving a hint, if supplied |
+/// | Removal at a known index, including rebalancing | Amortized O(1) plus index resolution |
 /// | Lookup and removal/processing of K matching elements | O(log n + K) |
 /// | `insert(contentsOf:)`, `inserting(contentsOf:)` (n incoming, m existing) | O(n log(m+n)), plus storage-copy costs |
 /// | `filter`, `mapValues`, `compactMapValues` | O(n), plus closure costs |
@@ -357,7 +361,8 @@ extension RedBlackTreeMultiMap {
   ///   - ptr: The index of the pair to update.
   /// - Returns: The previous mapped value.
   /// - Precondition: `ptr` is valid for this multimap and is not `endIndex`.
-  /// - Complexity: O(1)
+  /// - Complexity: O(1) for a valid index into the same storage. In the worst case,
+  ///   linear in the number of storage buckets.
   @inlinable
   @discardableResult
   public mutating func updateValue(_ newValue: Value, at ptr: Index) -> Value {
@@ -385,6 +390,7 @@ extension RedBlackTreeMultiMap {
   ///   - hint: A valid index of this multimap to use as an insertion hint.
   /// - Returns: The index of the newly inserted pair.
   /// - Precondition: `hint` is valid for this multimap.
+  /// - Complexity: O(log *n*) in the worst case, plus the cost of resolving the hint.
   @inlinable
   @discardableResult
   public mutating func insert(_ newMember: Element, hint: Index) -> Index {
@@ -482,7 +488,7 @@ extension RedBlackTreeMultiMap {
   ///   an element, not the multimap's `endIndex`.
   /// - Returns: The removed key-value pair.
   /// - Precondition: `index` is valid for this multimap and isn't `endIndex`.
-  /// - Complexity: Amortized O(1)
+  /// - Complexity: Amortized O(1) plus the cost of index resolution.
   @inlinable
   @discardableResult
   public mutating func remove(at index: Index) -> Element {
@@ -525,7 +531,7 @@ extension RedBlackTreeMultiMap {
   /// - Returns: The index that followed `ptr` before removal, or `endIndex`
   ///   if the removed key-value pair was last.
   /// - Precondition: `ptr` is valid for this multimap and isn't `endIndex`.
-  /// - Complexity: Amortized O(1)
+  /// - Complexity: Amortized O(1) plus the cost of index resolution.
   @discardableResult
   @inlinable
   public mutating func erase(_ ptr: Index) -> Index {

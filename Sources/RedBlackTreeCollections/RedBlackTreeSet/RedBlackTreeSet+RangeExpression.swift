@@ -68,6 +68,7 @@ extension RedBlackTreeSet {
   ///
   /// - Parameter bounds: The concrete index range to validate.
   /// - Returns: `true` if both bounds belong to this set and are in ascending order; otherwise, `false`.
+  /// - Complexity: O(1) plus the cost of resolving the bounds.
   @inlinable
   public func containsSubrange(_ bounds: IndexRange) -> Bool {
     let range = __tree_.__purified_safe_(bounds)
@@ -78,6 +79,7 @@ extension RedBlackTreeSet {
   ///
   /// - Parameter bounds: The range expression to resolve and validate.
   /// - Returns: `true` if the resolved bounds belong to this set and are in ascending order; otherwise, `false`.
+  /// - Complexity: O(log *n*) in the worst case, plus the cost of resolving the bounds.
   @inlinable
   public func containsSubrange(_ bounds: IndexRangeExpression) -> Bool {
     let range: _SafeRange = __tree_.__purified_safe_(bounds).relative(to: __tree_)
@@ -110,6 +112,7 @@ extension RedBlackTreeSet {
   /// - Precondition: Do not replace the view itself with another view, either by
   ///   assignment to this subscript or through an `inout` parameter.
   /// - Parameter bounds: The concrete index range to access.
+  /// - Complexity: O(1) plus the cost of resolving the bounds.
   @inlinable
   public subscript(bounds: IndexRange) -> View {
     @inline(__always) get {
@@ -129,6 +132,7 @@ extension RedBlackTreeSet {
   /// - Precondition: Do not replace the view itself with another view, either by
   ///   assignment to this subscript or through an `inout` parameter.
   /// - Parameter bounds: The range expression to resolve and access.
+  /// - Complexity: O(log *n*) in the worst case, plus the cost of resolving the bounds.
   @inlinable
   public subscript(bounds: IndexRangeExpression) -> View {
     @inline(__always) get {
@@ -163,6 +167,7 @@ extension RedBlackTreeSet {
   /// - Precondition: `bounds` is a valid, ascending subrange of this set.
   /// - Complexity: O(log *n* + *k* log *n*) in the worst case, where *k* is the number of
   ///   removed elements and *n* is the collection’s count.
+  ///   Resolving the bounds adds to this cost.
   @inlinable
   @discardableResult
   public mutating func erase(_ bounds: IndexRange) -> Index {
@@ -177,6 +182,7 @@ extension RedBlackTreeSet {
   /// - Precondition: The resolved range is a valid, ascending subrange of this set.
   /// - Complexity: O(log *n* + *k* log *n*) in the worst case, where *k* is the number of
   ///   removed elements and *n* is the collection’s count.
+  ///   Resolving the bounds adds to this cost.
   @inlinable
   @discardableResult
   public mutating func erase(_ bounds: IndexRangeExpression) -> Index {
@@ -195,6 +201,7 @@ extension RedBlackTreeSet {
   /// - Precondition: `bounds` is a valid, ascending subrange of this set.
   /// - Complexity: O(log *n* + *k* log *n*) in the worst case, where *k* is the number of
   ///   elements in the range and *n* is the collection’s count.
+  ///   Resolving the bounds adds to this cost.
   @inlinable
   public mutating func erase(
     _ bounds: IndexRange, where shouldBeRemoved: (Element) throws -> Bool
@@ -213,6 +220,7 @@ extension RedBlackTreeSet {
   /// - Precondition: The resolved range is a valid, ascending subrange of this set.
   /// - Complexity: O(log *n* + *k* log *n*) in the worst case, where *k* is the number of
   ///   elements in the range and *n* is the collection’s count.
+  ///   Resolving the bounds adds to this cost.
   @inlinable
   public mutating func erase(
     _ bounds: IndexRangeExpression, where shouldBeRemoved: (Element) throws -> Bool

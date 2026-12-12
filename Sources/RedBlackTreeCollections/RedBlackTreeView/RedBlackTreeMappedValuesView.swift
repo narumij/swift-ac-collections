@@ -22,11 +22,14 @@
 
 // multimap, dictionary用のView, SubView
 
-@frozen
 /// A mutable view of mapped values in a contiguous dictionary or multimap range.
 ///
 /// Assigning through this view changes mapped values without changing their
 /// keys or the collection's key order.
+///
+/// Complexity bounds for mutations exclude the cost of copying shared storage
+/// on write.
+@frozen
 public struct RedBlackTreeMappedValuesView<Container>: UnsafeMutableTreeHostV2
 where Container: ___Root, Container.Base: ___TreeBase & PairValueTrait {
 
@@ -145,7 +148,8 @@ where Base: _BaseNode_KeyInterface, Base._Key: Comparable {
   ///
   /// - Parameter position: A valid element index within this view.
   /// - Precondition: `position` identifies an element inside the view.
-  /// - Complexity: O(1)
+  /// - Complexity: O(1) for a valid index into the same storage. In the worst case,
+  ///   linear in the number of storage buckets.
   @inlinable
   public subscript(position: Index) -> Element {
     @inline(__always)
@@ -169,7 +173,8 @@ where Base: _BaseNode_KeyInterface, Base._Key: Comparable {
   ///   - i: A valid element index within this view.
   ///   - j: Another valid element index within this view.
   /// - Precondition: Both indices identify elements inside the view.
-  /// - Complexity: O(1).
+  /// - Complexity: O(1) for two valid indices into the same storage. In the worst case,
+  ///   linear in the number of storage buckets.
   public mutating func swapAt(_ i: Index, _ j: Index) {
     let __i = __tree_.__purified_(i)
     let __j = __tree_.__purified_(j)
@@ -449,7 +454,8 @@ where Base: _BaseNode_KeyInterface, Base._Key: Comparable {
   ///
   /// - Parameter index: The index to validate.
   /// - Returns: `true` if `index` identifies an accessible element inside this view; otherwise, `false`.
-  /// - Complexity: O(log *n*) in the worst case, where *n* is the base collection’s count.
+  /// - Complexity: O(log *n*) in the worst case, plus the cost of index resolution,
+  ///   where *n* is the base collection’s count.
   @inlinable
   public func isElement(at index: Index) -> Bool {
     guard let index = __tree_.__purified_(index).accessible.pointer,
@@ -476,7 +482,8 @@ extension RedBlackTreeMappedValuesView {
   ///
   /// - Parameter index: The index to validate.
   /// - Returns: `true` if `index` is this view's `endIndex`; otherwise, `false`.
-  /// - Complexity: O(1)
+  /// - Complexity: O(1) for a valid index into the same storage. In the worst case,
+  ///   linear in the number of storage buckets.
   @inlinable
   public func isEnd(_ index: Index) -> Bool {
     guard let index = __tree_.__purified_(index).pointer,

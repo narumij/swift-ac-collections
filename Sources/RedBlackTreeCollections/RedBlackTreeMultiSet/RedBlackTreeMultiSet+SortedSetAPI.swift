@@ -103,6 +103,7 @@ extension RedBlackTreeMultiSet {
   ///
   /// - Complexity: O(log *n* + *k* log *n*) in the worst case, where *k* is the number of
   ///   removed elements and *n* is the collection’s count.
+  ///   Resolving the bounds adds to this cost.
   @inlinable
   public mutating func removeSubrange(_ bounds: IndexRange) {
     erase(bounds)
@@ -112,6 +113,7 @@ extension RedBlackTreeMultiSet {
   ///
   /// - Complexity: O(log *n* + *k* log *n*) in the worst case, where *k* is the number of
   ///   removed elements and *n* is the collection’s count.
+  ///   Resolving the bounds adds to this cost.
   @inlinable
   public mutating func removeSubrange(_ bounds: IndexRangeExpression) {
     erase(bounds)

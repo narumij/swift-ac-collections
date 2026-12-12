@@ -442,7 +442,8 @@ where Base: _BaseNode_KeyInterface, Base._Key: Comparable {
   ///
   /// - Parameter index: The index to validate.
   /// - Returns: `true` if `index` identifies an accessible element inside this view; otherwise, `false`.
-  /// - Complexity: O(log *n*) in the worst case, where *n* is the base collection’s count.
+  /// - Complexity: O(log *n*) in the worst case, plus the cost of index resolution,
+  ///   where *n* is the base collection’s count.
   @inlinable
   public func isElement(at index: Index) -> Bool {
     guard let index = __tree_.__purified_(index).accessible.pointer,
@@ -469,7 +470,8 @@ extension RedBlackTreeKeyValueRangeView {
   ///
   /// - Parameter index: The index to validate.
   /// - Returns: `true` if `index` is this view's `endIndex`; otherwise, `false`.
-  /// - Complexity: O(1)
+  /// - Complexity: O(1) for a valid index into the same storage. In the worst case,
+  ///   linear in the number of storage buckets.
   @inlinable
   public func isEnd(_ index: Index) -> Bool {
     guard let index = __tree_.__purified_(index).pointer,

@@ -39,8 +39,7 @@ extension RedBlackTreeDictionary {
   ///
   /// - Parameter index: The index to validate.
   /// - Returns: `true` if `index` identifies an accessible element of this dictionary; otherwise, `false`.
-  /// - Complexity: O(1). Additional index resolution may take time proportional to
-  ///   the number of storage buckets examined; see the collection’s Performance section.
+  /// - Complexity: O(1).
   @inlinable
   public func isElement(at index: Index) -> Bool {
     __tree_.__purified_(index).accessible.error == nil
@@ -52,8 +51,7 @@ extension RedBlackTreeDictionary {
   ///
   /// - Parameter index: The index to validate.
   /// - Returns: `true` if `index` is this dictionary's `endIndex`; otherwise, `false`.
-  /// - Complexity: O(1). Additional index resolution may take time proportional to
-  ///   the number of storage buckets examined; see the collection’s Performance section.
+  /// - Complexity: O(1).
   @inlinable
   public func isEnd(_ index: Index) -> Bool {
     __tree_.__purified_(index).pointer?.___is_end == true
@@ -307,8 +305,7 @@ extension RedBlackTreeDictionary {
   /// - Parameter index: An index that was created for this dictionary.
   /// - Returns: The index that followed `index` before removal, or `nil` if
   ///   `index` doesn't refer to an accessible key-value pair of the dictionary.
-  /// - Complexity: Amortized O(1). Additional index resolution may take time proportional to
-  ///   the number of storage buckets examined; see the collection’s Performance section.
+  /// - Complexity: Amortized O(1).
   /// - SeeAlso: `index(inserting:)`, which returns an index to pass to this method.
   @inlinable
   @discardableResult

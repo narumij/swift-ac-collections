@@ -1,13 +1,6 @@
 import RedBlackTreeCollections
 
 extension RedBlackTreeSet {
-  subscript(bounds: Range<Element>) -> RedBlackTreeKeyOnlyRangeView<Self> {
-    elements(in: bounds)
-  }
-  subscript(bounds: ClosedRange<Element>) -> RedBlackTreeKeyOnlyRangeView<Self>
-  { elements(in: bounds) }
-}
-extension RedBlackTreeSet {
   func elements(in range: Range<Element>) -> RedBlackTreeKeyOnlyRangeView<Self>
   { self[lowerBound(range.lowerBound) ..< lowerBound(range.upperBound)] }
 
@@ -19,12 +12,6 @@ extension RedBlackTreeSet {
 }
 
 extension RedBlackTreeMultiSet {
-  subscript(bounds: Range<Element>) -> SubSequence { elements(in: bounds) }
-  subscript(bounds: ClosedRange<Element>) -> SubSequence {
-    elements(in: bounds)
-  }
-}
-extension RedBlackTreeMultiSet {
   func elements(in range: Range<Element>) -> SubSequence {
     self[lowerBound(range.lowerBound) ..< lowerBound(range.upperBound)]
   }
@@ -33,10 +20,6 @@ extension RedBlackTreeMultiSet {
   }
 }
 
-extension RedBlackTreeMultiMap {
-  subscript(bounds: Range<Key>) -> SubSequence { elements(in: bounds) }
-  subscript(bounds: ClosedRange<Key>) -> SubSequence { elements(in: bounds) }
-}
 extension RedBlackTreeMultiMap {
   func elements(in range: Range<Key>) -> SubSequence {
     self[lowerBound(range.lowerBound) ..< lowerBound(range.upperBound)]

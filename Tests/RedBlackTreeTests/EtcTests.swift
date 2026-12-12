@@ -459,5 +459,81 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
     XCTAssertEqual(labeled.memberAfterInsert.value, "c")
     XCTAssertEqual(Array(map[1]), ["a", "b", "c"])
   }
+
+  func test_valueRangeSubscripts_duplicateUpperBound() {
+    let set = RedBlackTreeMultiSet([1, 2, 2, 3])
+    XCTAssertEqual(Array(set[1 ..< 2]), [1])
+    XCTAssertEqual(Array(set[1 ... 2]), [1, 2, 2])
+
+    let map: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (2, "b"), (2, "c"), (3, "d")]
+    XCTAssertEqual(map[1 ..< 2].map(\.value), ["a"])
+    XCTAssertEqual(map[1 ... 2].map(\.value), ["a", "b", "c"])
+  }
+
+  func test_multiMap_eraseBound_removesSelectedOccurrence() {
+    let original: RedBlackTreeMultiMap<Int, String> = [(0, "a"), (1, "b"), (1, "c"), (2, "d")]
+    var map = original
+
+    let last = map.erase(.upperBound(1).before)
+    XCTAssertEqual(last?.key, 1)
+    XCTAssertEqual(last?.value, "c")
+    XCTAssertEqual(map.map(\.value), ["a", "b", "d"])
+
+    let first = map.erase(.first(1))
+    XCTAssertEqual(first?.key, 1)
+    XCTAssertEqual(first?.value, "b")
+    XCTAssertEqual(map.map(\.value), ["a", "d"])
+    XCTAssertEqual(original.map(\.value), ["a", "b", "c", "d"])
+  }
+
+  func test_multiMap_keyGroupEnd_canBeParentElement() {
+    let map: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (2, "b"), (2, "c"), (3, "d")]
+    let values = map[2]
+    let next = map.lowerBound(3)
+
+    XCTAssertTrue(map.isElement(at: next))
+    XCTAssertTrue(values.isEnd(next))
+    XCTAssertFalse(values.isElement(at: next))
+    XCTAssertFalse(values.isEnd(map.endIndex))
+    XCTAssertFalse(values.isElement(at: map.startIndex))
+  }
+
+  func test_rangeViews_sharingOneEndpoint_compareByContents() {
+    func check<View: Comparable>(_ prefix: View, _ whole: View, _ suffix: View) {
+      XCTAssertNotEqual(prefix, whole)
+      XCTAssertLessThan(prefix, whole)
+      XCTAssertNotEqual(whole, suffix)
+      XCTAssertLessThan(whole, suffix)
+    }
+
+    let set = RedBlackTreeSet([1, 2, 3])
+    check(set[..<set.find(3)], set[...], set[set.find(2)...])
+
+    let dictionary: RedBlackTreeDictionary<Int, Int> = [1: 10, 2: 20, 3: 30]
+    check(dictionary[..<dictionary.find(3)], dictionary[...], dictionary[dictionary.find(2)...])
+  }
+
+  func test_multiSet_popFirst_insideEquivalentGroup_removesFirstMemberOfView() {
+    struct Member: Comparable {
+      let key: Int
+      let label: String
+      static func == (lhs: Self, rhs: Self) -> Bool { lhs.key == rhs.key }
+      static func < (lhs: Self, rhs: Self) -> Bool { lhs.key < rhs.key }
+    }
+    let original = RedBlackTreeMultiSet([
+      Member(key: 1, label: "1"), Member(key: 2, label: "2a"),
+      Member(key: 2, label: "2b"), Member(key: 2, label: "2c"),
+      Member(key: 3, label: "3"),
+    ])
+    var copy = original
+    let lower = copy.index(copy.startIndex, offsetBy: 2)
+    let upper = copy.index(before: copy.endIndex)
+
+    let removed = copy[lower ..< upper].popFirst()
+
+    XCTAssertEqual(removed?.label, "2b")
+    XCTAssertEqual(copy.map(\.label), ["1", "2a", "2c", "3"])
+    XCTAssertEqual(original.map(\.label), ["1", "2a", "2b", "2c", "3"])
+  }
 }
 

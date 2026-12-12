@@ -295,10 +295,19 @@ extension RedBlackTreeBoundExpression.Internal {
   {
     if let op = single {
       switch op {
+#if true
       case .first(let key):
         return __tree_.find_first(key).unchecked
       case .find(let key):
         return __tree_.find(key).unchecked
+#else
+      case .first(let key):
+        let __f = __tree_.find_first(key)
+        return __f.___is_end ? .failure(.end) : __f.unchecked
+      case .find(let key):
+        let __f = __tree_.find(key)
+        return __f.___is_end ? .failure(.end) : __f.unchecked
+#endif
       case .lowerBound(let key):
         return __tree_.lower_bound(key).unchecked
       case .upperBound(let key):
@@ -344,11 +353,21 @@ extension RedBlackTreeBoundExpression.Internal {
       case .upperBound(let __v):
         ptr = __tree_.upper_bound(__v).unchecked
 
+#if true
       case .find(let __v):
         ptr = __tree_.find(__v).unchecked
 
       case .first(let __v):
         ptr = __tree_.find_first(__v).unchecked
+#else
+      case .find(let __v):
+        let __f = __tree_.find(__v)
+        ptr = __f.___is_end ? .failure(.end) : __f.unchecked
+
+      case .first(let __v):
+        let __f = __tree_.find_first(__v)
+        ptr = __f.___is_end ? .failure(.end) : __f.unchecked
+#endif
 
       case .advanced(let offset, let limit):
         switch limit {

@@ -5,6 +5,8 @@
 //  Created by narumij on 2026/11/17.
 //
 
+// TODO: 棚卸しが必要な気がする
+
 public enum SealError: Error {
 
   // nullptrが生じた
@@ -57,6 +59,11 @@ public enum SealError: Error {
 
   // あとでエラーの扱いを変える予定のもの
   case other
+  
+#if false
+  // findの結果がendだった
+  case end
+#endif
 }
 
 extension SealError: Equatable {}

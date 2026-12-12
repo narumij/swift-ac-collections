@@ -343,7 +343,9 @@ extension UnsafeTreeV2 {
 
     var it = __source.makeIterator()
 
-    while let __element = it.next() {
+    repeat {
+      guard let __element = it.next() else { return }
+      
       let (__parent, __child)
         = __root == nullptr ? (end, end.__left_ref) : __find_equal(__key( __element))
       if __child.pointee == nullptr {
@@ -352,7 +354,7 @@ extension UnsafeTreeV2 {
         }
         break
       }
-    }
+    } while true
 
     if __root == nullptr { return }
 
@@ -508,11 +510,19 @@ extension UnsafeTreeV2 where Base: PairValueTrait {
     transform __t_: (S.Element) -> Base._PayloadValue
   ) rethrows where S: Sequence {
     var it = __source.makeIterator()
-    guard let __first = it.next().map(__t_) else { return }
-    let (__r, __inserted) = ___insert_unique_if_not_present(__first)
-    if !__inserted {
-      let value = try combine(Base.__mapped_value_(__r), Base.__mapped_value_(__first))
-      _ = __replace_mapped_value(__r, value)
+    
+    guard let __element = it.next().map(__t_) else { return }
+    
+    let (__parent, __child)
+      = __root == nullptr ? (end, end.__left_ref) : __find_equal(__key( __element))
+    if __child.pointee == nullptr {
+      withEnsuredUniqueAndCapacity(__parent, __child) { __tree, __parent, __child in
+        __tree.__insert_node_at(__parent, __child, __tree.__construct_node(__element))
+      }
+    }
+    else {
+      let value = try combine(Base.__mapped_value_(__child.pointee), Base.__mapped_value_(__element))
+      _ = __replace_mapped_value(__child.pointee, value)
     }
 
     var __max_node = __tree_max(__root)

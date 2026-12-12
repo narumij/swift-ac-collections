@@ -74,6 +74,22 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
     XCTAssertTrue(result.contains(1))
     XCTAssertFalse(original.contains(1))
   }
+
+  /// 先頭と途中にも重複があるとき、末尾の重複群の直前まで挿入する。
+  func test_set_merge_keepsLastNewElementBeforeTrailingDuplicates() {
+    var set = RedBlackTreeSet<Int>(minimumCapacity: 8)
+    let capacity = set.capacity
+    for i in 0..<(capacity - 2) { set.insert(2 * i) }
+    let existing = set.find(4)
+
+    set.merge(RedBlackTreeSet([0, 1, 2, 3, 4, 6]))
+
+    XCTAssertEqual(set.capacity, capacity)
+    XCTAssertEqual(set.count, capacity)
+    XCTAssertTrue(set.contains(1))
+    XCTAssertTrue(set.contains(3))
+    XCTAssertEqual(set[existing], 4)
+  }
   #endif
 
 }

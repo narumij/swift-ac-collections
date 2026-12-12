@@ -72,53 +72,22 @@ extension UnsafeTreeV2 {
 extension UnsafeTreeV2 {
 
   @inlinable
-  internal mutating func ___insert_range_unique_if_not_present<Other>(
-    other __source: UnsafeTreeV2<Other>,
+  internal mutating func ___insert_range_unique_if_not_present(
+    other __source: Self,
     _ __first: _NodePtr,
     _ __last: _NodePtr
-  )
-  where
-    UnsafeTreeV2<Other>._Key == _Key,
-    UnsafeTreeV2<Other>._PayloadValue == _PayloadValue
-  {
-    var __first = __first
-
-    // 最初に挿入する要素が見つかるまで木の共有を保つ。
+  ) {
+    // Set 同士では、途中の重複で確保した空きは後続の新規要素が使う。
+    // 末尾に続く重複だけを除き、全件が重複なら木の共有を保つ。
+    var __last = __last
     while __first != __last {
-      let __element = __source.__value_(__first).pointee
-      __first = __source.__tree_next_iter(__first)
-      var (__parent, __child) = __find_equal(__key(__element))
-      if __child.pointee != nullptr { continue }
-
-      if let previous = ensureUniqueKeepingPrevious() {
-        withExtendedLifetime(previous) {
-          (__parent, __child) = __simple_retrieve(__parent, __child)
-        }
+      let __prev = __source.__tree_prev_iter(__last)
+      if __count_unique(__source.__get_value(__prev).pointee) == 0 {
+        ensureUnique()
+        ___insert_range_unique(other: __source, __first, __last)
+        return
       }
-      ensureCapacity()
-      __insert_node_at(__parent, __child, __construct_node(__element))
-      break
-    }
-
-    guard __first != __last else { return }
-    var __max_node = __tree_max(__root)
-    while __first != __last {
-      let __element = __source.__value_(__first).pointee
-      __first = __source.__tree_next_iter(__first)
-
-      let __k = __key(__element)
-      if value_comp(__get_value(__max_node).pointee, __k) {
-        unsafeEnsureCapacity()
-        let __nd = __construct_node(__element)
-        __insert_node_at(__max_node, __max_node.__right_ref, __nd)
-        __max_node = __nd
-      } else {
-        let (__parent, __child) = __find_equal(__k)
-        if __child.pointee == nullptr {
-          unsafeEnsureCapacity()
-          __insert_node_at(__parent, __child, __construct_node(__element))
-        }
-      }
+      __last = __prev
     }
   }
 }

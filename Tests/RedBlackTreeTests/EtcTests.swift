@@ -397,5 +397,67 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
     XCTAssertEqual(Array(lhs), [1, 1, 1, 2, 2, 3])
     XCTAssertEqual(Array(rhs), [1, 2, 2, 3, 3, 3])
   }
+
+  func test_multiSet_equalRange_missingKeyIsEmptyAtInsertionPosition() {
+    let set = RedBlackTreeMultiSet([10, 10, 20, 20])
+    let position = set.index(set.startIndex, offsetBy: 2)
+    let view = set[set.equalRange(15)]
+
+    XCTAssertEqual(view.startIndex, position)
+    XCTAssertEqual(view.endIndex, position)
+  }
+
+  func test_dictionary_storedNilIsDistinctFromMissingKeyOnUpdateAndRemoval() {
+    for useHint in [false, true] {
+      var dictionary = RedBlackTreeDictionary<Int, Int?>()
+      func update(_ value: Int?) -> Int?? {
+        if useHint {
+          return dictionary.updateValue(value, forKey: 1, hint: dictionary.endIndex)
+        }
+        return dictionary.updateValue(value, forKey: 1)
+      }
+
+      XCTAssertEqual(update(nil), .none)
+      XCTAssertEqual(update(7), .some(.none))
+      XCTAssertEqual(update(nil), .some(.some(7)))
+      XCTAssertEqual(dictionary.removeValue(forKey: 1), .some(.none))
+      XCTAssertEqual(dictionary.removeValue(forKey: 1), .none)
+    }
+  }
+
+  func test_collections_encodeInSortedOrder() throws {
+    let encoder = JSONEncoder()
+    let decoder = JSONDecoder()
+    let set = RedBlackTreeSet([2, 1])
+    let multiset = RedBlackTreeMultiSet([2, 1, 1])
+    let dictionary: RedBlackTreeDictionary<Int, Int> = [2: 20, 1: 10]
+    let map: RedBlackTreeMultiMap<Int, Int> = [(2, 20), (1, 10), (1, 11)]
+
+    XCTAssertEqual(try decoder.decode([Int].self, from: encoder.encode(set)), [1, 2])
+    XCTAssertEqual(try decoder.decode([Int].self, from: encoder.encode(multiset)), [1, 1, 2])
+    XCTAssertEqual(
+      try decoder.decode([[Int]].self, from: encoder.encode(dictionary)),
+      [[1, 10], [2, 20]]
+    )
+    XCTAssertEqual(
+      try decoder.decode([[Int]].self, from: encoder.encode(map)),
+      [[1, 10], [1, 11], [2, 20]]
+    )
+  }
+
+  func test_multiMap_insert_returnsNewPairForExistingKey() {
+    var map: RedBlackTreeMultiMap<Int, String> = [(1, "a")]
+
+    let pair = map.insert((1, "b"))
+    XCTAssertTrue(pair.inserted)
+    XCTAssertEqual(pair.memberAfterInsert.key, 1)
+    XCTAssertEqual(pair.memberAfterInsert.value, "b")
+
+    let labeled = map.insert(key: 1, value: "c")
+    XCTAssertTrue(labeled.inserted)
+    XCTAssertEqual(labeled.memberAfterInsert.key, 1)
+    XCTAssertEqual(labeled.memberAfterInsert.value, "c")
+    XCTAssertEqual(Array(map[1]), ["a", "b", "c"])
+  }
 }
 

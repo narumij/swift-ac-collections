@@ -83,16 +83,13 @@ extension UnsafeTreeV2 {
 
   @inlinable
   mutating func ___erase_unique_if_present(_ __k: _Key) -> Bool {
-    var __i = find(__k)
+    let __i = find(__k)
     if __i == end {
       return false
     }
-    if let previous = ensureUniqueKeepingPrevious() {
-      withExtendedLifetime(previous) {
-        __i = __simple_retrieve(__i)
-      }
+    _ = __replace_(__i) { __tree, __i in
+      __tree.erase(__i)
     }
-    _ = erase(__i)
     return true
   }
 

@@ -222,3 +222,18 @@ final class RedBlackTreeSetDifferenceTests: RedBlackTreeTestCase {
     }
   }
 }
+
+extension RedBlackTreeSetSetAlgebraTests {
+
+  /// 別々に構築した同内容の集合の対称差は空になり、両入力は変わらないこと。
+  func test_symmetricDifference_equalContentsReturnsEmptyAndPreservesInputs() {
+    let a = RedBlackTreeSet([2, 4, 8])
+    let b = RedBlackTreeSet([8, 4, 2])
+
+    let result = a.symmetricDifference(b)
+
+    XCTAssertTrue(result.isEmpty)
+    XCTAssertEqual(Array(a), [2, 4, 8])
+    XCTAssertEqual(Array(b), [2, 4, 8])
+  }
+}

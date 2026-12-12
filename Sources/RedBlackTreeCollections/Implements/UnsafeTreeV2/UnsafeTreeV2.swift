@@ -109,7 +109,7 @@ extension UnsafeTreeV2 {
 
   @inlinable
   func __simple_retrieve(_ __p: _NodePtr) -> _NodePtr {
-    __p.___is_end ? __end_node : _buffer.header[__p.trackingTag]
+    __p.___is_end ? __end_node : _buffer.header[_with_single_bucket: __p.trackingTag]
   }
   
   @inlinable

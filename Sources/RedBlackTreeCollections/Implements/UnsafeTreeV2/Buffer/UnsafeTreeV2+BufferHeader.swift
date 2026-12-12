@@ -204,6 +204,20 @@ extension UnsafeTreeV2BufferHeader {
 }
 
 extension UnsafeTreeV2BufferHeader {
+  
+  @inlinable
+  subscript(_with_single_bucket tag: _TrackingTag) -> _NodePtr {
+    assert(tag >= 0, "特殊ノードの取得要求をされないこと")
+    assert(tag < freshPoolUsedCount)
+    #if DEBUG
+    assert(freshBucketCount == 1, "CoW直後専用の特殊化経路のため、一般利用不可")
+    #endif
+    let p = freshBucketHead!.singleBucketAccessor(pairLayout: pairLayout)
+    return p[Int(truncatingIfNeeded: tag)]
+  }
+}
+
+extension UnsafeTreeV2BufferHeader {
 
   @usableFromInline
   mutating func ___flushFreshPool() {

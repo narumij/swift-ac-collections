@@ -13,6 +13,13 @@ struct RedBlackTreeDictionaryInternalTests {
     #expect(dictionary.isValid(.index(dictionary.startIndex)))
     #expect(!dictionary.isValid(.index(dictionary.endIndex)))
     #expect(!dictionary.isValid(.index(.nullptr)))
+
+    let middle = dictionary.index(dictionary.startIndex, offsetBy: 5)
+    #expect(dictionary[.index(middle)]?.key == 5)
+    #expect(dictionary[.index(middle)]?.value == 8)
+    #expect(dictionary[.index(dictionary.endIndex).before]?.key == 9)
+    #expect(dictionary[.index(dictionary.endIndex).before]?.value == 12)
+    #expect(dictionary[.index(.nullptr).before] == nil)
   }
 }
 #endif

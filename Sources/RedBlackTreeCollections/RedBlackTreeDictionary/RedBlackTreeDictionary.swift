@@ -459,17 +459,10 @@ extension RedBlackTreeDictionary {
     forKey key: Key,
     hint: Index
   ) -> Value? {
-    __tree_.ensureUniqueAndCapacity()
-    let p = __tree_.__purified_(hint)
-    guard let __p = p.pointer else {
+    guard let __p = __tree_.__purified_(hint).pointer else {
       fatalError(.invalidIndex)
     }
-    let (__r, __inserted) = __tree_.___emplace_hint_unique_(
-      __p, key, Base.__payload_((key: key, value: value)))
-    guard !__inserted else { return nil }
-    let oldMember = Base.__mapped_value_(__r)
-    Base.__mapped_value_ptr(__r).pointee = value
-    return oldMember
+    return __tree_.__update_hint_unique_mapped_value(value, forKey: key, hint: __p)
   }
 }
 

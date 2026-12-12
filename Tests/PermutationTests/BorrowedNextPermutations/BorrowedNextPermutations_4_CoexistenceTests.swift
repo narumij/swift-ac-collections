@@ -43,9 +43,10 @@ final class BorrowedNextPermutations_4_CoexistenceTests: XCTestCase {
 
     XCTAssertEqual(borrowedOrders, checkedOrders)
     // {1, 1, 2, 3}の並び12通りのうち、[2, 1, 1, 3]とその後続の6通り
-    XCTAssertEqual(borrowedOrders.count, 6)
-    XCTAssertEqual(borrowedOrders.first, [2, 1, 1, 3])
-    XCTAssertEqual(borrowedOrders.last, [3, 2, 1, 1])
+    XCTAssertEqual(borrowedOrders, [
+      [2, 1, 1, 3], [2, 1, 3, 1], [2, 3, 1, 1],
+      [3, 1, 1, 2], [3, 1, 2, 1], [3, 2, 1, 1],
+    ])
   }
 
   #if false // swift-algorithmsとの共存試験は一旦無効化。

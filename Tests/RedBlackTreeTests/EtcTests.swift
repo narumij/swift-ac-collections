@@ -851,5 +851,37 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
     XCTAssertEqual(copy.map(\.value), [0, 1, 1002, 3, 4])
     XCTAssertEqual(original.map(\.value), [0, 1, 2, 3, 4])
   }
+
+  func test_multiMap_reserveCapacity_preservesIndexOfSecondEquivalentMember() {
+    var source: RedBlackTreeMultiMap<Int, Int> = [(0, 0), (1, 10), (1, 11), (2, 20)]
+    source.eraseMulti(0)
+    let i = source.index(after: source.startIndex)
+    let end = source.endIndex
+    var copy = source
+    copy.reserveCapacity(source.capacity + 1)
+
+    guard copy.isElement(at: i) else { return XCTFail("Expected a valid element index") }
+    XCTAssertEqual(copy[i].value, 11)
+    XCTAssertTrue(copy.isEnd(end))
+    XCTAssertEqual(copy.map(\.value), [10, 11, 20])
+    XCTAssertEqual(source.map(\.value), [10, 11, 20])
+  }
+
+  func test_multiSet_filter_selectsOnlyTheRequestedEquivalentMember() {
+    final class Member: Comparable {
+      let key: Int
+      init(_ key: Int) { self.key = key }
+      static func == (lhs: Member, rhs: Member) -> Bool { lhs.key == rhs.key }
+      static func < (lhs: Member, rhs: Member) -> Bool { lhs.key < rhs.key }
+    }
+
+    let a = Member(2), b = Member(2), c = Member(2)
+    let source = RedBlackTreeMultiSet([a, b, c])
+    let result: RedBlackTreeMultiSet<Member> = source.filter { $0 === b }
+
+    XCTAssertEqual(result.count, 1)
+    XCTAssertTrue(result.first === b)
+    XCTAssertEqual(source.map(ObjectIdentifier.init), [a, b, c].map(ObjectIdentifier.init))
+  }
 }
 

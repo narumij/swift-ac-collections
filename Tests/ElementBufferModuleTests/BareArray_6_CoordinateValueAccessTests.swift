@@ -80,6 +80,10 @@ final class BareArray_6_CoordinateValueAccessTests: XCTestCase {
     XCTAssertEqual(four.element(at: 1, 1, 3, 4), 0)
     XCTAssertEqual(four.element(at: 1, 2, 2, 4), 0)
     XCTAssertEqual(four.element(at: 1, 2, 3, 3), 0)
+
+    four.setElement(55, at: 1, 0, 0, 0)
+    XCTAssertEqual(four.element(at: 1, 0, 0, 0), 55)
+    XCTAssertEqual(four.element(at: 0, 0, 2, 0), 0)
   }
 
   func testSetElementDestroysReplacedReferenceExactlyOnce() {

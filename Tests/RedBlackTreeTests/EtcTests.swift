@@ -150,5 +150,44 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
     XCTAssertEqual(original.count, capacity - 1)
   }
 
+  #if false
+  func test_set_mergeSequence_duplicatesOnlyKeepsSharedStorage() {
+    var original = RedBlackTreeSet<Int>(minimumCapacity: 8)
+    let capacity = original.capacity
+    for i in 0..<capacity { original.insert(i) }
+    var copy = original
+
+    copy.merge([1, 0, 1])
+
+    XCTAssertTrue(copy.isTriviallyIdentical(to: original))
+    XCTAssertEqual(copy.capacity, capacity)
+  }
+
+  func test_set_mergeSequence_trailingDuplicatesDoNotGrowCapacity() {
+    var set = RedBlackTreeSet<Int>(minimumCapacity: 8)
+    let capacity = set.capacity
+    for i in 0..<(capacity - 2) { set.insert(2 * i) }
+
+    set.merge([2, 1, 2 * capacity, 1, 0])
+
+    XCTAssertEqual(set.capacity, capacity)
+    XCTAssertEqual(set.count, capacity)
+    XCTAssertTrue(set.contains(1))
+    XCTAssertTrue(set.contains(2 * capacity))
+  }
+
+  func test_dictionary_mergeSequence_existingKeysDoNotGrowCapacity() {
+    var dictionary = RedBlackTreeDictionary<Int, Int>(minimumCapacity: 8)
+    let capacity = dictionary.capacity
+    for i in 0..<capacity { dictionary[i] = i }
+
+    dictionary.merge([(1, 2), (0, 4), (1, 3)]) { $0 * 10 + $1 }
+
+    XCTAssertEqual(dictionary[1], 123)
+    XCTAssertEqual(dictionary[0], 4)
+    XCTAssertEqual(dictionary.capacity, capacity)
+  }
+  #endif
+
 }
 

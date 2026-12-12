@@ -73,6 +73,12 @@ extension RedBlackTreeDictionary {
     uniquingKeysWith combine: (Value, Value) throws -> Value
   ) rethrows where S: Sequence, S.Element == (Key, Value) {
 
+    #if false
+    try __tree_.___insert_range_unique_if_not_present(
+      other,
+      uniquingKeysWith: combine
+    ) { Base.__payload_($0) }
+    #else
     var it = other.makeIterator()
     guard let __first = it.next() else { return }
     __tree_.ensureUniqueAndCapacity()
@@ -81,6 +87,7 @@ extension RedBlackTreeDictionary {
       IteratorSequence(it),
       uniquingKeysWith: combine
     ) { Base.__payload_($0) }
+    #endif
   }
 
   /// Returns a new dictionary by merging this dictionary with `other`.

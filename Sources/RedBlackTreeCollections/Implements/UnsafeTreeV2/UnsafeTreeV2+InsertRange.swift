@@ -333,6 +333,81 @@ extension UnsafeTreeV2 {
   }
 }
 
+#if false
+extension UnsafeTreeV2 {
+
+  @inlinable
+  internal mutating func ___insert_range_unique_if_not_present<S>(_ __source: S)
+  where Base._PayloadValue == S.Element, S: Sequence {
+    var it = __source.makeIterator()
+    repeat {
+      guard let __element = it.next() else { return }
+      if ___insert_unique_if_not_present(__element).__inserted { break }
+    } while true
+
+    var __max_node = __tree_max(__root)
+
+    while let __element = it.next() {
+      let __k = __key(__element)
+      if value_comp(__get_value(__max_node).pointee, __k) {
+        unsafeEnsureCapacity()
+        let __nd = __construct_node(__element)
+        __insert_node_at(__max_node, __max_node.__right_ref, __nd)
+        __max_node = __nd
+      } else {
+        let (__parent, __child) = __find_equal(__k)
+        if __child.pointee == nullptr {
+          unsafeEnsureCapacity()
+          __insert_node_at(__parent, __child, __construct_node(__element))
+        }
+      }
+    }
+  }
+}
+#endif
+
+#if false
+extension UnsafeTreeV2 {
+
+  @inlinable
+  internal mutating func ___insert_range_unique_if_not_present<S>(_ __source: S)
+  where Base._PayloadValue == S.Element, S: Sequence {
+    var it = __source.makeIterator()
+    repeat {
+      guard let __element = it.next() else { return }
+      if ___insert_unique_if_not_present(__element).__inserted { break }
+    } while true
+
+    var __max_node = __tree_max(__root)
+
+    while let __element = it.next() {
+      if _slowPath(count == capacity) {
+        let (_, __child) = __find_equal(__key(__element))
+        if __child.pointee != nullptr {
+          continue
+        }
+        unsafeEnsureCapacity()
+      }
+
+      let __nd = __construct_node(__element)
+      if value_comp(__get_value(__max_node).pointee, __get_value(__nd).pointee) {
+        __insert_node_at(__max_node, __max_node.__right_ref, __nd)
+        __max_node = __nd
+      } else {
+        let (__parent, __child) = __find_equal(__get_value(__nd).pointee)
+        if __child.pointee == nullptr {
+          __insert_node_at(__parent, __child, __nd)
+        } else {
+          destroy(__nd)
+        }
+      }
+    }
+  }
+}
+#endif
+
+
+
 extension UnsafeTreeV2 where Base: PairValueTrait {
   
   @inlinable
@@ -444,6 +519,99 @@ extension UnsafeTreeV2 where Base: PairValueTrait {
     }
   }
 }
+
+#if false
+extension UnsafeTreeV2 where Base: PairValueTrait {
+
+  @inlinable
+  internal mutating func ___insert_range_unique_if_not_present<S>(
+    _ __source: S,
+    uniquingKeysWith combine: (Base._MappedValue, Base._MappedValue) throws -> Base._MappedValue,
+    transform __t_: (S.Element) -> Base._PayloadValue
+  ) rethrows where S: Sequence {
+    var it = __source.makeIterator()
+    guard let __first = it.next().map(__t_) else { return }
+    let (__r, __inserted) = ___insert_unique_if_not_present(__first)
+    if !__inserted {
+      let value = try combine(Base.__mapped_value_(__r), Base.__mapped_value_(__first))
+      _ = __replace_mapped_value(__r, value)
+    }
+
+    var __max_node = __tree_max(__root)
+
+    while let __element = it.next().map(__t_) {
+      let __k = __key(__element)
+      if value_comp(__get_value(__max_node).pointee, __k) {
+        unsafeEnsureCapacity()
+        let __nd = __construct_node(__element)
+        __insert_node_at(__max_node, __max_node.__right_ref, __nd)
+        __max_node = __nd
+      } else {
+        let (__parent, __child) = __find_equal(__k)
+        if __child.pointee == nullptr {
+          unsafeEnsureCapacity()
+          __insert_node_at(__parent, __child, __construct_node(__element))
+        } else {
+          Base.__mapped_value_ptr(__child).pointee = try combine(
+            Base.__mapped_value_(__child),
+            Base.__mapped_value_(__element))
+        }
+      }
+    }
+  }
+}
+#endif
+
+#if false
+extension UnsafeTreeV2 where Base: PairValueTrait {
+
+  @inlinable
+  internal mutating func ___insert_range_unique_if_not_present<S>(
+    _ __source: S,
+    uniquingKeysWith combine: (Base._MappedValue, Base._MappedValue) throws -> Base._MappedValue,
+    transform __t_: (S.Element) -> Base._PayloadValue
+  ) rethrows where S: Sequence {
+    var it = __source.makeIterator()
+    guard let __first = it.next().map(__t_) else { return }
+    let (__r, __inserted) = ___insert_unique_if_not_present(__first)
+    if !__inserted {
+      let value = try combine(Base.__mapped_value_(__r), Base.__mapped_value_(__first))
+      _ = __replace_mapped_value(__r, value)
+    }
+
+    var __max_node = __tree_max(__root)
+
+    while let __element = it.next().map(__t_) {
+      if _slowPath(count == capacity) {
+        let (_, __child) = __find_equal(__key(__element))
+        if __child.pointee != nullptr {
+          Base.__mapped_value_ptr(__child).pointee = try combine(
+            Base.__mapped_value_(__child),
+            Base.__mapped_value_(__element))
+          continue
+        }
+        unsafeEnsureCapacity()
+      }
+
+      let __nd = __construct_node(__element)
+      if value_comp(__get_value(__max_node).pointee, __get_value(__nd).pointee) {
+        __insert_node_at(__max_node, __max_node.__right_ref, __nd)
+        __max_node = __nd
+      } else {
+        let (__parent, __child) = __find_equal(__get_value(__nd).pointee)
+        if __child.pointee == nullptr {
+          __insert_node_at(__parent, __child, __nd)
+        } else {
+          defer { destroy(__nd) }
+          Base.__mapped_value_ptr(__child).pointee = try combine(
+            Base.__mapped_value_(__child),
+            Base.__mapped_value_(__nd))
+        }
+      }
+    }
+  }
+}
+#endif
 
 extension UnsafeTreeV2 where Base: PairValueTrait {
 

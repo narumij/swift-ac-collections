@@ -378,5 +378,24 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
       XCTAssertTrue(other.elementsEqual(right) { $0.key == $1.0 && $0.value === $1.1 })
     }
   }
+
+  func test_multiSet_differences_cancelEqualMultiplicities() {
+    let lhs = RedBlackTreeMultiSet([1, 1, 1, 2, 2, 3])
+    let rhs = RedBlackTreeMultiSet([1, 2, 2, 3, 3, 3])
+
+    XCTAssertEqual(Array(lhs.difference(rhs)), [1, 1])
+    XCTAssertEqual(Array(lhs.symmetricDifference(rhs)), [1, 1, 3, 3])
+
+    var difference = lhs
+    difference.formDifference(rhs)
+    XCTAssertEqual(Array(difference), [1, 1])
+
+    var symmetricDifference = lhs
+    symmetricDifference.formSymmetricDifference(rhs)
+    XCTAssertEqual(Array(symmetricDifference), [1, 1, 3, 3])
+
+    XCTAssertEqual(Array(lhs), [1, 1, 1, 2, 2, 3])
+    XCTAssertEqual(Array(rhs), [1, 2, 2, 3, 3, 3])
+  }
 }
 

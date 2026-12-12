@@ -144,6 +144,41 @@ extension UnsafeTreeV2 where Base: PairValueTrait {
   }
 }
 
+extension UnsafeTreeV2 where Base: PairValueTrait {
+
+  @inlinable
+  internal mutating func ___insert_range_unique_if_not_present(
+    other __source: Self,
+    _ __first: _NodePtr,
+    _ __last: _NodePtr,
+    uniquingKeysWith combine: (Base._MappedValue, Base._MappedValue) throws -> Base._MappedValue
+  ) rethrows {
+    var __i = __first
+
+    if __root != nullptr {
+      let __max_node = __tree_max(__root)
+      while __i != __last {
+        let __k = __source.__get_value(__i).pointee
+        if value_comp(__get_value(__max_node).pointee, __k) { break }
+
+        let (__parent, __child) = __find_equal(__k)
+        if __child.pointee == nullptr {
+          unsafeEnsureCapacity()
+          __insert_node_at(__parent, __child, __construct_node(__source.__value_(__i).pointee))
+        } else {
+          Base.__mapped_value_ptr(__child).pointee = try combine(
+            Base.__mapped_value_(__child),
+            Base.__mapped_value_(__i))
+        }
+        __i = __source.__tree_next_iter(__i)
+      }
+    }
+
+    // 辞書同士なので、最大キーを超えた残りはすべて末尾への挿入になる。
+    try ___insert_range_unique(other: __source, __i, __last, uniquingKeysWith: combine)
+  }
+}
+
 extension UnsafeTreeV2 {
 
   @inlinable

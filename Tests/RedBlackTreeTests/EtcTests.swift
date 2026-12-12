@@ -90,5 +90,30 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
     XCTAssertEqual(set[existing], 4)
   }
 
+  /// 満杯の辞書で既存キーの値を結合しても、容量を増やさない。
+  func test_dictionary_merge_existingKeyDoesNotGrowCapacity() {
+    var dictionary = RedBlackTreeDictionary<Int, Int>(minimumCapacity: 8)
+    let capacity = dictionary.capacity
+    for i in 0..<capacity { dictionary[i] = i }
+    let other: RedBlackTreeDictionary<Int, Int> = [1: 10]
+
+    dictionary.merge(other, uniquingKeysWith: +)
+
+    XCTAssertEqual(dictionary[1], 11)
+    XCTAssertEqual(dictionary.capacity, capacity)
+  }
+
+  /// 満杯の辞書で最初の結合が失敗しても、容量を増やさない。
+  func test_dictionary_merge_throwingCombineDoesNotGrowCapacity() {
+    enum Failure: Error { case stop }
+    var dictionary = RedBlackTreeDictionary<Int, Int>(minimumCapacity: 8)
+    let capacity = dictionary.capacity
+    for i in 0..<capacity { dictionary[i] = i }
+    let other: RedBlackTreeDictionary<Int, Int> = [1: 10]
+
+    XCTAssertThrowsError(try dictionary.merge(other) { _, _ in throw Failure.stop })
+    XCTAssertEqual(dictionary.capacity, capacity)
+  }
+
 }
 

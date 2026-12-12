@@ -150,7 +150,6 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
     XCTAssertEqual(original.count, capacity - 1)
   }
 
-  #if false
   func test_set_mergeSequence_duplicatesOnlyKeepsSharedStorage() {
     var original = RedBlackTreeSet<Int>(minimumCapacity: 8)
     let capacity = original.capacity
@@ -187,7 +186,6 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
     XCTAssertEqual(dictionary[0], 4)
     XCTAssertEqual(dictionary.capacity, capacity)
   }
-  #endif
 
   func test_dictionary_merge_throwingOnFirstPairKeepsSharedStorage() {
     enum Failure: Error { case stop }

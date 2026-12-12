@@ -330,17 +330,8 @@ extension RedBlackTreeDictionary {
   @inlinable
   @discardableResult
   public mutating func update(_ newMember: Element) -> Element? {
-    #if true
     return __tree_.__update_unique_if_not_present(Base.__payload_(newMember))
       .map { Base.__element_($0) }
-    #else
-    __tree_.ensureUniqueAndCapacity()
-    let (__r, __inserted) = __tree_.__insert_unique(Base.__payload_(newMember))
-    guard !__inserted else { return nil }
-    let old = Base.__element_(__r)
-    Base.__payload_ptr(__r).pointee = Base.__payload_(newMember)
-    return old
-    #endif
   }
 }
 
@@ -408,26 +399,12 @@ extension RedBlackTreeDictionary {
   public mutating func update(_ newMember: Element, hint: Index)
     -> Element?
   {
-    #if true
     let p = __tree_.__purified_(hint)
     guard let __p = p.pointer else {
       fatalError(.invalidIndex)
     }
     return __tree_.__update_hint_unique_if_not_present(Base.__payload_(newMember), hint: __p)
       .map { Base.__element_($0) }
-    #else
-    __tree_.ensureUniqueAndCapacity()
-    let p = __tree_.__purified_(hint)
-    guard let __p = p.pointer else {
-      fatalError(.invalidIndex)
-    }
-    let (__r, __inserted) = __tree_.___emplace_hint_unique_(
-      __p, newMember.key, Base.__payload_(newMember))
-    guard !__inserted else { return nil }
-    let old = Base.__element_(__r)
-    Base.__payload_ptr(__r).pointee = Base.__payload_(newMember)
-    return old
-    #endif
   }
 }
 

@@ -320,7 +320,6 @@ extension RedBlackTreeMultiSet {
   @inlinable
   @discardableResult
   public mutating func update(_ newMember: Element, at i: Index) -> Element {
-    #if true
     let __i = __tree_.__purified_(i)
     guard
       __i.accessible.error == nil,
@@ -331,22 +330,6 @@ extension RedBlackTreeMultiSet {
 
     precondition(Base.__key_(i) == newMember, "Replacement must be equal to the existing element")
     return __tree_.__replace_payload(i, newMember)
-    #else
-    __tree_.ensureUnique()
-    let __i = __tree_.__purified_(i)
-    guard
-      __i.accessible.error == nil,
-      let i = __i.pointer
-    else {
-      fatalError(.invalidIndex)
-    }
-
-    let oldMember = Base.__key_(i)
-    precondition(oldMember == newMember, "Replacement must be equal to the existing element")
-
-    Base.__key_ptr(i).pointee = newMember
-    return oldMember
-    #endif
   }
 
 }

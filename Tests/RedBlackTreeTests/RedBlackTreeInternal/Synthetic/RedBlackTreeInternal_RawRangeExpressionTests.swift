@@ -15,7 +15,7 @@ import XCTest
 
 /// `Implements/RawRange/_RawRangeExpression.swift`のテスト。
 /// `Bound`に単純な`Int`を使い、実木(`UnsafeTreeV2`)なしで純粋な変換ロジック
-/// (`==`/`!=`/`map`/`relative`/`sequence`/`traverse`)を検証する。
+/// (`==`/`!=`/`map`/`sequence`/`traverse`)を検証する。
 /// `_start`/`_end<Base>(_:)`は実木の`__begin_node_`/`__end_node`をそのまま返すだけの
 /// 一行実装で、既存の各4型のrange系APIから常時経由しているため対象外とする。
 final class RedBlackTreeInternal_RawRangeExpressionTests: RedBlackTreeTestCase {
@@ -84,52 +84,6 @@ final class RedBlackTreeInternal_RawRangeExpressionTests: RedBlackTreeTestCase {
     XCTAssertEqual(Expr.partialRangeFrom(1).map { $0 * 10 }, .partialRangeFrom(10))
     XCTAssertEqual(Expr.unboundedRange.map { $0 * 10 }, .unboundedRange)
   }
-
-  // MARK: - relative(start:end:bound:through:)
-
-  #if false
-  func testRelative_range_usesBoundForBothEnds() {
-    let r = Expr.range(from: 3, to: 7).relative(
-      start: -1, end: 100, bound: { $0 }, through: { $0 + 1 })
-    XCTAssertEqual(r.lowerBound, 3)
-    XCTAssertEqual(r.upperBound, 7)
-  }
-
-  func testRelative_closedRange_advancesUpperBoundViaThrough() {
-    let r = Expr.closedRange(from: 3, through: 7).relative(
-      start: -1, end: 100, bound: { $0 }, through: { $0 + 1 })
-    XCTAssertEqual(r.lowerBound, 3)
-    XCTAssertEqual(r.upperBound, 8, "closedRangeの上端はthroughで1つ先に進むはず")
-  }
-
-  func testRelative_partialRangeTo_lowerBoundIsStart() {
-    let r = Expr.partialRangeTo(7).relative(
-      start: -1, end: 100, bound: { $0 }, through: { $0 + 1 })
-    XCTAssertEqual(r.lowerBound, -1)
-    XCTAssertEqual(r.upperBound, 7)
-  }
-
-  func testRelative_partialRangeThrough_lowerBoundIsStartUpperIsThrough() {
-    let r = Expr.partialRangeThrough(7).relative(
-      start: -1, end: 100, bound: { $0 }, through: { $0 + 1 })
-    XCTAssertEqual(r.lowerBound, -1)
-    XCTAssertEqual(r.upperBound, 8)
-  }
-
-  func testRelative_partialRangeFrom_upperBoundIsEnd() {
-    let r = Expr.partialRangeFrom(3).relative(
-      start: -1, end: 100, bound: { $0 }, through: { $0 + 1 })
-    XCTAssertEqual(r.lowerBound, 3)
-    XCTAssertEqual(r.upperBound, 100)
-  }
-
-  func testRelative_unboundedRange_usesStartAndEnd() {
-    let r = Expr.unboundedRange.relative(
-      start: -1, end: 100, bound: { $0 }, through: { $0 + 1 })
-    XCTAssertEqual(r.lowerBound, -1)
-    XCTAssertEqual(r.upperBound, 100)
-  }
-  #endif
 
   // MARK: - sequence (Result-lifting)
 

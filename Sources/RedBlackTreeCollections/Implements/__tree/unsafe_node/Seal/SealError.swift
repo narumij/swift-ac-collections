@@ -59,11 +59,6 @@ public enum SealError: Error {
 
   // あとでエラーの扱いを変える予定のもの
   case other
-  
-#if false
-  // findの結果がendだった
-  case end
-#endif
 }
 
 extension SealError: Equatable {}

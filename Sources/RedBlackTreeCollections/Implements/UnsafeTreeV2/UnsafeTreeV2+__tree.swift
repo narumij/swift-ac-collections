@@ -93,28 +93,24 @@ extension UnsafeTreeV2 {
 extension UnsafeTreeV2 {
 
   @inlinable
-  public func __construct_node(_ k: _PayloadValue) -> _NodePtr {
-    withMutableHeader {
-      $0.__construct_node(k)
+  package mutating func __construct_node(_ k: _PayloadValue) -> _NodePtr {
+    let __node = withMutableHeader {
+      $0.__construct_raw_node()
     }
+    __node.__value_().initialize(to: k)
+    #if _TREE_ALLOCATION_COUNTER
+    payloadInitializedCount += 1
+    #endif
+    return __node
   }
 
   @inlinable
-  internal func destroy(_ p: _NodePtr) {
+  internal mutating func destroy(_ p: _NodePtr) {
     withMutableHeader {
       $0.___pushRecycle(p)
     }
   }
 }
-
-//extension UnsafeTreeV2 {
-//  
-//  @inlinable
-//  package func __value_(_ p: _NodePtr) -> UnsafePointer<_PayloadValue> {
-////    UnsafePointer(p.__value_())
-//    Base.__value_(p)
-//  }
-//}
 
 extension UnsafeTreeV2: _PayloadValueBridge_Key & _ValueCompBridge {}
 

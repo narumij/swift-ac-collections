@@ -5,6 +5,8 @@
 //  Created by narumij on 2026/11/17.
 //
 
+// TODO: 棚卸しが必要な気がする
+
 public enum SealError: Error {
 
   // nullptrが生じた

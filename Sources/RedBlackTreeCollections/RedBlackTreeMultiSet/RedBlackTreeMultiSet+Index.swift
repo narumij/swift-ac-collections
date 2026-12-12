@@ -51,7 +51,7 @@ extension RedBlackTreeMultiSet {
 
   /// Returns whether the given index is this multiset's valid end position.
   ///
-  /// An invalid or stale index returns `false`.
+  /// Returns `false` if the index cannot be resolved.
   ///
   /// - Parameter index: The index to validate.
   /// - Returns: `true` if `index` is this multiset's `endIndex`; otherwise, `false`.

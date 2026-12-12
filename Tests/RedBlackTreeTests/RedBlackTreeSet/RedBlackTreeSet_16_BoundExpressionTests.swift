@@ -291,6 +291,8 @@ final class RedBlackTreeSetBoundExpressionTests: RedBlackTreeTestCase {
     XCTAssertTrue(a._isEqual(find(4), end()))
     XCTAssertTrue(a._isEqual(find(5), end()))
   }
+  
+  // TODO: firstのテストが抜けてる気がするが
 
   func testLast() throws { XCTAssertTrue(a._isEqual(.last, end().before)) }
 

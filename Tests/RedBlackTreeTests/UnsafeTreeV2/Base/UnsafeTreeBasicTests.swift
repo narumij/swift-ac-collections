@@ -340,12 +340,12 @@ import XCTest
       XCTAssertEqual(storage.__retrieve_(.nullptr), .failure(.null))
     }
 
-    /// 未知の(存在しない)タグを`___retrieve(tag:)`に渡すと`.failure(.unknown)`になること。
-    func testRetrieveUnknown() throws {
+    /// 対応するノードがないタグを`___retrieve(tag:)`に渡すと`.failure(.missing)`になること。
+    func testRetrieveMissingNode() throws {
       let storage = UnsafeTreeV2<Base>.create(minimumCapacity: 5)
       XCTAssertEqual(
         storage.___retrieve(tag: .tag(raw: 6, seal: 0)),
-        .failure(.unknown))
+        .failure(.missing))
     }
     
     /// `description`に型名`"UnsafeTreeV2"`が含まれること。

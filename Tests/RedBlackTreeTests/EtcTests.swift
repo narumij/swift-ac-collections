@@ -211,5 +211,16 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
     XCTAssertEqual(original, [1: 10, 3: 30])
   }
 
+  
+  func testHoge() throws {
+    var set = RedBlackTreeSet([2,4])
+    let i = set.find(4)
+    let j = set.find(2)
+    XCTAssertFalse(set.containsSubrange(i..<j))
+    XCTAssertFalse(set.containsSubrange(set.find(4)...set.find(2)))
+    set.insert(3)
+    XCTAssertFalse(set.containsSubrange(i..<j))
+    XCTAssertFalse(set.containsSubrange(i...j))  // false
+  }
 }
 

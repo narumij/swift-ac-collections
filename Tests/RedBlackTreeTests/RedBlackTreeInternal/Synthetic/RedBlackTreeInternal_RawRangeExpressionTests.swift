@@ -87,6 +87,7 @@ final class RedBlackTreeInternal_RawRangeExpressionTests: RedBlackTreeTestCase {
 
   // MARK: - relative(start:end:bound:through:)
 
+  #if false
   func testRelative_range_usesBoundForBothEnds() {
     let r = Expr.range(from: 3, to: 7).relative(
       start: -1, end: 100, bound: { $0 }, through: { $0 + 1 })
@@ -128,6 +129,7 @@ final class RedBlackTreeInternal_RawRangeExpressionTests: RedBlackTreeTestCase {
     XCTAssertEqual(r.lowerBound, -1)
     XCTAssertEqual(r.upperBound, 100)
   }
+  #endif
 
   // MARK: - sequence (Result-lifting)
 

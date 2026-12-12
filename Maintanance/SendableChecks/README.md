@@ -13,7 +13,7 @@ sendable_modules="$sendable_bin"
 if [ -e "$sendable_bin/Modules/RedBlackTreeCollections.swiftmodule" ]; then
   sendable_modules="$sendable_bin/Modules"
 fi
-python3 Tests/SendableChecks/check.py --modules "$sendable_modules"
+python3 Maintanance/SendableChecks/check.py --modules "$sendable_modules"
 ```
 
 ビルド時と同じ処理系・ビルド方式を使う。`--build-system native`を指定する場合は、上の両方の`swift build`に指定する。必要なら `--swiftc /path/to/swiftc` で指定できる。

@@ -453,7 +453,7 @@ import Glibc
 struct RedBlackTreeMultiSetRangePredicatePropagationTests {
   // A subprocess keeps the pre-fix fatalError from terminating the test runner.
   @Test
-  func predicateErrorPropagatesFromIndexRange() async {
+  func predicateErrorPropagatesFromHalfOpenIndexRangeExpression() async {
     await #expect(processExitsWith: .exitCode(0)) {
       struct PredicateFailure: Error {}
       let original = RedBlackTreeMultiSet([1, 2, 3])
@@ -481,7 +481,7 @@ struct RedBlackTreeMultiSetRangePredicatePropagationTests {
   }
   // A subprocess keeps the pre-fix fatalError from terminating the test runner.
   @Test
-  func predicateErrorPropagatesFromIndexRangeExpression() async {
+  func predicateErrorPropagatesFromPartialIndexRangeExpression() async {
     await #expect(processExitsWith: .exitCode(0)) {
       struct PredicateFailure: Error {}
       let original = RedBlackTreeMultiSet([1, 2, 3])

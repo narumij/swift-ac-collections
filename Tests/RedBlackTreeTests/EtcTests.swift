@@ -256,5 +256,127 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
     XCTAssertEqual(Array(set), [1, 2, 3])
   }
   #endif
+
+  func test_set_eraseConcreteRange_rethrowsAfterFirstMatch() {
+    struct Stop: Error {}
+    var set: RedBlackTreeSet<Int> = [0, 2, 8, 10]
+    let range: RedBlackTreeSet<Int>.IndexRange = set.equalRange(2)
+    set.insert(4)
+    set.insert(6)
+    let original = set
+    var visited: [Int] = []
+
+    XCTAssertThrowsError(try set.erase(range) { value in
+      visited.append(value)
+      if value == 4 { throw Stop() }
+      return true
+    }) { XCTAssertTrue($0 is Stop) }
+
+    XCTAssertEqual(visited, [2, 4])
+    XCTAssertEqual(Array(set).filter { $0 < 2 || $0 >= 8 }, [0, 8, 10])
+    XCTAssertEqual(Array(original), [0, 2, 4, 6, 8, 10])
+  }
+
+  func test_multiMap_standaloneValuesRemainUsableAfterThrow() {
+    struct Stop: Error {}
+    let original: RedBlackTreeMultiMap<Int, Int> = [(1, 10), (2, 20), (2, 21), (2, 22), (3, 30)]
+    var values = original[2]
+    var visited: [Int] = []
+
+    XCTAssertThrowsError(try values.erase { value in
+      visited.append(value)
+      if value == 21 { throw Stop() }
+      return true
+    }) { XCTAssertTrue($0 is Stop) }
+
+    XCTAssertEqual(visited, [20, 21])
+    let remaining = Array(values)
+    XCTAssertEqual(remaining, [20, 21, 22].filter { remaining.contains($0) })
+    XCTAssertEqual(values.count, remaining.count)
+    XCTAssertEqual(values.first, remaining.first)
+    XCTAssertEqual(values.last, remaining.last)
+    XCTAssertEqual(Array(values), remaining)
+    values.erase { _ in true }
+    XCTAssertTrue(values.isEmpty)
+    XCTAssertEqual(values.startIndex, values.endIndex)
+    XCTAssertEqual(original.map(\.key), [1, 2, 2, 2, 3])
+    XCTAssertEqual(original.map(\.value), [10, 20, 21, 22, 30])
+  }
+
+  func test_dictionary_merge_stopsAtSecondCollisionAndRemainsUsable() {
+    final class Box {}
+    struct Stop: Error {}
+    let left = [0, 2, 4].map { ($0, Box()) }
+    let right = (0...5).map { ($0, Box()) }
+    let original = RedBlackTreeDictionary(uniqueKeysWithValues: left)
+    let other = RedBlackTreeDictionary(uniqueKeysWithValues: right)
+
+    for useSequence in [false, true] {
+      var copy = original
+      var calls = 0
+      func combine(_ old: Box, _ new: Box) throws -> Box {
+        calls += 1
+        if calls == 2 { throw Stop() }
+        return Box()
+      }
+
+      if useSequence {
+        XCTAssertThrowsError(try copy.merge(right, uniquingKeysWith: combine)) {
+          XCTAssertTrue($0 is Stop)
+        }
+      } else {
+        XCTAssertThrowsError(try copy.merge(other, uniquingKeysWith: combine)) {
+          XCTAssertTrue($0 is Stop)
+        }
+      }
+
+      XCTAssertEqual(calls, 2)
+      let keys = copy.map(\.key)
+      XCTAssertEqual(copy.count, keys.count)
+      let added = Box()
+      copy[6] = added
+      XCTAssertTrue(copy.removeValue(forKey: 6) === added)
+      XCTAssertEqual(copy.map(\.key), keys)
+      XCTAssertEqual(copy.count, keys.count)
+      XCTAssertTrue(original.elementsEqual(left) { $0.key == $1.0 && $0.value === $1.1 })
+      XCTAssertTrue(other.elementsEqual(right) { $0.key == $1.0 && $0.value === $1.1 })
+    }
+  }
+
+  func test_dictionary_merging_releasesIntermediateValueOnSecondCollision() {
+    final class Box {}
+    struct Stop: Error {}
+    let left = [0, 2, 4].map { ($0, Box()) }
+    let right = (0...5).map { ($0, Box()) }
+    let original = RedBlackTreeDictionary(uniqueKeysWithValues: left)
+    let other = RedBlackTreeDictionary(uniqueKeysWithValues: right)
+
+    for useSequence in [false, true] {
+      weak var intermediate: Box?
+      var calls = 0
+      func combine(_ old: Box, _ new: Box) throws -> Box {
+        calls += 1
+        if calls == 2 { throw Stop() }
+        let value = Box()
+        intermediate = value
+        return value
+      }
+
+      if useSequence {
+        XCTAssertThrowsError(try original.merging(right, uniquingKeysWith: combine)) {
+          XCTAssertTrue($0 is Stop)
+        }
+      } else {
+        XCTAssertThrowsError(try original.merging(other, uniquingKeysWith: combine)) {
+          XCTAssertTrue($0 is Stop)
+        }
+      }
+
+      XCTAssertEqual(calls, 2)
+      XCTAssertNil(intermediate)
+      XCTAssertTrue(original.elementsEqual(left) { $0.key == $1.0 && $0.value === $1.1 })
+      XCTAssertTrue(other.elementsEqual(right) { $0.key == $1.0 && $0.value === $1.1 })
+    }
+  }
 }
 

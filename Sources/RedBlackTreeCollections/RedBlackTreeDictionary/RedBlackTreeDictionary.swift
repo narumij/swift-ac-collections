@@ -432,12 +432,9 @@ extension RedBlackTreeDictionary {
     _ value: Value,
     forKey key: Key
   ) -> Value? {
-    __tree_.ensureUniqueAndCapacity()
-    let (__r, __inserted) = __tree_.__insert_unique(Base.__payload_((key: key, value: value)))
-    guard !__inserted else { return nil }
-    let oldMember = Base.__mapped_value_(__r)
-    Base.__mapped_value_ptr(__r).pointee = value
-    return oldMember
+    var previous: Value? = .some(value)
+    swap(&self[key], &previous)
+    return previous
   }
 }
 

@@ -77,8 +77,6 @@ extension UnsafeTreeV2 {
     _ __first: _NodePtr,
     _ __last: _NodePtr
   ) {
-    // Set 同士では、途中の重複で確保した空きは後続の新規要素が使う。
-    // 末尾に続く重複だけを除き、全件が重複なら木の共有を保つ。
     var __last = __last
     while __first != __last {
       let __prev = __source.__tree_prev_iter(__last)
@@ -88,6 +86,39 @@ extension UnsafeTreeV2 {
         return
       }
       __last = __prev
+    }
+  }
+}
+
+extension UnsafeTreeV2 {
+
+  @inlinable
+  internal mutating func ___insert_range_unique_from_multi_if_not_present<Other>(
+    other __source: UnsafeTreeV2<Other>,
+    _ __first: _NodePtr,
+    _ __last: _NodePtr
+  )
+  where
+    UnsafeTreeV2<Other>._Key == _Key,
+    UnsafeTreeV2<Other>._PayloadValue == _PayloadValue
+  {
+    func prev(_ i: _NodePtr) -> _NodePtr {
+      i == __first ? nullptr : __source.__tree_prev_iter(i)
+    }
+
+    var end = __last
+    var i = prev(end)
+    while i != nullptr {
+      let p = prev(i)
+      let k = __source.__get_value(i).pointee
+
+      if p == nullptr || value_comp(__source.__get_value(p).pointee, k),
+         __count_unique(k) == 0 {
+        ensureUnique()
+        ___insert_range_unique(other: __source, __first, end)
+        return
+      }
+      (end, i) = (i, p)
     }
   }
 }
@@ -174,7 +205,7 @@ extension UnsafeTreeV2 where Base: PairValueTrait {
       }
     }
 
-    // 辞書同士なので、最大キーを超えた残りはすべて末尾への挿入になる。
+
     try ___insert_range_unique(other: __source, __i, __last, uniquingKeysWith: combine)
   }
 }

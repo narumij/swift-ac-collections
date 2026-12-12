@@ -59,11 +59,18 @@ extension RedBlackTreeSet {
   @inlinable
   public mutating func merge(_ other: RedBlackTreeMultiSet<Element>) {
     guard !other.isEmpty else { return }
+    #if true
+    __tree_.___insert_range_unique_from_multi_if_not_present(
+      other: other.__tree_,
+      other.__tree_.__begin_node_,
+      other.__tree_.__end_node)
+    #else
     __tree_.ensureUnique()
     __tree_.___insert_range_unique(
       other: other.__tree_,
       other.__tree_.__begin_node_,
       other.__tree_.__end_node)
+    #endif
   }
 
   /// Inserts the elements of `other`, ignoring values equivalent to existing elements.

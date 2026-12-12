@@ -115,5 +115,40 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
     XCTAssertEqual(dictionary.capacity, capacity)
   }
 
+  func test_set_mergeMultiSet_duplicatesOnlyKeepsSharedStorage() {
+    var original = RedBlackTreeSet<Int>(minimumCapacity: 8)
+    let capacity = original.capacity
+    for i in 0..<capacity { original.insert(i) }
+    var copy = original
+
+    copy.merge(RedBlackTreeMultiSet([0, 0, 1, 1]))
+
+    XCTAssertTrue(copy.isTriviallyIdentical(to: original))
+    XCTAssertEqual(copy.capacity, capacity)
+  }
+
+  func test_set_mergingMultiSet_keepsFirstEquivalentElementWithoutGrowingCapacity() {
+    struct Item: Comparable {
+      let key: Int
+      let id: Int
+      static func == (lhs: Self, rhs: Self) -> Bool { lhs.key == rhs.key }
+      static func < (lhs: Self, rhs: Self) -> Bool { lhs.key < rhs.key }
+    }
+    var original = RedBlackTreeSet<Item>(minimumCapacity: 8)
+    let capacity = original.capacity
+    for i in 0..<(capacity - 1) { original.insert(Item(key: 2 * i, id: i)) }
+    let other = RedBlackTreeMultiSet([1, 1, 1, 2, 2].enumerated().map {
+      Item(key: $0.element, id: $0.offset + 10)
+    })
+
+    let result = original.merging(other)
+
+    XCTAssertEqual(result.count, capacity)
+    XCTAssertEqual(result.capacity, capacity)
+    XCTAssertEqual(result.first { $0.key == 1 }?.id, other.first?.id)
+    XCTAssertEqual(result.first { $0.key == 2 }?.id, 1)
+    XCTAssertEqual(original.count, capacity - 1)
+  }
+
 }
 

@@ -46,7 +46,6 @@ extension UnsafeTreeV2BufferHeader {
   //
   // - Parameters:
   //   - minimumCapacity: 新しいバッファに確保する最小容量。
-  //     - `nil` の場合はコピー元の初期化済みノード数を、確保する最小容量とする。
   //     - 指定された場合は、その値と初期化済みノード数の大きい方を使用する。
   @inlinable
   internal func copy<Base>(minimumCapacity: Int? = nil) -> UnsafeTreeV2<Base> {
@@ -88,7 +87,6 @@ extension UnsafeTreeV2BufferHeader {
 
     // freshPool内のfreshBucketは0〜1個となる
     // CoW後の性能維持の為、freshBucket数は1を越えないこと
-    // バケット数が1に保たれていると、タグからノード位置を引き直すアクセスがO(1)になる
     #if DEBUG
     _UNSAFE_TREE_ASSERT_INTERNAL(_newBuffer.header.freshBucketCount <= 1, "バケット数が単一またはなしであること")
     #endif

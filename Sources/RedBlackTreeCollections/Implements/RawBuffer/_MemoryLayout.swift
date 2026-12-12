@@ -69,13 +69,7 @@ extension _MemoryLayout {
 
   @inlinable
   var _allocationOverhead: Int {
-    #if USE_HEAD_BUCKET_PAIRING
-    // 先頭バケットに付随する tie スロットは廃止済み。
-    let extra = 0
-    #else
-    let extra = 0
-    #endif
-    return extra &+ MemoryLayout<_Bucket>.stride
+    MemoryLayout<_Bucket>.stride
       &+ MemoryLayout<UnsafeMutablePointer<UnsafeNode>>.stride
       &+ MemoryLayout<UnsafeNode>.stride
       &+ (alignment &- 1) &* 2

@@ -366,13 +366,10 @@ extension RedBlackTreeMultiMap {
   @inlinable
   @discardableResult
   public mutating func updateValue(_ newValue: Value, at ptr: Index) -> Value {
-    __tree_.ensureUnique()
     let unsealed = __tree_.__purified_(ptr).accessible
     guard let p = unsealed.pointer
     else { fatalError(.invalidIndex) }
-    let old = Base.__mapped_value_(p)
-    Base.__mapped_value_ptr(p).pointee = newValue
-    return old
+    return __tree_.__replace_mapped_value(p, newValue)
   }
 }
 

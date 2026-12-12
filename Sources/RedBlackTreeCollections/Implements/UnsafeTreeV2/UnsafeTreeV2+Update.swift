@@ -31,16 +31,7 @@ extension UnsafeTreeV2 where Base: PairValueTrait {
     let (__r, __inserted) = __emplace_hint_unique_if_not_present(
       Base.__payload_((key: key, value: value)), hint)
     guard !__inserted else { return nil }
-
-    var __node = __r
-    if let previous = ensureUniqueKeepingPrevious() {
-      withExtendedLifetime(previous) {
-        __node = __simple_retrieve(__r)
-      }
-    }
-    let oldMember = Base.__mapped_value_(__node)
-    Base.__mapped_value_ptr(__node).pointee = value
-    return oldMember
+    return __replace_mapped_value(__r, value)
   }
 }
 
@@ -65,14 +56,31 @@ extension UnsafeTreeV2 {
 
   @inlinable
   mutating func __replace_payload(_ __r: _NodePtr, _ __v: _PayloadValue) -> _PayloadValue {
+    __replace_(__r) { __node in
+      let oldMember = Base.__payload_(__node)
+      Base.__payload_ptr(__node).pointee = __v
+      return oldMember
+    }
+  }
+
+  @inlinable
+  mutating func __replace_mapped_value(_ __r: _NodePtr, _ value: Base._MappedValue) -> Base._MappedValue
+  where Base: PairValueTrait {
+    __replace_(__r) { __node in
+      let oldMember = Base.__mapped_value_(__node)
+      Base.__mapped_value_ptr(__node).pointee = value
+      return oldMember
+    }
+  }
+
+  @inlinable
+  mutating func __replace_<T>(_ __r: _NodePtr, _ f: (_NodePtr) -> T) -> T {
     var __node = __r
     if let previous = ensureUniqueKeepingPrevious() {
       withExtendedLifetime(previous) {
         __node = __simple_retrieve(__r)
       }
     }
-    let oldMember = Base.__payload_(__node)
-    Base.__payload_ptr(__node).pointee = __v
-    return oldMember
+    return f(__node)
   }
 }

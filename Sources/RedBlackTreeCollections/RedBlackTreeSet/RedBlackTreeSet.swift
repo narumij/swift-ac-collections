@@ -303,12 +303,16 @@ extension RedBlackTreeSet {
   @inlinable
   @discardableResult
   public mutating func update(with newMember: Element) -> Element? {
+    #if true
+    return __tree_.__update_unique_if_not_present(newMember)
+    #else
     __tree_.ensureUniqueAndCapacity()
     let (__r, __inserted) = __tree_.update { $0.__insert_unique(newMember) }
     guard !__inserted else { return nil }
     let oldMember = Base.__payload_(__r)
     Base.__payload_ptr(__r).pointee = newMember
     return oldMember
+    #endif
   }
 }
 
@@ -351,6 +355,13 @@ extension RedBlackTreeSet {
   @inlinable
   @discardableResult
   public mutating func update(_ newMember: Element, hint: Index) -> Element? {
+    #if true
+    let p = __tree_.__purified_(hint)
+    guard let __p = p.pointer else {
+      fatalError(.invalidIndex)
+    }
+    return __tree_.__update_hint_unique_if_not_present(newMember, hint: __p)
+    #else
     __tree_.ensureUniqueAndCapacity()
     let p = __tree_.__purified_(hint)
     guard let __p = p.pointer else {
@@ -361,6 +372,7 @@ extension RedBlackTreeSet {
     let oldMember = Base.__payload_(__r)
     Base.__payload_ptr(__r).pointee = newMember
     return oldMember
+    #endif
   }
 }
 

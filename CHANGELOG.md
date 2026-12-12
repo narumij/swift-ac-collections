@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - 赤黒木の具体的なIndex範囲、同値要素の順序・個体、集合演算、結合結果、範囲Viewとコピー元の保持を確認するテストを補強
-- Dictionary・MultiMapの範囲ViewのSendable適合確認と、非Sendableなキーを持つ`values`を拒否する手動コンパイル検査を追加
+- Dictionary・MultiMapの範囲ViewのSendable適合確認を追加
 
 ### Changed
 - 赤黒木の単要素削除と範囲削除の内部実装を整理し、個数指定削除で内部のポインタ範囲を利用。Viewの空判定では取得済みの範囲を使い、CoW後の削除位置は引き直す。容量指定のコピー補助をテスト側へ移動し、ノードのbitmap補助名をpath_bitmapに統一

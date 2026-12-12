@@ -49,5 +49,32 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
     XCTAssertEqual(copy, original)
   }
 
+  #if USE_SET_MERGE_IF_NOT_PRESENT
+  /// 重複だけのマージでは、満杯でも木をコピーしたり容量を増やしたりしない。
+  func test_set_merge_duplicatesOnlyKeepsSharedStorage() {
+    var original = RedBlackTreeSet<Int>(minimumCapacity: 8)
+    let capacity = original.capacity
+    for i in 0..<capacity { original.insert(i) }
+
+    var copy = original
+    copy.merge(RedBlackTreeSet([0]))
+    XCTAssertTrue(copy.isTriviallyIdentical(to: original))
+    XCTAssertEqual(copy.capacity, capacity)
+  }
+
+  /// 最後の空きを埋めた後に重複が続いても、追加の容量を確保しない。
+  func test_set_merging_trailingDuplicatesDoNotGrowCapacity() {
+    var original = RedBlackTreeSet<Int>(minimumCapacity: 8)
+    let capacity = original.capacity
+    for i in 0..<(capacity - 1) { original.insert(2 * i) }
+
+    let result = original.merging(RedBlackTreeSet([1, 2]))
+    XCTAssertEqual(result.capacity, capacity)
+    XCTAssertEqual(result.count, capacity)
+    XCTAssertTrue(result.contains(1))
+    XCTAssertFalse(original.contains(1))
+  }
+  #endif
+
 }
 

@@ -119,3 +119,40 @@ extension UnsafeTreeV2 {
     withMutableHeader { $0._ensureCapacitySlow(limit: limit) }
   }
 }
+
+extension UnsafeTreeV2 {
+
+  @inlinable
+  mutating func withEnsuredUnique<T>(_ __r: _NodePtr, _ f: (_NodePtr) -> T) -> T {
+    var __node = __r
+    if let previous = ensureUniqueKeepingPrevious() {
+      withExtendedLifetime(previous) {
+        __node = __simple_retrieve(__r)
+      }
+    }
+    return f(__node)
+  }
+
+  @inlinable
+  mutating func withEnsuredUnique<T>(_ __r: _NodePtr, _ f: (inout Self, _NodePtr) -> T) -> T {
+    var __node = __r
+    if let previous = ensureUniqueKeepingPrevious() {
+      withExtendedLifetime(previous) {
+        __node = __simple_retrieve(__r)
+      }
+    }
+    return f(&self, __node)
+  }
+  
+  @inlinable
+  mutating func withEnsuredUnique<T>(_ __r: _NodePtr, __c: _NodeRef, _ f: (inout Self, _NodePtr, _NodeRef) -> T) -> T {
+    var __r = __r
+    var __c = __c
+    if let previous = ensureUniqueKeepingPrevious() {
+      withExtendedLifetime(previous) {
+        (__r, __c) = __simple_retrieve(__r,__c)
+      }
+    }
+    return f(&self, __r, __c)
+  }
+}

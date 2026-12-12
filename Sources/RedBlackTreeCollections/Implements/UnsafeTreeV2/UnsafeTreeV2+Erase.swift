@@ -24,7 +24,7 @@ extension UnsafeTreeV2 {
 
   @inlinable
   mutating func ___erase_with_many_care(_ __p: _NodePtr) -> _NodePtr {
-    __replace_(__p) { __tree, __p in
+    withEnsuredUnique(__p) { __tree, __p in
       return __tree.erase(__p)
     }
   }
@@ -73,7 +73,7 @@ extension UnsafeTreeV2 {
     if __i == end {
       return nil
     }
-    return __replace_(__i) { __tree, __i in
+    return withEnsuredUnique(__i) { __tree, __i in
       __tree.___unchecked_remove_(at: __i)
     }
   }
@@ -87,7 +87,7 @@ extension UnsafeTreeV2 {
     if __i == end {
       return false
     }
-    _ = __replace_(__i) { __tree, __i in
+    _ = withEnsuredUnique(__i) { __tree, __i in
       __tree.erase(__i)
     }
     return true

@@ -113,7 +113,7 @@ extension RedBlackTreeMultiSet {
   public mutating func erase(_ bound: Bound) -> Element? {
 
     guard let p = bound.evaluate(__tree_).accessible.pointer else { return nil }
-    return __tree_.__replace_(p) { __tree, p in
+    return __tree_.withEnsuredUnique(p) { __tree, p in
       __tree.___unchecked_remove_(at: p)
     }
   }

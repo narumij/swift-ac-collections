@@ -805,5 +805,51 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
     XCTAssertEqual(removed.map(\.value), ["b", "c"])
     XCTAssertEqual(original.map(\.value), ["a", "b", "c", "d"])
   }
+
+  func test_multiMap_selfInsertion_appendsEachEquivalentGroupInOrder() {
+    let original: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (1, "b"), (2, "c")]
+    var map = original
+    map.insert(contentsOf: map)
+
+    XCTAssertEqual(map.map(\.key), [1, 1, 1, 1, 2, 2])
+    XCTAssertEqual(map.map(\.value), ["a", "b", "a", "b", "c", "c"])
+    XCTAssertEqual(original.map(\.key), [1, 1, 2])
+    XCTAssertEqual(original.map(\.value), ["a", "b", "c"])
+  }
+
+  func test_multiMap_storedNil_isDistinctFromAnEmptyKeyGroup() {
+    var map: RedBlackTreeMultiMap<Int, Int?> = [(0, 0), (1, nil), (1, 7), (1, nil), (2, 2)]
+
+    XCTAssertEqual(map[1].first, .some(.none))
+    XCTAssertEqual(map[1].last, .some(.none))
+    XCTAssertEqual(map[1].popFirst(), .some(.none))
+    XCTAssertEqual(map[1].count, 2)
+    XCTAssertEqual(map[1].popLast(), .some(.none))
+    XCTAssertEqual(map[1].count, 1)
+    XCTAssertEqual(map[1].popFirst(), .some(.some(7)))
+    XCTAssertTrue(map[1].isEmpty)
+    XCTAssertEqual(map[1].first, .none)
+    XCTAssertEqual(map[1].last, .none)
+    XCTAssertEqual(map[1].popFirst(), .none)
+    XCTAssertEqual(map[1].popLast(), .none)
+    XCTAssertEqual(map.map(\.key), [0, 2])
+    XCTAssertEqual(map.map(\.value), [0, 2])
+  }
+
+  func test_multiMap_keyedValues_writeBackMutationBeforeThrow() {
+    struct Stop: Error {}
+    func changeThenThrow(_ value: inout Int) throws {
+      value += 1000
+      throw Stop()
+    }
+
+    let original: RedBlackTreeMultiMap<Int, Int> = [(0, 0), (1, 1), (1, 2), (1, 3), (2, 4)]
+    var copy = original
+    let i = copy.index(after: copy.lowerBound(1))
+    XCTAssertThrowsError(try changeThenThrow(&copy[1][i]))
+    XCTAssertEqual(copy.map(\.key), [0, 1, 1, 1, 2])
+    XCTAssertEqual(copy.map(\.value), [0, 1, 1002, 3, 4])
+    XCTAssertEqual(original.map(\.value), [0, 1, 2, 3, 4])
+  }
 }
 

@@ -131,6 +131,8 @@ final class RedBlackTreeMultiSetInsertionTests: RedBlackTreeTestCase {
     let input = members([(2, "b1"), (1, "a1"), (2, "b2"), (1, "a2"), (2, "b3")])
     let expected = ["a1", "a2", "b1", "b2", "b3"]
 
+    let literal: RedBlackTreeMultiSet<Member> = [input[0], input[1], input[2], input[3], input[4]]
+    XCTAssertEqual(literal.map(\.label), expected)
     XCTAssertEqual(RedBlackTreeMultiSet(input).map(\.label), expected)
     XCTAssertEqual(
       RedBlackTreeMultiSet(AnySequence(input)).map(\.label),

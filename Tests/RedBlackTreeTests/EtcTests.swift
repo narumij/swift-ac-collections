@@ -220,5 +220,41 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
     XCTAssertFalse(set.containsSubrange(i..<j))
     XCTAssertFalse(set.containsSubrange(i...j))  // false
   }
+
+  #if DEBUG
+  func test_indexFromBranchOnly_isMissingInOriginal() {
+    var original = RedBlackTreeSet<Int>(minimumCapacity: 9)
+    original.insert(0)
+    var branch = original
+    branch.insert(1)
+    let index = branch.find(1)
+
+    XCTAssertTrue(branch.isElement(at: index))
+    XCTAssertFalse(original.isElement(at: index))
+    XCTAssertEqual(original.__tree_.__purified_(index).error, .missing)
+  }
+
+  func test_eraseReversedRange_throwsInvalidRangeWithoutRemovingElements() {
+    var set: RedBlackTreeSet<Int> = [1, 2, 3]
+    let range = set.__tree_.__purified_safe_(set.find(3)..<set.find(1)).relative(to: set.__tree_)
+
+    XCTAssertThrowsError(try set.__tree_.___erase_range_with_many_care(_range: range)) {
+      XCTAssertEqual($0 as? SealError, .invalidRange)
+    }
+    XCTAssertEqual(Array(set), [1, 2, 3])
+  }
+
+  func test_eraseWhereReversedRange_returnsInvalidRangeBeforeEvaluatingPredicate() {
+    var set: RedBlackTreeSet<Int> = [1, 2, 3]
+    let range = set.__tree_.__purified_safe_(set.find(3)..<set.find(1)).relative(to: set.__tree_)
+
+    let result = set.__tree_.___erase_validate_range_if_with_many_care(range) { _ in
+      XCTFail("逆順の範囲では述語を評価しない")
+      return true
+    }
+    XCTAssertEqual(result.error, .invalidRange)
+    XCTAssertEqual(Array(set), [1, 2, 3])
+  }
+  #endif
 }
 

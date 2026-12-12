@@ -688,5 +688,122 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
 
     XCTAssertEqual(dictionary, [1: 123, 2: 9])
   }
+
+  func test_negativeOffset_stopsAtLimitOnlyWhenCrossingIt() {
+    func check<Index: Equatable>(
+      _ start: Index,
+      after: (Index) -> Index,
+      index: (Index, Int, Index) -> Index?,
+      formIndex: (inout Index, Int, Index) -> Bool
+    ) {
+      let limit = after(start)
+      let middle = after(limit)
+      let last = after(middle)
+
+      XCTAssertEqual(index(last, -1, limit), middle)
+      XCTAssertEqual(index(last, -2, limit), limit)
+      XCTAssertNil(index(last, -3, limit))
+      XCTAssertEqual(index(middle, -1, last), limit)
+
+      var position = last
+      XCTAssertTrue(formIndex(&position, -1, limit))
+      XCTAssertEqual(position, middle)
+      position = last
+      XCTAssertTrue(formIndex(&position, -2, limit))
+      XCTAssertEqual(position, limit)
+      position = last
+      XCTAssertFalse(formIndex(&position, -3, limit))
+      XCTAssertEqual(position, limit)
+      position = middle
+      XCTAssertTrue(formIndex(&position, -1, last))
+      XCTAssertEqual(position, limit)
+    }
+
+    let set = RedBlackTreeSet([0, 1, 2, 3])
+    check(
+      set.startIndex, after: set.index(after:),
+      index: set.index(_:offsetBy:limitedBy:),
+      formIndex: set.formIndex(_:offsetBy:limitedBy:)
+    )
+    let multiset = RedBlackTreeMultiSet([0, 1, 1, 2])
+    check(
+      multiset.startIndex, after: multiset.index(after:),
+      index: multiset.index(_:offsetBy:limitedBy:),
+      formIndex: multiset.formIndex(_:offsetBy:limitedBy:)
+    )
+    let dictionary: RedBlackTreeDictionary<Int, Int> = [0: 0, 1: 1, 2: 2, 3: 3]
+    check(
+      dictionary.startIndex, after: dictionary.index(after:),
+      index: dictionary.index(_:offsetBy:limitedBy:),
+      formIndex: dictionary.formIndex(_:offsetBy:limitedBy:)
+    )
+    let map: RedBlackTreeMultiMap<Int, Int> = [(0, 0), (1, 1), (1, 2), (2, 3)]
+    check(
+      map.startIndex, after: map.index(after:),
+      index: map.index(_:offsetBy:limitedBy:),
+      formIndex: map.formIndex(_:offsetBy:limitedBy:)
+    )
+  }
+
+  func test_multiMap_limitedAdvance_stopsAtSpecifiedOccurrence() {
+    let map: RedBlackTreeMultiMap<Int, String> = [(0, "a"), (1, "b"), (1, "c"), (2, "d")]
+    let lower = RedBlackTreeBoundExpression.first(1)
+    let upper = RedBlackTreeBoundExpression.upperBound(1).before
+
+    XCTAssertEqual(map[lower.advanced(by: 2, limit: upper)]?.value, "c")
+    XCTAssertEqual(map[upper.advanced(by: -2, limit: lower)]?.value, "b")
+  }
+
+  func test_set_strictInclusion_excludesEqualSets() {
+    let set = RedBlackTreeSet([1, 2])
+    let equal = RedBlackTreeSet([2, 1, 1])
+    let larger = RedBlackTreeSet([1, 2, 3])
+
+    XCTAssertTrue(set.isSubset(of: equal))
+    XCTAssertTrue(set.isSuperset(of: equal))
+    XCTAssertFalse(set.isStrictSubset(of: equal))
+    XCTAssertFalse(set.isStrictSuperset(of: equal))
+    XCTAssertTrue(set.isStrictSubset(of: larger))
+    XCTAssertTrue(larger.isStrictSuperset(of: set))
+  }
+
+  func test_multiSet_removesExtremeOccurrencesWithinEquivalentGroups() {
+    struct Member: Comparable {
+      let key: Int
+      let label: String
+      static func == (lhs: Self, rhs: Self) -> Bool { lhs.key == rhs.key }
+      static func < (lhs: Self, rhs: Self) -> Bool { lhs.key < rhs.key }
+    }
+    let original = RedBlackTreeMultiSet([
+      Member(key: 1, label: "a"), Member(key: 1, label: "b"),
+      Member(key: 2, label: "c"), Member(key: 2, label: "d"),
+    ])
+
+    var popped = original
+    XCTAssertEqual(popped.popFirst()?.label, "a")
+    XCTAssertEqual(popped.popLast()?.label, "d")
+    XCTAssertEqual(popped.map(\.label), ["b", "c"])
+
+    var removed = original
+    XCTAssertEqual(removed.removeFirst().label, "a")
+    XCTAssertEqual(removed.removeLast().label, "d")
+    XCTAssertEqual(removed.map(\.label), ["b", "c"])
+    XCTAssertEqual(original.map(\.label), ["a", "b", "c", "d"])
+  }
+
+  func test_multiMap_removesExtremeOccurrencesWithinEquivalentGroups() {
+    let original: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (1, "b"), (2, "c"), (2, "d")]
+
+    var popped = original
+    XCTAssertEqual(popped.popFirst()?.value, "a")
+    XCTAssertEqual(popped.popLast()?.value, "d")
+    XCTAssertEqual(popped.map(\.value), ["b", "c"])
+
+    var removed = original
+    XCTAssertEqual(removed.removeFirst().value, "a")
+    XCTAssertEqual(removed.removeLast().value, "d")
+    XCTAssertEqual(removed.map(\.value), ["b", "c"])
+    XCTAssertEqual(original.map(\.value), ["a", "b", "c", "d"])
+  }
 }
 

@@ -184,6 +184,23 @@ extension UnsafeTreeV2 {
 
 extension UnsafeTreeV2 {
 
+  // Index関連処理の計算量でAIが迷子だったり意見が割れたりを繰り返すのでメモ
+  //
+  // 結束バンド取得時に対し
+  //
+  // 同一の木でノード継続利用の場合、O(1)となる
+  //  木判定成功O(1), 値保持判定成功O(1), 封印検査成功O(1)
+  //
+  // 同一の木でノード再利用の場合、O(1)となる
+  //  木判定成功O(1), 値保持判定成功O(1), 封印検査失敗O(1)
+  //
+  // 同一の木でノード再利用待ちの場合、O(bucket)となる
+  //  木判定成功O(1), 値保持判定失敗O(1), 千本引きO(bucket), お清めO(1)
+  //
+  // 異なる木の場合、O(bucket)となる
+  //  木判定失敗O(1), ...............,　千本引きO(bucket), お清めO(1)
+  //  ただし、CoW直後のフレッシュ生木の場合、bucketは常に1なので、実質O(1)といえるケースが多々ある
+  //
   @inlinable
   package func __purified_(_ arrival: _TieWrap) -> _SealedPtr {
     approves(arrival) && arrival.isBlessed

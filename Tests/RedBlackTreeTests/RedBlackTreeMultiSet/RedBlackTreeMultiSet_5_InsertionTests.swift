@@ -161,11 +161,16 @@ final class RedBlackTreeMultiSetInsertionTests: RedBlackTreeTestCase {
     )
     XCTAssertEqual(multiset.inserting(contentsOf: other).map(\.label), expected)
 
+    let set = RedBlackTreeSet(members([(5, "s5"), (9, "s9")]))
+    let expectedFromSet = ["a0", "a1", "a2", "s5", "a9", "s9"]
+
     var fromSet = multiset
-    fromSet.insert(
-      contentsOf: RedBlackTreeSet(members([(5, "s5"), (9, "s9")]))
-    )
-    XCTAssertEqual(fromSet.map(\.label), ["a0", "a1", "a2", "s5", "a9", "s9"])
+    fromSet.insert(contentsOf: set)
+    XCTAssertEqual(fromSet.map(\.label), expectedFromSet)
+
+    XCTAssertEqual(multiset.inserting(contentsOf: set).map(\.label), expectedFromSet)
+    XCTAssertEqual(multiset.map(\.label), ["a0", "a1", "a2", "a9"])
+    XCTAssertEqual(set.map(\.label), ["s5", "s9"])
   }
 
   /// 固定シードの乱択入力でも、初期化とinsert(contentsOf:)の結果が、

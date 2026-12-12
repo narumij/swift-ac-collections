@@ -1,11 +1,24 @@
+//===----------------------------------------------------------------------===//
 //
-//  SealError.swift
-//  swift-ac-collections
+// This source file is part of the swift-ac-collections project.
 //
-//  Created by narumij on 2026/11/17.
+// Copyright (c) 2024-2026 narumij.
+// Licensed under the Apache License v2.0.
 //
-
-// TODO: 棚卸しが必要な気がする
+// SPDX-License-Identifier: Apache-2.0
+//
+// This implementation includes code derived from LLVM libc++'s red-black tree
+// implementation, originally distributed under the Apache License v2.0 with
+// LLVM Exceptions.
+//
+// Copyright © 2003-2026 The LLVM Project.
+// Licensed under the Apache License v2.0 with LLVM Exceptions.
+// The original license can be found at https://llvm.org/LICENSE.txt
+//
+// This Swift implementation includes modifications and adaptations made by
+// narumij.
+//
+//===----------------------------------------------------------------------===//
 
 public enum SealError: Error {
 
@@ -18,11 +31,6 @@ public enum SealError: Error {
   //
   // ただし、unsealedにも含まれる。こちらは封印前に失敗した場合のみとなる
   case garbaged
-
-  // 知らない
-  //
-  // 何か変なことしてんちゃう？
-  case unknown
 
   // 指定された限界を越えて操作した
   //
@@ -51,14 +59,15 @@ public enum SealError: Error {
   // 平衡木の上限を超えた操作を行ったことを表す
   case upperOutOfBounds
 
-  case outOfBounds
+  // くぼたとしのぶ
+  //
+  case missing
 
+  // 範囲検査にしっぱいした
+  case invalidRange
 
-  // 木と分離済み
-  case detached
-
-  // あとでエラーの扱いを変える予定のもの
-  case other
+  // さわれないところをさわろうとした
+  case inaccessible
 }
 
 extension SealError: Equatable {}
@@ -86,8 +95,8 @@ package func errorMessage<E: Error>(_ e: E) -> String {
     "Unexpected null pointer"
   case .garbaged:
     "Unexpected pointer to deallocated memory"
-  case .unknown:
-    "Unknown error"
+  case .missing:
+    "No node matches the tracking tag in this tree"
   case .limit:
     "Reached the specified limit"
   case .notAllowed:
@@ -98,6 +107,10 @@ package func errorMessage<E: Error>(_ e: E) -> String {
     "Operation exceeded the lower bound of the balanced tree"
   case .upperOutOfBounds:
     "Operation exceeded the upper bound of the balanced tree"
+  case .invalidRange:
+    "The lower bound of the range follows its upper bound"
+  case .inaccessible:
+    "Cannot access the element at this position"
   default:
     "\(e)"
   }

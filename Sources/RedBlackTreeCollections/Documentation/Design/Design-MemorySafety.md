@@ -98,13 +98,13 @@ CoWで分岐した木が生き残っていれば、対応ノードとして解�
 
 - `.null`: 想定外のnull pointer
 - `.garbaged`: payloadが破棄されたノード
-- `.unknown`: tracking tagなどから解決できない状態
+- `.missing`: 受け手の木にtracking tagに対応するノードがない
 - `.limit`: 指定された移動限界を越えた
 - `.notAllowed`: 操作が許可されない内部失敗
 - `.unsealed`: 保存した世代と現在のノード世代が一致しない
 - `.lowerOutOfBounds` / `.upperOutOfBounds`: 木の範囲外
-- `.outOfBounds`: 範囲外の方向を区別しない失敗
-- `.other`: 上記へ分類しない内部失敗
+- `.invalidRange`: 範囲の下限が上限より後にある
+- `.inaccessible`: 範囲削除の走査中に要素へアクセスできない
 
 公開APIでは、操作の契約に応じてoptional、`Result`、precondition failure、
 fatal errorへ変換される。内部で失敗理由を保持することにより、不正ポインタを

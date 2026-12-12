@@ -29,7 +29,7 @@ extension UnsafeTreeV2 {
     var __first = __first
     while __first != __last {
       guard __first.___has_payload_content else {
-        return .failure(.other)
+        return .failure(.inaccessible)
       }
       __first = erase(__first)
     }
@@ -47,7 +47,7 @@ extension UnsafeTreeV2 {
     var __first = __first
     while __first != __last {
       guard __first.___has_payload_content else {
-        return .failure(.other)
+        return .failure(.inaccessible)
       }
       if try shouldBeRemoved(__value_(__first.pointer!).pointee) {
         __first = erase(__first.accessible.pointer!).unchecked
@@ -68,7 +68,7 @@ extension UnsafeTreeV2 {
     var current = __first
     while current != __last {
       guard current.___has_payload_content else {
-        return .failure(.other)
+        return .failure(.inaccessible)
       }
       if try shouldBeRemoved(__value_(current.pointer!).pointee) {
         let next = erase(current.accessible.pointer!).unchecked
@@ -96,7 +96,7 @@ extension UnsafeTreeV2 {
     var current = __first
     while current != __last {
       guard current.___has_payload_content else {
-        return .failure(.other)
+        return .failure(.inaccessible)
       }
       if try shouldBeRemoved(__value_(current.pointer!).pointee) {
         break
@@ -132,7 +132,7 @@ extension UnsafeTreeV2 where Base: _BaseNode_PtrCompInterface {
     }
     return try withEnsuredUnique(__r) { __tree, __r in
       guard __tree.isValid(range: __r) else {
-        throw SealError.unknown
+        throw SealError.invalidRange
       }
       assert(__tree.count == 0 || __tree.isUnique())
       return try __tree.___erase_range(__r.lowerBound, __r.upperBound).get()
@@ -165,7 +165,7 @@ extension UnsafeTreeV2 where Base: _BaseNode_PtrCompInterface {
     var __last = __last
     while __first != __last {
       guard __first.___has_payload_content else {
-        return .failure(.other)
+        return .failure(.inaccessible)
       }
       if try shouldBeRemoved(__value_(__first.pointer!).pointee) {
         break

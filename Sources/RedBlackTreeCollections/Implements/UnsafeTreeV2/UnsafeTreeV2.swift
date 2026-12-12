@@ -143,7 +143,7 @@ extension UnsafeTreeV2 {
     case .end: .success(end)
     // capacityでは未初期化範囲を含む
     // 少なからずノードが初期化されているのはinitializedCount
-    default: tag < initializedCount ? .success(_buffer.header[tag]) : .failure(.unknown)
+    default: tag < initializedCount ? .success(_buffer.header[tag]) : .failure(.missing)
     }
   }
 
@@ -157,7 +157,7 @@ extension UnsafeTreeV2 {
       // capacityでは未初期化範囲を含む
       // 少なからずノードが初期化されているのはinitializedCount
       guard raw < initializedCount else {
-        return .failure(.unknown)
+        return .failure(.missing)
       }
       return .success(.uncheckedSeal(_buffer.header[raw], seal))
     }

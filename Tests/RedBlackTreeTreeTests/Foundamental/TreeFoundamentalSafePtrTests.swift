@@ -245,30 +245,24 @@ final class TreeFoundamentalSafePtrTests: TreeTestCase, _UnsafeNodePtrType {
     case oops
   }
 
-  /// `errorMessage`が、ドキュメント化された8種類の`SealError`それぞれに対して
+  /// `errorMessage`が、`SealError`それぞれに対して
   /// 期待される人間向けメッセージを返すこと。
   func testErrorMessage_coversEachDocumentedSealErrorCase() {
     let cases: [(SealError, String)] = [
       (.null, "Unexpected null pointer"),
       (.garbaged, "Unexpected pointer to deallocated memory"),
-      (.unknown, "Unknown error"),
+      (.missing, "No node matches the tracking tag in this tree"),
       (.limit, "Reached the specified limit"),
       (.notAllowed, "The pointer is no longer valid"),
       (.unsealed, "The pointer is being used as a different node"),
       (.lowerOutOfBounds, "Operation exceeded the lower bound of the balanced tree"),
       (.upperOutOfBounds, "Operation exceeded the upper bound of the balanced tree"),
+      (.invalidRange, "The lower bound of the range follows its upper bound"),
+      (.inaccessible, "Cannot access the element at this position"),
     ]
     for (error, expected) in cases {
       XCTAssertEqual(errorMessage(error), expected, "\(error)")
     }
-  }
-
-  /// ドキュメント化されていないケース(`outOfBounds`/`crossTree`/`detached`/`other`)は
-  /// `default: "\(e)"`にフォールバックする。
-  func testErrorMessage_undocumentedCasesFallBackToDescription() {
-    XCTAssertEqual(errorMessage(SealError.outOfBounds), "\(SealError.outOfBounds)")
-    XCTAssertEqual(errorMessage(SealError.detached), "\(SealError.detached)")
-    XCTAssertEqual(errorMessage(SealError.other), "\(SealError.other)")
   }
 
   /// `SealError`以外の`Error`が渡された場合も、キャストに失敗して`default`にフォールバックする。

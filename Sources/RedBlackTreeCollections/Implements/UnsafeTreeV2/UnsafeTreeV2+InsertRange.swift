@@ -374,29 +374,18 @@ extension UnsafeTreeV2 {
     var __max_node = __tree_max(__root)
 
     while let __element = it.next() {
-      #if _TREE_ALLOCATION_COUNTER
-      payloadInitializedCount += 1
-      #endif
-      
       if value_comp(__get_value(__max_node).pointee, __key(__element)) {
         unsafeEnsureCapacity()
-        let __nd = withMutableHeader { $0.__construct_raw_node() }
-        __nd.__value_().initialize(to: __element)
+        let __nd = __construct_node(__element)
         __insert_node_at(__max_node, __max_node.__right_ref, __nd)
         __max_node = __nd
       } else {
         let (__parent, __child) = __find_equal(__key(__element))
         if __child.pointee == nullptr {
           unsafeEnsureCapacity()
-          let __nd = withMutableHeader { $0.__construct_raw_node() }
-          __nd.__value_().initialize(to: __element)
-          __insert_node_at(__parent, __child, __nd)
+          __insert_node_at(__parent, __child, __construct_node(__element))
           continue
         }
-        
-        #if _TREE_ALLOCATION_COUNTER
-        payloadInitializedCount -= 1
-        #endif
       }
     }
   }
@@ -541,29 +530,19 @@ extension UnsafeTreeV2 where Base: PairValueTrait {
     var __max_node = __tree_max(__root)
 
     while let __element = it.next().map(__t_) {
-      #if _TREE_ALLOCATION_COUNTER
-      payloadInitializedCount += 1
-      #endif
 
       if value_comp(__get_value(__max_node).pointee, __key(__element)) {
         unsafeEnsureCapacity()
-        let __nd = withMutableHeader { $0.__construct_raw_node() }
-        __nd.__value_().initialize(to: __element)
+        let __nd = __construct_node(__element)
         __insert_node_at(__max_node, __max_node.__right_ref, __nd)
         __max_node = __nd
       } else {
         let (__parent, __child) = __find_equal(__key(__element))
         if __child.pointee == nullptr {
           unsafeEnsureCapacity()
-          let __nd = withMutableHeader { $0.__construct_raw_node() }
-          __nd.__value_().initialize(to: __element)
-          __insert_node_at(__parent, __child, __nd)
+          __insert_node_at(__parent, __child, __construct_node(__element))
           continue
         }
-
-        #if _TREE_ALLOCATION_COUNTER
-        payloadInitializedCount -= 1
-        #endif
 
         Base.__mapped_value_ptr(__child).pointee = try combine(
           Base.__mapped_value_(__child),

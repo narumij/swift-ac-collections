@@ -26,18 +26,19 @@ extension UnsafeTreeV2 {
   mutating func ___insert_unique_if_not_present(
     _ __k: _PayloadValue
   ) -> (__r: _NodePtr, __inserted: Bool) {
-    var (__parent, __child) = __find_equal(__key(__k))
+    
+    let (__parent, __child) = __find_equal(__key(__k))
+    
     if __child.pointee != nullptr { return (__child.pointee, false) }
 
     // これが問題で全体をupdate内には移せない
-    if let previous = ensureUniqueAndCapacityKeepingPrevious() {
-      withExtendedLifetime(previous) {
-        (__parent, __child) = __simple_retrieve(__parent, __child)
-      }
+    return withEnsuredUniqueAndCapacity(__parent, __child)
+    { __tree, __parent, __child in
+      
+      let __h = __tree.__construct_node(__k)
+      __tree.__insert_node_at(__parent, __child, __h)
+      return (__h, true)
     }
-    let __h = __construct_node(__k)
-    __insert_node_at(__parent, __child, __h)
-    return (__h, true)
   }
 
   @inlinable
@@ -47,21 +48,18 @@ extension UnsafeTreeV2 {
     
     var __dummy = nullptr
 
-    var (__parent, __child) = __find_equal(__p, &__dummy, __key(__k))
+    let (__parent, __child) = __find_equal(__p, &__dummy, __key(__k))
 
     if __child.pointee != nullptr {
       return (__child.pointee, false)
     }
 
-    if let previous = ensureUniqueAndCapacityKeepingPrevious() {
-      withExtendedLifetime(previous) {
-        (__parent, __child) = __simple_retrieve(__parent, __child)
-      }
+    return withEnsuredUniqueAndCapacity(__parent, __child)
+    { __tree, __parent, __child in
+      
+      let __h = __tree.__construct_node(__k)
+      __tree.__insert_node_at(__parent, __child, __h)
+      return (__h, true)
     }
-    
-    let __h = __construct_node(__k)
-    __insert_node_at(__parent, __child, __h)
-    
-    return (__h, true)
   }
 }

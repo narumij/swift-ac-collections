@@ -432,6 +432,7 @@ extension RedBlackTreeDictionary {
     _ value: Value,
     forKey key: Key
   ) -> Value? {
+    // 一見すると手抜きに見えるswap実装。舐めて速くできそうとかおもうと死ぬやつ。注意
     var previous: Value? = .some(value)
     swap(&self[key], &previous)
     return previous

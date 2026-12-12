@@ -24,13 +24,9 @@ extension UnsafeTreeV2 {
 
   @inlinable
   mutating func ___erase_with_many_care(_ __p: _NodePtr) -> _NodePtr {
-    var __p = __p
-    if let previous = ensureUniqueKeepingPrevious() {
-      withExtendedLifetime(previous) {
-        __p = __simple_retrieve(__p)
-      }
+    withEnsuredUnique(__p) { __tree, __p in
+      return __tree.erase(__p)
     }
-    return erase(__p)
   }
 }
 
@@ -73,18 +69,13 @@ extension UnsafeTreeV2 {
 
   @inlinable
   mutating func ___remove_if_present(_ __k: _Key) -> _PayloadValue? {
-    var __i = find(__k)
+    let __i = find(__k)
     if __i == end {
       return nil
     }
-    if let previous = ensureUniqueKeepingPrevious() {
-      withExtendedLifetime(previous) {
-        __i = __simple_retrieve(__i)
-      }
+    return withEnsuredUnique(__i) { __tree, __i in
+      __tree.___unchecked_remove_(at: __i)
     }
-    let ___e = Base.__payload_(__i)
-    _ = erase(__i)
-    return ___e
   }
 }
 
@@ -92,16 +83,13 @@ extension UnsafeTreeV2 {
 
   @inlinable
   mutating func ___erase_unique_if_present(_ __k: _Key) -> Bool {
-    var __i = find(__k)
+    let __i = find(__k)
     if __i == end {
       return false
     }
-    if let previous = ensureUniqueKeepingPrevious() {
-      withExtendedLifetime(previous) {
-        __i = __simple_retrieve(__i)
-      }
+    _ = withEnsuredUnique(__i) { __tree, __i in
+      __tree.erase(__i)
     }
-    _ = erase(__i)
     return true
   }
 

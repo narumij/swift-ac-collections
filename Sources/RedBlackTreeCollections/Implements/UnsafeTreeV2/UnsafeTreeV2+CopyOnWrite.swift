@@ -119,3 +119,54 @@ extension UnsafeTreeV2 {
     withMutableHeader { $0._ensureCapacitySlow(limit: limit) }
   }
 }
+
+extension UnsafeTreeV2 {
+
+  @inlinable
+  mutating func withEnsuredUnique<T>(_ __r: _NodePtr, _ __f: (_NodePtr) -> T) -> T {
+    var __r = __r
+    if let previous = ensureUniqueKeepingPrevious() {
+      withExtendedLifetime(previous) {
+        __r = __simple_retrieve(__r)
+      }
+    }
+    return __f(__r)
+  }
+
+  @inlinable
+  mutating func withEnsuredUnique<T>(_ __r: _NodePtr, _ __f: (inout Self, _NodePtr) -> T) -> T {
+    var __r = __r
+    if let previous = ensureUniqueKeepingPrevious() {
+      withExtendedLifetime(previous) {
+        __r = __simple_retrieve(__r)
+      }
+    }
+    return __f(&self, __r)
+  }
+  
+  @inlinable
+  mutating func withEnsuredUniqueAndCapacity<T>(_ __r: _NodePtr,_ __c: _NodeRef, _ __f: (inout Self, _NodePtr, _NodeRef) -> T) -> T {
+    var __r = __r
+    var __c = __c
+    if let previous = ensureUniqueAndCapacityKeepingPrevious() {
+      withExtendedLifetime(previous) {
+        (__r, __c) = __simple_retrieve(__r,__c)
+      }
+    }
+    return __f(&self, __r, __c)
+  }
+
+  @inlinable
+  mutating func withEnsuredUnique<T>(
+    _ __r: _NodeRange,
+    _ __f: (inout Self, _NodeRange) throws -> T
+  ) rethrows -> T {
+    var __r = __r
+    if count > 0, let previous = ensureUniqueKeepingPrevious() {
+      withExtendedLifetime(previous) {
+        __r = __simple_retrieve(__r)
+      }
+    }
+    return try __f(&self, __r)
+  }
+}

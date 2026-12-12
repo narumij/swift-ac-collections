@@ -76,6 +76,8 @@ extension RedBlackTreeDictionary {
   /// Accesses the element at the specified position.
   ///
   /// - Precondition: `position` is valid for this dictionary and is not `endIndex`.
+  /// - Complexity: O(1) for a valid index into the same storage. In the worst case,
+  ///   linear in the number of storage buckets.
   @inlinable
   public subscript(position: Index) -> Element {
     @inline(__always)

@@ -27,7 +27,8 @@ extension RedBlackTreeMultiSet {
   ///
   /// - Parameter position: A valid element index of this multiset.
   /// - Precondition: `position` identifies an element in this multiset and isn't `endIndex`.
-  ///
+  /// - Complexity: O(1) for a valid index into the same storage. In the worst case,
+  ///   linear in the number of storage buckets.
   @inlinable
   public subscript(position: Index) -> Element {
     @inline(__always)

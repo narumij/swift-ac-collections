@@ -20,36 +20,56 @@
 //
 //===----------------------------------------------------------------------===//
 
-#if false
-// 思い出のこし。気が済んだら消す。
-// 目的の部分は、ベタ書きになってるからつかってないようす
-extension UnsafeTreeV2 where Base: _ScalarBaseType {
-  
+extension UnsafeTreeV2 where Base: PairValueTrait {
+
   @inlinable
-  internal func swap_key(_ __i: _NodePtr,_ __j: _NodePtr) -> Bool {
-    if __i == __j {
-        return true
-    }
-    guard Base.__key_(__i) == Base.__key_(__j) else {
-      return false
-    }
-    Swift.swap(
-      &Base.__key_ptr(__i).pointee,
-      &Base.__key_ptr(__j).pointee)
-    return true
+  mutating func __update_hint_unique_mapped_value_if_not_present(
+    _ value: Base._MappedValue,
+    forKey key: Base._Key,
+    hint: _NodePtr
+  ) -> Base._MappedValue? {
+    let (__r, __inserted) = __emplace_hint_unique_if_not_present(
+      Base.__payload_((key: key, value: value)), hint)
+    guard !__inserted else { return nil }
+    return __replace_mapped_value(__r, value)
   }
 }
 
-extension UnsafeTreeV2 where Base: _PairBaseType {
-  
+extension UnsafeTreeV2 {
+
   @inlinable
-  internal func swap_mapped_value(_ __i: _NodePtr,_ __j: _NodePtr) {
-    if __i == __j {
-        return
-    }
-    Swift.swap(
-      &Base.__mapped_value_ptr(__i).pointee,
-      &Base.__mapped_value_ptr(__j).pointee)
+  mutating func __update_unique_if_not_present(_ __v: _PayloadValue) -> _PayloadValue? {
+    let (__r, __inserted) = ___insert_unique_if_not_present(__v)
+    guard !__inserted else { return nil }
+    return __replace_payload(__r, __v)
+  }
+
+  @inlinable
+  mutating func __update_hint_unique_if_not_present(_ __v: _PayloadValue, hint: _NodePtr) -> _PayloadValue? {
+    let (__r, __inserted) = __emplace_hint_unique_if_not_present(__v, hint)
+    guard !__inserted else { return nil }
+    return __replace_payload(__r, __v)
   }
 }
-#endif
+
+extension UnsafeTreeV2 {
+  
+  @inlinable
+  mutating func __replace_payload(_ __r: _NodePtr, _ __v: _PayloadValue) -> _PayloadValue {
+    withEnsuredUnique(__r) { __r in
+      let oldMember = Base.__payload_(__r)
+      Base.__payload_ptr(__r).pointee = __v
+      return oldMember
+    }
+  }
+  
+  @inlinable
+  mutating func __replace_mapped_value(_ __r: _NodePtr, _ value: Base._MappedValue) -> Base._MappedValue
+  where Base: PairValueTrait {
+    withEnsuredUnique(__r) { __r in
+      let oldMember = Base.__mapped_value_(__r)
+      Base.__mapped_value_ptr(__r).pointee = value
+      return oldMember
+    }
+  }
+}

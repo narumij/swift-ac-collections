@@ -22,5 +22,172 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
     XCTAssertEqual(set.count, 3)
   }
 
+  /// 一意な木では、小さな容量を予約し直しても確保済みの容量を維持する。
+  func test_multiMap_reserveCapacity_preservesCapacityWhenUnique() {
+    var map = RedBlackTreeMultiMap<Int, Int>(keysWithValues: [(1, 10), (1, 20)])
+    map.reserveCapacity(100)
+    let capacity = map.capacity
+
+    map.reserveCapacity(3)
+
+    XCTAssertEqual(map.capacity, capacity)
+  }
+
+  /// 共有した木では、コピー側の予約に不要な余剰容量を引き継がない。
+  func test_multiMap_reserveCapacity_dropsExcessCapacityWhenShared() {
+    var original = RedBlackTreeMultiMap<Int, Int>(keysWithValues: [(1, 10), (1, 20)])
+    original.reserveCapacity(100)
+    let capacity = original.capacity
+    var copy = original
+
+    copy.reserveCapacity(3)
+
+    XCTAssertGreaterThanOrEqual(copy.capacity, 3)
+    XCTAssertLessThan(copy.capacity, capacity)
+    XCTAssertEqual(original.capacity, capacity)
+    XCTAssertEqual(original.map { $0.value }, [10, 20])
+    XCTAssertEqual(copy, original)
+  }
+
+  /// 重複だけのマージでは、満杯でも木をコピーしたり容量を増やしたりしない。
+  func test_set_merge_duplicatesOnlyKeepsSharedStorage() {
+    var original = RedBlackTreeSet<Int>(minimumCapacity: 8)
+    let capacity = original.capacity
+    for i in 0..<capacity { original.insert(i) }
+
+    var copy = original
+    copy.merge(RedBlackTreeSet([0]))
+    XCTAssertTrue(copy.isTriviallyIdentical(to: original))
+    XCTAssertEqual(copy.capacity, capacity)
+  }
+
+  /// 最後の空きを埋めた後に重複が続いても、追加の容量を確保しない。
+  func test_set_merging_trailingDuplicatesDoNotGrowCapacity() {
+    var original = RedBlackTreeSet<Int>(minimumCapacity: 8)
+    let capacity = original.capacity
+    for i in 0..<(capacity - 1) { original.insert(2 * i) }
+
+    let result = original.merging(RedBlackTreeSet([1, 2]))
+    XCTAssertEqual(result.capacity, capacity)
+    XCTAssertEqual(result.count, capacity)
+    XCTAssertTrue(result.contains(1))
+    XCTAssertFalse(original.contains(1))
+  }
+
+  /// 先頭と途中にも重複があるとき、末尾の重複群の直前まで挿入する。
+  func test_set_merge_keepsLastNewElementBeforeTrailingDuplicates() {
+    var set = RedBlackTreeSet<Int>(minimumCapacity: 8)
+    let capacity = set.capacity
+    for i in 0..<(capacity - 2) { set.insert(2 * i) }
+    let existing = set.find(4)
+
+    set.merge(RedBlackTreeSet([0, 1, 2, 3, 4, 6]))
+
+    XCTAssertEqual(set.capacity, capacity)
+    XCTAssertEqual(set.count, capacity)
+    XCTAssertTrue(set.contains(1))
+    XCTAssertTrue(set.contains(3))
+    XCTAssertEqual(set[existing], 4)
+  }
+
+  /// 満杯の辞書で既存キーの値を結合しても、容量を増やさない。
+  func test_dictionary_merge_existingKeyDoesNotGrowCapacity() {
+    var dictionary = RedBlackTreeDictionary<Int, Int>(minimumCapacity: 8)
+    let capacity = dictionary.capacity
+    for i in 0..<capacity { dictionary[i] = i }
+    let other: RedBlackTreeDictionary<Int, Int> = [1: 10]
+
+    dictionary.merge(other, uniquingKeysWith: +)
+
+    XCTAssertEqual(dictionary[1], 11)
+    XCTAssertEqual(dictionary.capacity, capacity)
+  }
+
+  /// 満杯の辞書で最初の結合が失敗しても、容量を増やさない。
+  func test_dictionary_merge_throwingCombineDoesNotGrowCapacity() {
+    enum Failure: Error { case stop }
+    var dictionary = RedBlackTreeDictionary<Int, Int>(minimumCapacity: 8)
+    let capacity = dictionary.capacity
+    for i in 0..<capacity { dictionary[i] = i }
+    let other: RedBlackTreeDictionary<Int, Int> = [1: 10]
+
+    XCTAssertThrowsError(try dictionary.merge(other) { _, _ in throw Failure.stop })
+    XCTAssertEqual(dictionary.capacity, capacity)
+  }
+
+  func test_set_mergeMultiSet_duplicatesOnlyKeepsSharedStorage() {
+    var original = RedBlackTreeSet<Int>(minimumCapacity: 8)
+    let capacity = original.capacity
+    for i in 0..<capacity { original.insert(i) }
+    var copy = original
+
+    copy.merge(RedBlackTreeMultiSet([0, 0, 1, 1]))
+
+    XCTAssertTrue(copy.isTriviallyIdentical(to: original))
+    XCTAssertEqual(copy.capacity, capacity)
+  }
+
+  func test_set_mergingMultiSet_keepsFirstEquivalentElementWithoutGrowingCapacity() {
+    struct Item: Comparable {
+      let key: Int
+      let id: Int
+      static func == (lhs: Self, rhs: Self) -> Bool { lhs.key == rhs.key }
+      static func < (lhs: Self, rhs: Self) -> Bool { lhs.key < rhs.key }
+    }
+    var original = RedBlackTreeSet<Item>(minimumCapacity: 8)
+    let capacity = original.capacity
+    for i in 0..<(capacity - 1) { original.insert(Item(key: 2 * i, id: i)) }
+    let other = RedBlackTreeMultiSet([1, 1, 1, 2, 2].enumerated().map {
+      Item(key: $0.element, id: $0.offset + 10)
+    })
+
+    let result = original.merging(other)
+
+    XCTAssertEqual(result.count, capacity)
+    XCTAssertEqual(result.capacity, capacity)
+    XCTAssertEqual(result.first { $0.key == 1 }?.id, other.first?.id)
+    XCTAssertEqual(result.first { $0.key == 2 }?.id, 1)
+    XCTAssertEqual(original.count, capacity - 1)
+  }
+
+  #if false
+  func test_set_mergeSequence_duplicatesOnlyKeepsSharedStorage() {
+    var original = RedBlackTreeSet<Int>(minimumCapacity: 8)
+    let capacity = original.capacity
+    for i in 0..<capacity { original.insert(i) }
+    var copy = original
+
+    copy.merge([1, 0, 1])
+
+    XCTAssertTrue(copy.isTriviallyIdentical(to: original))
+    XCTAssertEqual(copy.capacity, capacity)
+  }
+
+  func test_set_mergeSequence_trailingDuplicatesDoNotGrowCapacity() {
+    var set = RedBlackTreeSet<Int>(minimumCapacity: 8)
+    let capacity = set.capacity
+    for i in 0..<(capacity - 2) { set.insert(2 * i) }
+
+    set.merge([2, 1, 2 * capacity, 1, 0])
+
+    XCTAssertEqual(set.capacity, capacity)
+    XCTAssertEqual(set.count, capacity)
+    XCTAssertTrue(set.contains(1))
+    XCTAssertTrue(set.contains(2 * capacity))
+  }
+
+  func test_dictionary_mergeSequence_existingKeysDoNotGrowCapacity() {
+    var dictionary = RedBlackTreeDictionary<Int, Int>(minimumCapacity: 8)
+    let capacity = dictionary.capacity
+    for i in 0..<capacity { dictionary[i] = i }
+
+    dictionary.merge([(1, 2), (0, 4), (1, 3)]) { $0 * 10 + $1 }
+
+    XCTAssertEqual(dictionary[1], 123)
+    XCTAssertEqual(dictionary[0], 4)
+    XCTAssertEqual(dictionary.capacity, capacity)
+  }
+  #endif
+
 }
 

@@ -42,11 +42,19 @@ extension RedBlackTreeDictionary {
 
     guard !other.isEmpty else { return }
     __tree_.ensureUnique()
+    #if true
+    try __tree_.___insert_range_unique_if_not_present(
+      other: other.__tree_,
+      other.__tree_.__begin_node_,
+      other.__tree_.__end_node,
+      uniquingKeysWith: combine)
+    #else
     try __tree_.___insert_range_unique(
       other: other.__tree_,
       other.__tree_.__begin_node_,
       other.__tree_.__end_node,
       uniquingKeysWith: combine)
+    #endif
   }
 
   /// Merges the elements of `other` into the dictionary.
@@ -65,6 +73,12 @@ extension RedBlackTreeDictionary {
     uniquingKeysWith combine: (Value, Value) throws -> Value
   ) rethrows where S: Sequence, S.Element == (Key, Value) {
 
+    #if true
+    try __tree_.___insert_range_unique_if_not_present(
+      other,
+      uniquingKeysWith: combine
+    ) { Base.__payload_($0) }
+    #else
     var it = other.makeIterator()
     guard let __first = it.next() else { return }
     __tree_.ensureUniqueAndCapacity()
@@ -73,6 +87,7 @@ extension RedBlackTreeDictionary {
       IteratorSequence(it),
       uniquingKeysWith: combine
     ) { Base.__payload_($0) }
+    #endif
   }
 
   /// Returns a new dictionary by merging this dictionary with `other`.

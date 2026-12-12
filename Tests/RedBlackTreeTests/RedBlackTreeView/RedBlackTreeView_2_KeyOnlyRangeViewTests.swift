@@ -387,3 +387,31 @@ extension RedBlackTreeKeyOnlyRangeViewTests {
     XCTAssertEqual(Array(set), [1, 3])
   }
 }
+
+
+extension RedBlackTreeKeyOnlyRangeViewTests {
+
+  /// 同値群の途中までの範囲から末尾の個体を返して削除し、範囲外とコピー元を保つこと。
+  func test_multiSetPopLast_removesLastEquivalentElementWithinRange() {
+    struct Member: Comparable {
+      let key: Int
+      let label: String
+      static func == (lhs: Self, rhs: Self) -> Bool { lhs.key == rhs.key }
+      static func < (lhs: Self, rhs: Self) -> Bool { lhs.key < rhs.key }
+    }
+    let original = RedBlackTreeMultiSet([
+      Member(key: 1, label: "1"), Member(key: 2, label: "2a"),
+      Member(key: 2, label: "2b"), Member(key: 2, label: "2c"),
+      Member(key: 3, label: "3"),
+    ])
+    var copy = original
+    let lower = copy.lowerBound(Member(key: 2, label: ""))
+    let upper = copy.index(lower, offsetBy: 2)
+
+    let removed = copy[lower ..< upper].popLast()
+
+    XCTAssertEqual(removed?.label, "2b")
+    XCTAssertEqual(copy.map(\.label), ["1", "2a", "2c", "3"])
+    XCTAssertEqual(original.map(\.label), ["1", "2a", "2b", "2c", "3"])
+  }
+}

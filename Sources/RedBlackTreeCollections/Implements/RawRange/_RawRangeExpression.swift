@@ -81,62 +81,55 @@ extension _RawRangeExpression {
 
 // つまり_SafeRangeExpressionに対する拡張
 extension Result where Success == _NodeRangeExpression, Failure == SealError {
-
+  
   @usableFromInline
   func relative<Base>(to tree: UnsafeTreeV2<Base>) -> _SafeRange
   where Base: ___TreeBase {
     flatMap {
-      sequence($0.relative(
-        start: tree.__begin_node_.unchecked,
-        end: tree.__end_node.unchecked,
-        bound: \.unchecked,
-        through: ___tree_next_iter))
+      sequence($0.relative(to: tree))
     }
   }
 }
 
-extension _RawRangeExpression {
-
+extension _NodeRangeExpression {
+  
   @usableFromInline
-  package func relative<T>(
-    start: T,
-    end: T,
-    bound: (Bound) -> T,
-    through: (Bound) -> T
-  ) -> _RawRange<T> {
+  func relative<Base: ___TreeBase>(to tree: UnsafeTreeV2<Base>) -> _RawRange<_SafePtr> {
     switch self {
     case .range(let lhs, let rhs):
-      .init(
-        lowerBound: bound(lhs),
-        upperBound: bound(rhs))
+        return .init(
+        lowerBound: lhs.unchecked,
+        upperBound: rhs.unchecked)
 
     case .closedRange(let lhs, let rhs):
-      .init(
-        lowerBound: bound(lhs),
-        upperBound: through(rhs))
+      let upper = ___tree_next_iter(rhs)
+      return .init(
+        lowerBound: lhs.unchecked,
+        upperBound: upper != lhs.unchecked ? upper : .failure(.lowerOutOfBounds))
 
     case .partialRangeTo(let rhs):
-      .init(
-        lowerBound: start,
-        upperBound: bound(rhs))
+      return .init(
+        lowerBound: tree.__begin_node_.unchecked,
+        upperBound: rhs.unchecked)
 
     case .partialRangeThrough(let rhs):
-      .init(
-        lowerBound: start,
-        upperBound: through(rhs))
+      return .init(
+        lowerBound: tree.__begin_node_.unchecked,
+        upperBound: ___tree_next_iter(rhs))
 
     case .partialRangeFrom(let lhs):
-      .init(
-        lowerBound: bound(lhs),
-        upperBound: end)
+      return .init(
+        lowerBound: lhs.unchecked,
+        upperBound: tree.__end_node.unchecked)
 
     case .unboundedRange:
-      .init(
-        lowerBound: start,
-        upperBound: end)
+      return .init(
+        lowerBound: tree.__begin_node_.unchecked,
+        upperBound: tree.__end_node.unchecked)
     }
   }
 }
+
 extension _RawRangeExpression {
 
   @inlinable

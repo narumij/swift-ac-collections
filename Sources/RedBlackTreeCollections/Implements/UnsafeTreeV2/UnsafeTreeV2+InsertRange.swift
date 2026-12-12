@@ -186,6 +186,19 @@ extension UnsafeTreeV2 where Base: PairValueTrait {
   ) rethrows {
     var __i = __first
 
+    if !isUnique(), __i != __last {
+      let (_, __child) = __find_equal(__source.__get_value(__i).pointee)
+      let __r = __child.pointee
+      if __r == nullptr {
+        ensureUnique()
+      } else {
+        let value = try combine(Base.__mapped_value_(__r), Base.__mapped_value_(__i))
+        _ = __replace_mapped_value(__r, value)
+        __i = __source.__tree_next_iter(__i)
+        if __i == __last { return }
+      }
+    }
+
     if __root != nullptr {
       let __max_node = __tree_max(__root)
       while __i != __last {

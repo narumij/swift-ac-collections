@@ -41,7 +41,6 @@ extension RedBlackTreeDictionary {
   ) rethrows {
 
     guard !other.isEmpty else { return }
-    __tree_.ensureUnique()
     #if true
     try __tree_.___insert_range_unique_if_not_present(
       other: other.__tree_,
@@ -49,6 +48,7 @@ extension RedBlackTreeDictionary {
       other.__tree_.__end_node,
       uniquingKeysWith: combine)
     #else
+    __tree_.ensureUnique()
     try __tree_.___insert_range_unique(
       other: other.__tree_,
       other.__tree_.__begin_node_,

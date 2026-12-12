@@ -189,5 +189,27 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
   }
   #endif
 
+  func test_dictionary_merge_throwingOnFirstPairKeepsSharedStorage() {
+    enum Failure: Error { case stop }
+    let original: RedBlackTreeDictionary<Int, Int> = [1: 10, 3: 30]
+    let other: RedBlackTreeDictionary<Int, Int> = [1: 2, 2: 4]
+    var copy = original
+
+    XCTAssertThrowsError(try copy.merge(other) { _, _ in throw Failure.stop })
+
+    XCTAssertTrue(copy.isTriviallyIdentical(to: original))
+  }
+
+  func test_dictionary_merge_sharedFirstCollisionCombinesOnceAndContinues() {
+    let original: RedBlackTreeDictionary<Int, Int> = [1: 10, 3: 30]
+    let other: RedBlackTreeDictionary<Int, Int> = [1: 2, 2: 4, 3: 6]
+    var copy = original
+
+    copy.merge(other, uniquingKeysWith: -)
+
+    XCTAssertEqual(copy, [1: 8, 2: 4, 3: 24])
+    XCTAssertEqual(original, [1: 10, 3: 30])
+  }
+
 }
 

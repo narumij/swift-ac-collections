@@ -271,8 +271,14 @@ final class RedBlackTreeMultiMapInsertionTests: RedBlackTreeTestCase {
     XCTAssertEqual(map.map(\.key), [1, 1])
     XCTAssertEqual(map.map(\.value), ["a", "b"])
 
-    XCTAssertNotNil(map.erase(exactly: first.index))
+    let next = map.erase(exactly: first.index)
+    XCTAssertEqual(next, map.startIndex)
     XCTAssertEqual(map.map(\.value), ["b"])
+
+    let end = map.erase(exactly: second.index)
+    XCTAssertEqual(end, map.endIndex)
+    XCTAssertTrue(map.isEmpty)
+    XCTAssertNil(map.erase(exactly: second.index))
   }
 
   /// 空のMultiMapに対して`erase(exactly:)`を呼んでもトラップせず、`nil`を返すこと。

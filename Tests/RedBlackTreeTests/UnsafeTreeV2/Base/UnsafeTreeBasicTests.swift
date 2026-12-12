@@ -48,7 +48,7 @@ import XCTest
 
     /// `__construct_node(_:)`で生成したノードから、`__value_`で元の値を読み出せること。
     func testConstruct() async throws {
-      let storage = UnsafeTreeV2<Base>.create(minimumCapacity: 4)
+      var storage = UnsafeTreeV2<Base>.create(minimumCapacity: 4)
       XCTAssertGreaterThanOrEqual(storage.capacity, 4)
       let ptr = storage.__construct_node(100)
       XCTAssertEqual(storage.__value_(ptr).pointee, 100)
@@ -61,7 +61,7 @@ import XCTest
     /// `makeUsedNodeIterator()`が、構築済みノードを`___tracking_tag`の昇順(=挿入順)で
     /// 列挙し、未使用分に到達したら`nil`を返すこと。
     func testPoolIterator() async throws {
-      let storage = UnsafeTreeV2<Base>.create(minimumCapacity: 4)
+      var storage = UnsafeTreeV2<Base>.create(minimumCapacity: 4)
       XCTAssertGreaterThanOrEqual(storage.capacity, 4)
       _ = storage.__construct_node(100)
       _ = storage.__construct_node(200)
@@ -89,7 +89,7 @@ import XCTest
 
     /// destroyでpayloadを破棄し、次の構築では新しい値を保持すること。
     func testDestroy0() async throws {
-      let storage = UnsafeTreeV2<Base>.create(minimumCapacity: 4)
+      var storage = UnsafeTreeV2<Base>.create(minimumCapacity: 4)
       let ptr = storage.__construct_node(100)
       XCTAssertEqual(storage.__value_(ptr).pointee, 100)
       storage.destroy(ptr)
@@ -200,7 +200,7 @@ import XCTest
     /// 入れ子の`do`ブロックで構築→破棄を繰り返した場合でも、recycle poolが
     /// 正しいLIFO順でノードを積み重ねること(ネストしたスコープでも整合する)。
     func testConstructDestroy() async throws {
-        let storage = UnsafeTreeV2<Base>.create(minimumCapacity: 4)
+      var storage = UnsafeTreeV2<Base>.create(minimumCapacity: 4)
         do {
           let p = storage.__construct_node(-1)
           XCTAssertEqual(storage.count, 1)

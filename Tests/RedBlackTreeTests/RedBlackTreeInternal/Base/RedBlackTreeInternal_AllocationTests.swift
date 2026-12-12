@@ -32,7 +32,7 @@ final class AllocationTests: RedBlackTreeTestCase {
     do {
       // countがゼロになった場合、一旦リセットしてもいい気はするが、しばらく保留
 
-      let storage: Storage = .create(minimumCapacity: 5)
+      var storage: Storage = .create(minimumCapacity: 5)
       XCTAssertGreaterThanOrEqual(storage.capacity, 5)
       let actualCapacity = storage.capacity  // ManagedBufferの挙動が変わった
       for i in 0 ..< 5 {

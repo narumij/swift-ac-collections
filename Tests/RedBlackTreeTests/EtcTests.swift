@@ -2118,5 +2118,99 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
     XCTAssertEqual(beforeEdit.map(\.value), [1, 2, 7, 3, 4, 5])
     XCTAssertEqual(original.map(\.value), [1, 2, 3, 4, 5])
   }
+
+  private func makeBoundTestMap() -> RedBlackTreeMultiMap<Int, String> {
+    [(0, "z"), (1, "a"), (1, "b"), (1, "c"), (3, "e")]
+  }
+
+  func test_bounds_distanceIsNegativeWhenMovingBackward() {
+    let set: RedBlackTreeSet = [0, 1, 2, 3]
+    let dictionary: RedBlackTreeDictionary = [0: "z", 1: "a", 2: "b", 3: "c"]
+    let multiSet: RedBlackTreeMultiSet = [0, 1, 1, 1, 3]
+    let map = makeBoundTestMap()
+
+    XCTAssertEqual(set.distance(from: .end, to: .first(1)), -3)
+    XCTAssertEqual(dictionary.distance(from: .end, to: .first(1)), -3)
+    XCTAssertEqual(multiSet.distance(from: .upperBound(1), to: .first(1)), -3)
+    XCTAssertEqual(map.distance(from: .upperBound(1), to: .first(1)), -3)
+  }
+
+  func test_bounds_limitedAdvanceReturnsDestinationWhenLimitIsNotReached() {
+    let set: RedBlackTreeSet = [0, 1, 2, 3]
+    let second = RedBlackTreeSet<Int>.Bound.start.after
+
+    XCTAssertEqual(set[second.advanced(by: 1, limit: .last)], 2)
+    XCTAssertEqual(set[second.advanced(by: 1, limit: .start)], 2)
+    XCTAssertEqual(set[second.advanced(by: 0, limit: .last)], 1)
+    XCTAssertEqual(set[.last.advanced(by: -1, limit: .start)], 2)
+  }
+
+  func test_bounds_beforeMissingFindStepsBackFromEnd() {
+    let map = makeBoundTestMap()
+
+    XCTAssertNil(map[.find(2)])
+    XCTAssertEqual(map[.find(2).before]?.value, "e")
+    XCTAssertEqual(map[.lowerBound(2).before]?.value, "c")
+  }
+
+  func test_bounds_extendingExpressionInEitherDirectionPreservesOriginal() {
+    let set: RedBlackTreeSet = [0, 1, 2, 3]
+    let root = RedBlackTreeSet<Int>.Bound.start.after.after.before
+    let next = root.after
+    let previous = root.before
+
+    XCTAssertEqual(set[next], 2)
+    XCTAssertEqual(set[previous], 0)
+    XCTAssertEqual(set[root], 1)
+  }
+
+  func test_bounds_equalEndpointsSelectOneOccurrenceOnlyInClosedRange() {
+    let map = makeBoundTestMap()
+    let p = RedBlackTreeMultiMap<Int, String>.Bound.first(1).after
+    XCTAssertEqual(map[p...p].map(\.value), ["b"])
+    XCTAssertTrue(map[p ..< p].isEmpty)
+
+    var copy = map
+    XCTAssertEqual(copy[p...p].popFirst()?.value, "b")
+    XCTAssertEqual(copy.map(\.value), ["z", "a", "c", "e"])
+    XCTAssertEqual(map.map(\.value), ["z", "a", "b", "c", "e"])
+  }
+
+  func test_bounds_partialRangesSplitEquivalentKeysAtSelectedOccurrence() {
+    let map = makeBoundTestMap()
+    let p = RedBlackTreeMultiMap<Int, String>.Bound.first(1).after
+    XCTAssertEqual(map[..<p].map(\.value), ["z", "a"])
+    XCTAssertEqual(map[...p].map(\.value), ["z", "a", "b"])
+    XCTAssertEqual(map[p...].map(\.value), ["b", "c", "e"])
+
+    var copy = map
+    XCTAssertEqual(copy[...p].popLast()?.value, "b")
+    XCTAssertEqual(copy.map(\.value), ["z", "a", "c", "e"])
+    XCTAssertEqual(map.map(\.value), ["z", "a", "b", "c", "e"])
+  }
+
+  func test_bounds_missingEqualRangeLeavesNextKeyUntouched() {
+    let map = makeBoundTestMap()
+    XCTAssertTrue(map[.equalRange(2)].isEmpty)
+
+    var copy = map
+    XCTAssertNil(copy[.equalRange(2)].popLast())
+    XCTAssertEqual(copy, map)
+    XCTAssertEqual(map.map(\.value), ["z", "a", "b", "c", "e"])
+  }
+
+  func test_bounds_equalRangeWritesBackCompletedRemovalOnThrow() {
+    struct Stop: Error {}
+    func edit(_ view: inout RedBlackTreeMultiMap<Int, String>.View) throws {
+      XCTAssertEqual(view.popLast()?.value, "c")
+      throw Stop()
+    }
+
+    let map = makeBoundTestMap()
+    var copy = map
+    XCTAssertThrowsError(try edit(&copy[.equalRange(1)])) { XCTAssertTrue($0 is Stop) }
+    XCTAssertEqual(copy.map(\.value), ["z", "a", "b", "e"])
+    XCTAssertEqual(map.map(\.value), ["z", "a", "b", "c", "e"])
+  }
 }
 

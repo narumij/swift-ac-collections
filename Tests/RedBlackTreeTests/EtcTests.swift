@@ -2212,5 +2212,146 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
     XCTAssertEqual(copy.map(\.value), ["z", "a", "b", "e"])
     XCTAssertEqual(map.map(\.value), ["z", "a", "b", "c", "e"])
   }
+
+  func test_multiSet_unionAndIntersectionKeepLeftMembersForEqualInputs() {
+    let lhs = RedBlackTreeMultiSet(["a", "b"].map { LabeledKey(order: 1, label: $0) })
+    let rhs = RedBlackTreeMultiSet(["x", "y"].map { LabeledKey(order: 1, label: $0) })
+    XCTAssertEqual(lhs, rhs)
+    XCTAssertEqual(lhs.union(rhs).map(\.label), ["a", "b"])
+    XCTAssertEqual(lhs.intersection(rhs).map(\.label), ["a", "b"])
+
+    var union = lhs
+    union.formUnion(rhs)
+    var intersection = lhs
+    intersection.formIntersection(rhs)
+    XCTAssertEqual(union.map(\.label), ["a", "b"])
+    XCTAssertEqual(intersection.map(\.label), ["a", "b"])
+    XCTAssertEqual(lhs.map(\.label), ["a", "b"])
+    XCTAssertEqual(rhs.map(\.label), ["x", "y"])
+  }
+
+  func test_multiSet_intersectionKeepsLeftMembersWhenRightIsSmaller() {
+    let lhs: RedBlackTreeMultiSet<LabeledKey> = [
+      .init(order: 1, label: "a"), .init(order: 2, label: "b"),
+      .init(order: 2, label: "c"), .init(order: 3, label: "d"),
+    ]
+    let rhs = RedBlackTreeMultiSet(["x", "y"].map { LabeledKey(order: 2, label: $0) })
+    var copy = lhs
+    copy.formIntersection(rhs)
+
+    XCTAssertEqual(lhs.intersection(rhs).map(\.label), ["b", "c"])
+    XCTAssertEqual(copy.map(\.label), ["b", "c"])
+    XCTAssertEqual(lhs.map(\.label), ["a", "b", "c", "d"])
+    XCTAssertEqual(rhs.map(\.label), ["x", "y"])
+  }
+
+  func test_differenceWithSelfIsEmptyAndPreservesInput() {
+    let set: RedBlackTreeSet = [1, 3]
+    let multi: RedBlackTreeMultiSet = [1, 2, 2, 3]
+    XCTAssertTrue(set.difference(set).isEmpty)
+    XCTAssertTrue(multi.difference(multi).isEmpty)
+    XCTAssertTrue(multi.symmetricDifference(multi).isEmpty)
+    XCTAssertEqual(Array(set), [1, 3])
+    XCTAssertEqual(Array(multi), [1, 2, 2, 3])
+  }
+
+  func test_multiSet_emptyRightOperandClearsIntersectionAndPreservesDifferences() {
+    let lhs: RedBlackTreeMultiSet = [1, 2, 2, 3]
+    let empty = RedBlackTreeMultiSet<Int>()
+    XCTAssertTrue(lhs.intersection(empty).isEmpty)
+    XCTAssertEqual(lhs.difference(empty), lhs)
+    XCTAssertEqual(lhs.symmetricDifference(empty), lhs)
+
+    var intersection = lhs
+    intersection.formIntersection(empty)
+    var difference = lhs
+    difference.formDifference(empty)
+    var symmetricDifference = lhs
+    symmetricDifference.formSymmetricDifference(empty)
+    XCTAssertTrue(intersection.isEmpty)
+    XCTAssertEqual(difference, lhs)
+    XCTAssertEqual(symmetricDifference, lhs)
+    XCTAssertEqual(Array(lhs), [1, 2, 2, 3])
+  }
+
+  func test_emptyReceiversAcceptBulkInsertionFromTrees() {
+    let set: RedBlackTreeSet = [1, 3]
+    let multi: RedBlackTreeMultiSet = [1, 2, 2, 3]
+    let emptySet = RedBlackTreeSet<Int>()
+    let emptyMulti = RedBlackTreeMultiSet<Int>()
+    var fromSet = emptySet
+    fromSet.merge(set)
+    var fromMulti = emptySet
+    fromMulti.merge(multi)
+    var inserted = emptyMulti
+    inserted.insert(contentsOf: set)
+
+    XCTAssertEqual(Array(fromSet), [1, 3])
+    XCTAssertEqual(Array(emptySet.merging(set)), [1, 3])
+    XCTAssertEqual(Array(fromMulti), [1, 2, 3])
+    XCTAssertEqual(Array(emptySet.merging(multi)), [1, 2, 3])
+    XCTAssertEqual(Array(inserted), [1, 3])
+    XCTAssertEqual(Array(emptyMulti.inserting(contentsOf: set)), [1, 3])
+    XCTAssertTrue(emptySet.isEmpty)
+    XCTAssertTrue(emptyMulti.isEmpty)
+  }
+
+  func test_multiSet_insertingKeepsFirstMemberOfSinglePassInput() {
+    let original = RedBlackTreeMultiSet(["a", "b"].map { LabeledKey(order: 1, label: $0) })
+    let input = SinglePassSequence([
+      LabeledKey(order: 0, label: "z"), LabeledKey(order: 1, label: "c"),
+      LabeledKey(order: 1, label: "d"),
+    ])
+    let result = original.inserting(contentsOf: input)
+
+    XCTAssertEqual(result.map(\.label), ["z", "a", "b", "c", "d"])
+    XCTAssertEqual(original.map(\.label), ["a", "b"])
+    XCTAssertEqual(input.makeIteratorCount, 1)
+    XCTAssertTrue(input.isExhausted)
+  }
+
+  func test_multiSet_bulkInsertionPreservesIndexOfSecondEquivalentMember() {
+    let original = RedBlackTreeMultiSet(["a", "b"].map { LabeledKey(order: 1, label: $0) })
+    let i = original.index(after: original.startIndex)
+    let input = [LabeledKey(order: 0, label: "z"), LabeledKey(order: 1, label: "c")]
+
+    func check(_ copy: RedBlackTreeMultiSet<LabeledKey>) {
+      XCTAssertEqual(copy.map(\.label), ["z", "a", "b", "c"])
+      guard copy.isElement(at: i) else { return XCTFail("Saved index must remain valid") }
+      XCTAssertEqual(copy[i].label, "b")
+    }
+
+    var copy = original
+    copy.insert(contentsOf: RedBlackTreeSet(input))
+    check(copy)
+    copy = original
+    copy.insert(contentsOf: RedBlackTreeMultiSet(input))
+    check(copy)
+    copy = original
+    copy.insert(contentsOf: SinglePassSequence(input))
+    check(copy)
+    XCTAssertEqual(original[i].label, "b")
+    XCTAssertEqual(original.map(\.label), ["a", "b"])
+  }
+
+  func test_set_mergeMultiSetPreservesExistingMemberAndFirstNewMembers() {
+    let lhs: RedBlackTreeSet<LabeledKey> = [.init(order: 1, label: "a"), .init(order: 3, label: "b")]
+    let rhs: RedBlackTreeMultiSet<LabeledKey> = [
+      .init(order: 0, label: "u"),
+      .init(order: 1, label: "x"), .init(order: 1, label: "y"),
+      .init(order: 2, label: "c"), .init(order: 2, label: "d"),
+      .init(order: 4, label: "e"), .init(order: 4, label: "f"),
+    ]
+    let i = lhs.startIndex
+    var copy = lhs
+    copy.merge(rhs)
+
+    XCTAssertEqual(copy.map(\.label), ["u", "a", "c", "b", "e"])
+    XCTAssertEqual(lhs.merging(rhs).map(\.label), ["u", "a", "c", "b", "e"])
+    XCTAssertEqual(lhs.map(\.label), ["a", "b"])
+    XCTAssertEqual(rhs.map(\.label), ["u", "x", "y", "c", "d", "e", "f"])
+    guard copy.isElement(at: i) else { return XCTFail("Saved index must remain valid") }
+    XCTAssertEqual(copy[i].label, "a")
+  }
 }
 

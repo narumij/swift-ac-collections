@@ -3578,3 +3578,127 @@ extension EtcTests {
     }
   }
 }
+
+extension EtcTests {
+
+  func test_dictionary_keysWithValues_keepsLeadingUniquePairFromSinglePassInput() {
+    let input = SinglePassSequence<(LabeledKey, Int?)>([
+      (.init(order: 0, label: "z"), nil),
+      (.init(order: 1, label: "a"), 10),
+      (.init(order: 2, label: "b"), 20),
+      (.init(order: 1, label: "c"), 30),
+    ])
+    let dictionary = RedBlackTreeDictionary(keysWithValues: input)
+
+    XCTAssertTrue(input.isExhausted)
+    XCTAssertEqual(dictionary.map(\.key.label), ["z", "c", "b"])
+    XCTAssertEqual(dictionary.map(\.value), [nil, 30, 20])
+  }
+
+  func test_dictionary_uniquingKeys_passesNilResultToNextCollision() {
+    let input = SinglePassSequence<(Int, Int?)>([(1, 1), (2, 7), (1, 2), (2, 8), (1, 3)])
+    var calls: [[Int?]: Int] = [:]
+    let dictionary = RedBlackTreeDictionary(input, uniquingKeysWith: { old, new in
+      calls[[old, new], default: 0] += 1
+      if old == 1, new == 2 { return nil }
+      return (old ?? 10) * 10 + (new ?? 0)
+    })
+
+    XCTAssertTrue(input.isExhausted)
+    XCTAssertEqual(calls, [[1, 2]: 1, [7, 8]: 1, [nil, 3]: 1])
+    XCTAssertEqual(dictionary, [1: 103, 2: 78])
+  }
+
+  func test_dictionary_grouping_classifiesEveryNilInSinglePassInput() {
+    let input = SinglePassSequence<Int?>([nil, 21, 12, nil, 11])
+    var calls: [Int?: Int] = [:]
+    let dictionary = RedBlackTreeDictionary(grouping: input) { value in
+      calls[value, default: 0] += 1
+      return (value ?? 10) / 10
+    }
+
+    XCTAssertTrue(input.isExhausted)
+    XCTAssertEqual(calls, [nil: 2, 21: 1, 12: 1, 11: 1])
+    XCTAssertEqual(dictionary, [1: [nil, 12, nil, 11], 2: [21]])
+  }
+
+  func test_multiMap_grouping_classifiesEveryNilInSinglePassInput() {
+    let input = SinglePassSequence<Int?>([nil, 21, 12, nil, 11])
+    var calls: [Int?: Int] = [:]
+    let map = RedBlackTreeMultiMap(grouping: input) { value in
+      calls[value, default: 0] += 1
+      return (value ?? 10) / 10
+    }
+
+    XCTAssertTrue(input.isExhausted)
+    XCTAssertEqual(calls, [nil: 2, 21: 1, 12: 1, 11: 1])
+    XCTAssertEqual(map.map(\.key), [1, 1, 1, 1, 2])
+    XCTAssertEqual(map.map(\.value), [nil, 12, nil, 11, 21])
+  }
+
+  func test_multiMap_keysWithValues_preservesEquivalentPairsFromSinglePassInput() {
+    let input = SinglePassSequence<(LabeledKey, Int?)>([
+      (.init(order: 2, label: "x"), 20),
+      (.init(order: 1, label: "a"), 10),
+      (.init(order: 2, label: "y"), nil),
+      (.init(order: 1, label: "b"), 11),
+      (.init(order: 1, label: "c"), nil),
+    ])
+    let map = RedBlackTreeMultiMap(keysWithValues: input)
+
+    XCTAssertTrue(input.isExhausted)
+    XCTAssertEqual(map.map(\.key.label), ["a", "b", "c", "x", "y"])
+    XCTAssertEqual(map.map(\.value), [10, 11, nil, 20, nil])
+  }
+
+  func test_multiMap_sortedKeysWithValues_preservesEquivalentPairsFromSinglePassInput() {
+    let input = SinglePassSequence<(LabeledKey, Int?)>([
+      (.init(order: 1, label: "a"), 10),
+      (.init(order: 1, label: "b"), 11),
+      (.init(order: 1, label: "c"), nil),
+      (.init(order: 2, label: "x"), 20),
+      (.init(order: 2, label: "y"), nil),
+    ])
+    let map = RedBlackTreeMultiMap(sortedKeysWithValues: input)
+
+    XCTAssertTrue(input.isExhausted)
+    XCTAssertEqual(map.map(\.key.label), ["a", "b", "c", "x", "y"])
+    XCTAssertEqual(map.map(\.value), [10, 11, nil, 20, nil])
+  }
+
+  private struct SinglePassWithLowerBound<Element>: Sequence {
+    let input: SinglePassSequence<Element>
+
+    init(_ elements: [Element]) { input = SinglePassSequence(elements) }
+
+    var underestimatedCount: Int { input.isExhausted ? 0 : 1 }
+
+    func makeIterator() -> SinglePassSequence<Element>.Iterator { input.makeIterator() }
+  }
+
+  func test_setInitializers_readBeyondPositiveUnderestimatedCount() {
+    let unique = SinglePassWithLowerBound([3, 1, 3, 2])
+    let set = RedBlackTreeSet(unique)
+    XCTAssertTrue(unique.input.isExhausted)
+    XCTAssertEqual(Array(set), [1, 2, 3])
+
+    let multi = SinglePassWithLowerBound([3, 1, 3, 2])
+    let multiSet = RedBlackTreeMultiSet(multi)
+    XCTAssertTrue(multi.input.isExhausted)
+    XCTAssertEqual(Array(multiSet), [1, 2, 3, 3])
+  }
+
+  func test_dictionaryInitializers_readBeyondPositiveUnderestimatedCount() {
+    let unique = SinglePassWithLowerBound<(Int, Int?)>([(3, nil), (1, 10), (2, 20)])
+    let dictionary = RedBlackTreeDictionary(uniqueKeysWithValues: unique)
+    XCTAssertTrue(unique.input.isExhausted)
+    XCTAssertEqual(dictionary.map(\.key), [1, 2, 3])
+    XCTAssertEqual(dictionary.map(\.value), [10, 20, nil])
+
+    let sorted = SinglePassWithLowerBound<(Int, Int?)>([(1, 10), (2, 20), (3, nil)])
+    let ordered = RedBlackTreeDictionary(sortedKeysWithValues: sorted)
+    XCTAssertTrue(sorted.input.isExhausted)
+    XCTAssertEqual(ordered.map(\.key), [1, 2, 3])
+    XCTAssertEqual(ordered.map(\.value), [10, 20, nil])
+  }
+}

@@ -16,6 +16,11 @@ extension RedBlackTreeSetProtocolConformanceTests {
     let a: RedBlackTreeSet = [1, 2, 3]
     let b: RedBlackTreeSet = [4, 5, 6]
     XCTAssertNotEqual(a, b, "異なる要素を持つ集合は等しくないこと")
+
+    let lhs: RedBlackTreeSet = [1, 2, 4]
+    let rhs: RedBlackTreeSet = [1, 3, 4]
+    XCTAssertNotEqual(lhs, rhs)
+    XCTAssertNotEqual(rhs, lhs)
   }
 }
 

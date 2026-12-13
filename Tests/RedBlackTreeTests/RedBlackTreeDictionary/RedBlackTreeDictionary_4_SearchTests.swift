@@ -56,13 +56,15 @@ final class RedBlackTreeDictionarySearchTests: RedBlackTreeTestCase {
   func test_minAndMax_areNilWhenEmptyAndFollowKeyOrderOtherwise() {
     let empty = RedBlackTreeDictionary<Int, String>()
     let dictionary: RedBlackTreeDictionary<Int, String> = [
-      3: "c", 1: "a", 2: "b",
+      3: "a", 1: "c", 2: "b",
     ]
 
     XCTAssertNil(empty.min())
     XCTAssertNil(empty.max())
     XCTAssertEqual(dictionary.min()?.key, 1)
+    XCTAssertEqual(dictionary.min()?.value, "c")
     XCTAssertEqual(dictionary.max()?.key, 3)
+    XCTAssertEqual(dictionary.max()?.value, "a")
   }
 }
 

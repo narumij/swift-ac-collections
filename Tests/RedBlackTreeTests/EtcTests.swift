@@ -1277,5 +1277,186 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
     XCTAssertThrowsError(try encoder.encode(dictionary))
     XCTAssertThrowsError(try encoder.encode(map))
   }
+
+  func test_multiMap_savedRangesExpireWhenOnlyTheirUpperBoundIsRemoved() {
+    let original: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (1, "b"), (2, "c"), (3, "d")]
+    let range = original.equalRange(1)
+    let lower = original.lowerBound(1)
+    let bounds = lower ..< original.lowerBound(2)
+    var copy = original
+    copy.eraseMulti(2)
+
+    func checkRanges() {
+      XCTAssertFalse(copy.containsSubrange(range))
+      XCTAssertFalse(copy.containsSubrange(bounds))
+      XCTAssertTrue(copy.isElement(at: lower))
+      XCTAssertTrue(copy.containsSubrange(copy.equalRange(1)))
+      XCTAssertEqual(Array(copy[1]), ["a", "b"])
+    }
+
+    checkRanges()
+    copy.insert((2, "new"))
+    checkRanges()
+    XCTAssertTrue(original.containsSubrange(range))
+    XCTAssertTrue(original.containsSubrange(bounds))
+  }
+
+  func test_multiMap_oldLimitStopsAtTheSameOccurrenceAfterInsertion() {
+    let original: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (1, "b"), (2, "c")]
+    let limit = original.index(after: original.startIndex)
+    var copy = original
+    copy.insert((0, "z"))
+
+    let start = copy.startIndex
+    let reached = copy.index(start, offsetBy: 2, limitedBy: limit)
+    XCTAssertEqual(reached.map { copy[$0].value }, "b")
+    XCTAssertNil(copy.index(start, offsetBy: 3, limitedBy: limit))
+    var position = start
+    XCTAssertFalse(copy.formIndex(&position, offsetBy: 3, limitedBy: limit))
+    XCTAssertEqual(copy[position].value, "b")
+  }
+
+  func test_selfDifferenceAndSymmetricDifferenceEmptyTheCopy() {
+    let set: RedBlackTreeSet = [1, 2]
+    var difference = set
+    var symmetric = set
+    difference.formDifference(difference)
+    symmetric.formSymmetricDifference(symmetric)
+    XCTAssertTrue(difference.isEmpty)
+    XCTAssertTrue(symmetric.isEmpty)
+    XCTAssertEqual(Array(set), [1, 2])
+
+    let multiset: RedBlackTreeMultiSet = [1, 1, 2]
+    var multiDifference = multiset
+    var multiSymmetric = multiset
+    multiDifference.formDifference(multiDifference)
+    multiSymmetric.formSymmetricDifference(multiSymmetric)
+    XCTAssertTrue(multiDifference.isEmpty)
+    XCTAssertTrue(multiSymmetric.isEmpty)
+    XCTAssertEqual(Array(multiset), [1, 1, 2])
+  }
+
+  func test_multiMap_keyGroupIteratorDistinguishesNilFromEnd() {
+    let map: RedBlackTreeMultiMap<Int, Int?> = [(0, 0), (1, nil), (1, 7), (1, nil), (2, 100)]
+    var iterator = map[1].makeIterator()
+
+    XCTAssertEqual(iterator.next(), .some(.none))
+    XCTAssertEqual(iterator.next(), .some(.some(7)))
+    XCTAssertEqual(iterator.next(), .some(.none))
+    XCTAssertEqual(iterator.next(), .none)
+    XCTAssertEqual(iterator.next(), .none)
+  }
+
+  func test_partialViews_sortedAndReversedRespectPositionsWithinEquivalentGroup() {
+    let map: RedBlackTreeMultiMap<Int, Int> = [(0, 0), (1, 4), (1, 3), (1, 2), (1, 1), (2, 0)]
+    let lower = map.index(after: map.lowerBound(1))
+    let upper = map.index(before: map.upperBound(1))
+    let view = map[lower ..< upper]
+    let sorted = view.sorted()
+    XCTAssertEqual(sorted.map(\.key), [1, 1])
+    XCTAssertEqual(sorted.map(\.value), [3, 2])
+    XCTAssertEqual(view.reversed().map(\.value), [2, 3])
+
+    let set = RedBlackTreeMultiSet(["d", "c", "b", "a"].map { LabeledKey(order: 1, label: $0) })
+    let middle = set[set.index(after: set.startIndex) ..< set.index(before: set.endIndex)]
+    XCTAssertEqual(middle.sorted().map(\.label), ["c", "b"])
+    XCTAssertEqual(middle.reversed().map(\.label), ["b", "c"])
+  }
+
+  func test_emptyRangesAreValidSubranges() {
+    let set = RedBlackTreeSet<Int>()
+    XCTAssertTrue(set.containsSubrange(...))
+    XCTAssertTrue(set.containsSubrange(set.equalRange(1)))
+    XCTAssertTrue(set.containsSubrange(set.endIndex ..< set.endIndex))
+
+    let multiset = RedBlackTreeMultiSet<Int>()
+    XCTAssertTrue(multiset.containsSubrange(...))
+    XCTAssertTrue(multiset.containsSubrange(multiset.equalRange(1)))
+    XCTAssertTrue(multiset.containsSubrange(multiset.endIndex ..< multiset.endIndex))
+
+    let dictionary = RedBlackTreeDictionary<Int, Int>()
+    XCTAssertTrue(dictionary.containsSubrange(...))
+    XCTAssertTrue(dictionary.containsSubrange(dictionary.equalRange(1)))
+    XCTAssertTrue(dictionary.containsSubrange(dictionary.endIndex ..< dictionary.endIndex))
+
+    let map = RedBlackTreeMultiMap<Int, Int>()
+    XCTAssertTrue(map.containsSubrange(...))
+    XCTAssertTrue(map.containsSubrange(map.equalRange(1)))
+    XCTAssertTrue(map.containsSubrange(map.endIndex ..< map.endIndex))
+
+    let nonempty: RedBlackTreeSet = [1, 3]
+    XCTAssertTrue(nonempty.containsSubrange(nonempty.equalRange(2)))
+  }
+
+  func test_rangeDirectionMattersWithinEquivalentGroup() {
+    let set: RedBlackTreeMultiSet = [1, 1]
+    let second = set.index(after: set.startIndex)
+    XCTAssertTrue(set.containsSubrange(set.startIndex ..< second))
+    XCTAssertFalse(set.containsSubrange(second ..< set.startIndex))
+
+    let map: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (1, "b")]
+    let last = map.index(after: map.startIndex)
+    XCTAssertTrue(map.containsSubrange(map.startIndex ..< last))
+    XCTAssertFalse(map.containsSubrange(last ..< map.startIndex))
+  }
+
+  func test_unlimitedNegativeOffsetMovesBackTwoPositionsFromEnd() {
+    func check<Index: Equatable>(
+      _ end: Index,
+      before: (Index) -> Index,
+      formIndex: (inout Index, Int) -> Void
+    ) {
+      var position = end
+      formIndex(&position, -2)
+      XCTAssertEqual(position, before(before(end)))
+    }
+
+    let set: RedBlackTreeSet = [1, 2, 3]
+    let multiset: RedBlackTreeMultiSet = [1, 2, 2, 3]
+    let dictionary: RedBlackTreeDictionary = [1: 1, 2: 2, 3: 3]
+    let map: RedBlackTreeMultiMap<Int, Int> = [(1, 1), (2, 2), (2, 3), (3, 4)]
+    check(set.endIndex, before: set.index(before:), formIndex: set.formIndex(_:offsetBy:))
+    check(multiset.endIndex, before: multiset.index(before:), formIndex: multiset.formIndex(_:offsetBy:))
+    check(dictionary.endIndex, before: dictionary.index(before:), formIndex: dictionary.formIndex(_:offsetBy:))
+    check(map.endIndex, before: map.index(before:), formIndex: map.formIndex(_:offsetBy:))
+  }
+
+  func test_multiSet_equivalentExtremesPreserveFirstAndLastOccurrences() {
+    var set = RedBlackTreeMultiSet<LabeledKey>()
+    for label in ["a", "b", "c"] {
+      set.insert(LabeledKey(order: 1, label: label))
+    }
+
+    XCTAssertEqual(set.first?.label, "a")
+    XCTAssertEqual(set.min()?.label, "a")
+    XCTAssertEqual(set.last?.label, "c")
+    XCTAssertEqual(set.max()?.label, "c")
+  }
+
+  func test_set_differenceKeepsRemainingLeftElementsAfterLastMatch() {
+    let lhs: RedBlackTreeSet = [1, 3, 5, 7]
+    let rhs: RedBlackTreeSet = [0, 3]
+    var copy = lhs
+    copy.formDifference(rhs)
+
+    XCTAssertEqual(Array(lhs.difference(rhs)), [1, 5, 7])
+    XCTAssertEqual(Array(copy), [1, 5, 7])
+    XCTAssertEqual(Array(lhs), [1, 3, 5, 7])
+    XCTAssertEqual(Array(rhs), [0, 3])
+  }
+
+  func test_set_emptyReceiverTakesRightElementsInUnionAndSymmetricDifference() {
+    let empty = RedBlackTreeSet<Int>()
+    let rhs: RedBlackTreeSet = [1, 3]
+    var union = empty
+    var symmetric = empty
+    union.formUnion(rhs)
+    symmetric.formSymmetricDifference(rhs)
+
+    XCTAssertEqual(Array(union), [1, 3])
+    XCTAssertEqual(Array(symmetric), [1, 3])
+    XCTAssertTrue(empty.isEmpty)
+    XCTAssertEqual(Array(rhs), [1, 3])
+  }
 }
 

@@ -101,3 +101,17 @@ extension RedBlackTreeTestCase {
 }
 
 class PointerRedBlackTreeTestCase: RedBlackTreeTestCase, _UnsafeNodePtrType {}
+
+extension RedBlackTreeTestCase {
+
+  func checkEqualHashes<T: Hashable>(
+    _ lhs: T, _ rhs: T, file: StaticString = #filePath, line: UInt = #line
+  ) {
+    XCTAssertEqual(lhs, rhs, file: file, line: line)
+    var left = Hasher()
+    var right = left
+    lhs.hash(into: &left)
+    rhs.hash(into: &right)
+    XCTAssertEqual(left.finalize(), right.finalize(), file: file, line: line)
+  }
+}

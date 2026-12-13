@@ -471,3 +471,145 @@ final class RedBlackTreeSetInsertionTests: RedBlackTreeTestCase {
   }
   #endif
 }
+
+extension RedBlackTreeSetInsertionTests {
+
+  /// 重複だけのマージでは、満杯でも木をコピーしたり容量を増やしたりしない。
+  func test_set_merge_duplicatesOnlyKeepsSharedStorage() {
+    func check(line: UInt = #line, _ merge: (inout RedBlackTreeSet<Int>) -> Void) {
+      var original = RedBlackTreeSet<Int>(minimumCapacity: 8)
+      let capacity = original.capacity
+      for i in 0..<capacity { original.insert(i) }
+      var copy = original
+
+      merge(&copy)
+
+      XCTAssertTrue(copy.isTriviallyIdentical(to: original), line: line)
+      XCTAssertEqual(copy.capacity, capacity, line: line)
+    }
+
+    check { $0.merge(RedBlackTreeSet([0])) }
+    check { $0.merge(RedBlackTreeMultiSet([0, 0, 1, 1])) }
+    check { $0.merge([1, 0, 1]) }
+  }
+
+  /// 最後の空きを埋めた後に重複が続いても、追加の容量を確保しない。
+  func test_set_merging_trailingDuplicatesDoNotGrowCapacity() {
+    var original = RedBlackTreeSet<Int>(minimumCapacity: 8)
+    let capacity = original.capacity
+    for i in 0..<(capacity - 1) { original.insert(2 * i) }
+
+    let result = original.merging(RedBlackTreeSet([1, 2]))
+    XCTAssertEqual(result.capacity, capacity)
+    XCTAssertEqual(result.count, capacity)
+    XCTAssertTrue(result.contains(1))
+    XCTAssertFalse(original.contains(1))
+  }
+
+  /// 先頭と途中にも重複があるとき、末尾の重複群の直前まで挿入する。
+  func test_set_merge_keepsLastNewElementBeforeTrailingDuplicates() {
+    var set = RedBlackTreeSet<Int>(minimumCapacity: 8)
+    let capacity = set.capacity
+    for i in 0..<(capacity - 2) { set.insert(2 * i) }
+    let existing = set.find(4)
+
+    set.merge(RedBlackTreeSet([0, 1, 2, 3, 4, 6]))
+
+    XCTAssertEqual(set.capacity, capacity)
+    XCTAssertEqual(set.count, capacity)
+    XCTAssertTrue(set.contains(1))
+    XCTAssertTrue(set.contains(3))
+    XCTAssertEqual(set[existing], 4)
+  }
+
+  func test_set_mergingMultiSet_keepsFirstEquivalentElementWithoutGrowingCapacity() {
+    struct Item: Comparable {
+      let key: Int
+      let id: Int
+      static func == (lhs: Self, rhs: Self) -> Bool { lhs.key == rhs.key }
+      static func < (lhs: Self, rhs: Self) -> Bool { lhs.key < rhs.key }
+    }
+    var original = RedBlackTreeSet<Item>(minimumCapacity: 8)
+    let capacity = original.capacity
+    for i in 0..<(capacity - 1) { original.insert(Item(key: 2 * i, id: i)) }
+    let other = RedBlackTreeMultiSet([1, 1, 1, 2, 2].enumerated().map {
+      Item(key: $0.element, id: $0.offset + 10)
+    })
+
+    let result = original.merging(other)
+
+    XCTAssertEqual(result.count, capacity)
+    XCTAssertEqual(result.capacity, capacity)
+    XCTAssertEqual(result.first { $0.key == 1 }?.id, other.first?.id)
+    XCTAssertEqual(result.first { $0.key == 2 }?.id, 1)
+    XCTAssertEqual(original.count, capacity - 1)
+  }
+
+  func test_set_mergeSequence_trailingDuplicatesDoNotGrowCapacity() {
+    var set = RedBlackTreeSet<Int>(minimumCapacity: 8)
+    let capacity = set.capacity
+    for i in 0..<(capacity - 2) { set.insert(2 * i) }
+
+    set.merge([2, 1, 2 * capacity, 1, 0])
+
+    XCTAssertEqual(set.capacity, capacity)
+    XCTAssertEqual(set.count, capacity)
+    XCTAssertTrue(set.contains(1))
+    XCTAssertTrue(set.contains(2 * capacity))
+  }
+
+  func test_set_mergeSequence_keepsExistingMembersBeforeAndAfterFirstInsertion() {
+    struct Member: Comparable {
+      let key: Int
+      let label: String
+      static func == (lhs: Self, rhs: Self) -> Bool { lhs.key == rhs.key }
+      static func < (lhs: Self, rhs: Self) -> Bool { lhs.key < rhs.key }
+    }
+
+    let original: RedBlackTreeSet<Member> = [
+      Member(key: 1, label: "1a"), Member(key: 3, label: "3a"),
+    ]
+    let input = [
+      Member(key: 1, label: "1b"), Member(key: 2, label: "2b"), Member(key: 3, label: "3b"),
+    ]
+    var copy = original
+    copy.merge(SinglePassSequence(input))
+    let result = original.merging(SinglePassSequence(input))
+
+    XCTAssertEqual(copy.map(\.label), ["1a", "2b", "3a"])
+    XCTAssertEqual(result.map(\.label), ["1a", "2b", "3a"])
+    XCTAssertEqual(original.map(\.label), ["1a", "3a"])
+  }
+
+  func test_set_mergeSetKeepsLeftMembersOnCollision() {
+    let lhs = RedBlackTreeSet([1, 3].map { LabeledKey(order: $0, label: "\($0)a") })
+    let rhs = RedBlackTreeSet([1, 2, 3].map { LabeledKey(order: $0, label: "\($0)b") })
+    var copy = lhs
+    copy.merge(rhs)
+
+    XCTAssertEqual(copy.map(\.label), ["1a", "2b", "3a"])
+    XCTAssertEqual(lhs.merging(rhs).map(\.label), ["1a", "2b", "3a"])
+    XCTAssertEqual(lhs.map(\.label), ["1a", "3a"])
+    XCTAssertEqual(rhs.map(\.label), ["1b", "2b", "3b"])
+  }
+
+  func test_set_mergeMultiSetPreservesExistingMemberAndFirstNewMembers() {
+    let lhs: RedBlackTreeSet<LabeledKey> = [.init(order: 1, label: "a"), .init(order: 3, label: "b")]
+    let rhs: RedBlackTreeMultiSet<LabeledKey> = [
+      .init(order: 0, label: "u"),
+      .init(order: 1, label: "x"), .init(order: 1, label: "y"),
+      .init(order: 2, label: "c"), .init(order: 2, label: "d"),
+      .init(order: 4, label: "e"), .init(order: 4, label: "f"),
+    ]
+    let i = lhs.startIndex
+    var copy = lhs
+    copy.merge(rhs)
+
+    XCTAssertEqual(copy.map(\.label), ["u", "a", "c", "b", "e"])
+    XCTAssertEqual(lhs.merging(rhs).map(\.label), ["u", "a", "c", "b", "e"])
+    XCTAssertEqual(lhs.map(\.label), ["a", "b"])
+    XCTAssertEqual(rhs.map(\.label), ["u", "x", "y", "c", "d", "e", "f"])
+    guard copy.isElement(at: i) else { return XCTFail("Saved index must remain valid") }
+    XCTAssertEqual(copy[i].label, "a")
+  }
+}

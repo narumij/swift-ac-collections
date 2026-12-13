@@ -98,3 +98,55 @@ final class RedBlackTreeMultiMapTraversalComparisonCountTests:
     XCTAssertEqual(CountingKey.count, afterViewCreation, "範囲走査はキー比較を行わないはず")
   }
 }
+
+extension RedBlackTreeMultiMapSequenceTests {
+
+  func test_multiMap_iteratorKeepsUnreadPairsAfterErasingKeyGroup() throws {
+    var map: RedBlackTreeMultiMap<Int, Int> = [(1, 0), (1, 1), (2, 2)]
+    var iterator = map.makeIterator()
+    let first = try XCTUnwrap(iterator.next())
+    XCTAssertEqual(first.key, 1)
+    XCTAssertEqual(first.value, 0)
+
+    XCTAssertEqual(map.eraseMulti(1), 2)
+
+    let second = try XCTUnwrap(iterator.next())
+    XCTAssertEqual(second.key, 1)
+    XCTAssertEqual(second.value, 1)
+    let last = try XCTUnwrap(iterator.next())
+    XCTAssertEqual(last.key, 2)
+    XCTAssertEqual(last.value, 2)
+    XCTAssertNil(iterator.next())
+    XCTAssertEqual(map.map(\.key), [2])
+    XCTAssertEqual(map.map(\.value), [2])
+  }
+
+  func test_multiMap_iteratorsKeepTheirOwnPairsAcrossUpdateAndRemoval() throws {
+    var map: RedBlackTreeMultiMap<Int, Int?> = [(1, 0), (1, nil), (1, 2), (1, 3)]
+    var before = map.makeIterator()
+    let first = try XCTUnwrap(before.next())
+    XCTAssertEqual(first.key, 1)
+    XCTAssertEqual(first.value, 0)
+    let second = map.index(after: map.startIndex)
+    map.updateValue(9, at: second)
+    var after = map.makeIterator()
+    let start = try XCTUnwrap(after.next())
+    XCTAssertEqual(start.key, 1)
+    XCTAssertEqual(start.value, 0)
+    map.removeAll()
+
+    for position in 1...3 {
+      let old = try XCTUnwrap(before.next())
+      let new = try XCTUnwrap(after.next())
+      XCTAssertEqual(old.key, 1)
+      XCTAssertEqual(new.key, 1)
+      XCTAssertEqual(old.value, position == 1 ? nil : position)
+      XCTAssertEqual(new.value, position == 1 ? 9 : position)
+    }
+    for _ in 0..<2 {
+      XCTAssertNil(before.next())
+      XCTAssertNil(after.next())
+    }
+    XCTAssertTrue(map.isEmpty)
+  }
+}

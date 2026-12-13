@@ -653,3 +653,65 @@ extension RedBlackTreeSetBoundPublicBehaviorTests {
     }
   }
 }
+
+extension RedBlackTreeSetBoundPublicBehaviorTests {
+
+  func test_set_missingFirstResolvesToEndWhilePastEndFails() {
+    let original: RedBlackTreeSet = [0, 2, 4]
+    let missing = RedBlackTreeSet<Int>.Bound.first(1)
+    let failed = RedBlackTreeSet<Int>.Bound.end.after
+    XCTAssertNil(original[missing])
+    XCTAssertNil(original[failed])
+    XCTAssertEqual(original[missing.before], 4)
+    XCTAssertNil(original[failed.before])
+
+    let full = RedBlackTreeSet<Int>.Bound.start ..< missing
+    let invalid = RedBlackTreeSet<Int>.Bound.start ..< failed
+    XCTAssertEqual(Array(original[full]), [0, 2, 4])
+    XCTAssertTrue(original[invalid].isEmpty)
+
+    var copy = original
+    copy.erase(full)
+    XCTAssertTrue(copy.isEmpty)
+    copy = original
+    copy.erase(invalid)
+    XCTAssertEqual(Array(copy), [0, 2, 4])
+
+    var visited: [Int] = []
+    copy = original
+    copy.erase(full) {
+      visited.append($0)
+      return $0 == 2
+    }
+    XCTAssertEqual(visited, [0, 2, 4])
+    XCTAssertEqual(Array(copy), [0, 4])
+
+    copy = original
+    copy.erase(invalid) { _ in
+      XCTFail("An invalid range must not visit elements")
+      return true
+    }
+    XCTAssertEqual(Array(copy), [0, 2, 4])
+  }
+
+  func test_bounds_limitedAdvanceReturnsDestinationWhenLimitIsNotReached() {
+    let set: RedBlackTreeSet = [0, 1, 2, 3]
+    let second = RedBlackTreeSet<Int>.Bound.start.after
+
+    XCTAssertEqual(set[second.advanced(by: 1, limit: .last)], 2)
+    XCTAssertEqual(set[second.advanced(by: 1, limit: .start)], 2)
+    XCTAssertEqual(set[second.advanced(by: 0, limit: .last)], 1)
+    XCTAssertEqual(set[.last.advanced(by: -1, limit: .start)], 2)
+  }
+
+  func test_bounds_extendingExpressionInEitherDirectionPreservesOriginal() {
+    let set: RedBlackTreeSet = [0, 1, 2, 3]
+    let root = RedBlackTreeSet<Int>.Bound.start.after.after.before
+    let next = root.after
+    let previous = root.before
+
+    XCTAssertEqual(set[next], 2)
+    XCTAssertEqual(set[previous], 0)
+    XCTAssertEqual(set[root], 1)
+  }
+}

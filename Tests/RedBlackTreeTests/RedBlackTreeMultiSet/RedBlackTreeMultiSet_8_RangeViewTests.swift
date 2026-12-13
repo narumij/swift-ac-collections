@@ -107,3 +107,90 @@ extension RedBlackTreeMultiSetRangeViewTests {
     XCTAssertEqual(Array(view.reversed()), [])
   }
 }
+
+extension RedBlackTreeMultiSetRangeViewTests {
+
+  func test_multiSet_popFirst_insideEquivalentGroup_removesFirstMemberOfView() {
+    struct Member: Comparable {
+      let key: Int
+      let label: String
+      static func == (lhs: Self, rhs: Self) -> Bool { lhs.key == rhs.key }
+      static func < (lhs: Self, rhs: Self) -> Bool { lhs.key < rhs.key }
+    }
+    let original = RedBlackTreeMultiSet([
+      Member(key: 1, label: "1"), Member(key: 2, label: "2a"),
+      Member(key: 2, label: "2b"), Member(key: 2, label: "2c"),
+      Member(key: 3, label: "3"),
+    ])
+    var copy = original
+    let lower = copy.index(copy.startIndex, offsetBy: 2)
+    let upper = copy.index(before: copy.endIndex)
+
+    let removed = copy[lower ..< upper].popFirst()
+
+    XCTAssertEqual(removed?.label, "2b")
+    XCTAssertEqual(copy.map(\.label), ["1", "2a", "2c", "3"])
+    XCTAssertEqual(original.map(\.label), ["1", "2a", "2b", "2c", "3"])
+  }
+
+  func test_multiSet_rangeEraseReturnsSurvivingEquivalentMember() {
+    let original = RedBlackTreeMultiSet(["a", "b", "c", "d"].map { LabeledKey(order: 1, label: $0) })
+    let range = original.index(after: original.startIndex) ..< original.index(before: original.endIndex)
+    var copy = original
+    let next = copy[range].erase()
+
+    XCTAssertEqual(copy.map(\.label), ["a", "d"])
+    XCTAssertEqual(copy[next].label, "d")
+    XCTAssertEqual(original.map(\.label), ["a", "b", "c", "d"])
+  }
+
+  func test_multiSet_viewRecognizesOldIndicesAfterPopFirst() {
+    let source = RedBlackTreeMultiSet(["a", "b", "c", "d", "e"].map { LabeledKey(order: 1, label: $0) })
+    let lower = source.index(after: source.startIndex)
+    let survivor = source.index(after: lower)
+    let upper = source.index(before: source.endIndex)
+    var view = source[lower ..< upper]
+
+    XCTAssertEqual(view.popFirst()?.label, "b")
+    XCTAssertEqual(view.map(\.label), ["c", "d"])
+    XCTAssertTrue(view.isElement(at: survivor))
+    XCTAssertFalse(view.isElement(at: lower))
+    XCTAssertFalse(view.isElement(at: upper))
+    XCTAssertTrue(view.isEnd(upper))
+    XCTAssertFalse(view.isEnd(source.endIndex))
+    XCTAssertEqual(source[upper].label, "e")
+    XCTAssertEqual(source.map(\.label), ["a", "b", "c", "d", "e"])
+  }
+
+  func test_multiSet_emptyViewAfterRemovingEntireRangeByCountFromEitherEnd() {
+    let source = RedBlackTreeMultiSet(["a", "b", "c", "d"].map { LabeledKey(order: 1, label: $0) })
+    let range = source.index(after: source.startIndex) ..< source.index(before: source.endIndex)
+    for fromFront in [true, false] {
+      var copy = source
+      var view = source[range]
+      if fromFront {
+        copy[range].removeFirst(2)
+        view.removeFirst(2)
+      } else {
+        copy[range].removeLast(2)
+        view.removeLast(2)
+      }
+      XCTAssertEqual(copy.map(\.label), ["a", "d"])
+      XCTAssertTrue(view.isEmpty)
+      XCTAssertEqual(view.startIndex, view.endIndex)
+    }
+    XCTAssertEqual(source.map(\.label), ["a", "b", "c", "d"])
+  }
+
+  func test_multiSet_rangesCompareInteriorWhenEndpointsAndCountMatch() {
+    let set: RedBlackTreeMultiSet = [0, 1, 1, 2, 2, 3]
+    let first = set.lowerBound(1)
+    let last = set.lowerBound(3)
+    let left = set[first ..< set.index(before: last)]
+    let right = set[set.index(after: first) ..< last]
+
+    XCTAssertNotEqual(left, right)
+    XCTAssertLessThan(left, right)
+    XCTAssertFalse(right < left)
+  }
+}

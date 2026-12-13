@@ -217,3 +217,31 @@ final class RedBlackTreeSetReversedTests: RedBlackTreeTestCase {
     XCTAssertEqual(RedBlackTreeSet<Int>().reversed() as [Int], [])
   }
 }
+
+extension RedBlackTreeSetSequenceTests {
+
+  func test_set_iteratorsKeepTheirOwnMembersAcrossUpdateAndRemoval() {
+    var set: RedBlackTreeSet<LabeledKey> = [
+      .init(order: 0, label: "a"), .init(order: 1, label: "b"),
+      .init(order: 2, label: "c"), .init(order: 3, label: "d"),
+    ]
+    var before = set.makeIterator()
+    XCTAssertEqual(before.next()?.label, "a")
+    set.update(with: .init(order: 1, label: "x"))
+    var after = set.makeIterator()
+    XCTAssertEqual(after.next()?.label, "a")
+    set.removeAll()
+
+    XCTAssertEqual(before.next()?.label, "b")
+    XCTAssertEqual(after.next()?.label, "x")
+    for label in ["c", "d"] {
+      XCTAssertEqual(before.next()?.label, label)
+      XCTAssertEqual(after.next()?.label, label)
+    }
+    for _ in 0..<2 {
+      XCTAssertNil(before.next())
+      XCTAssertNil(after.next())
+    }
+    XCTAssertTrue(set.isEmpty)
+  }
+}

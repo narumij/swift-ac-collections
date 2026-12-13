@@ -28,3 +28,13 @@ final class SinglePassSequence<Element>: Sequence {
     return Iterator(base: self)
   }
 }
+
+struct SinglePassWithLowerBound<Element>: Sequence {
+  let input: SinglePassSequence<Element>
+
+  init(_ elements: [Element]) { input = SinglePassSequence(elements) }
+
+  var underestimatedCount: Int { input.isExhausted ? 0 : 1 }
+
+  func makeIterator() -> SinglePassSequence<Element>.Iterator { input.makeIterator() }
+}

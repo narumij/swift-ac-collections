@@ -65,3 +65,60 @@ final class RedBlackTreeMultiSetValueSemanticsTests: RedBlackTreeTestCase {
     XCTAssertNil(weakMember, "最後の保持がなくなったときに解放されること")
   }
 }
+
+extension RedBlackTreeMultiSetValueSemanticsTests {
+
+  func test_multiSet_clearingOrReplacingInCopyLeavesSourceIntact() {
+    let source: RedBlackTreeMultiSet<Int> = [1, 2]
+    var replaced = source
+    _ = replaced.removeLast()
+    replaced.insert(9)
+    XCTAssertEqual(replaced.count, source.count)
+    XCTAssertNotEqual(replaced, source)
+    XCTAssertFalse(replaced.isTriviallyIdentical(to: source))
+    XCTAssertFalse(source.isTriviallyIdentical(to: replaced))
+
+    for explicit in [false, true] {
+      var copy = source
+      if explicit {
+        copy.removeAll(keepingCapacity: false)
+      } else {
+        copy.removeAll()
+      }
+      XCTAssertTrue(copy.isEmpty)
+      copy.insert(9)
+      XCTAssertEqual(copy, [9])
+      XCTAssertEqual(source, [1, 2])
+    }
+  }
+
+  func test_multiSet_reservingCapacityPreservesSavedPositions() {
+    for shared in [false, true] {
+      var tree = RedBlackTreeMultiSet<LabeledKey>(minimumCapacity: 17)
+      for (id, order) in [3, 2, 1, 2].enumerated() {
+        let key = LabeledKey(order: order, label: String(id))
+        tree.insert(key)
+      }
+      let capacity = tree.capacity
+      let end = tree.endIndex
+      let positions = (0..<tree.count).map { tree.index(tree.startIndex, offsetBy: $0) }
+      let source = shared ? tree : nil
+      tree.reserveCapacity(capacity + 17)
+      XCTAssertGreaterThanOrEqual(tree.capacity, capacity + 17)
+      XCTAssertTrue(tree.isEnd(end))
+      let labels = ["2", "1", "3", "0"]
+      XCTAssertEqual(tree.map(\.label), labels)
+      for (index, label) in zip(positions, labels) {
+        guard tree.isElement(at: index) else { return XCTFail("Lost element at \(index)") }
+        XCTAssertEqual(tree[index].label, label)
+      }
+      if let source {
+        XCTAssertEqual(source.capacity, capacity)
+        XCTAssertEqual(source.map(\.label), labels)
+        XCTAssertFalse(tree.isTriviallyIdentical(to: source))
+        XCTAssertFalse(source.isTriviallyIdentical(to: tree))
+        checkEqualHashes(source, tree)
+      }
+    }
+  }
+}

@@ -815,3 +815,37 @@ extension RedBlackTreeSetRemoveTests {
     XCTAssertEqual(Array(original), [0, 2, 4, 6, 8, 10])
   }
 }
+
+extension RedBlackTreeSetRemoveTests {
+
+  func test_set_eraseConcreteRange_rethrowsAfterFirstMatch() {
+    struct Stop: Error {}
+    var set: RedBlackTreeSet<Int> = [0, 2, 8, 10]
+    let range: RedBlackTreeSet<Int>.IndexRange = set.equalRange(2)
+    set.insert(4)
+    set.insert(6)
+    let original = set
+    var visited: [Int] = []
+
+    XCTAssertThrowsError(try set.erase(range) { value in
+      visited.append(value)
+      if value == 4 { throw Stop() }
+      return true
+    }) { XCTAssertTrue($0 is Stop) }
+
+    XCTAssertEqual(visited, [2, 4])
+    XCTAssertEqual(Array(set).filter { $0 < 2 || $0 >= 8 }, [0, 8, 10])
+    XCTAssertEqual(Array(original), [0, 2, 4, 6, 8, 10])
+  }
+
+  func test_set_eraseReturnsSuccessorForEmptyAndNonemptyEqualRanges() {
+    var set: RedBlackTreeSet = [1, 3, 5]
+    let next = set.erase(set.equalRange(2))
+    XCTAssertEqual(next, set.find(3))
+    XCTAssertEqual(Array(set), [1, 3, 5])
+
+    let successor = set.erase(set.equalRange(3))
+    XCTAssertEqual(successor, set.find(5))
+    XCTAssertEqual(Array(set), [1, 5])
+  }
+}

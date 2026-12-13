@@ -456,3 +456,105 @@ extension RedBlackTreeMultiMapBoundPublicBehaviorTests {
     }
   }
 }
+
+extension RedBlackTreeMultiMapBoundPublicBehaviorTests {
+
+  func test_multiMap_eraseBound_removesSelectedOccurrence() {
+    let original: RedBlackTreeMultiMap<Int, String> = [(0, "a"), (1, "b"), (1, "c"), (2, "d")]
+    var map = original
+
+    let last = map.erase(.upperBound(1).before)
+    XCTAssertEqual(last?.key, 1)
+    XCTAssertEqual(last?.value, "c")
+    XCTAssertEqual(map.map(\.value), ["a", "b", "d"])
+
+    let first = map.erase(.first(1))
+    XCTAssertEqual(first?.key, 1)
+    XCTAssertEqual(first?.value, "b")
+    XCTAssertEqual(map.map(\.value), ["a", "d"])
+    XCTAssertEqual(original.map(\.value), ["a", "b", "c", "d"])
+  }
+
+  func test_multiMap_limitedAdvance_stopsAtSpecifiedOccurrence() {
+    let map: RedBlackTreeMultiMap<Int, String> = [(0, "a"), (1, "b"), (1, "c"), (2, "d")]
+    let lower = RedBlackTreeBoundExpression.first(1)
+    let upper = RedBlackTreeBoundExpression.upperBound(1).before
+
+    XCTAssertEqual(map[lower.advanced(by: 2, limit: upper)]?.value, "c")
+    XCTAssertEqual(map[upper.advanced(by: -2, limit: lower)]?.value, "b")
+  }
+
+  func test_multiMap_boundRangeInsideEquivalentGroupSelectsMiddleOccurrences() {
+    let original: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (1, "b"), (1, "c"), (1, "d")]
+    let bounds: RedBlackTreeMultiMap<Int, String>.BoundRangeExpression =
+      .first(1).after ..< .upperBound(1).before
+
+    var popped = original
+    let removed = popped[bounds].popLast()
+    XCTAssertEqual(removed?.key, 1)
+    XCTAssertEqual(removed?.value, "c")
+    XCTAssertEqual(popped.map(\.value), ["a", "b", "d"])
+
+    var erased = original
+    erased.erase(bounds)
+    XCTAssertEqual(erased.map(\.value), ["a", "d"])
+    XCTAssertEqual(original.map(\.value), ["a", "b", "c", "d"])
+  }
+
+  func test_bounds_beforeMissingFindStepsBackFromEnd() {
+    let map = makeBoundTestMap()
+
+    XCTAssertNil(map[.find(2)])
+    XCTAssertEqual(map[.find(2).before]?.value, "e")
+    XCTAssertEqual(map[.lowerBound(2).before]?.value, "c")
+  }
+
+  func test_bounds_equalEndpointsSelectOneOccurrenceOnlyInClosedRange() {
+    let map = makeBoundTestMap()
+    let p = RedBlackTreeMultiMap<Int, String>.Bound.first(1).after
+    XCTAssertEqual(map[p...p].map(\.value), ["b"])
+    XCTAssertTrue(map[p ..< p].isEmpty)
+
+    var copy = map
+    XCTAssertEqual(copy[p...p].popFirst()?.value, "b")
+    XCTAssertEqual(copy.map(\.value), ["z", "a", "c", "e"])
+    XCTAssertEqual(map.map(\.value), ["z", "a", "b", "c", "e"])
+  }
+
+  func test_bounds_partialRangesSplitEquivalentKeysAtSelectedOccurrence() {
+    let map = makeBoundTestMap()
+    let p = RedBlackTreeMultiMap<Int, String>.Bound.first(1).after
+    XCTAssertEqual(map[..<p].map(\.value), ["z", "a"])
+    XCTAssertEqual(map[...p].map(\.value), ["z", "a", "b"])
+    XCTAssertEqual(map[p...].map(\.value), ["b", "c", "e"])
+
+    var copy = map
+    XCTAssertEqual(copy[...p].popLast()?.value, "b")
+    XCTAssertEqual(copy.map(\.value), ["z", "a", "c", "e"])
+    XCTAssertEqual(map.map(\.value), ["z", "a", "b", "c", "e"])
+  }
+
+  func test_bounds_missingEqualRangeLeavesNextKeyUntouched() {
+    let map = makeBoundTestMap()
+    XCTAssertTrue(map[.equalRange(2)].isEmpty)
+
+    var copy = map
+    XCTAssertNil(copy[.equalRange(2)].popLast())
+    XCTAssertEqual(copy, map)
+    XCTAssertEqual(map.map(\.value), ["z", "a", "b", "c", "e"])
+  }
+
+  func test_bounds_equalRangeWritesBackCompletedRemovalOnThrow() {
+    struct Stop: Error {}
+    func edit(_ view: inout RedBlackTreeMultiMap<Int, String>.View) throws {
+      XCTAssertEqual(view.popLast()?.value, "c")
+      throw Stop()
+    }
+
+    let map = makeBoundTestMap()
+    var copy = map
+    XCTAssertThrowsError(try edit(&copy[.equalRange(1)])) { XCTAssertTrue($0 is Stop) }
+    XCTAssertEqual(copy.map(\.value), ["z", "a", "b", "e"])
+    XCTAssertEqual(map.map(\.value), ["z", "a", "b", "c", "e"])
+  }
+}

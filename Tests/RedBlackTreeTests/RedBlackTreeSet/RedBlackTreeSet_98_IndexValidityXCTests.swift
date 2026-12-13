@@ -172,4 +172,19 @@ extension RedBlackTreeSetIndexValidityXCTests {
     }
   }
 }
+
+extension RedBlackTreeSetIndexValidityXCTests {
+
+  func test_indexFromBranchOnly_isMissingInOriginal() {
+    var original = RedBlackTreeSet<Int>(minimumCapacity: 9)
+    original.insert(0)
+    var branch = original
+    branch.insert(1)
+    let index = branch.find(1)
+
+    XCTAssertTrue(branch.isElement(at: index))
+    XCTAssertFalse(original.isElement(at: index))
+    XCTAssertEqual(original.__tree_.__purified_(index).error, .missing)
+  }
+}
 #endif

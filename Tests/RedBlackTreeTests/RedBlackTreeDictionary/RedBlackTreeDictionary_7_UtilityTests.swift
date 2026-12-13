@@ -132,3 +132,20 @@ final class RedBlackTreeDictionaryUtilityTests: RedBlackTreeTestCase {
     XCTAssertEqual(source.map(\.value), [10, 20, 30])
   }
 }
+
+extension RedBlackTreeDictionaryUtilityTests {
+
+  func test_dictionary_nilTransformResultIsKeptOnlyByMapValues() {
+    let original: RedBlackTreeDictionary = [1: 10, 2: 20, 3: 30]
+    func transform(_ value: Int) -> Int? { value == 20 ? nil : value + 1 }
+
+    let mapped = original.mapValues(transform)
+    let compacted = original.compactMapValues(transform)
+
+    XCTAssertEqual(mapped.map(\.key), [1, 2, 3])
+    XCTAssertEqual(mapped.map(\.value), [11, nil, 31])
+    XCTAssertEqual(compacted.map(\.key), [1, 3])
+    XCTAssertEqual(compacted.map(\.value), [11, 31])
+    XCTAssertEqual(original.map(\.value), [10, 20, 30])
+  }
+}

@@ -236,3 +236,17 @@ extension RedBlackTreeMultiMapProtocolConformanceTests {
     XCTAssertEqual(Set([first, c.startIndex, second, c.endIndex]).count, 3)
   }
 }
+
+extension RedBlackTreeMultiMapProtocolConformanceTests {
+
+  func test_multiMap_lessThan_commonPrefixAndFirstDifferingKey() {
+    let prefix: RedBlackTreeMultiMap<Int, Int> = [(1, 0), (1, 9)]
+    let lhs: RedBlackTreeMultiMap<Int, Int> = [(1, 0), (1, 9), (3, 0)]
+    let rhs: RedBlackTreeMultiMap<Int, Int> = [(1, 0), (2, 1)]
+
+    XCTAssertTrue(prefix < lhs)
+    XCTAssertFalse(lhs < prefix)
+    XCTAssertTrue(lhs < rhs)
+    XCTAssertFalse(rhs < lhs)
+  }
+}

@@ -105,3 +105,34 @@ final class RedBlackTreeDictionarySortedTests: RedBlackTreeTestCase {
     XCTAssertEqual(sorted.map(\.value), ["a", "b", "c"])
   }
 }
+
+extension RedBlackTreeDictionarySequenceTests {
+
+  func test_dictionary_iteratorsKeepTheirOwnPairsAcrossUpdateAndRemoval() throws {
+    var map: RedBlackTreeDictionary<Int, Int?> = [0: 0, 1: nil, 2: 2, 3: 3]
+    var before = map.makeIterator()
+    let first = try XCTUnwrap(before.next())
+    XCTAssertEqual(first.key, 0)
+    XCTAssertEqual(first.value, 0)
+    map.updateValue(9, forKey: 1)
+    var after = map.makeIterator()
+    let start = try XCTUnwrap(after.next())
+    XCTAssertEqual(start.key, 0)
+    XCTAssertEqual(start.value, 0)
+    map.removeAll()
+
+    for position in 1...3 {
+      let old = try XCTUnwrap(before.next())
+      let new = try XCTUnwrap(after.next())
+      XCTAssertEqual(old.key, position)
+      XCTAssertEqual(new.key, position)
+      XCTAssertEqual(old.value, position == 1 ? nil : position)
+      XCTAssertEqual(new.value, position == 1 ? 9 : position)
+    }
+    for _ in 0..<2 {
+      XCTAssertNil(before.next())
+      XCTAssertNil(after.next())
+    }
+    XCTAssertTrue(map.isEmpty)
+  }
+}

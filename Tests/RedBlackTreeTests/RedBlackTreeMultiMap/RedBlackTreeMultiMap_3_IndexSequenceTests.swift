@@ -288,3 +288,142 @@ extension RedBlackTreeMultiMapIndexRangeTests {
     XCTAssertFalse(orphan.description.isEmpty)
   }
 }
+
+extension RedBlackTreeMultiMapIndexRangeTests {
+
+  func test_multiMap_savedRangesExpireWhenOnlyTheirUpperBoundIsRemoved() {
+    let original: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (1, "b"), (2, "c"), (3, "d")]
+    let range = original.equalRange(1)
+    let lower = original.lowerBound(1)
+    let bounds = lower ..< original.lowerBound(2)
+    var copy = original
+    copy.eraseMulti(2)
+
+    func checkRanges() {
+      XCTAssertFalse(copy.containsSubrange(range))
+      XCTAssertFalse(copy.containsSubrange(bounds))
+      XCTAssertTrue(copy.isElement(at: lower))
+      XCTAssertTrue(copy.containsSubrange(copy.equalRange(1)))
+      XCTAssertEqual(Array(copy[1]), ["a", "b"])
+    }
+
+    checkRanges()
+    copy.insert((2, "new"))
+    checkRanges()
+    XCTAssertTrue(original.containsSubrange(range))
+    XCTAssertTrue(original.containsSubrange(bounds))
+  }
+
+  func test_multiMap_oldLimitStopsAtTheSameOccurrenceAfterInsertion() {
+    let original: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (1, "b"), (2, "c")]
+    let limit = original.index(after: original.startIndex)
+    var copy = original
+    copy.insert((0, "z"))
+
+    let start = copy.startIndex
+    let reached = copy.index(start, offsetBy: 2, limitedBy: limit)
+    XCTAssertEqual(reached.map { copy[$0].value }, "b")
+    XCTAssertNil(copy.index(start, offsetBy: 3, limitedBy: limit))
+    var position = start
+    XCTAssertFalse(copy.formIndex(&position, offsetBy: 3, limitedBy: limit))
+    XCTAssertEqual(copy[position].value, "b")
+  }
+
+  func test_multiMap_savedIndicesAndRangesAcrossSuccessiveCopies() {
+    typealias Tree = RedBlackTreeMultiMap<Int, String>
+    func label(_ element: Tree.Element) -> String {
+      let key = element.value == "1a" || element.value == "1b" ? "1" : element.value
+      XCTAssertEqual(String(element.key), key)
+      return element.value
+    }
+
+    var original = Tree()
+    original.insert(key: 5, value: "5")
+    original.insert(key: 1, value: "1a")
+    original.insert(key: 6, value: "6")
+    original.insert(key: 0, value: "0")
+    original.insert(key: 1, value: "1b")
+    let one = original.index(before: original.upperBound(1))
+    let end = original.endIndex
+    let ones = original.equalRange(1)
+    let gap = original.equalRange(2)
+    let last = original.equalRange(6)
+
+    var middle = original
+    middle.insert(key: 3, value: "3")
+    let five = middle.lowerBound(5)
+    var tree = middle
+    tree.insert(key: 2, value: "2")
+    tree.insert(key: 4, value: "4")
+    tree.insert(key: 7, value: "7")
+    tree.insert(key: -1, value: "-1")
+
+    let currentOne = tree.index(before: tree.upperBound(1))
+    let currentFive = tree.lowerBound(5)
+    XCTAssertEqual(tree.distance(from: one, to: five), 4)
+    XCTAssertEqual(tree.distance(from: currentFive, to: one), -4)
+    XCTAssertEqual(tree.distance(from: end, to: one), -7)
+    XCTAssertEqual(tree.distance(from: one, to: currentOne), 0)
+
+    func check(_ index: Tree.Index, _ expected: String, line: UInt = #line) {
+      guard tree.isElement(at: index) else { return XCTFail("Expected an element", line: line) }
+      XCTAssertEqual(label(tree[index]), expected, line: line)
+    }
+    check(tree.index(after: one), "2")
+    check(tree.index(before: end), "7")
+    check(tree.index(end, offsetBy: -3), "5")
+    var position = one
+    tree.formIndex(&position, offsetBy: 7)
+    XCTAssertTrue(tree.isEnd(position))
+
+    func checkLimit(_ start: Tree.Index, _ limit: Tree.Index, _ distance: Int, _ expected: String) {
+      guard let reached = tree.index(start, offsetBy: distance, limitedBy: limit) else {
+        return XCTFail("Expected to reach the limit")
+      }
+      check(reached, expected)
+      let past = distance + distance.signum()
+      XCTAssertNil(tree.index(start, offsetBy: past, limitedBy: limit))
+      var index = start
+      XCTAssertFalse(tree.formIndex(&index, offsetBy: past, limitedBy: limit))
+      check(index, expected)
+    }
+    checkLimit(one, five, 4, "5")
+    checkLimit(one, currentFive, 4, "5")
+    checkLimit(five, one, -4, "1b")
+
+    XCTAssertTrue(tree.containsSubrange(one ..< currentOne))
+    XCTAssertTrue(tree.containsSubrange(one ... currentOne))
+    XCTAssertTrue(tree[one ..< currentOne].isEmpty)
+    XCTAssertEqual(tree[one ... currentOne].map(label), ["1b"])
+    XCTAssertTrue(tree.containsSubrange(one ..< five))
+    XCTAssertTrue(tree.containsSubrange(one ... five))
+    XCTAssertEqual(tree[one ..< five].map(label), ["1b", "2", "3", "4"])
+    XCTAssertEqual(tree[one ... five].map(label), ["1b", "2", "3", "4", "5"])
+    XCTAssertFalse(tree.containsSubrange(tree.lowerBound(2) ... one))
+
+    XCTAssertTrue(tree.containsSubrange(..<one))
+    XCTAssertTrue(tree.containsSubrange(...one))
+    XCTAssertTrue(tree.containsSubrange(one...))
+    XCTAssertTrue(tree.containsSubrange(..<end))
+    XCTAssertTrue(tree.containsSubrange(end...))
+    XCTAssertFalse(tree.containsSubrange(...end))
+    XCTAssertEqual(tree[..<one].map(label), ["-1", "0", "1a"])
+    XCTAssertEqual(tree[...one].map(label), ["-1", "0", "1a", "1b"])
+    XCTAssertEqual(tree[one...].map(label), ["1b", "2", "3", "4", "5", "6", "7"])
+    XCTAssertEqual(tree[..<end].map(label), tree.map(label))
+    XCTAssertTrue(tree[end...].isEmpty)
+
+    XCTAssertTrue(tree.containsSubrange(ones))
+    XCTAssertTrue(tree.containsSubrange(gap))
+    XCTAssertTrue(tree.containsSubrange(last))
+    XCTAssertEqual(tree[ones].map(label), ["1a", "1b", "2", "3", "4"])
+    XCTAssertTrue(tree[gap].isEmpty)
+    check(tree[gap].startIndex, "5")
+    XCTAssertEqual(tree[last].map(label), ["6", "7"])
+    XCTAssertEqual(tree[tree.equalRange(1)].map(label), ["1a", "1b"])
+    XCTAssertEqual(tree[tree.equalRange(2)].map(label), ["2"])
+
+    XCTAssertEqual(original.map(label), ["0", "1a", "1b", "5", "6"])
+    XCTAssertEqual(middle.map(label), ["0", "1a", "1b", "3", "5", "6"])
+  }
+}

@@ -11,12 +11,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 赤黒木の具体的なIndex範囲、同値要素の順序・個体、集合演算、結合結果、範囲Viewとコピー元の保持を確認するテストを補強
 - Dictionary・MultiMapの範囲ViewのSendable適合確認を追加
 - Set・Dictionaryの結合時の容量（`Sequence`版を含む）と、MultiMapの`reserveCapacity(_:)`でストレージの共有状態によって異なる容量の扱いを確認するテストを追加
+- 赤黒木4型で、複数回のCoWをまたぐIndexと範囲、変更前に取得した反復子、単一走査の入力、Codableの境界事例を確認するテストを追加
+- 重複を含む順列の列挙順と同値な別個の参照の保持、BareArrayの4次元座標への書き込みを確認するテストを補強
+- Debugのテストターゲット内に、実験用の `MultiSetAlgebra` と多重集合の代数法則を検証するテストを追加（公開APIへの追加なし）
 
 ### Changed
 - 赤黒木の単要素削除と範囲削除の内部実装を整理し、個数指定削除で内部のポインタ範囲を利用。Viewの空判定では取得済みの範囲を使い、CoW後の削除位置は引き直す。容量指定のコピー補助をテスト側へ移動し、ノードのbitmap補助名をpath_bitmapに統一
 - 赤黒木の挿入・削除などでCoW直後にノードを引き直す際、コピー先のノードが単一バケットに収まることを利用し、タグから位置を直接計算するよう変更
 - 赤黒木の挿入・更新・削除で、CoW後に単一ノードや範囲の位置を引き直す処理を共通化
 - 赤黒木の公開列挙型`SealError`で、`.unknown`を`.missing`に変更し、`.other`を`.invalidRange`と`.inaccessible`に分けて診断メッセージを具体化。未使用の`.outOfBounds`と`.detached`を削除
+- 赤黒木のテストで重複する検査を統合し、入力の準備や走査結果の照合を共通化
 
 ### Fixed
 - Set・Dictionaryの`update`とDictionaryの`updateValue`で、既存要素の置換時に容量を余分に増やさないよう修正（hint付きも対象）

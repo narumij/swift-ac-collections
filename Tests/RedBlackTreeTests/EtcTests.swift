@@ -3877,3 +3877,85 @@ extension EtcTests {
     }
   }
 }
+
+extension EtcTests {
+
+  func test_dictionary_settingValueToNilBeforeThrowKeepsTheKey() {
+    struct Stop: Error {}
+    let original: RedBlackTreeDictionary<Int, Int?> = [1: 7]
+    func fallback() -> Int? {
+      XCTFail("An existing key must not evaluate the default")
+      return 99
+    }
+    func clear(_ value: inout Int?) throws {
+      XCTAssertEqual(value, 7)
+      value = nil
+      throw Stop()
+    }
+
+    for useSubscript in [true, false] {
+      var copy = original
+      if useSubscript {
+        XCTAssertThrowsError(try clear(&copy[1, default: fallback()])) { XCTAssertTrue($0 is Stop) }
+      } else {
+        XCTAssertThrowsError(try copy.modifyValue(forKey: 1, default: fallback(), clear)) {
+          XCTAssertTrue($0 is Stop)
+        }
+      }
+      XCTAssertEqual(copy.count, 1)
+      XCTAssertEqual(copy[1], .some(.none))
+      XCTAssertEqual(original[1], .some(.some(7)))
+    }
+  }
+
+  func test_dictionary_modifyValuePreservesStoredKeyForEquivalentKey() throws {
+    struct Stop: Error {}
+    let stored = LabeledKey(order: 1, label: "stored")
+    let query = LabeledKey(order: 1, label: "query")
+    let original: RedBlackTreeDictionary = [stored: 7]
+    let position = original.startIndex
+
+    for shouldThrow in [false, true] {
+      var copy = original
+      func edit(_ value: inout Int) throws {
+        value += 5
+        if shouldThrow { throw Stop() }
+      }
+      if shouldThrow {
+        XCTAssertThrowsError(try copy.modifyValue(forKey: query, default: 0, edit)) {
+          XCTAssertTrue($0 is Stop)
+        }
+      } else {
+        try copy.modifyValue(forKey: query, default: 0, edit)
+      }
+
+      XCTAssertEqual(copy.map(\.key.label), ["stored"])
+      guard copy.isElement(at: position) else { return XCTFail("Lost the updated entry") }
+      XCTAssertEqual(copy[position].key.label, "stored")
+      XCTAssertEqual(copy[position].value, 12)
+      XCTAssertEqual(original[position].key.label, "stored")
+      XCTAssertEqual(original[position].value, 7)
+    }
+  }
+
+  func test_dictionary_modifyValueInsertingBeforeSavedIndicesPreservesTheirEntries() {
+    let original: RedBlackTreeDictionary = [2: 20, 4: 40]
+    let two = original.startIndex
+    let four = original.index(after: two)
+    let end = original.endIndex
+    var copy = original
+
+    copy.modifyValue(forKey: 1, default: 9) { $0 += 1 }
+
+    XCTAssertEqual(copy, [1: 10, 2: 20, 4: 40])
+    XCTAssertEqual(original, [2: 20, 4: 40])
+    XCTAssertTrue(copy.isEnd(end))
+    guard copy.isElement(at: two), copy.isElement(at: four) else {
+      return XCTFail("Lost a saved entry after insertion")
+    }
+    XCTAssertEqual(copy[two].key, 2)
+    XCTAssertEqual(copy[two].value, 20)
+    XCTAssertEqual(copy[four].key, 4)
+    XCTAssertEqual(copy[four].value, 40)
+  }
+}

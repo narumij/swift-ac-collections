@@ -131,7 +131,10 @@ extension RedBlackTreeMultiSetProtocolConformanceTests {
   func test_equatable_setsAreNotEqual() {
     let a: RedBlackTreeMultiSet = [1, 2, 2]
     let b: RedBlackTreeMultiSet = [1, 2, 3]
+    let c: RedBlackTreeMultiSet = [1, 1, 2]
     XCTAssertNotEqual(a, b)
+    XCTAssertNotEqual(a, c)
+    XCTAssertNotEqual(c, a)
   }
 
   func test_equatable_rangeViewsFromDifferentTreesCompareByElements() {

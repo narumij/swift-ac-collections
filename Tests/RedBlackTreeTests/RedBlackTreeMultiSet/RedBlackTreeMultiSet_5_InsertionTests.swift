@@ -131,6 +131,8 @@ final class RedBlackTreeMultiSetInsertionTests: RedBlackTreeTestCase {
     let input = members([(2, "b1"), (1, "a1"), (2, "b2"), (1, "a2"), (2, "b3")])
     let expected = ["a1", "a2", "b1", "b2", "b3"]
 
+    let literal: RedBlackTreeMultiSet<Member> = [input[0], input[1], input[2], input[3], input[4]]
+    XCTAssertEqual(literal.map(\.label), expected)
     XCTAssertEqual(RedBlackTreeMultiSet(input).map(\.label), expected)
     XCTAssertEqual(
       RedBlackTreeMultiSet(AnySequence(input)).map(\.label),
@@ -161,11 +163,16 @@ final class RedBlackTreeMultiSetInsertionTests: RedBlackTreeTestCase {
     )
     XCTAssertEqual(multiset.inserting(contentsOf: other).map(\.label), expected)
 
+    let set = RedBlackTreeSet(members([(5, "s5"), (9, "s9")]))
+    let expectedFromSet = ["a0", "a1", "a2", "s5", "a9", "s9"]
+
     var fromSet = multiset
-    fromSet.insert(
-      contentsOf: RedBlackTreeSet(members([(5, "s5"), (9, "s9")]))
-    )
-    XCTAssertEqual(fromSet.map(\.label), ["a0", "a1", "a2", "s5", "a9", "s9"])
+    fromSet.insert(contentsOf: set)
+    XCTAssertEqual(fromSet.map(\.label), expectedFromSet)
+
+    XCTAssertEqual(multiset.inserting(contentsOf: set).map(\.label), expectedFromSet)
+    XCTAssertEqual(multiset.map(\.label), ["a0", "a1", "a2", "a9"])
+    XCTAssertEqual(set.map(\.label), ["s5", "s9"])
   }
 
   /// 固定シードの乱択入力でも、初期化とinsert(contentsOf:)の結果が、
@@ -229,7 +236,8 @@ final class RedBlackTreeMultiSetInsertionTests: RedBlackTreeTestCase {
     let hint = multiset.index(after: multiset.startIndex)  // bを指す
 
     let x = Member(key: 1, label: "X")
-    multiset.insert(x, hint: hint)
+    let index = multiset.insert(x, hint: hint)
+    XCTAssertTrue(multiset[index] === x)
 
     XCTAssertEqual(multiset.map(\.label), ["a", "X", "b", "c"])
   }

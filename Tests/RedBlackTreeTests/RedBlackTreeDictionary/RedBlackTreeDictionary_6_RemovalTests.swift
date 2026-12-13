@@ -635,7 +635,7 @@ extension RedBlackTreeDictionaryRemovalTests {
 
 extension RedBlackTreeDictionaryRemovalTests {
   func test_removeFirstCount_removesPrefixIncludingZeroAndAll() {
-    for count in [0, 2, 4] {
+    for count in [0, 1, 2, 4] {
       var tree = RedBlackTreeDictionary<Int, String>(uniqueKeysWithValues: [(4, "d"), (1, "a"), (3, "c"), (2, "b")])
       tree.removeFirst(count)
       XCTAssertEqual(tree.map(\.key), Array((1...4).dropFirst(count)))
@@ -647,7 +647,7 @@ extension RedBlackTreeDictionaryRemovalTests {
   }
 
   func test_removeLastCount_removesSuffixIncludingZeroAndAll() {
-    for count in [0, 2, 4] {
+    for count in [0, 1, 2, 4] {
       var tree = RedBlackTreeDictionary<Int, String>(uniqueKeysWithValues: [(4, "d"), (1, "a"), (3, "c"), (2, "b")])
       tree.removeLast(count)
       XCTAssertEqual(tree.map(\.key), Array((1...4).dropLast(count)))

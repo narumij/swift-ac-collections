@@ -428,6 +428,18 @@ extension RedBlackTreeMappedValuesViewTests {
     var back = makeKeyGroupMap()
     back[2].removeLast(2)
     XCTAssertEqual(back.map(\.value), ["outside-before", "b", "outside-after"])
+
+    let original = makeKeyGroupMap()
+    var fromFront = original[2]
+    fromFront.removeFirst(3)
+    XCTAssertTrue(fromFront.isEmpty)
+    XCTAssertEqual(fromFront.startIndex, fromFront.endIndex)
+
+    var fromBack = original[2]
+    fromBack.removeLast(3)
+    XCTAssertTrue(fromBack.isEmpty)
+    XCTAssertEqual(fromBack.startIndex, fromBack.endIndex)
+    XCTAssertEqual(original.map(\.value), ["outside-before", "b", "c", "d", "outside-after"])
   }
 
   /// キー群の`erase(where:)`で先頭を消しても、取り出したValuesには残りが残ること。
@@ -557,10 +569,13 @@ extension RedBlackTreeMappedValuesViewTests {
     XCTAssertTrue(erased.isEmpty)
     XCTAssertEqual(erased.startIndex, erased.endIndex)
 
+    let next = map.lowerBound(3)
     var popped = map[2]
     XCTAssertEqual(popped.popLast(), "b")
     XCTAssertTrue(popped.isEmpty)
     XCTAssertEqual(popped.startIndex, popped.endIndex)
+    XCTAssertTrue(popped.isEnd(next))
+    XCTAssertFalse(popped.isElement(at: next))
     XCTAssertEqual(map.map(\.key), [1, 2, 3])
     XCTAssertEqual(map.map(\.value), ["a", "b", "c"])
   }

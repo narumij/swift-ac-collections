@@ -177,7 +177,17 @@ final class RedBlackTreeKeyValueRangeViewTests: RedBlackTreeTestCase {
         (key: 1, value: "a"), (key: 2, value: "x"), (key: 3, value: "c"),
       ])
     )
+    XCTAssertFalse(
+      view.elementsEqual([
+        (key: 1, value: "a"), (key: 3, value: "b"), (key: 4, value: "c"),
+      ])
+    )
     XCTAssertFalse(view.elementsEqual([(key: 1, value: "a")]))
+    XCTAssertTrue(
+      view.lexicographicallyPrecedes([
+        (key: 1, value: "a"), (key: 3, value: "a"), (key: 4, value: "c"),
+      ])
+    )
     XCTAssertTrue(
       view.lexicographicallyPrecedes([
         (key: 1, value: "a"), (key: 2, value: "c"),

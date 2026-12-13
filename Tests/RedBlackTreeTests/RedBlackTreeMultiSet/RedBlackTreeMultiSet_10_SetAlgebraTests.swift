@@ -44,6 +44,10 @@ final class RedBlackTreeMultiSetSetAlgebraTests: RedBlackTreeTestCase {
           [(5, "b1"), (5, "b2"), (5, "b3"), (7, "b7")],
           ["a0", "a1", "a2", "b3", "b7", "a9"]
         ),
+        (
+          [(5, "a1")], [(5, "b1"), (5, "b2"), (5, "b3")],
+          ["a1", "b2", "b3"]
+        ),
       ]
     for (lhs, rhs, expected) in cases {
       XCTAssertEqual(tagged(lhs).union(tagged(rhs)).map(\.tag), expected)

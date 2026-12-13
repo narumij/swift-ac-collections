@@ -13,7 +13,7 @@ final class RedBlackTreeMultiMapTransformingAndCombiningTests: RedBlackTreeTestC
   }
 
   func test_compactMapValues_omitsNilResultsWithoutCollapsingKeys() {
-    let map: RedBlackTreeMultiMap = [(1, 10), (1, 20), (2, 30), (2, 40)]
+    let map: RedBlackTreeMultiMap = [(1, 10), (1, 20), (2, 30), (2, 25), (2, 40)]
 
     let result = map.compactMapValues { $0 >= 30 ? String($0) : nil }
 

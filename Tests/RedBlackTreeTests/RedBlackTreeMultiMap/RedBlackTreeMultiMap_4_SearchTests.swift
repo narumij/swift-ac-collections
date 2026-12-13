@@ -42,15 +42,21 @@ final class RedBlackTreeMultiMapSearchTests: RedBlackTreeTestCase {
   }
 
   func test_firstLastMinAndMax_followKeyOrder() {
-    let map: RedBlackTreeMultiMap = [("b", 1), ("a", 2), ("c", 3)]
+    let map: RedBlackTreeMultiMap = [("b", 1), ("a", 90), ("c", 80), ("a", 10), ("c", 20)]
     let empty = RedBlackTreeMultiMap<String, Int>()
 
     XCTAssertEqual(map.first?.key, "a")
     XCTAssertEqual(map.last?.key, "c")
     XCTAssertEqual(map.min()?.key, "a")
     XCTAssertEqual(map.max()?.key, "c")
+    XCTAssertEqual(map.first?.value, 90)
+    XCTAssertEqual(map.last?.value, 20)
+    XCTAssertEqual(map.min()?.value, 90)
+    XCTAssertEqual(map.max()?.value, 20)
     XCTAssertNil(empty.first)
     XCTAssertNil(empty.last)
+    XCTAssertNil(empty.min())
+    XCTAssertNil(empty.max())
   }
 
   func test_keySubscript_returnsEveryValueForKey() {

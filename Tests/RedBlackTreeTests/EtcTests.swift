@@ -220,5 +220,1658 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
     XCTAssertFalse(set.containsSubrange(i..<j))
     XCTAssertFalse(set.containsSubrange(i...j))  // false
   }
+
+  #if DEBUG
+  func test_indexFromBranchOnly_isMissingInOriginal() {
+    var original = RedBlackTreeSet<Int>(minimumCapacity: 9)
+    original.insert(0)
+    var branch = original
+    branch.insert(1)
+    let index = branch.find(1)
+
+    XCTAssertTrue(branch.isElement(at: index))
+    XCTAssertFalse(original.isElement(at: index))
+    XCTAssertEqual(original.__tree_.__purified_(index).error, .missing)
+  }
+
+  func test_eraseReversedRange_throwsInvalidRangeWithoutRemovingElements() {
+    var set: RedBlackTreeSet<Int> = [1, 2, 3]
+    let range = set.__tree_.__purified_safe_(set.find(3)..<set.find(1)).relative(to: set.__tree_)
+
+    XCTAssertThrowsError(try set.__tree_.___erase_range_with_many_care(_range: range)) {
+      XCTAssertEqual($0 as? SealError, .invalidRange)
+    }
+    XCTAssertEqual(Array(set), [1, 2, 3])
+  }
+
+  func test_eraseWhereReversedRange_returnsInvalidRangeBeforeEvaluatingPredicate() {
+    var set: RedBlackTreeSet<Int> = [1, 2, 3]
+    let range = set.__tree_.__purified_safe_(set.find(3)..<set.find(1)).relative(to: set.__tree_)
+
+    let result = set.__tree_.___erase_validate_range_if_with_many_care(range) { _ in
+      XCTFail("逆順の範囲では述語を評価しない")
+      return true
+    }
+    XCTAssertEqual(result.error, .invalidRange)
+    XCTAssertEqual(Array(set), [1, 2, 3])
+  }
+  #endif
+
+  func test_set_eraseConcreteRange_rethrowsAfterFirstMatch() {
+    struct Stop: Error {}
+    var set: RedBlackTreeSet<Int> = [0, 2, 8, 10]
+    let range: RedBlackTreeSet<Int>.IndexRange = set.equalRange(2)
+    set.insert(4)
+    set.insert(6)
+    let original = set
+    var visited: [Int] = []
+
+    XCTAssertThrowsError(try set.erase(range) { value in
+      visited.append(value)
+      if value == 4 { throw Stop() }
+      return true
+    }) { XCTAssertTrue($0 is Stop) }
+
+    XCTAssertEqual(visited, [2, 4])
+    XCTAssertEqual(Array(set).filter { $0 < 2 || $0 >= 8 }, [0, 8, 10])
+    XCTAssertEqual(Array(original), [0, 2, 4, 6, 8, 10])
+  }
+
+  func test_multiMap_standaloneValuesRemainUsableAfterThrow() {
+    struct Stop: Error {}
+    let original: RedBlackTreeMultiMap<Int, Int> = [(1, 10), (2, 20), (2, 21), (2, 22), (3, 30)]
+    var values = original[2]
+    var visited: [Int] = []
+
+    XCTAssertThrowsError(try values.erase { value in
+      visited.append(value)
+      if value == 21 { throw Stop() }
+      return true
+    }) { XCTAssertTrue($0 is Stop) }
+
+    XCTAssertEqual(visited, [20, 21])
+    let remaining = Array(values)
+    XCTAssertEqual(remaining, [20, 21, 22].filter { remaining.contains($0) })
+    XCTAssertEqual(values.count, remaining.count)
+    XCTAssertEqual(values.first, remaining.first)
+    XCTAssertEqual(values.last, remaining.last)
+    XCTAssertEqual(Array(values), remaining)
+    values.erase { _ in true }
+    XCTAssertTrue(values.isEmpty)
+    XCTAssertEqual(values.startIndex, values.endIndex)
+    XCTAssertEqual(original.map(\.key), [1, 2, 2, 2, 3])
+    XCTAssertEqual(original.map(\.value), [10, 20, 21, 22, 30])
+  }
+
+  func test_dictionary_merge_stopsAtSecondCollisionAndRemainsUsable() {
+    final class Box {}
+    struct Stop: Error {}
+    let left = [0, 2, 4].map { ($0, Box()) }
+    let right = (0...5).map { ($0, Box()) }
+    let original = RedBlackTreeDictionary(uniqueKeysWithValues: left)
+    let other = RedBlackTreeDictionary(uniqueKeysWithValues: right)
+
+    for useSequence in [false, true] {
+      var copy = original
+      var calls = 0
+      func combine(_ old: Box, _ new: Box) throws -> Box {
+        calls += 1
+        if calls == 2 { throw Stop() }
+        return Box()
+      }
+
+      if useSequence {
+        XCTAssertThrowsError(try copy.merge(right, uniquingKeysWith: combine)) {
+          XCTAssertTrue($0 is Stop)
+        }
+      } else {
+        XCTAssertThrowsError(try copy.merge(other, uniquingKeysWith: combine)) {
+          XCTAssertTrue($0 is Stop)
+        }
+      }
+
+      XCTAssertEqual(calls, 2)
+      let keys = copy.map(\.key)
+      XCTAssertEqual(copy.count, keys.count)
+      let added = Box()
+      copy[6] = added
+      XCTAssertTrue(copy.removeValue(forKey: 6) === added)
+      XCTAssertEqual(copy.map(\.key), keys)
+      XCTAssertEqual(copy.count, keys.count)
+      XCTAssertTrue(original.elementsEqual(left) { $0.key == $1.0 && $0.value === $1.1 })
+      XCTAssertTrue(other.elementsEqual(right) { $0.key == $1.0 && $0.value === $1.1 })
+    }
+  }
+
+  func test_dictionary_merging_releasesIntermediateValueOnSecondCollision() {
+    final class Box {}
+    struct Stop: Error {}
+    let left = [0, 2, 4].map { ($0, Box()) }
+    let right = (0...5).map { ($0, Box()) }
+    let original = RedBlackTreeDictionary(uniqueKeysWithValues: left)
+    let other = RedBlackTreeDictionary(uniqueKeysWithValues: right)
+
+    for useSequence in [false, true] {
+      weak var intermediate: Box?
+      var calls = 0
+      func combine(_ old: Box, _ new: Box) throws -> Box {
+        calls += 1
+        if calls == 2 { throw Stop() }
+        let value = Box()
+        intermediate = value
+        return value
+      }
+
+      if useSequence {
+        XCTAssertThrowsError(try original.merging(right, uniquingKeysWith: combine)) {
+          XCTAssertTrue($0 is Stop)
+        }
+      } else {
+        XCTAssertThrowsError(try original.merging(other, uniquingKeysWith: combine)) {
+          XCTAssertTrue($0 is Stop)
+        }
+      }
+
+      XCTAssertEqual(calls, 2)
+      XCTAssertNil(intermediate)
+      XCTAssertTrue(original.elementsEqual(left) { $0.key == $1.0 && $0.value === $1.1 })
+      XCTAssertTrue(other.elementsEqual(right) { $0.key == $1.0 && $0.value === $1.1 })
+    }
+  }
+
+  func test_multiSet_differences_cancelEqualMultiplicities() {
+    let lhs = RedBlackTreeMultiSet([1, 1, 1, 2, 2, 3])
+    let rhs = RedBlackTreeMultiSet([1, 2, 2, 3, 3, 3])
+
+    XCTAssertEqual(Array(lhs.difference(rhs)), [1, 1])
+    XCTAssertEqual(Array(lhs.symmetricDifference(rhs)), [1, 1, 3, 3])
+
+    var difference = lhs
+    difference.formDifference(rhs)
+    XCTAssertEqual(Array(difference), [1, 1])
+
+    var symmetricDifference = lhs
+    symmetricDifference.formSymmetricDifference(rhs)
+    XCTAssertEqual(Array(symmetricDifference), [1, 1, 3, 3])
+
+    XCTAssertEqual(Array(lhs), [1, 1, 1, 2, 2, 3])
+    XCTAssertEqual(Array(rhs), [1, 2, 2, 3, 3, 3])
+  }
+
+  func test_multiSet_equalRange_missingKeyIsEmptyAtInsertionPosition() {
+    let set = RedBlackTreeMultiSet([10, 10, 20, 20])
+    let position = set.index(set.startIndex, offsetBy: 2)
+    let view = set[set.equalRange(15)]
+
+    XCTAssertEqual(view.startIndex, position)
+    XCTAssertEqual(view.endIndex, position)
+  }
+
+  func test_dictionary_storedNilIsDistinctFromMissingKeyOnUpdateAndRemoval() {
+    for useHint in [false, true] {
+      var dictionary = RedBlackTreeDictionary<Int, Int?>()
+      func update(_ value: Int?) -> Int?? {
+        if useHint {
+          return dictionary.updateValue(value, forKey: 1, hint: dictionary.endIndex)
+        }
+        return dictionary.updateValue(value, forKey: 1)
+      }
+
+      XCTAssertEqual(update(nil), .none)
+      XCTAssertEqual(update(7), .some(.none))
+      XCTAssertEqual(update(nil), .some(.some(7)))
+      XCTAssertEqual(dictionary.removeValue(forKey: 1), .some(.none))
+      XCTAssertEqual(dictionary.removeValue(forKey: 1), .none)
+    }
+  }
+
+  func test_collections_encodeInSortedOrder() throws {
+    let encoder = JSONEncoder()
+    let decoder = JSONDecoder()
+    let set = RedBlackTreeSet([2, 1])
+    let multiset = RedBlackTreeMultiSet([2, 1, 1])
+    let dictionary: RedBlackTreeDictionary<Int, Int> = [2: 20, 1: 10]
+    let map: RedBlackTreeMultiMap<Int, Int> = [(2, 20), (1, 10), (1, 11)]
+
+    XCTAssertEqual(try decoder.decode([Int].self, from: encoder.encode(set)), [1, 2])
+    XCTAssertEqual(try decoder.decode([Int].self, from: encoder.encode(multiset)), [1, 1, 2])
+    XCTAssertEqual(
+      try decoder.decode([[Int]].self, from: encoder.encode(dictionary)),
+      [[1, 10], [2, 20]]
+    )
+    XCTAssertEqual(
+      try decoder.decode([[Int]].self, from: encoder.encode(map)),
+      [[1, 10], [1, 11], [2, 20]]
+    )
+  }
+
+  func test_multiMap_insert_returnsNewPairForExistingKey() {
+    var map: RedBlackTreeMultiMap<Int, String> = [(1, "a")]
+
+    let pair = map.insert((1, "b"))
+    XCTAssertTrue(pair.inserted)
+    XCTAssertEqual(pair.memberAfterInsert.key, 1)
+    XCTAssertEqual(pair.memberAfterInsert.value, "b")
+
+    let labeled = map.insert(key: 1, value: "c")
+    XCTAssertTrue(labeled.inserted)
+    XCTAssertEqual(labeled.memberAfterInsert.key, 1)
+    XCTAssertEqual(labeled.memberAfterInsert.value, "c")
+    XCTAssertEqual(Array(map[1]), ["a", "b", "c"])
+  }
+
+  func test_valueRangeSubscripts_duplicateUpperBound() {
+    let set = RedBlackTreeMultiSet([1, 2, 2, 3])
+    XCTAssertEqual(Array(set[1 ..< 2]), [1])
+    XCTAssertEqual(Array(set[1 ... 2]), [1, 2, 2])
+
+    let map: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (2, "b"), (2, "c"), (3, "d")]
+    XCTAssertEqual(map[1 ..< 2].map(\.value), ["a"])
+    XCTAssertEqual(map[1 ... 2].map(\.value), ["a", "b", "c"])
+  }
+
+  func test_multiMap_eraseBound_removesSelectedOccurrence() {
+    let original: RedBlackTreeMultiMap<Int, String> = [(0, "a"), (1, "b"), (1, "c"), (2, "d")]
+    var map = original
+
+    let last = map.erase(.upperBound(1).before)
+    XCTAssertEqual(last?.key, 1)
+    XCTAssertEqual(last?.value, "c")
+    XCTAssertEqual(map.map(\.value), ["a", "b", "d"])
+
+    let first = map.erase(.first(1))
+    XCTAssertEqual(first?.key, 1)
+    XCTAssertEqual(first?.value, "b")
+    XCTAssertEqual(map.map(\.value), ["a", "d"])
+    XCTAssertEqual(original.map(\.value), ["a", "b", "c", "d"])
+  }
+
+  func test_multiMap_keyGroupEnd_canBeParentElement() {
+    let map: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (2, "b"), (2, "c"), (3, "d")]
+    let values = map[2]
+    let next = map.lowerBound(3)
+
+    XCTAssertTrue(map.isElement(at: next))
+    XCTAssertTrue(values.isEnd(next))
+    XCTAssertFalse(values.isElement(at: next))
+    XCTAssertFalse(values.isEnd(map.endIndex))
+    XCTAssertFalse(values.isElement(at: map.startIndex))
+  }
+
+  func test_rangeViews_sharingOneEndpoint_compareByContents() {
+    func check<View: Comparable>(_ prefix: View, _ whole: View, _ suffix: View) {
+      XCTAssertNotEqual(prefix, whole)
+      XCTAssertLessThan(prefix, whole)
+      XCTAssertNotEqual(whole, suffix)
+      XCTAssertLessThan(whole, suffix)
+    }
+
+    let set = RedBlackTreeSet([1, 2, 3])
+    check(set[..<set.find(3)], set[...], set[set.find(2)...])
+
+    let dictionary: RedBlackTreeDictionary<Int, Int> = [1: 10, 2: 20, 3: 30]
+    check(dictionary[..<dictionary.find(3)], dictionary[...], dictionary[dictionary.find(2)...])
+  }
+
+  func test_multiSet_popFirst_insideEquivalentGroup_removesFirstMemberOfView() {
+    struct Member: Comparable {
+      let key: Int
+      let label: String
+      static func == (lhs: Self, rhs: Self) -> Bool { lhs.key == rhs.key }
+      static func < (lhs: Self, rhs: Self) -> Bool { lhs.key < rhs.key }
+    }
+    let original = RedBlackTreeMultiSet([
+      Member(key: 1, label: "1"), Member(key: 2, label: "2a"),
+      Member(key: 2, label: "2b"), Member(key: 2, label: "2c"),
+      Member(key: 3, label: "3"),
+    ])
+    var copy = original
+    let lower = copy.index(copy.startIndex, offsetBy: 2)
+    let upper = copy.index(before: copy.endIndex)
+
+    let removed = copy[lower ..< upper].popFirst()
+
+    XCTAssertEqual(removed?.label, "2b")
+    XCTAssertEqual(copy.map(\.label), ["1", "2a", "2c", "3"])
+    XCTAssertEqual(original.map(\.label), ["1", "2a", "2b", "2c", "3"])
+  }
+
+  func test_rangeViews_removeAllWhere_removesOnlyMatchesWithinBounds() {
+    var set = RedBlackTreeSet([0, 2, 3, 4, 6])
+    let range = set.find(2) ..< set.find(6)
+    set[range].removeAll { $0.isMultiple(of: 2) }
+    XCTAssertEqual(Array(set), [0, 3, 6])
+
+    var dictionary: RedBlackTreeDictionary<Int, Int> = [1: 0, 2: 0, 3: 1, 4: 0, 5: 0]
+    let bounds = dictionary.find(2) ..< dictionary.find(5)
+    dictionary[bounds].removeAll { $0.value == 0 }
+    XCTAssertEqual(dictionary, [1: 0, 3: 1, 5: 0])
+  }
+
+  func test_multiMap_removeAllWhere_keepsMatchesOutsideKeyGroup() {
+    let original: RedBlackTreeMultiMap<Int, Int> = [(1, 0), (2, 0), (2, 1), (2, 0), (3, 0)]
+    var map = original
+
+    map[2].removeAll { $0 == 0 }
+
+    XCTAssertEqual(map.map(\.key), [1, 2, 3])
+    XCTAssertEqual(map.map(\.value), [0, 1, 0])
+    XCTAssertEqual(original.map(\.key), [1, 2, 2, 2, 3])
+    XCTAssertEqual(original.map(\.value), [0, 0, 1, 0, 0])
+  }
+
+  func test_dictionary_modifyValue_keepsChangeToStoredNilAfterThrow() {
+    struct Stop: Error {}
+    let original: RedBlackTreeDictionary<Int, Int?> = [1: nil]
+    var dictionary = original
+    var calls = 0
+    func fallback() -> Int? {
+      calls += 1
+      return 42
+    }
+
+    XCTAssertThrowsError(try dictionary.modifyValue(forKey: 1, default: fallback()) { value in
+      XCTAssertNil(value)
+      value = 7
+      throw Stop()
+    }) { XCTAssertTrue($0 is Stop) }
+
+    XCTAssertEqual(calls, 0)
+    XCTAssertEqual(dictionary[1], .some(.some(7)))
+    XCTAssertEqual(original[1], .some(.none))
+  }
+
+  func test_sortedKeysWithValues_acceptsSinglePassInput() {
+    let dictionary = RedBlackTreeDictionary(
+      sortedKeysWithValues: SinglePassSequence([(1, "a"), (3, "c")])
+    )
+    XCTAssertEqual(dictionary.map(\.key), [1, 3])
+    XCTAssertEqual(dictionary.map(\.value), ["a", "c"])
+
+    let map = RedBlackTreeMultiMap(
+      sortedKeysWithValues: SinglePassSequence([(1, "a"), (1, "b"), (3, "c")])
+    )
+    XCTAssertEqual(map.map(\.key), [1, 1, 3])
+    XCTAssertEqual(map.map(\.value), ["a", "b", "c"])
+  }
+
+  func test_multiMap_filter_usesBothKeyAndValueWithinGroups() {
+    let map: RedBlackTreeMultiMap<Int, Int> = [(1, 10), (1, 11), (1, 12), (2, 10), (2, 11)]
+    let result: RedBlackTreeMultiMap<Int, Int> = map.filter {
+      $0.key == 1 ? $0.value.isMultiple(of: 2) : $0.value == 11
+    }
+
+    XCTAssertEqual(result.map(\.key), [1, 1, 2])
+    XCTAssertEqual(result.map(\.value), [10, 12, 11])
+    XCTAssertEqual(map.map(\.key), [1, 1, 1, 2, 2])
+    XCTAssertEqual(map.map(\.value), [10, 11, 12, 10, 11])
+  }
+
+  func test_multiMap_lessThan_commonPrefixAndFirstDifferingKey() {
+    let prefix: RedBlackTreeMultiMap<Int, Int> = [(1, 0), (1, 9)]
+    let lhs: RedBlackTreeMultiMap<Int, Int> = [(1, 0), (1, 9), (3, 0)]
+    let rhs: RedBlackTreeMultiMap<Int, Int> = [(1, 0), (2, 1)]
+
+    XCTAssertTrue(prefix < lhs)
+    XCTAssertFalse(lhs < prefix)
+    XCTAssertTrue(lhs < rhs)
+    XCTAssertFalse(rhs < lhs)
+  }
+
+  func test_decodingPairs_distinguishesNullValueFromMissingValue() throws {
+    typealias DictionaryType = RedBlackTreeDictionary<Int, Int?>
+    typealias MultiMap = RedBlackTreeMultiMap<Int, Int?>
+    let decoder = JSONDecoder()
+    let data = Data("[[1,10],[2,null],[3,30]]".utf8)
+    let dictionary = try decoder.decode(DictionaryType.self, from: data)
+    let map = try decoder.decode(MultiMap.self, from: data)
+
+    XCTAssertEqual(dictionary.map(\.key), [1, 2, 3])
+    XCTAssertEqual(dictionary.map(\.value), [10, nil, 30])
+    XCTAssertEqual(map.map(\.key), [1, 2, 3])
+    XCTAssertEqual(map.map(\.value), [10, nil, 30])
+
+    for pair in ["[2]", "[]"] {
+      let incomplete = Data("[[1,10],\(pair),[3,30]]".utf8)
+      XCTAssertThrowsError(try decoder.decode(DictionaryType.self, from: incomplete))
+      XCTAssertThrowsError(try decoder.decode(MultiMap.self, from: incomplete))
+    }
+  }
+
+  func test_multiMap_iteratorKeepsUnreadPairsAfterErasingKeyGroup() throws {
+    var map: RedBlackTreeMultiMap<Int, Int> = [(1, 0), (1, 1), (2, 2)]
+    var iterator = map.makeIterator()
+    let first = try XCTUnwrap(iterator.next())
+    XCTAssertEqual(first.key, 1)
+    XCTAssertEqual(first.value, 0)
+
+    XCTAssertEqual(map.eraseMulti(1), 2)
+
+    let second = try XCTUnwrap(iterator.next())
+    XCTAssertEqual(second.key, 1)
+    XCTAssertEqual(second.value, 1)
+    let last = try XCTUnwrap(iterator.next())
+    XCTAssertEqual(last.key, 2)
+    XCTAssertEqual(last.value, 2)
+    XCTAssertNil(iterator.next())
+    XCTAssertEqual(map.map(\.key), [2])
+    XCTAssertEqual(map.map(\.value), [2])
+  }
+
+  func test_dictionary_updateValuePreservesStoredKeyForEquivalentKey() {
+    struct Key: Comparable {
+      let order: Int
+      let label: String
+      static func == (lhs: Self, rhs: Self) -> Bool { lhs.order == rhs.order }
+      static func < (lhs: Self, rhs: Self) -> Bool { lhs.order < rhs.order }
+    }
+    let original: RedBlackTreeDictionary<Key, Int> = [Key(order: 1, label: "old"): 10]
+    let key = Key(order: 1, label: "new")
+
+    for useHint in [false, true] {
+      var copy = original
+      let previous = useHint
+        ? copy.updateValue(99, forKey: key, hint: copy.endIndex)
+        : copy.updateValue(99, forKey: key)
+
+      XCTAssertEqual(previous, 10)
+      XCTAssertEqual(copy.map(\.key.label), ["old"])
+      XCTAssertEqual(copy[key], 99)
+      XCTAssertEqual(original.map(\.key.label), ["old"])
+      XCTAssertEqual(original[key], 10)
+    }
+  }
+
+  func test_dictionary_uniquingKeysCombinesWithPreviousResult() {
+    let pairs = [(1, 1), (1, 2), (2, 9), (1, 3)]
+    let dictionary = RedBlackTreeDictionary(pairs, uniquingKeysWith: { $0 * 10 + $1 })
+
+    XCTAssertEqual(dictionary, [1: 123, 2: 9])
+  }
+
+  func test_negativeOffset_stopsAtLimitOnlyWhenCrossingIt() {
+    func check<Index: Equatable>(
+      _ start: Index,
+      after: (Index) -> Index,
+      index: (Index, Int, Index) -> Index?,
+      formIndex: (inout Index, Int, Index) -> Bool
+    ) {
+      let limit = after(start)
+      let middle = after(limit)
+      let last = after(middle)
+
+      XCTAssertEqual(index(last, -1, limit), middle)
+      XCTAssertEqual(index(last, -2, limit), limit)
+      XCTAssertNil(index(last, -3, limit))
+      XCTAssertEqual(index(middle, -1, last), limit)
+
+      var position = last
+      XCTAssertTrue(formIndex(&position, -1, limit))
+      XCTAssertEqual(position, middle)
+      position = last
+      XCTAssertTrue(formIndex(&position, -2, limit))
+      XCTAssertEqual(position, limit)
+      position = last
+      XCTAssertFalse(formIndex(&position, -3, limit))
+      XCTAssertEqual(position, limit)
+      position = middle
+      XCTAssertTrue(formIndex(&position, -1, last))
+      XCTAssertEqual(position, limit)
+    }
+
+    let set = RedBlackTreeSet([0, 1, 2, 3])
+    check(
+      set.startIndex, after: set.index(after:),
+      index: set.index(_:offsetBy:limitedBy:),
+      formIndex: set.formIndex(_:offsetBy:limitedBy:)
+    )
+    let multiset = RedBlackTreeMultiSet([0, 1, 1, 2])
+    check(
+      multiset.startIndex, after: multiset.index(after:),
+      index: multiset.index(_:offsetBy:limitedBy:),
+      formIndex: multiset.formIndex(_:offsetBy:limitedBy:)
+    )
+    let dictionary: RedBlackTreeDictionary<Int, Int> = [0: 0, 1: 1, 2: 2, 3: 3]
+    check(
+      dictionary.startIndex, after: dictionary.index(after:),
+      index: dictionary.index(_:offsetBy:limitedBy:),
+      formIndex: dictionary.formIndex(_:offsetBy:limitedBy:)
+    )
+    let map: RedBlackTreeMultiMap<Int, Int> = [(0, 0), (1, 1), (1, 2), (2, 3)]
+    check(
+      map.startIndex, after: map.index(after:),
+      index: map.index(_:offsetBy:limitedBy:),
+      formIndex: map.formIndex(_:offsetBy:limitedBy:)
+    )
+  }
+
+  func test_multiMap_limitedAdvance_stopsAtSpecifiedOccurrence() {
+    let map: RedBlackTreeMultiMap<Int, String> = [(0, "a"), (1, "b"), (1, "c"), (2, "d")]
+    let lower = RedBlackTreeBoundExpression.first(1)
+    let upper = RedBlackTreeBoundExpression.upperBound(1).before
+
+    XCTAssertEqual(map[lower.advanced(by: 2, limit: upper)]?.value, "c")
+    XCTAssertEqual(map[upper.advanced(by: -2, limit: lower)]?.value, "b")
+  }
+
+  func test_set_strictInclusion_excludesEqualSets() {
+    let set = RedBlackTreeSet([1, 2])
+    let equal = RedBlackTreeSet([2, 1, 1])
+    let larger = RedBlackTreeSet([1, 2, 3])
+
+    XCTAssertTrue(set.isSubset(of: equal))
+    XCTAssertTrue(set.isSuperset(of: equal))
+    XCTAssertFalse(set.isStrictSubset(of: equal))
+    XCTAssertFalse(set.isStrictSuperset(of: equal))
+    XCTAssertTrue(set.isStrictSubset(of: larger))
+    XCTAssertTrue(larger.isStrictSuperset(of: set))
+  }
+
+  func test_multiSet_removesExtremeOccurrencesWithinEquivalentGroups() {
+    struct Member: Comparable {
+      let key: Int
+      let label: String
+      static func == (lhs: Self, rhs: Self) -> Bool { lhs.key == rhs.key }
+      static func < (lhs: Self, rhs: Self) -> Bool { lhs.key < rhs.key }
+    }
+    let original = RedBlackTreeMultiSet([
+      Member(key: 1, label: "a"), Member(key: 1, label: "b"),
+      Member(key: 2, label: "c"), Member(key: 2, label: "d"),
+    ])
+
+    var popped = original
+    XCTAssertEqual(popped.popFirst()?.label, "a")
+    XCTAssertEqual(popped.popLast()?.label, "d")
+    XCTAssertEqual(popped.map(\.label), ["b", "c"])
+
+    var removed = original
+    XCTAssertEqual(removed.removeFirst().label, "a")
+    XCTAssertEqual(removed.removeLast().label, "d")
+    XCTAssertEqual(removed.map(\.label), ["b", "c"])
+    XCTAssertEqual(original.map(\.label), ["a", "b", "c", "d"])
+  }
+
+  func test_multiMap_removesExtremeOccurrencesWithinEquivalentGroups() {
+    let original: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (1, "b"), (2, "c"), (2, "d")]
+
+    var popped = original
+    XCTAssertEqual(popped.popFirst()?.value, "a")
+    XCTAssertEqual(popped.popLast()?.value, "d")
+    XCTAssertEqual(popped.map(\.value), ["b", "c"])
+
+    var removed = original
+    XCTAssertEqual(removed.removeFirst().value, "a")
+    XCTAssertEqual(removed.removeLast().value, "d")
+    XCTAssertEqual(removed.map(\.value), ["b", "c"])
+    XCTAssertEqual(original.map(\.value), ["a", "b", "c", "d"])
+  }
+
+  func test_multiMap_selfInsertion_appendsEachEquivalentGroupInOrder() {
+    let original: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (1, "b"), (2, "c")]
+    var map = original
+    map.insert(contentsOf: map)
+
+    XCTAssertEqual(map.map(\.key), [1, 1, 1, 1, 2, 2])
+    XCTAssertEqual(map.map(\.value), ["a", "b", "a", "b", "c", "c"])
+    XCTAssertEqual(original.map(\.key), [1, 1, 2])
+    XCTAssertEqual(original.map(\.value), ["a", "b", "c"])
+  }
+
+  func test_multiMap_storedNil_isDistinctFromAnEmptyKeyGroup() {
+    var map: RedBlackTreeMultiMap<Int, Int?> = [(0, 0), (1, nil), (1, 7), (1, nil), (2, 2)]
+
+    XCTAssertEqual(map[1].first, .some(.none))
+    XCTAssertEqual(map[1].last, .some(.none))
+    XCTAssertEqual(map[1].popFirst(), .some(.none))
+    XCTAssertEqual(map[1].count, 2)
+    XCTAssertEqual(map[1].popLast(), .some(.none))
+    XCTAssertEqual(map[1].count, 1)
+    XCTAssertEqual(map[1].popFirst(), .some(.some(7)))
+    XCTAssertTrue(map[1].isEmpty)
+    XCTAssertEqual(map[1].first, .none)
+    XCTAssertEqual(map[1].last, .none)
+    XCTAssertEqual(map[1].popFirst(), .none)
+    XCTAssertEqual(map[1].popLast(), .none)
+    XCTAssertEqual(map.map(\.key), [0, 2])
+    XCTAssertEqual(map.map(\.value), [0, 2])
+  }
+
+  func test_multiMap_keyedValues_writeBackMutationBeforeThrow() {
+    struct Stop: Error {}
+    func changeThenThrow(_ value: inout Int) throws {
+      value += 1000
+      throw Stop()
+    }
+
+    let original: RedBlackTreeMultiMap<Int, Int> = [(0, 0), (1, 1), (1, 2), (1, 3), (2, 4)]
+    var copy = original
+    let i = copy.index(after: copy.lowerBound(1))
+    XCTAssertThrowsError(try changeThenThrow(&copy[1][i]))
+    XCTAssertEqual(copy.map(\.key), [0, 1, 1, 1, 2])
+    XCTAssertEqual(copy.map(\.value), [0, 1, 1002, 3, 4])
+    XCTAssertEqual(original.map(\.value), [0, 1, 2, 3, 4])
+  }
+
+  func test_multiMap_reserveCapacity_preservesIndexOfSecondEquivalentMember() {
+    var source: RedBlackTreeMultiMap<Int, Int> = [(0, 0), (1, 10), (1, 11), (2, 20)]
+    source.eraseMulti(0)
+    let i = source.index(after: source.startIndex)
+    let end = source.endIndex
+    var copy = source
+    let requested = source.capacity + 1
+    copy.reserveCapacity(requested)
+
+    XCTAssertGreaterThanOrEqual(copy.capacity, requested)
+    guard copy.isElement(at: i) else { return XCTFail("Expected a valid element index") }
+    XCTAssertEqual(copy[i].value, 11)
+    XCTAssertTrue(copy.isEnd(end))
+    XCTAssertEqual(copy.map(\.value), [10, 11, 20])
+    XCTAssertEqual(source.map(\.value), [10, 11, 20])
+  }
+
+  func test_multiSet_filter_selectsOnlyTheRequestedEquivalentMember() {
+    final class Member: Comparable {
+      let key: Int
+      init(_ key: Int) { self.key = key }
+      static func == (lhs: Member, rhs: Member) -> Bool { lhs.key == rhs.key }
+      static func < (lhs: Member, rhs: Member) -> Bool { lhs.key < rhs.key }
+    }
+
+    let a = Member(2), b = Member(2), c = Member(2)
+    let source = RedBlackTreeMultiSet([a, b, c])
+    let result: RedBlackTreeMultiSet<Member> = source.filter { $0 === b }
+
+    XCTAssertEqual(result.count, 1)
+    XCTAssertTrue(result.first === b)
+    XCTAssertEqual(source.map(ObjectIdentifier.init), [a, b, c].map(ObjectIdentifier.init))
+  }
+
+  func test_multiSet_eraseWhere_middleEquivalentMemberInvalidatesOnlyItsIndex() {
+    final class Member: Comparable {
+      let key: Int
+      init(_ key: Int) { self.key = key }
+      static func == (lhs: Member, rhs: Member) -> Bool { lhs.key == rhs.key }
+      static func < (lhs: Member, rhs: Member) -> Bool { lhs.key < rhs.key }
+    }
+
+    let a = Member(2), b = Member(2), c = Member(2)
+    let source = RedBlackTreeMultiSet([a, b, c])
+    let indices = [
+      source.startIndex,
+      source.index(after: source.startIndex),
+      source.index(before: source.endIndex),
+    ]
+    var copy = source
+    copy.erase { $0 === b }
+
+    XCTAssertEqual(copy.map(ObjectIdentifier.init), [a, c].map(ObjectIdentifier.init))
+    XCTAssertEqual(indices.map { copy.isElement(at: $0) }, [true, false, true])
+    XCTAssertEqual(source.map(ObjectIdentifier.init), [a, b, c].map(ObjectIdentifier.init))
+    XCTAssertTrue(indices.allSatisfy { source.isElement(at: $0) })
+  }
+
+  func test_multiMap_compactMapValues_removesOnlyTheOuterNil() {
+    let map: RedBlackTreeMultiMap<Int, Int> = [(1, 10), (1, 20), (1, 30)]
+    let result: RedBlackTreeMultiMap<Int, Int?> = map.compactMapValues { value -> Int?? in
+      switch value {
+      case 10: return .some(.none)
+      case 20: return .none
+      default: return .some(.some(value))
+      }
+    }
+
+    XCTAssertEqual(result.map(\.key), [1, 1])
+    XCTAssertEqual(result.map(\.value), [nil, 30])
+  }
+
+  func test_multiMap_sameHintKeepsPointingToOriginalPairAcrossInsertions() {
+    let source: RedBlackTreeMultiMap<Int, Int> = [(0, 0), (1, 10), (1, 11), (1, 12), (2, 99)]
+    let hint = source.index(after: source.lowerBound(1))
+    var copy = source
+    copy.eraseMulti(0)
+
+    for value in [50, 51] {
+      let before = copy
+      let previousValues = before.map(\.value)
+      let inserted = copy.insert((1, value), hint: hint)
+      XCTAssertEqual(copy[inserted].value, value)
+      XCTAssertEqual(copy[copy.index(after: inserted)].value, 11)
+      XCTAssertEqual(copy[hint].value, 11)
+      XCTAssertEqual(before.map(\.value), previousValues)
+    }
+    XCTAssertEqual(copy.map(\.value), [10, 50, 51, 11, 12, 99])
+    XCTAssertEqual(source.map(\.value), [0, 10, 11, 12, 99])
+  }
+
+  func test_grouping_preservesRepeatedValuesInInputOrderWithinEachKey() {
+    let input = [12, 20, 11, 12, 13]
+    let dictionary = RedBlackTreeDictionary(grouping: AnySequence(input), by: { $0 / 10 })
+    let map = RedBlackTreeMultiMap(grouping: AnySequence(input), by: { $0 / 10 })
+
+    XCTAssertEqual(dictionary.map(\.key), [1, 2])
+    XCTAssertEqual(dictionary.map(\.value), [[12, 11, 12, 13], [20]])
+    XCTAssertEqual(map.map(\.key), [1, 1, 1, 1, 2])
+    XCTAssertEqual(map.map(\.value), [12, 11, 12, 13, 20])
+  }
+
+  func test_partialKeyRanges_includeOrExcludeTheEntireBoundaryGroup() {
+    let set: RedBlackTreeSet = [1, 2, 3]
+    XCTAssertEqual(Array(set[2...]), [2, 3])
+    XCTAssertEqual(Array(set[..<2]), [1])
+    XCTAssertEqual(Array(set[...2]), [1, 2])
+
+    let multiset: RedBlackTreeMultiSet = [1, 2, 2, 3]
+    XCTAssertEqual(Array(multiset[2...]), [2, 2, 3])
+    XCTAssertEqual(Array(multiset[..<2]), [1])
+    XCTAssertEqual(Array(multiset[...2]), [1, 2, 2])
+
+    let map: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (2, "b"), (2, "c"), (3, "d")]
+    XCTAssertEqual(map[2...].map(\.value), ["b", "c", "d"])
+    XCTAssertEqual(map[..<2].map(\.value), ["a"])
+    XCTAssertEqual(map[...2].map(\.value), ["a", "b", "c"])
+  }
+
+  func test_outsideKeys_findFirstAndLastOccurrences() {
+    let set: RedBlackTreeSet = [20]
+    XCTAssertEqual(set.firstIndex(after: 10), set.startIndex)
+    XCTAssertEqual(set.lastIndex(before: 30), set.startIndex)
+
+    let multiset: RedBlackTreeMultiSet = [20, 20]
+    XCTAssertEqual(multiset.firstIndex(after: 10), multiset.startIndex)
+    XCTAssertEqual(multiset.lastIndex(before: 30), multiset.index(before: multiset.endIndex))
+
+    let map: RedBlackTreeMultiMap<Int, String> = [(20, "a"), (20, "b")]
+    XCTAssertEqual(map.firstIndex(after: 10).map { map[$0].value }, "a")
+    XCTAssertEqual(map.lastIndex(before: 30).map { map[$0].value }, "b")
+  }
+
+  func test_dictionary_reinsertingKeysAfterRemoveAllKeepingCapacity() {
+    var dictionary: RedBlackTreeDictionary = [1: 10, 2: 20, 3: 30]
+    XCTAssertEqual(dictionary.removeValue(forKey: 2), 20)
+    dictionary.removeAll(keepingCapacity: true)
+
+    XCTAssertTrue(dictionary.isEmpty)
+    XCTAssertNil(dictionary.updateValue(-30, forKey: 3))
+    XCTAssertNil(dictionary.updateValue(-20, forKey: 2))
+    XCTAssertNil(dictionary[1])
+    XCTAssertEqual(dictionary.map(\.key), [2, 3])
+    XCTAssertEqual(dictionary.map(\.value), [-20, -30])
+  }
+
+  func test_multiMap_iteratorsKeepUnreadRangeAfterParentErasesUpperBoundGroup() {
+    func makeMap() -> RedBlackTreeMultiMap<Int, String> {
+      [(0, "z"), (1, "a"), (1, "b"), (2, "c"), (2, "d"), (3, "e")]
+    }
+
+    do {
+      var map = makeMap()
+      let lower = map.index(after: map.lowerBound(1))
+      let upper = map.index(after: map.lowerBound(2))
+      var keys = map[lower ..< upper].keys.makeIterator()
+      XCTAssertEqual(keys.next(), 1)
+      map.eraseMulti(2)
+      XCTAssertEqual(keys.next(), 2)
+      XCTAssertNil(keys.next())
+      XCTAssertEqual(map.map(\.value), ["z", "a", "b", "e"])
+    }
+
+    do {
+      var map = makeMap()
+      let lower = map.index(after: map.lowerBound(1))
+      let upper = map.index(after: map.lowerBound(2))
+      var values = map[lower ..< upper].values.makeIterator()
+      XCTAssertEqual(values.next(), "b")
+      map.eraseMulti(2)
+      XCTAssertEqual(values.next(), "c")
+      XCTAssertNil(values.next())
+      XCTAssertEqual(map.map(\.value), ["z", "a", "b", "e"])
+    }
+  }
+
+  func test_multiMap_indexInserting_returnsNewOccurrenceBeforeNextKey() {
+    var map: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (3, "z")]
+    let result = map.index(inserting: (1, "b"))
+
+    XCTAssertTrue(result.inserted)
+    XCTAssertEqual(map[result.index].value, "b")
+    XCTAssertEqual(map.map(\.value), ["a", "b", "z"])
+  }
+
+  func test_multiMap_singleClosedRangeRemovesOnlyTheMiddleOccurrence() {
+    let original: RedBlackTreeMultiMap<Int, String> = [(2, "a"), (2, "b"), (2, "c")]
+    let i = original.index(after: original.startIndex)
+    var copy = original
+    copy.removeSubrange(i...i)
+
+    XCTAssertEqual(copy.map(\.value), ["a", "c"])
+    XCTAssertEqual(original.map(\.value), ["a", "b", "c"])
+  }
+
+  func test_set_mergeSequence_keepsExistingMembersBeforeAndAfterFirstInsertion() {
+    struct Member: Comparable {
+      let key: Int
+      let label: String
+      static func == (lhs: Self, rhs: Self) -> Bool { lhs.key == rhs.key }
+      static func < (lhs: Self, rhs: Self) -> Bool { lhs.key < rhs.key }
+    }
+
+    let original: RedBlackTreeSet<Member> = [
+      Member(key: 1, label: "1a"), Member(key: 3, label: "3a"),
+    ]
+    let input = [
+      Member(key: 1, label: "1b"), Member(key: 2, label: "2b"), Member(key: 3, label: "3b"),
+    ]
+    var copy = original
+    copy.merge(SinglePassSequence(input))
+    let result = original.merging(SinglePassSequence(input))
+
+    XCTAssertEqual(copy.map(\.label), ["1a", "2b", "3a"])
+    XCTAssertEqual(result.map(\.label), ["1a", "2b", "3a"])
+    XCTAssertEqual(original.map(\.label), ["1a", "3a"])
+  }
+
+  func test_dictionary_missingKeyAfterThrow_isInsertedOnlyByDefaultSubscript() {
+    struct Stop: Error {}
+    var defaults = 0
+    func fallback() -> Int {
+      defaults += 1
+      return 20
+    }
+    func edit(_ value: inout Int) throws {
+      value += 5
+      throw Stop()
+    }
+
+    let original: RedBlackTreeDictionary<Int, Int> = [1: 10]
+    var subscriptCopy = original
+    XCTAssertThrowsError(try edit(&subscriptCopy[2, default: fallback()])) {
+      XCTAssertTrue($0 is Stop)
+    }
+    XCTAssertEqual(defaults, 1)
+    XCTAssertEqual(subscriptCopy[2], 25)
+
+    var modifyCopy = original
+    XCTAssertThrowsError(try modifyCopy.modifyValue(forKey: 2, default: fallback(), edit)) {
+      XCTAssertTrue($0 is Stop)
+    }
+    XCTAssertEqual(defaults, 2)
+    XCTAssertNil(modifyCopy[2])
+    XCTAssertNil(original[2])
+  }
+
+  func test_dictionary_swapAtUsesIndicesFromBeforeAndAfterCopy() throws {
+    let original: RedBlackTreeDictionary<Int, Int> = [1: 10, 2: 20, 3: 30]
+    let oldIndex = try XCTUnwrap(original.index(forKey: 2))
+    var copy = original
+    copy.removeValue(forKey: 1)
+    copy[4] = 40
+    let newIndex = try XCTUnwrap(copy.index(forKey: 4))
+    let beforeSwap = copy
+    copy.values.swapAt(oldIndex, newIndex)
+
+    XCTAssertEqual(copy.map(\.key), [2, 3, 4])
+    XCTAssertEqual(copy.map(\.value), [40, 30, 20])
+    XCTAssertEqual(original.map(\.value), [10, 20, 30])
+    XCTAssertEqual(beforeSwap.map(\.value), [20, 30, 40])
+  }
+
+  func test_dictionary_nilTransformResultIsKeptOnlyByMapValues() {
+    let original: RedBlackTreeDictionary = [1: 10, 2: 20, 3: 30]
+    func transform(_ value: Int) -> Int? { value == 20 ? nil : value + 1 }
+
+    let mapped = original.mapValues(transform)
+    let compacted = original.compactMapValues(transform)
+
+    XCTAssertEqual(mapped.map(\.key), [1, 2, 3])
+    XCTAssertEqual(mapped.map(\.value), [11, nil, 31])
+    XCTAssertEqual(compacted.map(\.key), [1, 3])
+    XCTAssertEqual(compacted.map(\.value), [11, 31])
+    XCTAssertEqual(original.map(\.value), [10, 20, 30])
+  }
+
+  private struct LabeledKey: Comparable {
+    let order: Int
+    let label: String
+    static func == (lhs: Self, rhs: Self) -> Bool { lhs.order == rhs.order }
+    static func < (lhs: Self, rhs: Self) -> Bool { lhs.order < rhs.order }
+  }
+
+  func test_multiMap_compactMapValues_retainedPairKeepsItsOwnKey() {
+    let map: RedBlackTreeMultiMap<LabeledKey, Int> = [
+      (LabeledKey(order: 1, label: "a"), 10), (LabeledKey(order: 1, label: "b"), 20),
+    ]
+
+    let result = map.compactMapValues { $0 == 10 ? nil : $0 * 2 }
+
+    XCTAssertEqual(result.map(\.key.label), ["b"])
+    XCTAssertEqual(result.map(\.value), [40])
+  }
+
+  func test_multiSet_eraseBoundRange_insideEquivalentGroupVisitsOnlySelectedMembers() {
+    let a = LabeledKey(order: 1, label: "a")
+    let original = RedBlackTreeMultiSet([
+      a, LabeledKey(order: 1, label: "b"), LabeledKey(order: 1, label: "c"),
+      LabeledKey(order: 1, label: "d"),
+    ])
+    var copy = original
+    var visited: [String] = []
+
+    copy.erase(lowerBound(a).after ..< upperBound(a).before) {
+      visited.append($0.label)
+      return $0.label != "c"
+    }
+
+    XCTAssertEqual(visited, ["b", "c"])
+    XCTAssertEqual(copy.map(\.label), ["a", "c", "d"])
+    XCTAssertEqual(original.map(\.label), ["a", "b", "c", "d"])
+  }
+
+  func test_dictionary_selfMergeCombinesEachKeyOnce() {
+    let original: RedBlackTreeDictionary = [1: 2, 2: 3]
+
+    for useMutatingMerge in [true, false] {
+      var calls: [[Int]] = []
+      func combine(_ old: Int, _ new: Int) -> Int {
+        calls.append([old, new])
+        return old + new
+      }
+
+      var result = original
+      if useMutatingMerge {
+        result.merge(result, uniquingKeysWith: combine)
+      } else {
+        result = original.merging(original, uniquingKeysWith: combine)
+      }
+
+      XCTAssertEqual(calls.sorted { $0[0] < $1[0] }, [[2, 2], [3, 3]])
+      XCTAssertEqual(result, [1: 4, 2: 6])
+      XCTAssertEqual(original, [1: 2, 2: 3])
+    }
+  }
+
+  func test_dictionary_nilCombineResultBecomesExistingValueForNextCollision() {
+    let original: RedBlackTreeDictionary<Int, Int?> = [1: 10]
+
+    for useMutatingMerge in [true, false] {
+      let input = SinglePassSequence<(Int, Int?)>([(1, 1), (2, nil), (1, 2)])
+      var oldValues: [Int?] = []
+      var newValues: [Int?] = []
+      func combine(_ old: Int?, _ new: Int?) -> Int? {
+        oldValues.append(old)
+        newValues.append(new)
+        return nil
+      }
+
+      var result = original
+      if useMutatingMerge {
+        result.merge(input, uniquingKeysWith: combine)
+      } else {
+        result = original.merging(input, uniquingKeysWith: combine)
+      }
+
+      XCTAssertEqual(oldValues, [10, nil])
+      XCTAssertEqual(newValues, [1, 2])
+      XCTAssertEqual(result.map(\.key), [1, 2])
+      XCTAssertEqual(result.map(\.value), [nil, nil])
+      XCTAssertEqual(original, [1: 10])
+    }
+  }
+
+  func test_multiMap_eraseViewReturnsNextEquivalentOccurrence() {
+    let original: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (1, "b"), (1, "c")]
+    let lower = original.index(after: original.startIndex)
+    let upper = original.index(after: lower)
+    var copy = original
+
+    let next = copy[lower ..< upper].erase()
+
+    XCTAssertEqual(next, copy.index(after: copy.startIndex))
+    XCTAssertEqual(copy.map(\.value), ["a", "c"])
+    XCTAssertEqual(original.map(\.value), ["a", "b", "c"])
+  }
+
+  func test_dictionary_duplicateHintInsertionKeepsOriginalKeyAndValue() {
+    var dictionary: RedBlackTreeDictionary<LabeledKey, Int> = [
+      LabeledKey(order: 1, label: "1a"): 10,
+      LabeledKey(order: 2, label: "2a"): 20,
+    ]
+
+    let result = dictionary.insert(
+      key: LabeledKey(order: 1, label: "1b"),
+      value: 99,
+      hint: dictionary.endIndex
+    )
+
+    XCTAssertFalse(result.inserted)
+    XCTAssertEqual(dictionary[result.indexAfterInsert].key.label, "1a")
+    XCTAssertEqual(dictionary[result.indexAfterInsert].value, 10)
+    XCTAssertEqual(dictionary.map(\.key.label), ["1a", "2a"])
+  }
+
+  func test_dictionaryAndMultiMap_encodeNilAsSecondPairElement() throws {
+    let encoder = JSONEncoder()
+    let decoder = JSONDecoder()
+    let dictionary: RedBlackTreeDictionary<Int, Int?> = [2: 20, 1: nil]
+    let map: RedBlackTreeMultiMap<Int, Int?> = [(2, 20), (1, nil), (1, 10)]
+
+    XCTAssertEqual(
+      try decoder.decode([[Int?]].self, from: encoder.encode(dictionary)),
+      [[1, nil], [2, 20]]
+    )
+    XCTAssertEqual(
+      try decoder.decode([[Int?]].self, from: encoder.encode(map)),
+      [[1, nil], [1, 10], [2, 20]]
+    )
+  }
+
+  func test_collections_encodeThrowsForInfinityWhenEncoderRejectsIt() {
+    let encoder = JSONEncoder()
+    encoder.nonConformingFloatEncodingStrategy = .throw
+    let set: RedBlackTreeSet<Double> = [1, .infinity]
+    let multiset: RedBlackTreeMultiSet<Double> = [1, 1, .infinity]
+    let dictionary: RedBlackTreeDictionary<Int, Double> = [1: 10, 2: .infinity, 3: 30]
+    let map: RedBlackTreeMultiMap<Int, Double> = [(1, 10), (1, .infinity), (2, 30)]
+
+    XCTAssertThrowsError(try encoder.encode(set))
+    XCTAssertThrowsError(try encoder.encode(multiset))
+    XCTAssertThrowsError(try encoder.encode(dictionary))
+    XCTAssertThrowsError(try encoder.encode(map))
+  }
+
+  func test_multiMap_savedRangesExpireWhenOnlyTheirUpperBoundIsRemoved() {
+    let original: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (1, "b"), (2, "c"), (3, "d")]
+    let range = original.equalRange(1)
+    let lower = original.lowerBound(1)
+    let bounds = lower ..< original.lowerBound(2)
+    var copy = original
+    copy.eraseMulti(2)
+
+    func checkRanges() {
+      XCTAssertFalse(copy.containsSubrange(range))
+      XCTAssertFalse(copy.containsSubrange(bounds))
+      XCTAssertTrue(copy.isElement(at: lower))
+      XCTAssertTrue(copy.containsSubrange(copy.equalRange(1)))
+      XCTAssertEqual(Array(copy[1]), ["a", "b"])
+    }
+
+    checkRanges()
+    copy.insert((2, "new"))
+    checkRanges()
+    XCTAssertTrue(original.containsSubrange(range))
+    XCTAssertTrue(original.containsSubrange(bounds))
+  }
+
+  func test_multiMap_oldLimitStopsAtTheSameOccurrenceAfterInsertion() {
+    let original: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (1, "b"), (2, "c")]
+    let limit = original.index(after: original.startIndex)
+    var copy = original
+    copy.insert((0, "z"))
+
+    let start = copy.startIndex
+    let reached = copy.index(start, offsetBy: 2, limitedBy: limit)
+    XCTAssertEqual(reached.map { copy[$0].value }, "b")
+    XCTAssertNil(copy.index(start, offsetBy: 3, limitedBy: limit))
+    var position = start
+    XCTAssertFalse(copy.formIndex(&position, offsetBy: 3, limitedBy: limit))
+    XCTAssertEqual(copy[position].value, "b")
+  }
+
+  func test_selfDifferenceAndSymmetricDifferenceEmptyTheCopy() {
+    let set: RedBlackTreeSet = [1, 2]
+    var difference = set
+    var symmetric = set
+    difference.formDifference(difference)
+    symmetric.formSymmetricDifference(symmetric)
+    XCTAssertTrue(difference.isEmpty)
+    XCTAssertTrue(symmetric.isEmpty)
+    XCTAssertEqual(Array(set), [1, 2])
+
+    let multiset: RedBlackTreeMultiSet = [1, 1, 2]
+    var multiDifference = multiset
+    var multiSymmetric = multiset
+    multiDifference.formDifference(multiDifference)
+    multiSymmetric.formSymmetricDifference(multiSymmetric)
+    XCTAssertTrue(multiDifference.isEmpty)
+    XCTAssertTrue(multiSymmetric.isEmpty)
+    XCTAssertEqual(Array(multiset), [1, 1, 2])
+  }
+
+  func test_multiMap_keyGroupIteratorDistinguishesNilFromEnd() {
+    let map: RedBlackTreeMultiMap<Int, Int?> = [(0, 0), (1, nil), (1, 7), (1, nil), (2, 100)]
+    var iterator = map[1].makeIterator()
+
+    XCTAssertEqual(iterator.next(), .some(.none))
+    XCTAssertEqual(iterator.next(), .some(.some(7)))
+    XCTAssertEqual(iterator.next(), .some(.none))
+    XCTAssertEqual(iterator.next(), .none)
+    XCTAssertEqual(iterator.next(), .none)
+  }
+
+  func test_partialViews_sortedAndReversedRespectPositionsWithinEquivalentGroup() {
+    let map: RedBlackTreeMultiMap<Int, Int> = [(0, 0), (1, 4), (1, 3), (1, 2), (1, 1), (2, 0)]
+    let lower = map.index(after: map.lowerBound(1))
+    let upper = map.index(before: map.upperBound(1))
+    let view = map[lower ..< upper]
+    let sorted = view.sorted()
+    XCTAssertEqual(sorted.map(\.key), [1, 1])
+    XCTAssertEqual(sorted.map(\.value), [3, 2])
+    XCTAssertEqual(view.reversed().map(\.value), [2, 3])
+
+    let set = RedBlackTreeMultiSet(["d", "c", "b", "a"].map { LabeledKey(order: 1, label: $0) })
+    let middle = set[set.index(after: set.startIndex) ..< set.index(before: set.endIndex)]
+    XCTAssertEqual(middle.sorted().map(\.label), ["c", "b"])
+    XCTAssertEqual(middle.reversed().map(\.label), ["b", "c"])
+  }
+
+  func test_emptyRangesAreValidSubranges() {
+    let set = RedBlackTreeSet<Int>()
+    XCTAssertTrue(set.containsSubrange(...))
+    XCTAssertTrue(set.containsSubrange(set.equalRange(1)))
+    XCTAssertTrue(set.containsSubrange(set.endIndex ..< set.endIndex))
+
+    let multiset = RedBlackTreeMultiSet<Int>()
+    XCTAssertTrue(multiset.containsSubrange(...))
+    XCTAssertTrue(multiset.containsSubrange(multiset.equalRange(1)))
+    XCTAssertTrue(multiset.containsSubrange(multiset.endIndex ..< multiset.endIndex))
+
+    let dictionary = RedBlackTreeDictionary<Int, Int>()
+    XCTAssertTrue(dictionary.containsSubrange(...))
+    XCTAssertTrue(dictionary.containsSubrange(dictionary.equalRange(1)))
+    XCTAssertTrue(dictionary.containsSubrange(dictionary.endIndex ..< dictionary.endIndex))
+
+    let map = RedBlackTreeMultiMap<Int, Int>()
+    XCTAssertTrue(map.containsSubrange(...))
+    XCTAssertTrue(map.containsSubrange(map.equalRange(1)))
+    XCTAssertTrue(map.containsSubrange(map.endIndex ..< map.endIndex))
+
+    let nonempty: RedBlackTreeSet = [1, 3]
+    XCTAssertTrue(nonempty.containsSubrange(nonempty.equalRange(2)))
+  }
+
+  func test_rangeDirectionMattersWithinEquivalentGroup() {
+    let set: RedBlackTreeMultiSet = [1, 1]
+    let second = set.index(after: set.startIndex)
+    XCTAssertTrue(set.containsSubrange(set.startIndex ..< second))
+    XCTAssertFalse(set.containsSubrange(second ..< set.startIndex))
+
+    let map: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (1, "b")]
+    let last = map.index(after: map.startIndex)
+    XCTAssertTrue(map.containsSubrange(map.startIndex ..< last))
+    XCTAssertFalse(map.containsSubrange(last ..< map.startIndex))
+  }
+
+  func test_unlimitedNegativeOffsetMovesBackTwoPositionsFromEnd() {
+    func check<Index: Equatable>(
+      _ end: Index,
+      before: (Index) -> Index,
+      formIndex: (inout Index, Int) -> Void
+    ) {
+      var position = end
+      formIndex(&position, -2)
+      XCTAssertEqual(position, before(before(end)))
+    }
+
+    let set: RedBlackTreeSet = [1, 2, 3]
+    let multiset: RedBlackTreeMultiSet = [1, 2, 2, 3]
+    let dictionary: RedBlackTreeDictionary = [1: 1, 2: 2, 3: 3]
+    let map: RedBlackTreeMultiMap<Int, Int> = [(1, 1), (2, 2), (2, 3), (3, 4)]
+    check(set.endIndex, before: set.index(before:), formIndex: set.formIndex(_:offsetBy:))
+    check(multiset.endIndex, before: multiset.index(before:), formIndex: multiset.formIndex(_:offsetBy:))
+    check(dictionary.endIndex, before: dictionary.index(before:), formIndex: dictionary.formIndex(_:offsetBy:))
+    check(map.endIndex, before: map.index(before:), formIndex: map.formIndex(_:offsetBy:))
+  }
+
+  func test_multiSet_equivalentExtremesPreserveFirstAndLastOccurrences() {
+    var set = RedBlackTreeMultiSet<LabeledKey>()
+    for label in ["a", "b", "c"] {
+      set.insert(LabeledKey(order: 1, label: label))
+    }
+
+    XCTAssertEqual(set.first?.label, "a")
+    XCTAssertEqual(set.min()?.label, "a")
+    XCTAssertEqual(set.last?.label, "c")
+    XCTAssertEqual(set.max()?.label, "c")
+  }
+
+  func test_set_differenceKeepsRemainingLeftElementsAfterLastMatch() {
+    let lhs: RedBlackTreeSet = [1, 3, 5, 7]
+    let rhs: RedBlackTreeSet = [0, 3]
+    var copy = lhs
+    copy.formDifference(rhs)
+
+    XCTAssertEqual(Array(lhs.difference(rhs)), [1, 5, 7])
+    XCTAssertEqual(Array(copy), [1, 5, 7])
+    XCTAssertEqual(Array(lhs), [1, 3, 5, 7])
+    XCTAssertEqual(Array(rhs), [0, 3])
+  }
+
+  func test_set_emptyReceiverTakesRightElementsInUnionAndSymmetricDifference() {
+    let empty = RedBlackTreeSet<Int>()
+    let rhs: RedBlackTreeSet = [1, 3]
+    var union = empty
+    var symmetric = empty
+    union.formUnion(rhs)
+    symmetric.formSymmetricDifference(rhs)
+
+    XCTAssertEqual(Array(union), [1, 3])
+    XCTAssertEqual(Array(symmetric), [1, 3])
+    XCTAssertTrue(empty.isEmpty)
+    XCTAssertEqual(Array(rhs), [1, 3])
+  }
+
+  func test_set_missingFirstResolvesToEndWhilePastEndFails() {
+    let original: RedBlackTreeSet = [0, 2, 4]
+    let missing = RedBlackTreeSet<Int>.Bound.first(1)
+    let failed = RedBlackTreeSet<Int>.Bound.end.after
+    XCTAssertNil(original[missing])
+    XCTAssertNil(original[failed])
+    XCTAssertEqual(original[missing.before], 4)
+    XCTAssertNil(original[failed.before])
+
+    let full = RedBlackTreeSet<Int>.Bound.start ..< missing
+    let invalid = RedBlackTreeSet<Int>.Bound.start ..< failed
+    XCTAssertEqual(Array(original[full]), [0, 2, 4])
+    XCTAssertTrue(original[invalid].isEmpty)
+
+    var copy = original
+    copy.erase(full)
+    XCTAssertTrue(copy.isEmpty)
+    copy = original
+    copy.erase(invalid)
+    XCTAssertEqual(Array(copy), [0, 2, 4])
+
+    var visited: [Int] = []
+    copy = original
+    copy.erase(full) {
+      visited.append($0)
+      return $0 == 2
+    }
+    XCTAssertEqual(visited, [0, 2, 4])
+    XCTAssertEqual(Array(copy), [0, 4])
+
+    copy = original
+    copy.erase(invalid) { _ in
+      XCTFail("An invalid range must not visit elements")
+      return true
+    }
+    XCTAssertEqual(Array(copy), [0, 2, 4])
+  }
+
+  func test_multiSet_eraseFirstOffsetReturnsSelectedOccurrence() {
+    let members = ["a", "b", "c", "d"].map { LabeledKey(order: 1, label: $0) }
+    let original = RedBlackTreeMultiSet(members)
+    var copy = original
+
+    XCTAssertEqual(copy.erase(.first(members[0]).after)?.label, "b")
+    XCTAssertEqual(copy.map(\.label), ["a", "c", "d"])
+    XCTAssertEqual(original.map(\.label), ["a", "b", "c", "d"])
+  }
+
+  func test_multiMap_boundRangeInsideEquivalentGroupSelectsMiddleOccurrences() {
+    let original: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (1, "b"), (1, "c"), (1, "d")]
+    let bounds: RedBlackTreeMultiMap<Int, String>.BoundRangeExpression =
+      .first(1).after ..< .upperBound(1).before
+
+    var popped = original
+    let removed = popped[bounds].popLast()
+    XCTAssertEqual(removed?.key, 1)
+    XCTAssertEqual(removed?.value, "c")
+    XCTAssertEqual(popped.map(\.value), ["a", "b", "d"])
+
+    var erased = original
+    erased.erase(bounds)
+    XCTAssertEqual(erased.map(\.value), ["a", "d"])
+    XCTAssertEqual(original.map(\.value), ["a", "b", "c", "d"])
+  }
+
+  func test_set_eraseReturnsSuccessorForEmptyAndNonemptyEqualRanges() {
+    var set: RedBlackTreeSet = [1, 3, 5]
+    let next = set.erase(set.equalRange(2))
+    XCTAssertEqual(next, set.find(3))
+    XCTAssertEqual(Array(set), [1, 3, 5])
+
+    let successor = set.erase(set.equalRange(3))
+    XCTAssertEqual(successor, set.find(5))
+    XCTAssertEqual(Array(set), [1, 5])
+  }
+
+  func test_multiMap_eraseReturnsNextEquivalentOccurrenceInCopy() {
+    let original: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (1, "b"), (1, "c"), (1, "d")]
+    let middle = original.index(after: original.startIndex)
+    let successor = original.index(after: middle)
+    var copy = original
+    let next = copy.erase(middle...middle)
+
+    XCTAssertEqual(copy.map(\.value), ["a", "c", "d"])
+    XCTAssertEqual(next, copy.index(after: copy.startIndex))
+    guard copy.isElement(at: next), copy.isElement(at: successor) else {
+      return XCTFail("Expected both indices to identify the surviving element")
+    }
+    XCTAssertEqual(copy[next].value, "c")
+    XCTAssertEqual(copy[successor].value, "c")
+    XCTAssertEqual(original.map(\.value), ["a", "b", "c", "d"])
+  }
+
+  func test_multiMap_closedRangePredicateFirstMatchesAtUpperBound() {
+    let original: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (1, "b"), (1, "c"), (1, "d")]
+    let lower = original.index(after: original.startIndex)
+    let upper = original.index(after: lower)
+    var copy = original
+    var visited: [String] = []
+
+    copy.erase(lower...upper) {
+      visited.append($0.value)
+      return $0.value == "c"
+    }
+
+    XCTAssertEqual(visited, ["b", "c"])
+    XCTAssertEqual(copy.map(\.value), ["a", "b", "d"])
+    XCTAssertEqual(original.map(\.value), ["a", "b", "c", "d"])
+  }
+
+  func test_multiMap_partialRemovalIncludesUpperOccurrenceOnlyForClosedRange() {
+    let original: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (1, "b"), (1, "c"), (1, "d")]
+    let upper = original.index(after: original.startIndex)
+    let next = original.index(after: upper)
+
+    var before = original
+    before.removeSubrange(..<upper)
+    XCTAssertEqual(before.map(\.value), ["b", "c", "d"])
+    XCTAssertTrue(before.isElement(at: upper))
+    XCTAssertTrue(before.isElement(at: next))
+
+    var through = original
+    through.removeSubrange(...upper)
+    XCTAssertEqual(through.map(\.value), ["c", "d"])
+    XCTAssertFalse(through.isElement(at: upper))
+    XCTAssertTrue(through.isElement(at: next))
+    XCTAssertEqual(original.map(\.value), ["a", "b", "c", "d"])
+  }
+
+  func test_endpointPairsKeepTheirKeysAndValuesOnPopAndRemove() {
+    func check(_ pair: (key: Int, value: String)?, _ key: Int, _ value: String, line: UInt = #line) {
+      XCTAssertEqual(pair?.key, key, line: line)
+      XCTAssertEqual(pair?.value, value, line: line)
+    }
+
+    let dictionary: RedBlackTreeDictionary = [1: "a", 2: "b"]
+    var d = dictionary
+    check(d.popFirst(), 1, "a")
+    d = dictionary
+    check(d.popLast(), 2, "b")
+    d = dictionary
+    check(d.removeFirst(), 1, "a")
+    d = dictionary
+    check(d.removeLast(), 2, "b")
+
+    let map: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (2, "b")]
+    var m = map
+    check(m.popFirst(), 1, "a")
+    m = map
+    check(m.popLast(), 2, "b")
+    m = map
+    check(m.removeFirst(), 1, "a")
+    m = map
+    check(m.removeLast(), 2, "b")
+  }
+
+  func test_multiSet_popOnlyElementFromEitherEndEmptiesCopy() {
+    let original: RedBlackTreeMultiSet = [7]
+    var front = original
+    XCTAssertEqual(front.popFirst(), 7)
+    XCTAssertTrue(front.isEmpty)
+    XCTAssertNil(front.popFirst())
+
+    var back = original
+    XCTAssertEqual(back.popLast(), 7)
+    XCTAssertTrue(back.isEmpty)
+    XCTAssertNil(back.popLast())
+    XCTAssertEqual(Array(original), [7])
+  }
+
+  func test_multiMap_popOnlyPairFromEitherEndEmptiesCopy() {
+    let original: RedBlackTreeMultiMap<Int, String> = [(7, "a")]
+    var front = original
+    let first = front.popFirst()
+    XCTAssertEqual(first?.key, 7)
+    XCTAssertEqual(first?.value, "a")
+    XCTAssertTrue(front.isEmpty)
+    XCTAssertNil(front.popFirst())
+
+    var back = original
+    let last = back.popLast()
+    XCTAssertEqual(last?.key, 7)
+    XCTAssertEqual(last?.value, "a")
+    XCTAssertTrue(back.isEmpty)
+    XCTAssertNil(back.popLast())
+    XCTAssertEqual(original.map(\.key), [7])
+    XCTAssertEqual(original.map(\.value), ["a"])
+  }
+
+  func test_multiSet_sharedMiddleUpdatePreservesOccurrenceInBothTrees() {
+    let original = RedBlackTreeMultiSet(["a", "b", "c"].map { LabeledKey(order: 1, label: $0) })
+    let i = original.index(after: original.startIndex)
+    var copy = original
+    let old = copy.update(LabeledKey(order: 1, label: "X"), at: i)
+
+    XCTAssertEqual(old.label, "b")
+    XCTAssertEqual(copy.map(\.label), ["a", "X", "c"])
+    XCTAssertEqual(original.map(\.label), ["a", "b", "c"])
+    XCTAssertTrue(copy.isElement(at: i))
+    XCTAssertTrue(original.isElement(at: i))
+    XCTAssertEqual(copy[i].label, "X")
+    XCTAssertEqual(original[i].label, "b")
+  }
+
+  func test_multiMap_sharedMiddleUpdatePreservesOccurrenceInBothTrees() {
+    let original: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (1, "b"), (1, "c")]
+    let i = original.index(after: original.startIndex)
+    var copy = original
+    let old = copy.updateValue("X", at: i)
+
+    XCTAssertEqual(old, "b")
+    XCTAssertEqual(copy.map(\.value), ["a", "X", "c"])
+    XCTAssertEqual(original.map(\.value), ["a", "b", "c"])
+    XCTAssertTrue(copy.isElement(at: i))
+    XCTAssertTrue(original.isElement(at: i))
+    XCTAssertEqual(copy[i].value, "X")
+    XCTAssertEqual(original[i].value, "b")
+  }
+
+  func test_duplicateInsertReturnsStoredKeyInDictionaryAndNewKeyInMultiMap() {
+    let a = LabeledKey(order: 1, label: "a")
+    let b = LabeledKey(order: 1, label: "b")
+    let dictionary: RedBlackTreeDictionary<LabeledKey, Int> = [a: 10]
+    let map: RedBlackTreeMultiMap<LabeledKey, Int> = [(a, 10)]
+
+    for labeled in [false, true] {
+      var unique = dictionary
+      let rejected = labeled ? unique.insert(key: b, value: 99) : unique.insert((b, 99))
+      XCTAssertFalse(rejected.inserted)
+      XCTAssertEqual(rejected.memberAfterInsert.key.label, "a")
+      XCTAssertEqual(rejected.memberAfterInsert.value, 10)
+      XCTAssertEqual(unique.map(\.key.label), ["a"])
+      XCTAssertEqual(unique.map(\.value), [10])
+
+      var multi = map
+      let added = labeled ? multi.insert(key: b, value: 99) : multi.insert((b, 99))
+      XCTAssertTrue(added.inserted)
+      XCTAssertEqual(added.memberAfterInsert.key.label, "b")
+      XCTAssertEqual(added.memberAfterInsert.value, 99)
+      XCTAssertEqual(multi.map(\.key.label), ["a", "b"])
+      XCTAssertEqual(multi.map(\.value), [10, 99])
+    }
+  }
+
+  func test_set_mergeSetKeepsLeftMembersOnCollision() {
+    let lhs = RedBlackTreeSet([1, 3].map { LabeledKey(order: $0, label: "\($0)a") })
+    let rhs = RedBlackTreeSet([1, 2, 3].map { LabeledKey(order: $0, label: "\($0)b") })
+    var copy = lhs
+    copy.merge(rhs)
+
+    XCTAssertEqual(copy.map(\.label), ["1a", "2b", "3a"])
+    XCTAssertEqual(lhs.merging(rhs).map(\.label), ["1a", "2b", "3a"])
+    XCTAssertEqual(lhs.map(\.label), ["1a", "3a"])
+    XCTAssertEqual(rhs.map(\.label), ["1b", "2b", "3b"])
+  }
+
+  func test_multiSet_selfInsertionRepeatsEachGroupInOrder() {
+    let original: RedBlackTreeMultiSet<LabeledKey> = [
+      LabeledKey(order: 1, label: "a"), LabeledKey(order: 1, label: "b"),
+      LabeledKey(order: 2, label: "c"),
+    ]
+    var copy = original
+    copy.insert(contentsOf: copy)
+    let result = original.inserting(contentsOf: original)
+
+    let expected = ["a", "b", "a", "b", "c", "c"]
+    XCTAssertEqual(copy.map(\.label), expected)
+    XCTAssertEqual(result.map(\.label), expected)
+    XCTAssertEqual(original.map(\.label), ["a", "b", "c"])
+  }
+
+  func test_multiMap_bulkInsertionPreservesIndexOfExistingOccurrence() {
+    let original: RedBlackTreeMultiMap<Int, String> = [(2, "a"), (2, "b")]
+    let i = original.index(after: original.startIndex)
+    let pairs = [(1, "x"), (2, "c")]
+
+    for useSequence in [false, true] {
+      var copy = original
+      if useSequence {
+        copy.insert(contentsOf: SinglePassSequence(pairs))
+      } else {
+        copy.insert(contentsOf: RedBlackTreeMultiMap(keysWithValues: pairs))
+      }
+
+      XCTAssertEqual(copy.map(\.value), ["x", "a", "b", "c"])
+      XCTAssertEqual(original.map(\.value), ["a", "b"])
+      guard copy.isElement(at: i) else { return XCTFail("Expected the saved index to remain valid") }
+      XCTAssertEqual(copy[i].value, "b")
+      XCTAssertTrue(original.isElement(at: i))
+      XCTAssertEqual(original[i].value, "b")
+    }
+  }
+
+  func test_singlePassInitializationKeepsTheFirstElement() {
+    let unique = SinglePassSequence([3, 1, 2, 1])
+    XCTAssertEqual(Array(RedBlackTreeSet(unique)), [1, 2, 3])
+    XCTAssertTrue(unique.isExhausted)
+    XCTAssertEqual(unique.makeIteratorCount, 1)
+
+    let multi = SinglePassSequence([3, 1, 2, 1])
+    XCTAssertEqual(Array(RedBlackTreeMultiSet(multi)), [1, 1, 2, 3])
+    XCTAssertTrue(multi.isExhausted)
+    XCTAssertEqual(multi.makeIteratorCount, 1)
+  }
+
+  func test_multiMap_groupingKeepsEachComputedKey() {
+    let map = RedBlackTreeMultiMap(grouping: [12, 20, 11]) {
+      LabeledKey(order: $0 / 10, label: String($0))
+    }
+    XCTAssertEqual(map.map(\.key.label), ["12", "11", "20"])
+    XCTAssertEqual(map.map(\.value), [12, 11, 20])
+  }
+
+  func test_multiMap_mapValuesKeepsEachKeyEvenForNilResults() {
+    let original: RedBlackTreeMultiMap<LabeledKey, Int> = [
+      (LabeledKey(order: 1, label: "a"), 10),
+      (LabeledKey(order: 1, label: "b"), 20),
+      (LabeledKey(order: 1, label: "c"), 30),
+    ]
+    let result = original.mapValues { $0 == 20 ? nil : $0 + 1 }
+
+    XCTAssertEqual(result.map(\.key.label), ["a", "b", "c"])
+    XCTAssertEqual(result.map(\.value), [11, nil, 31])
+    XCTAssertEqual(original.map(\.key.label), ["a", "b", "c"])
+    XCTAssertEqual(original.map(\.value), [10, 20, 30])
+  }
+
+  func test_dictionary_subscriptWritesBackInsertionAndRemovalOnThrow() {
+    struct Stop: Error {}
+    func assignThenThrow(_ value: inout Int?, _ replacement: Int?) throws {
+      value = replacement
+      throw Stop()
+    }
+
+    let original: RedBlackTreeDictionary = [1: 10, 3: 30]
+    var inserted = original
+    XCTAssertThrowsError(try assignThenThrow(&inserted[2], 20)) { XCTAssertTrue($0 is Stop) }
+    XCTAssertEqual(inserted, [1: 10, 2: 20, 3: 30])
+
+    var removed = original
+    XCTAssertThrowsError(try assignThenThrow(&removed[1], nil)) { XCTAssertTrue($0 is Stop) }
+    XCTAssertEqual(removed, [3: 30])
+    XCTAssertEqual(original, [1: 10, 3: 30])
+  }
+
+  func test_multiMap_compactMapValuesKeepsLaterMatchesAfterSkippingOne() {
+    let original: RedBlackTreeMultiMap<Int, Int> = [(1, 10), (1, 11), (1, 12), (1, 13), (2, 20)]
+    var visited: [Int] = []
+    let result = original.compactMapValues { value -> Int? in
+      visited.append(value)
+      return value == 11 ? nil : value * 2
+    }
+
+    XCTAssertEqual(visited, [10, 11, 12, 13, 20])
+    XCTAssertEqual(result.map(\.key), [1, 1, 1, 2])
+    XCTAssertEqual(result.map(\.value), [20, 24, 26, 40])
+    XCTAssertEqual(original.map(\.value), [10, 11, 12, 13, 20])
+  }
+
+  func test_interiorMissingKeyDoesNotMatchNextLargerKey() {
+    let set: RedBlackTreeSet = [1, 3]
+    let multiset: RedBlackTreeMultiSet = [1, 3, 3]
+    let dictionary: RedBlackTreeDictionary = [1: 10, 3: 30]
+    let map: RedBlackTreeMultiMap<Int, Int> = [(1, 10), (3, 30), (3, 31)]
+
+    XCTAssertNil(set.firstIndex(of: 2))
+    XCTAssertEqual(set.count(of: 2), 0)
+    XCTAssertNil(multiset.firstIndex(of: 2))
+    XCTAssertEqual(multiset.count(of: 2), 0)
+    XCTAssertFalse(dictionary.contains(key: 2))
+    XCTAssertEqual(dictionary.count(forKey: 2), 0)
+    XCTAssertFalse(map.contains(key: 2))
+    XCTAssertEqual(map.count(forKey: 2), 0)
+  }
+
+  func test_rangeAtIntMaxIsEmptyOrSingletonDependingOnUpperBound() {
+    XCTAssertTrue(RedBlackTreeSet(Int.max ..< Int.max).isEmpty)
+    XCTAssertEqual(Array(RedBlackTreeSet(Int.max ... Int.max)), [Int.max])
+    XCTAssertTrue(RedBlackTreeMultiSet(Int.max ..< Int.max).isEmpty)
+    XCTAssertEqual(Array(RedBlackTreeMultiSet(Int.max ... Int.max)), [Int.max])
+  }
+
+  func test_middleInsertionReturnsIndexOfNewMemberInSharedCopies() {
+    let set: RedBlackTreeSet = [1, 3]
+    var setCopy = set
+    let member = setCopy.index(inserting: 2)
+    XCTAssertTrue(member.inserted)
+    XCTAssertEqual(member.index, setCopy.index(after: setCopy.startIndex))
+    XCTAssertEqual(setCopy[member.index], 2)
+    XCTAssertEqual(Array(setCopy), [1, 2, 3])
+    XCTAssertEqual(Array(set), [1, 3])
+
+    let dictionary: RedBlackTreeDictionary = [1: 10, 3: 30]
+    var copy = dictionary
+    let pair = copy.index(inserting: (2, 20))
+    XCTAssertTrue(pair.inserted)
+    XCTAssertEqual(pair.index, copy.index(after: copy.startIndex))
+    XCTAssertEqual(copy[pair.index].key, 2)
+    XCTAssertEqual(copy[pair.index].value, 20)
+    XCTAssertEqual(copy, [1: 10, 2: 20, 3: 30])
+    XCTAssertEqual(dictionary, [1: 10, 3: 30])
+  }
+
+  func test_dictionary_lastNilPairReplacesBothKeyAndValue() {
+    let input = SinglePassSequence<(LabeledKey, Int?)>([
+      (LabeledKey(order: 1, label: "a"), 10),
+      (LabeledKey(order: 1, label: "b"), 20),
+      (LabeledKey(order: 2, label: "x"), 30),
+      (LabeledKey(order: 1, label: "c"), nil),
+    ])
+    let dictionary = RedBlackTreeDictionary(keysWithValues: input)
+    XCTAssertEqual(dictionary.map(\.key.label), ["c", "x"])
+    XCTAssertEqual(dictionary.map(\.value), [nil, 30])
+  }
 }
 

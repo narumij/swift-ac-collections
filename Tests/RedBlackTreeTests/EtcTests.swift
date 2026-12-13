@@ -1027,5 +1027,92 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
       XCTAssertEqual(map.map(\.value), ["z", "a", "b", "e"])
     }
   }
+
+  func test_multiMap_indexInserting_returnsNewOccurrenceBeforeNextKey() {
+    var map: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (3, "z")]
+    let result = map.index(inserting: (1, "b"))
+
+    XCTAssertTrue(result.inserted)
+    XCTAssertEqual(map[result.index].value, "b")
+    XCTAssertEqual(map.map(\.value), ["a", "b", "z"])
+  }
+
+  func test_multiMap_singleClosedRangeRemovesOnlyTheMiddleOccurrence() {
+    let original: RedBlackTreeMultiMap<Int, String> = [(2, "a"), (2, "b"), (2, "c")]
+    let i = original.index(after: original.startIndex)
+    var copy = original
+    copy.removeSubrange(i...i)
+
+    XCTAssertEqual(copy.map(\.value), ["a", "c"])
+    XCTAssertEqual(original.map(\.value), ["a", "b", "c"])
+  }
+
+  func test_set_mergeSequence_keepsExistingMembersBeforeAndAfterFirstInsertion() {
+    struct Member: Comparable {
+      let key: Int
+      let label: String
+      static func == (lhs: Self, rhs: Self) -> Bool { lhs.key == rhs.key }
+      static func < (lhs: Self, rhs: Self) -> Bool { lhs.key < rhs.key }
+    }
+
+    let original: RedBlackTreeSet<Member> = [
+      Member(key: 1, label: "1a"), Member(key: 3, label: "3a"),
+    ]
+    let input = [
+      Member(key: 1, label: "1b"), Member(key: 2, label: "2b"), Member(key: 3, label: "3b"),
+    ]
+    var copy = original
+    copy.merge(SinglePassSequence(input))
+    let result = original.merging(SinglePassSequence(input))
+
+    XCTAssertEqual(copy.map(\.label), ["1a", "2b", "3a"])
+    XCTAssertEqual(result.map(\.label), ["1a", "2b", "3a"])
+    XCTAssertEqual(original.map(\.label), ["1a", "3a"])
+  }
+
+  func test_dictionary_missingKeyAfterThrow_isInsertedOnlyByDefaultSubscript() {
+    struct Stop: Error {}
+    var defaults = 0
+    func fallback() -> Int {
+      defaults += 1
+      return 20
+    }
+    func edit(_ value: inout Int) throws {
+      value += 5
+      throw Stop()
+    }
+
+    let original: RedBlackTreeDictionary<Int, Int> = [1: 10]
+    var subscriptCopy = original
+    XCTAssertThrowsError(try edit(&subscriptCopy[2, default: fallback()])) {
+      XCTAssertTrue($0 is Stop)
+    }
+    XCTAssertEqual(defaults, 1)
+    XCTAssertEqual(subscriptCopy[2], 25)
+
+    var modifyCopy = original
+    XCTAssertThrowsError(try modifyCopy.modifyValue(forKey: 2, default: fallback(), edit)) {
+      XCTAssertTrue($0 is Stop)
+    }
+    XCTAssertEqual(defaults, 2)
+    XCTAssertNil(modifyCopy[2])
+    XCTAssertNil(original[2])
+  }
+
+  func test_dictionary_swapAtUsesIndicesFromBeforeAndAfterCopy() throws {
+    let original: RedBlackTreeDictionary<Int, Int> = [1: 10, 2: 20, 3: 30]
+    let oldIndex = try XCTUnwrap(original.index(forKey: 2))
+    var copy = original
+    copy.removeValue(forKey: 1)
+    copy[4] = 40
+    let newIndex = try XCTUnwrap(copy.index(forKey: 4))
+    let beforeSwap = copy
+    copy.values.swapAt(oldIndex, newIndex)
+
+    XCTAssertEqual(copy.map(\.key), [2, 3, 4])
+    XCTAssertEqual(copy.map(\.value), [40, 30, 20])
+    XCTAssertEqual(original.map(\.value), [10, 20, 30])
+    XCTAssertEqual(beforeSwap.map(\.value), [20, 30, 40])
+  }
 }
 

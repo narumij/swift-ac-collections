@@ -976,13 +976,16 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
     XCTAssertEqual(set.firstIndex(after: 10), set.startIndex)
     XCTAssertEqual(set.lastIndex(before: 30), set.startIndex)
 
-    let multiset: RedBlackTreeMultiSet = [20, 20]
+    let multiset: RedBlackTreeMultiSet = [20, 20, 20]
+    XCTAssertEqual(multiset.firstIndex(of: 20), multiset.startIndex)
+    XCTAssertEqual(multiset.count(of: 20), 3)
     XCTAssertEqual(multiset.firstIndex(after: 10), multiset.startIndex)
     XCTAssertEqual(multiset.lastIndex(before: 30), multiset.index(before: multiset.endIndex))
 
-    let map: RedBlackTreeMultiMap<Int, String> = [(20, "a"), (20, "b")]
+    let map: RedBlackTreeMultiMap<Int, String> = [(20, "a"), (20, "b"), (20, "c")]
+    XCTAssertEqual(map.firstIndex(after: 10), map.startIndex)
     XCTAssertEqual(map.firstIndex(after: 10).map { map[$0].value }, "a")
-    XCTAssertEqual(map.lastIndex(before: 30).map { map[$0].value }, "b")
+    XCTAssertEqual(map.lastIndex(before: 30).map { map[$0].value }, "c")
   }
 
   func test_dictionary_reinsertingKeysAfterRemoveAllKeepingCapacity() {
@@ -1824,12 +1827,35 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
     let dictionary: RedBlackTreeDictionary = [1: 10, 3: 30]
     let map: RedBlackTreeMultiMap<Int, Int> = [(1, 10), (3, 30), (3, 31)]
 
+    XCTAssertEqual(set.find(2), set.endIndex)
+    XCTAssertEqual(set.lowerBound(2), set.index(after: set.startIndex))
     XCTAssertNil(set.firstIndex(of: 2))
     XCTAssertEqual(set.count(of: 2), 0)
+    XCTAssertEqual(set.count(of: 3), 1)
+
+    XCTAssertEqual(multiset.find(2), multiset.endIndex)
+    XCTAssertEqual(multiset.lowerBound(2), multiset.index(after: multiset.startIndex))
+    XCTAssertFalse(multiset.contains(2))
     XCTAssertNil(multiset.firstIndex(of: 2))
     XCTAssertEqual(multiset.count(of: 2), 0)
+
+    let next = dictionary.index(after: dictionary.startIndex)
+    let range = dictionary[dictionary.equalRange(2)]
+    XCTAssertEqual(dictionary.find(2), dictionary.endIndex)
+    XCTAssertNil(dictionary.index(forKey: 2))
+    XCTAssertEqual(dictionary.lowerBound(2), next)
+    XCTAssertEqual(dictionary.upperBound(2), next)
+    XCTAssertEqual(range.startIndex, next)
+    XCTAssertEqual(range.endIndex, next)
     XCTAssertFalse(dictionary.contains(key: 2))
     XCTAssertEqual(dictionary.count(forKey: 2), 0)
+
+    let mapNext = map.index(after: map.startIndex)
+    let mapRange = map[map.equalRange(2)]
+    XCTAssertEqual(map.find(2), map.endIndex)
+    XCTAssertEqual(map.lowerBound(2), mapNext)
+    XCTAssertEqual(mapRange.startIndex, mapNext)
+    XCTAssertEqual(mapRange.endIndex, mapNext)
     XCTAssertFalse(map.contains(key: 2))
     XCTAssertEqual(map.count(forKey: 2), 0)
   }
@@ -2352,6 +2378,297 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
     XCTAssertEqual(rhs.map(\.label), ["u", "x", "y", "c", "d", "e", "f"])
     guard copy.isElement(at: i) else { return XCTFail("Saved index must remain valid") }
     XCTAssertEqual(copy[i].label, "a")
+  }
+
+  func test_codable_emptyTreesEncodeAsEmptyArrays() throws {
+    let encoder = JSONEncoder()
+    let decoder = JSONDecoder()
+    XCTAssertEqual(try decoder.decode([Int].self, from: encoder.encode(RedBlackTreeSet<Int>())), [])
+    XCTAssertEqual(try decoder.decode([Int].self, from: encoder.encode(RedBlackTreeMultiSet<Int>())), [])
+    XCTAssertEqual(
+      try decoder.decode([[Int]].self, from: encoder.encode(RedBlackTreeDictionary<Int, Int>())), [])
+    XCTAssertEqual(
+      try decoder.decode([[Int]].self, from: encoder.encode(RedBlackTreeMultiMap<Int, Int>())), [])
+  }
+
+  private struct UnknownCountDecoder: Decoder {
+    let base: Decoder
+    var codingPath: [CodingKey] { base.codingPath }
+    var userInfo: [CodingUserInfoKey: Any] { base.userInfo }
+
+    func container<Key: CodingKey>(keyedBy type: Key.Type) throws -> KeyedDecodingContainer<Key> {
+      try base.container(keyedBy: type)
+    }
+
+    func singleValueContainer() throws -> SingleValueDecodingContainer {
+      try base.singleValueContainer()
+    }
+
+    func unkeyedContainer() throws -> UnkeyedDecodingContainer {
+      Container(base: try base.unkeyedContainer())
+    }
+
+    private struct Container: UnkeyedDecodingContainer {
+      var base: UnkeyedDecodingContainer
+      var count: Int? { nil }
+      var codingPath: [CodingKey] { base.codingPath }
+      var isAtEnd: Bool { base.isAtEnd }
+      var currentIndex: Int { base.currentIndex }
+
+      mutating func decodeNil() throws -> Bool { try base.decodeNil() }
+      mutating func decode<T: Decodable>(_ type: T.Type) throws -> T { try base.decode(type) }
+      mutating func superDecoder() throws -> Decoder { try base.superDecoder() }
+
+      mutating func nestedUnkeyedContainer() throws -> UnkeyedDecodingContainer {
+        try base.nestedUnkeyedContainer()
+      }
+
+      mutating func nestedContainer<Key: CodingKey>(
+        keyedBy type: Key.Type
+      ) throws -> KeyedDecodingContainer<Key> {
+        try base.nestedContainer(keyedBy: type)
+      }
+    }
+  }
+
+  private struct UnknownCount<T: Decodable>: Decodable {
+    let value: T
+
+    init(from decoder: Decoder) throws {
+      value = try T(from: UnknownCountDecoder(base: decoder))
+    }
+  }
+
+  func test_codable_unknownCountReadsThroughEndOfInput() throws {
+    let decoder = JSONDecoder()
+    let elements = Data("[3,1,2]".utf8)
+    let pairs = Data("[[3,30],[1,10],[2,20]]".utf8)
+    let set = try decoder.decode(UnknownCount<RedBlackTreeSet<Int>>.self, from: elements)
+    let multi = try decoder.decode(UnknownCount<RedBlackTreeMultiSet<Int>>.self, from: elements)
+    let dict = try decoder.decode(UnknownCount<RedBlackTreeDictionary<Int, Int>>.self, from: pairs)
+    let map = try decoder.decode(UnknownCount<RedBlackTreeMultiMap<Int, Int>>.self, from: pairs)
+
+    XCTAssertEqual(Array(set.value), [1, 2, 3])
+    XCTAssertEqual(Array(multi.value), [1, 2, 3])
+    XCTAssertEqual(dict.value, [1: 10, 2: 20, 3: 30])
+    XCTAssertEqual(map.value, [(1, 10), (2, 20), (3, 30)])
+  }
+
+  func test_codable_rejectsNonArraysAndInvalidElementsAfterValidPrefix() {
+    let decoder = JSONDecoder()
+    for json in ["null", "{}", "[1,null,2]", #"[1,"bad",2]"#, "[1,2,false]"] {
+      let data = Data(json.utf8)
+      XCTAssertThrowsError(try decoder.decode(RedBlackTreeSet<Int>.self, from: data), json)
+      XCTAssertThrowsError(try decoder.decode(RedBlackTreeMultiSet<Int>.self, from: data), json)
+    }
+    for json in [
+      "null", "{}", "[[1,10],null,[2,20]]", #"[[1,10],[2,"bad"],[3,30]]"#, "[[1,10],[2,20],false]",
+    ] {
+      let data = Data(json.utf8)
+      XCTAssertThrowsError(try decoder.decode(RedBlackTreeDictionary<Int, Int?>.self, from: data), json)
+      XCTAssertThrowsError(try decoder.decode(RedBlackTreeMultiMap<Int, Int?>.self, from: data), json)
+    }
+  }
+
+  func test_codable_rejectsThirdPairItemEvenWhenNull() {
+    let data = Data("[[1,10],[2,20,null]]".utf8)
+    func check<T: Decodable>(_ type: T.Type) {
+      XCTAssertThrowsError(try JSONDecoder().decode(type, from: data)) { error in
+        guard case DecodingError.dataCorrupted = error else {
+          return XCTFail("Expected dataCorrupted, got \(error)")
+        }
+      }
+    }
+    check(RedBlackTreeDictionary<Int, Int?>.self)
+    check(RedBlackTreeMultiMap<Int, Int?>.self)
+  }
+
+  private struct CodableMember: Comparable, Codable {
+    let raw: Int
+    private struct Stop: Error {}
+
+    static func == (lhs: Self, rhs: Self) -> Bool { lhs.raw / 10 == rhs.raw / 10 }
+    static func < (lhs: Self, rhs: Self) -> Bool { lhs.raw / 10 < rhs.raw / 10 }
+
+    init(_ raw: Int) { self.raw = raw }
+
+    init(from decoder: Decoder) throws {
+      raw = try decoder.singleValueContainer().decode(Int.self)
+      if raw == 99 { throw Stop() }
+    }
+
+    func encode(to encoder: Encoder) throws {
+      if raw == 99 { throw Stop() }
+      var container = encoder.singleValueContainer()
+      try container.encode(raw)
+    }
+  }
+
+  func test_codable_equivalentMembersRetainRepresentationsAndPairedValues() throws {
+    let elements = [21, 10, 23, 30, 22]
+    let pairs = [[21, 1], [10, 2], [23, 3], [30, 4], [22, 5]]
+    let expected = [[10, 2], [21, 1], [22, 5], [23, 3], [30, 4]]
+    let encoder = JSONEncoder()
+    let decoder = JSONDecoder()
+    let multi = try decoder.decode(
+      RedBlackTreeMultiSet<CodableMember>.self, from: encoder.encode(elements))
+    let map = try decoder.decode(
+      RedBlackTreeMultiMap<CodableMember, Int>.self, from: encoder.encode(pairs))
+    XCTAssertEqual(multi.map(\.raw).sorted(), elements.sorted())
+    XCTAssertEqual(map.map { [$0.key.raw, $0.value] }.sorted { $0[0] < $1[0] }, expected)
+
+    var source = RedBlackTreeMultiSet<CodableMember>()
+    var sourceMap = RedBlackTreeMultiMap<CodableMember, Int>()
+    for pair in pairs {
+      let member = CodableMember(pair[0])
+      source.insert(member)
+      sourceMap.insert((member, pair[1]))
+    }
+    let encoded = try decoder.decode([Int].self, from: encoder.encode(source))
+    let encodedPairs = try decoder.decode([[Int]].self, from: encoder.encode(sourceMap))
+    XCTAssertEqual(encoded.sorted(), elements.sorted())
+    XCTAssertEqual(encodedPairs.sorted { $0.lexicographicallyPrecedes($1) }, expected)
+  }
+
+  func test_codable_propagatesMemberAndKeyDecodingErrors() {
+    let decoder = JSONDecoder()
+    let elements = Data("[10,99,20]".utf8)
+    let pairs = Data("[[10,1],[99,2],[20,3]]".utf8)
+    XCTAssertThrowsError(try decoder.decode(RedBlackTreeSet<CodableMember>.self, from: elements))
+    XCTAssertThrowsError(try decoder.decode(RedBlackTreeMultiSet<CodableMember>.self, from: elements))
+    XCTAssertThrowsError(try decoder.decode(RedBlackTreeDictionary<CodableMember, Int>.self, from: pairs))
+    XCTAssertThrowsError(try decoder.decode(RedBlackTreeMultiMap<CodableMember, Int>.self, from: pairs))
+  }
+
+  func test_codable_propagatesMemberAndKeyEncodingErrors() {
+    let encoder = JSONEncoder()
+    let members = [10, 99, 100].map(CodableMember.init)
+    let pairs = members.map { ($0, $0.raw) }
+    XCTAssertThrowsError(try encoder.encode(RedBlackTreeSet(members)))
+    XCTAssertThrowsError(try encoder.encode(RedBlackTreeMultiSet(members)))
+    XCTAssertThrowsError(try encoder.encode(RedBlackTreeDictionary(uniqueKeysWithValues: pairs)))
+    XCTAssertThrowsError(try encoder.encode(RedBlackTreeMultiMap(keysWithValues: pairs)))
+  }
+
+  func test_codable_missingRequiredFieldDoesNotEndInput() throws {
+    struct Member: Decodable, Comparable {
+      let k: Int
+      let values: [Int]
+      static func == (lhs: Self, rhs: Self) -> Bool { lhs.k == rhs.k }
+      static func < (lhs: Self, rhs: Self) -> Bool { lhs.k < rhs.k }
+    }
+    let decoder = JSONDecoder()
+    let valid = Data(#"[{"k":1,"values":[]}]"#.utf8)
+    let invalid = Data(#"[{"k":1,"values":[]},{"k":2}]"#.utf8)
+    XCTAssertEqual(try decoder.decode(RedBlackTreeSet<Member>.self, from: valid).first?.values, [])
+    XCTAssertEqual(try decoder.decode(RedBlackTreeMultiSet<Member>.self, from: valid).first?.values, [])
+    XCTAssertThrowsError(try decoder.decode(RedBlackTreeSet<Member>.self, from: invalid))
+    XCTAssertThrowsError(try decoder.decode(RedBlackTreeMultiSet<Member>.self, from: invalid))
+  }
+
+  func test_viewComparisonsKeepFirstElementOfSinglePassInput() {
+    let empty = RedBlackTreeSet<Int>()[...]
+    let keys = RedBlackTreeSet([1, 2])[...]
+    XCTAssertFalse(empty.elementsEqual(SinglePassSequence([1])))
+    XCTAssertTrue(empty.lexicographicallyPrecedes(SinglePassSequence([1])))
+    XCTAssertTrue(keys.elementsEqual(SinglePassSequence([1, 2])))
+    XCTAssertFalse(keys.lexicographicallyPrecedes(SinglePassSequence([1, 2])))
+
+    let emptyPairs = RedBlackTreeDictionary<Int, Int>()[...]
+    let dictionary: RedBlackTreeDictionary = [1: 0, 2: 9]
+    let first = [(key: 1, value: 0)]
+    let pairs = [(key: 1, value: 0), (key: 2, value: 9)]
+    XCTAssertFalse(emptyPairs.elementsEqual(SinglePassSequence(first)))
+    XCTAssertTrue(emptyPairs.lexicographicallyPrecedes(SinglePassSequence(first)))
+    XCTAssertTrue(dictionary[...].elementsEqual(SinglePassSequence(pairs)))
+    XCTAssertFalse(dictionary[...].lexicographicallyPrecedes(SinglePassSequence(pairs)))
+
+    let map: RedBlackTreeMultiMap<Int, Int> = [(1, 1), (1, 2)]
+    XCTAssertFalse(map[0].elementsEqual(SinglePassSequence([1])))
+    XCTAssertTrue(map[0].lexicographicallyPrecedes(SinglePassSequence([1])))
+    XCTAssertTrue(map[1].elementsEqual(SinglePassSequence([1, 2])))
+    XCTAssertFalse(map[1].lexicographicallyPrecedes(SinglePassSequence([1, 2])))
+  }
+
+  func test_pairOrderingUsesEarlierValueBeforeLaterKey() {
+    let lhs: RedBlackTreeDictionary = [1: 0, 2: 1, 9: 9]
+    let rhs: RedBlackTreeDictionary = [1: 0, 2: 2, 3: 0]
+    XCTAssertLessThan(lhs, rhs)
+    XCTAssertFalse(rhs < lhs)
+
+    let a: RedBlackTreeMultiMap<Int, Int> = [(1, 0), (2, 1), (9, 9)]
+    let b: RedBlackTreeMultiMap<Int, Int> = [(1, 0), (2, 2), (3, 0)]
+    XCTAssertLessThan(a, b)
+    XCTAssertFalse(b < a)
+    XCTAssertLessThan(a[...], b[...])
+    XCTAssertFalse(b[...] < a[...])
+  }
+
+  func test_distinctRangesOfSameTreeCompareEqualWhenContentsMatch() {
+    let multi: RedBlackTreeMultiSet = [1, 1, 1, 1]
+    let i = multi.index(multi.startIndex, offsetBy: 2)
+    XCTAssertEqual(multi[..<i], multi[i...])
+    XCTAssertFalse(multi[..<i] < multi[i...])
+    XCTAssertFalse(multi[i...] < multi[..<i])
+
+    let map: RedBlackTreeMultiMap<Int, Int> = [(1, 10), (1, 20), (1, 10), (1, 20)]
+    let j = map.index(map.startIndex, offsetBy: 2)
+    XCTAssertEqual(map[..<j], map[j...])
+    XCTAssertFalse(map[..<j] < map[j...])
+    XCTAssertFalse(map[j...] < map[..<j])
+  }
+
+  func test_lexicographicOrderingUsesLengthOnlyForPrefixes() {
+    func check<T: Comparable>(_ lhs: T, _ rhs: T) {
+      XCTAssertNotEqual(lhs, rhs)
+      XCTAssertNotEqual(rhs, lhs)
+      XCTAssertLessThan(lhs, rhs)
+      XCTAssertFalse(rhs < lhs)
+    }
+
+    check(RedBlackTreeSet([1, 2]), [1, 2, 3])
+    check(RedBlackTreeSet([1, 2, 9]), [1, 3])
+    let multi: RedBlackTreeMultiSet = [1, 1, 2, 3]
+    check([1, 1], multi)
+    check(multi, [1, 2, 3])
+    let prefix: RedBlackTreeDictionary = [1: 0, 2: 1]
+    let longer: RedBlackTreeDictionary = [1: 0, 2: 9, 4: 0]
+    check(prefix, [1: 0, 2: 1, 3: 9])
+    check(longer, [1: 0, 3: 1])
+  }
+
+  func test_dictionaryEqualityChecksMiddleKeyAndValue() {
+    let original: RedBlackTreeDictionary = [1: 0, 2: 9, 4: 0]
+    let differentKey: RedBlackTreeDictionary = [1: 0, 3: 9, 4: 0]
+    let differentValue: RedBlackTreeDictionary = [1: 0, 2: 8, 4: 0]
+    XCTAssertNotEqual(original, differentKey)
+    XCTAssertNotEqual(differentKey, original)
+    XCTAssertNotEqual(original, differentValue)
+    XCTAssertNotEqual(differentValue, original)
+
+    let a: RedBlackTreeMultiMap<Int, Int> = [(1, 0), (1, 1), (1, 0)]
+    let b: RedBlackTreeMultiMap<Int, Int> = [(1, 0), (1, 2), (1, 0)]
+    XCTAssertNotEqual(a, b)
+    XCTAssertNotEqual(b, a)
+  }
+
+  func test_keyValueRangeComparisonIncludesKeys() {
+    let dictionary: RedBlackTreeDictionary = [1: 30, 2: 10, 3: 30]
+    let a = dictionary[1...1]
+    let b = dictionary[2...2]
+    let c = dictionary[3...3]
+    XCTAssertNotEqual(a, c)
+    XCTAssertLessThan(a, b)
+    XCTAssertFalse(b < a)
+  }
+
+  func test_keyGroupComparisonUsesInteriorValues() {
+    let map: RedBlackTreeMultiMap<Int, Int> = [
+      (1, 10), (1, 30), (1, 40), (2, 10), (2, 20), (2, 40),
+    ]
+    XCTAssertNotEqual(map[1], map[2])
+    XCTAssertLessThan(map[2], map[1])
+    XCTAssertFalse(map[1] < map[2])
   }
 }
 

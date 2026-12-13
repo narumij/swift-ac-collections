@@ -752,7 +752,7 @@ extension RedBlackTreeSetRemoveTests {
 
 extension RedBlackTreeSetRemoveTests {
   func test_removeFirstCount_removesPrefixIncludingZeroAndAll() {
-    for count in [0, 2, 4] {
+    for count in [0, 1, 2, 4] {
       var tree = RedBlackTreeSet([4, 1, 3, 2])
       tree.removeFirst(count)
       XCTAssertEqual(Array(tree), Array((1...4).dropFirst(count)))
@@ -763,7 +763,7 @@ extension RedBlackTreeSetRemoveTests {
   }
 
   func test_removeLastCount_removesSuffixIncludingZeroAndAll() {
-    for count in [0, 2, 4] {
+    for count in [0, 1, 2, 4] {
       var tree = RedBlackTreeSet([4, 1, 3, 2])
       tree.removeLast(count)
       XCTAssertEqual(Array(tree), Array((1...4).dropLast(count)))

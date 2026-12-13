@@ -593,7 +593,7 @@ extension RedBlackTreeMultiSetRemovalTests {
   /// `removeFirst(_:)` counts members, not distinct values, and may split a group of duplicates.
   func test_removeFirstCount_removesPrefixIncludingZeroSplitGroupAndAll() {
     let elements = [1, 2, 2, 2, 3]
-    for count in [0, 2, 5] {
+    for count in [0, 1, 2, 5] {
       var set = RedBlackTreeMultiSet(elements)
       set.removeFirst(count)
       XCTAssertEqual(Array(set), Array(elements.dropFirst(count)))
@@ -605,7 +605,7 @@ extension RedBlackTreeMultiSetRemovalTests {
   /// `removeLast(_:)` counts members, not distinct values, and may split a group of duplicates.
   func test_removeLastCount_removesSuffixIncludingZeroSplitGroupAndAll() {
     let elements = [1, 2, 2, 2, 3]
-    for count in [0, 2, 5] {
+    for count in [0, 1, 2, 5] {
       var set = RedBlackTreeMultiSet(elements)
       set.removeLast(count)
       XCTAssertEqual(Array(set), Array(elements.dropLast(count)))

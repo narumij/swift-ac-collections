@@ -1458,5 +1458,194 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
     XCTAssertTrue(empty.isEmpty)
     XCTAssertEqual(Array(rhs), [1, 3])
   }
+
+  func test_set_missingFirstResolvesToEndWhilePastEndFails() {
+    let original: RedBlackTreeSet = [0, 2, 4]
+    let missing = RedBlackTreeSet<Int>.Bound.first(1)
+    let failed = RedBlackTreeSet<Int>.Bound.end.after
+    XCTAssertNil(original[missing])
+    XCTAssertNil(original[failed])
+    XCTAssertEqual(original[missing.before], 4)
+    XCTAssertNil(original[failed.before])
+
+    let full = RedBlackTreeSet<Int>.Bound.start ..< missing
+    let invalid = RedBlackTreeSet<Int>.Bound.start ..< failed
+    XCTAssertEqual(Array(original[full]), [0, 2, 4])
+    XCTAssertTrue(original[invalid].isEmpty)
+
+    var copy = original
+    copy.erase(full)
+    XCTAssertTrue(copy.isEmpty)
+    copy = original
+    copy.erase(invalid)
+    XCTAssertEqual(Array(copy), [0, 2, 4])
+
+    var visited: [Int] = []
+    copy = original
+    copy.erase(full) {
+      visited.append($0)
+      return $0 == 2
+    }
+    XCTAssertEqual(visited, [0, 2, 4])
+    XCTAssertEqual(Array(copy), [0, 4])
+
+    copy = original
+    copy.erase(invalid) { _ in
+      XCTFail("An invalid range must not visit elements")
+      return true
+    }
+    XCTAssertEqual(Array(copy), [0, 2, 4])
+  }
+
+  func test_multiSet_eraseFirstOffsetReturnsSelectedOccurrence() {
+    let members = ["a", "b", "c", "d"].map { LabeledKey(order: 1, label: $0) }
+    let original = RedBlackTreeMultiSet(members)
+    var copy = original
+
+    XCTAssertEqual(copy.erase(.first(members[0]).after)?.label, "b")
+    XCTAssertEqual(copy.map(\.label), ["a", "c", "d"])
+    XCTAssertEqual(original.map(\.label), ["a", "b", "c", "d"])
+  }
+
+  func test_multiMap_boundRangeInsideEquivalentGroupSelectsMiddleOccurrences() {
+    let original: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (1, "b"), (1, "c"), (1, "d")]
+    let bounds: RedBlackTreeMultiMap<Int, String>.BoundRangeExpression =
+      .first(1).after ..< .upperBound(1).before
+
+    var popped = original
+    let removed = popped[bounds].popLast()
+    XCTAssertEqual(removed?.key, 1)
+    XCTAssertEqual(removed?.value, "c")
+    XCTAssertEqual(popped.map(\.value), ["a", "b", "d"])
+
+    var erased = original
+    erased.erase(bounds)
+    XCTAssertEqual(erased.map(\.value), ["a", "d"])
+    XCTAssertEqual(original.map(\.value), ["a", "b", "c", "d"])
+  }
+
+  func test_set_eraseReturnsSuccessorForEmptyAndNonemptyEqualRanges() {
+    var set: RedBlackTreeSet = [1, 3, 5]
+    let next = set.erase(set.equalRange(2))
+    XCTAssertEqual(next, set.find(3))
+    XCTAssertEqual(Array(set), [1, 3, 5])
+
+    let successor = set.erase(set.equalRange(3))
+    XCTAssertEqual(successor, set.find(5))
+    XCTAssertEqual(Array(set), [1, 5])
+  }
+
+  func test_multiMap_eraseReturnsNextEquivalentOccurrenceInCopy() {
+    let original: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (1, "b"), (1, "c"), (1, "d")]
+    let middle = original.index(after: original.startIndex)
+    let successor = original.index(after: middle)
+    var copy = original
+    let next = copy.erase(middle...middle)
+
+    XCTAssertEqual(copy.map(\.value), ["a", "c", "d"])
+    XCTAssertEqual(next, copy.index(after: copy.startIndex))
+    guard copy.isElement(at: next), copy.isElement(at: successor) else {
+      return XCTFail("Expected both indices to identify the surviving element")
+    }
+    XCTAssertEqual(copy[next].value, "c")
+    XCTAssertEqual(copy[successor].value, "c")
+    XCTAssertEqual(original.map(\.value), ["a", "b", "c", "d"])
+  }
+
+  func test_multiMap_closedRangePredicateFirstMatchesAtUpperBound() {
+    let original: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (1, "b"), (1, "c"), (1, "d")]
+    let lower = original.index(after: original.startIndex)
+    let upper = original.index(after: lower)
+    var copy = original
+    var visited: [String] = []
+
+    copy.erase(lower...upper) {
+      visited.append($0.value)
+      return $0.value == "c"
+    }
+
+    XCTAssertEqual(visited, ["b", "c"])
+    XCTAssertEqual(copy.map(\.value), ["a", "b", "d"])
+    XCTAssertEqual(original.map(\.value), ["a", "b", "c", "d"])
+  }
+
+  func test_multiMap_partialRemovalIncludesUpperOccurrenceOnlyForClosedRange() {
+    let original: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (1, "b"), (1, "c"), (1, "d")]
+    let upper = original.index(after: original.startIndex)
+    let next = original.index(after: upper)
+
+    var before = original
+    before.removeSubrange(..<upper)
+    XCTAssertEqual(before.map(\.value), ["b", "c", "d"])
+    XCTAssertTrue(before.isElement(at: upper))
+    XCTAssertTrue(before.isElement(at: next))
+
+    var through = original
+    through.removeSubrange(...upper)
+    XCTAssertEqual(through.map(\.value), ["c", "d"])
+    XCTAssertFalse(through.isElement(at: upper))
+    XCTAssertTrue(through.isElement(at: next))
+    XCTAssertEqual(original.map(\.value), ["a", "b", "c", "d"])
+  }
+
+  func test_endpointPairsKeepTheirKeysAndValuesOnPopAndRemove() {
+    func check(_ pair: (key: Int, value: String)?, _ key: Int, _ value: String, line: UInt = #line) {
+      XCTAssertEqual(pair?.key, key, line: line)
+      XCTAssertEqual(pair?.value, value, line: line)
+    }
+
+    let dictionary: RedBlackTreeDictionary = [1: "a", 2: "b"]
+    var d = dictionary
+    check(d.popFirst(), 1, "a")
+    d = dictionary
+    check(d.popLast(), 2, "b")
+    d = dictionary
+    check(d.removeFirst(), 1, "a")
+    d = dictionary
+    check(d.removeLast(), 2, "b")
+
+    let map: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (2, "b")]
+    var m = map
+    check(m.popFirst(), 1, "a")
+    m = map
+    check(m.popLast(), 2, "b")
+    m = map
+    check(m.removeFirst(), 1, "a")
+    m = map
+    check(m.removeLast(), 2, "b")
+  }
+
+  func test_multiSet_popOnlyElementFromEitherEndEmptiesCopy() {
+    let original: RedBlackTreeMultiSet = [7]
+    var front = original
+    XCTAssertEqual(front.popFirst(), 7)
+    XCTAssertTrue(front.isEmpty)
+    XCTAssertNil(front.popFirst())
+
+    var back = original
+    XCTAssertEqual(back.popLast(), 7)
+    XCTAssertTrue(back.isEmpty)
+    XCTAssertNil(back.popLast())
+    XCTAssertEqual(Array(original), [7])
+  }
+
+  func test_multiMap_popOnlyPairFromEitherEndEmptiesCopy() {
+    let original: RedBlackTreeMultiMap<Int, String> = [(7, "a")]
+    var front = original
+    let first = front.popFirst()
+    XCTAssertEqual(first?.key, 7)
+    XCTAssertEqual(first?.value, "a")
+    XCTAssertTrue(front.isEmpty)
+    XCTAssertNil(front.popFirst())
+
+    var back = original
+    let last = back.popLast()
+    XCTAssertEqual(last?.key, 7)
+    XCTAssertEqual(last?.value, "a")
+    XCTAssertTrue(back.isEmpty)
+    XCTAssertNil(back.popLast())
+    XCTAssertEqual(original.map(\.key), [7])
+    XCTAssertEqual(original.map(\.value), ["a"])
+  }
 }
 

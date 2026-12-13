@@ -421,6 +421,18 @@ extension RedBlackTreeMappedValuesViewTests {
 
   /// `removeFirst(_:)` / `removeLast(_:)`はキー群の先頭・末尾から指定件数のペアを消すこと。
   func test_keyGroupRemoveFirstAndLastCount_removePairsFromGroupEnds() {
+    var oneFromFront = makeKeyGroupMap()
+    var oneFromBack = makeKeyGroupMap()
+    oneFromFront[2].removeFirst(0)
+    oneFromBack[2].removeLast(0)
+    let all = ["outside-before", "b", "c", "d", "outside-after"]
+    XCTAssertEqual(oneFromFront.map(\.value), all)
+    XCTAssertEqual(oneFromBack.map(\.value), all)
+    oneFromFront[2].removeFirst(1)
+    oneFromBack[2].removeLast(1)
+    XCTAssertEqual(oneFromFront.map(\.value), ["outside-before", "c", "d", "outside-after"])
+    XCTAssertEqual(oneFromBack.map(\.value), ["outside-before", "b", "c", "outside-after"])
+
     var front = makeKeyGroupMap()
     front[2].removeFirst(2)
     XCTAssertEqual(front.map(\.value), ["outside-before", "d", "outside-after"])

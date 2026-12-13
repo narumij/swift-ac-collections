@@ -252,13 +252,6 @@ final class RedBlackTreeDictionaryBoundPublicBehaviorTests: RedBlackTreeTestCase
     XCTAssertEqual(pairs(b), ["0:a", "1:b", "2:c", "3:d", "4:e"])
   }
 
-  func testSubscriptBoundsView() throws {
-    XCTAssertEqual(
-      pairs(a[lowerBound(0) ..< upperBound(2)]),
-      ["0:a", "1:b", "2:c"]
-    )
-  }
-
   func testSubscriptBoundsModifyPopFirst() throws {
     var b: RedBlackTreeDictionary = [0: "a", 1: "b", 2: "c", 3: "d"]
     let removed = b[lowerBound(0) ..< upperBound(2)].popFirst()

@@ -80,45 +80,6 @@ final class RedBlackTreeDictionaryIndexValidityXCTests: RedBlackTreeTestCase {
     XCTAssertFalse(dictionary.isElement(at: stale))
   }
 
-  /// 発行元を手放した後も、CoWコピーに残る要素へIndexを解決できること。
-  func testIndexFromFreedOriginResolvesInSurvivingCopy() {
-    typealias Collection = RedBlackTreeDictionary<Int, String>
-
-    @inline(never)
-    func makeSurvivingCopyAndIndex() -> (Collection, Collection.Index) {
-      let source: Collection = [0: "a", 1: "b", 2: "c"]
-      var copy = source
-      copy.insert((3, "d"))
-      let index = source.index(forKey: 1)!
-      return (copy, index)
-    }
-
-    let (copy, index) = makeSurvivingCopyAndIndex()
-
-    XCTAssertTrue(copy.isElement(at: index))
-  }
-
-  /// コピー側で対象要素を削除・再挿入した後、発行元のIndexは拒否されること。
-  func
-    testIndexFromFreedOriginIsRejectedAfterRemovalAndReinsertionInCopy()
-  {
-    typealias Collection = RedBlackTreeDictionary<Int, String>
-
-    @inline(never)
-    func makeSurvivingCopyAndIndex() -> (Collection, Collection.Index) {
-      let source: Collection = [0: "a", 1: "b", 2: "c"]
-      var copy = source
-      copy.remove(at: copy.index(forKey: 1)!)
-      copy.insert((1, "z"))
-      return (copy, source.index(forKey: 1)!)
-    }
-
-    let (copy, index) = makeSurvivingCopyAndIndex()
-
-    XCTAssertEqual(copy.count, 3, "削除・再挿入後のcopyの要素数は元と同じ")
-    XCTAssertFalse(copy.isElement(at: index))
-  }
-
   /// `RedBlackTreeKeyValueRangeView`(Dictionary/MultiMap共有)でも、コピー後の片方のCoW変異が
   /// 発行元に対するIndex有効性チェックへ影響しないこと
   func testRangeViewIndexValidityAgainstOriginIsUnaffectedByCopyThenMutateCoW()

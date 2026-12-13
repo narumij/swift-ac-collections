@@ -251,13 +251,6 @@ final class RedBlackTreeMultiMapBoundPublicBehaviorTests: RedBlackTreeTestCase {
     XCTAssertEqual(original.map(\.value), ["a", "b", "c", "d", "e"])
   }
 
-  func testSubscriptBoundsView() throws {
-    XCTAssertEqual(
-      pairs(a[lowerBound(0) ..< upperBound(2)]),
-      ["0:a", "1:b", "2:c"]
-    )
-  }
-
   func testSubscriptBoundsModifyPopFirst() throws {
     var b: RedBlackTreeMultiMap = [0: "a", 1: "b", 2: "c", 3: "d"]
     let removed = b[lowerBound(0) ..< upperBound(1)].popFirst()

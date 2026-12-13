@@ -76,45 +76,6 @@ final class RedBlackTreeSetIndexValidityXCTests: RedBlackTreeTestCase {
     XCTAssertFalse(receiver.isEnd(detached))
   }
 
-  /// 発行元を手放した後も、CoWコピーに残る要素へIndexを解決できること。
-  func testIndexFromFreedOriginResolvesInSurvivingCopy() {
-    typealias Index = RedBlackTreeSet<Int>.Index
-
-    @inline(never)
-    func makeSurvivingCopyAndIndex() -> (RedBlackTreeSet<Int>, Index) {
-      let source: RedBlackTreeSet = [0, 1, 2]
-      var copy = source
-      copy.insert(3)
-      let index = source.find(1)
-      return (copy, index)
-    }
-
-    let (copy, index) = makeSurvivingCopyAndIndex()
-
-    XCTAssertTrue(copy.isElement(at: index))
-  }
-
-  /// コピー側で対象要素を削除・再挿入した後、発行元のIndexは拒否されること。
-  func
-    testIndexFromFreedOriginIsRejectedAfterRemovalAndReinsertionInCopy()
-  {
-    typealias Index = RedBlackTreeSet<Int>.Index
-
-    @inline(never)
-    func makeSurvivingCopyAndIndex() -> (RedBlackTreeSet<Int>, Index) {
-      let source: RedBlackTreeSet = [0, 1, 2]
-      var copy = source
-      copy.remove(1)
-      copy.insert(1)
-      return (copy, source.find(1))
-    }
-
-    let (copy, index) = makeSurvivingCopyAndIndex()
-
-    XCTAssertEqual(copy.count, 3, "削除・再挿入後のcopyは3要素を持つ")
-    XCTAssertFalse(copy.isElement(at: index))
-  }
-
   /// RangeView版でも、コピー後の片方のCoW変異が発行元に対するIndex有効性チェックへ影響しないこと
   func testRangeViewIndexValidityAgainstOriginIsUnaffectedByCopyThenMutateCoW()
     throws

@@ -120,6 +120,7 @@ final class RedBlackTreeDictionaryIndexRangeTests: RedBlackTreeTestCase {
 
     let (copy, index) = makeSurvivingCopyAndIndex()
 
+    XCTAssertEqual(copy.count, 3, "削除・再挿入後のcopyの要素数は元と同じ")
     XCTAssertFalse(copy.isElement(at: index))
     XCTAssertFalse(copy.isEnd(index))
     XCTAssertEqual(copy[1], "z", "キー自体はcopyに存在する")

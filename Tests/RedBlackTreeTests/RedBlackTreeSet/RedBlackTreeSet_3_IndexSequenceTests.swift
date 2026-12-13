@@ -73,6 +73,7 @@ final class RedBlackTreeSetIndexRangeTests: RedBlackTreeTestCase {
 
     let (copy, index) = makeSurvivingCopyAndIndex()
 
+    XCTAssertEqual(copy.count, 3, "削除・再挿入後のcopyは3要素を持つ")
     XCTAssertFalse(copy.isElement(at: index))
     XCTAssertFalse(copy.isEnd(index))
     XCTAssertTrue(copy.contains(1), "要素自体はcopyに存在する")

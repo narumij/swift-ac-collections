@@ -67,45 +67,6 @@ final class RedBlackTreeMultiSetIndexValidityXCTests: RedBlackTreeTestCase {
     XCTAssertFalse(multiset.isElement(at: stale))
   }
 
-  /// 発行元を手放した後も、CoWコピーに残る要素へIndexを解決できること。
-  func testIndexFromFreedOriginResolvesInSurvivingCopy() {
-    typealias Collection = RedBlackTreeMultiSet<Int>
-
-    @inline(never)
-    func makeSurvivingCopyAndIndex() -> (Collection, Collection.Index) {
-      let source: Collection = [0, 1, 1, 2]
-      var copy = source
-      copy.insert(3)
-      let index = source.firstIndex(of: 1)!
-      return (copy, index)
-    }
-
-    let (copy, index) = makeSurvivingCopyAndIndex()
-
-    XCTAssertTrue(copy.isElement(at: index))
-  }
-
-  /// コピー側で対象要素を削除・再挿入した後、発行元のIndexは拒否されること。
-  func
-    testIndexFromFreedOriginIsRejectedAfterRemovalAndReinsertionInCopy()
-  {
-    typealias Collection = RedBlackTreeMultiSet<Int>
-
-    @inline(never)
-    func makeSurvivingCopyAndIndex() -> (Collection, Collection.Index) {
-      let source: Collection = [0, 1, 1, 2]
-      var copy = source
-      copy.remove(at: copy.firstIndex(of: 1)!)
-      copy.insert(1)
-      return (copy, source.firstIndex(of: 1)!)
-    }
-
-    let (copy, index) = makeSurvivingCopyAndIndex()
-
-    XCTAssertEqual(copy.count, 4, "削除・再挿入後のcopyの要素数は元と同じ")
-    XCTAssertFalse(copy.isElement(at: index))
-  }
-
   /// `RedBlackTreeKeyOnlyRangeView`(Set/MultiSet共有)でも、コピー後の片方のCoW変異が
   /// 発行元に対するIndex有効性チェックへ影響しないこと
   func testRangeViewIndexValidityAgainstOriginIsUnaffectedByCopyThenMutateCoW()

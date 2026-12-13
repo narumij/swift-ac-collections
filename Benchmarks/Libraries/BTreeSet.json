@@ -1,0 +1,47 @@
+{
+  "kind": "group",
+  "title": "Set benchmarks",
+  "directory": "BTreeSet",
+  "contents": [
+    {
+      "kind": "chart",
+      "title": "random removals",
+      "tasks": [
+        "std::set<intptr_t> erase",
+        "RedBlackTreeSet<Int> remove",
+        "SortedSet<Int> remove",
+        "absl::btree_set<intptr_t> erase"
+      ]
+    },
+    {
+      "kind": "chart",
+      "title": "successful find",
+      "tasks": [
+        "std::set<intptr_t> successful find",
+        "RedBlackTreeSet<Int> successful find",
+        "SortedSet<Int> successful find",
+        "absl::btree_set<intptr_t> successful find"
+      ]
+    },
+    {
+      "kind": "chart",
+      "title": "unsuccessful find",
+      "tasks": [
+        "std::set<intptr_t> unsuccessful find",
+        "RedBlackTreeSet<Int> unsuccessful find",
+        "SortedSet<Int> unsuccessful find",
+        "absl::btree_set<intptr_t> unsuccessful find"
+      ]
+    },
+    {
+      "kind": "chart",
+      "title": "random insertions",
+      "tasks": [
+        "std::set<intptr_t> insert",
+        "RedBlackTreeSet<Int> insert",
+        "SortedSet<Int> insert",
+        "absl::btree_set<intptr_t> insert"
+      ]
+    }
+  ]
+}

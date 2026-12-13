@@ -109,5 +109,17 @@ extension Benchmark {
         }
       }
     }
+
+    self.addSimple(
+      title: "SortedSet<Int> insert",
+      input: [Int].self
+    ) { input in
+      var set: SortedSet<Int> = []
+      for i in input {
+        set.insert(i)
+      }
+      precondition(set.count == input.count)
+      blackHole(set)
+    }
   }
 }

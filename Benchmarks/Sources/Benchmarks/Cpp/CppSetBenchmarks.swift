@@ -147,5 +147,79 @@ extension Benchmark {
         }
       }
     }
+
+    #if BENCHMARK_ABSL_BTREE
+    self.add(
+      title: "absl::btree_set<intptr_t> successful find",
+      input: ([Int], [Int]).self
+    ) { input, lookups in
+      let set = CppBTreeSet(input)
+      return { timer in
+        lookups.withUnsafeBufferPointer { buffer in
+          cpp_btree_set_lookups(set.ptr, buffer.baseAddress, buffer.count, true)
+        }
+      }
+    }
+
+    self.add(
+      title: "absl::btree_set<intptr_t> unsuccessful find",
+      input: ([Int], [Int]).self
+    ) { input, lookups in
+      let set = CppBTreeSet(input)
+      let lookups = lookups.map { $0 + input.count }
+      return { timer in
+        lookups.withUnsafeBufferPointer { buffer in
+          cpp_btree_set_lookups(set.ptr, buffer.baseAddress, buffer.count, false)
+        }
+      }
+    }
+
+    self.add(
+      title: "absl::btree_set<intptr_t> erase",
+      input: ([Int], [Int]).self
+    ) { input, removals in
+      return { timer in
+        let set = CppBTreeSet(input)
+        timer.measure {
+          removals.withUnsafeBufferPointer { buffer in
+            cpp_btree_set_removals(set.ptr, buffer.baseAddress, buffer.count)
+          }
+        }
+        set.destroy()
+      }
+    }
+
+    self.addSimple(
+      title: "absl::btree_set<intptr_t> insert",
+      input: [Int].self
+    ) { input in
+      input.withUnsafeBufferPointer { buffer in
+        cpp_btree_set_insert_integers(buffer.baseAddress, buffer.count)
+      }
+    }
+    #endif
   }
 }
+
+#if BENCHMARK_ABSL_BTREE
+internal class CppBTreeSet {
+  var ptr: UnsafeMutableRawPointer?
+
+  init(_ input: [Int]) {
+    self.ptr = input.withUnsafeBufferPointer { buffer in
+      cpp_btree_set_create(buffer.baseAddress, buffer.count)
+    }
+  }
+
+  deinit {
+    destroy()
+  }
+
+  func destroy() {
+    if let ptr = ptr {
+      cpp_btree_set_destroy(ptr)
+    }
+    ptr = nil
+  }
+}
+#endif

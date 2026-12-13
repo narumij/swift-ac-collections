@@ -1114,5 +1114,107 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
     XCTAssertEqual(original.map(\.value), [10, 20, 30])
     XCTAssertEqual(beforeSwap.map(\.value), [20, 30, 40])
   }
+
+  func test_dictionary_nilTransformResultIsKeptOnlyByMapValues() {
+    let original: RedBlackTreeDictionary = [1: 10, 2: 20, 3: 30]
+    func transform(_ value: Int) -> Int? { value == 20 ? nil : value + 1 }
+
+    let mapped = original.mapValues(transform)
+    let compacted = original.compactMapValues(transform)
+
+    XCTAssertEqual(mapped.map(\.key), [1, 2, 3])
+    XCTAssertEqual(mapped.map(\.value), [11, nil, 31])
+    XCTAssertEqual(compacted.map(\.key), [1, 3])
+    XCTAssertEqual(compacted.map(\.value), [11, 31])
+    XCTAssertEqual(original.map(\.value), [10, 20, 30])
+  }
+
+  private struct LabeledKey: Comparable {
+    let order: Int
+    let label: String
+    static func == (lhs: Self, rhs: Self) -> Bool { lhs.order == rhs.order }
+    static func < (lhs: Self, rhs: Self) -> Bool { lhs.order < rhs.order }
+  }
+
+  func test_multiMap_compactMapValues_retainedPairKeepsItsOwnKey() {
+    let map: RedBlackTreeMultiMap<LabeledKey, Int> = [
+      (LabeledKey(order: 1, label: "a"), 10), (LabeledKey(order: 1, label: "b"), 20),
+    ]
+
+    let result = map.compactMapValues { $0 == 10 ? nil : $0 * 2 }
+
+    XCTAssertEqual(result.map(\.key.label), ["b"])
+    XCTAssertEqual(result.map(\.value), [40])
+  }
+
+  func test_multiSet_eraseBoundRange_insideEquivalentGroupVisitsOnlySelectedMembers() {
+    let a = LabeledKey(order: 1, label: "a")
+    let original = RedBlackTreeMultiSet([
+      a, LabeledKey(order: 1, label: "b"), LabeledKey(order: 1, label: "c"),
+      LabeledKey(order: 1, label: "d"),
+    ])
+    var copy = original
+    var visited: [String] = []
+
+    copy.erase(lowerBound(a).after ..< upperBound(a).before) {
+      visited.append($0.label)
+      return $0.label != "c"
+    }
+
+    XCTAssertEqual(visited, ["b", "c"])
+    XCTAssertEqual(copy.map(\.label), ["a", "c", "d"])
+    XCTAssertEqual(original.map(\.label), ["a", "b", "c", "d"])
+  }
+
+  func test_dictionary_selfMergeCombinesEachKeyOnce() {
+    let original: RedBlackTreeDictionary = [1: 2, 2: 3]
+
+    for useMutatingMerge in [true, false] {
+      var calls: [[Int]] = []
+      func combine(_ old: Int, _ new: Int) -> Int {
+        calls.append([old, new])
+        return old + new
+      }
+
+      var result = original
+      if useMutatingMerge {
+        result.merge(result, uniquingKeysWith: combine)
+      } else {
+        result = original.merging(original, uniquingKeysWith: combine)
+      }
+
+      XCTAssertEqual(calls.sorted { $0[0] < $1[0] }, [[2, 2], [3, 3]])
+      XCTAssertEqual(result, [1: 4, 2: 6])
+      XCTAssertEqual(original, [1: 2, 2: 3])
+    }
+  }
+
+  func test_dictionary_nilCombineResultBecomesExistingValueForNextCollision() {
+    let original: RedBlackTreeDictionary<Int, Int?> = [1: 10]
+
+    for useMutatingMerge in [true, false] {
+      let input = SinglePassSequence<(Int, Int?)>([(1, 1), (2, nil), (1, 2)])
+      var oldValues: [Int?] = []
+      var newValues: [Int?] = []
+      func combine(_ old: Int?, _ new: Int?) -> Int? {
+        oldValues.append(old)
+        newValues.append(new)
+        return nil
+      }
+
+      var result = original
+      if useMutatingMerge {
+        result.merge(input, uniquingKeysWith: combine)
+      } else {
+        result = original.merging(input, uniquingKeysWith: combine)
+      }
+
+      XCTAssertEqual(oldValues, [10, nil])
+      XCTAssertEqual(newValues, [1, 2])
+      XCTAssertEqual(result.map(\.key), [1, 2])
+      XCTAssertEqual(result.map(\.value), [nil, nil])
+      XCTAssertEqual(original, [1: 10])
+    }
+  }
 }
 

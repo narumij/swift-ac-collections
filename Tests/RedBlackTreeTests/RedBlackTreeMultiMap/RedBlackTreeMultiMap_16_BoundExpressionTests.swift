@@ -402,8 +402,9 @@ extension RedBlackTreeMultiMapBoundPublicBehaviorTests {
     b.insert((2, "d"))
     b.insert((4, "e"))
     XCTAssertEqual(b[start()]?.value, b[.start]?.value)
-    XCTAssertEqual(b[last()]?.value, b[.last]?.value)
-    XCTAssertEqual(b[last()]?.value, "e")
+    let lastValue = b[last()]?.value
+    XCTAssertEqual(lastValue, b[.last]?.value)
+    XCTAssertEqual(lastValue, "e")
     XCTAssertNil(b[end()])
     for k in -1 ... 5 {
       XCTAssertEqual(

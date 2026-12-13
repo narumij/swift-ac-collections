@@ -347,8 +347,9 @@ extension RedBlackTreeDictionaryBoundPublicBehaviorTests {
   func testTopLevelBoundsMatchStaticMembers() throws {
     let b: RedBlackTreeDictionary = [0: "a", 2: "b", 4: "c"]
     XCTAssertEqual(b[start()]?.value, b[.start]?.value)
-    XCTAssertEqual(b[last()]?.value, b[.last]?.value)
-    XCTAssertEqual(b[last()]?.value, "c")
+    let lastValue = b[last()]?.value
+    XCTAssertEqual(lastValue, b[.last]?.value)
+    XCTAssertEqual(lastValue, "c")
     XCTAssertNil(b[end()])
     for k in -1 ... 5 {
       XCTAssertEqual(

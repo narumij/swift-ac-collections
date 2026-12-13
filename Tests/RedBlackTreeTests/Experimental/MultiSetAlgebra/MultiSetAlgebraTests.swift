@@ -263,18 +263,20 @@ final class ExperimentalMultiSetAlgebraTests: RedBlackTreeTestCase {
     let inputs = samples()
     for (_, x) in inputs {
       for (_, y) in inputs {
+        let isSubset = x.isSubset(of: y)
         let xy = x.intersection(y)
         let union = x.union(y)
         for (_, z) in inputs {
+          let xz = x.intersection(z)
           let yz = y.intersection(z)
           let otherUnion = y.union(z)
-          if x.isSubset(of: y), y.isSubset(of: z) {
+          if isSubset, y.isSubset(of: z) {
             XCTAssertTrue(x.isSubset(of: z))
-            XCTAssertEqual(x.intersection(z), x)
+            XCTAssertEqual(xz, x)
           }
           XCTAssertEqual(xy.intersection(z), x.intersection(yz))
           XCTAssertEqual(union.union(z), x.union(otherUnion))
-          XCTAssertEqual(x.intersection(otherUnion), xy.union(x.intersection(z)))
+          XCTAssertEqual(x.intersection(otherUnion), xy.union(xz))
           XCTAssertEqual(x.union(yz), union.intersection(x.union(z)))
         }
       }
@@ -351,9 +353,10 @@ final class ExperimentalMultiSetAlgebraTests: RedBlackTreeTestCase {
     func check<S: MultiSetAlgebra>(_ original: S) where S.Element == Int {
       var bag = original
       let removed = bag.eraseUnique(1)
+      let count = original.count(of: 1)
 
-      XCTAssertEqual(removed, original.count(of: 1) > 0)
-      XCTAssertEqual(bag.count(of: 1), max(original.count(of: 1) - 1, 0))
+      XCTAssertEqual(removed, count > 0)
+      XCTAssertEqual(bag.count(of: 1), max(count - 1, 0))
       XCTAssertEqual(bag, original.difference([1]))
     }
 
@@ -454,12 +457,13 @@ final class ExperimentalMultiSetAlgebraTests: RedBlackTreeTestCase {
     let inputs = samples()
     for (_, x) in inputs {
       for (_, y) in inputs {
+        let equal = x == y
         let difference = x.difference(y)
         let intersection = x.intersection(y)
         for (_, z) in inputs {
           let xz = x.inserting(contentsOf: z)
           let yz = y.inserting(contentsOf: z)
-          XCTAssertEqual(xz == yz, x == y)
+          XCTAssertEqual(xz == yz, equal)
           XCTAssertEqual(xz.difference(yz), difference)
           XCTAssertEqual(xz.intersection(yz), intersection.inserting(contentsOf: z))
         }

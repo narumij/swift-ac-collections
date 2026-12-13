@@ -1216,5 +1216,66 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
       XCTAssertEqual(original, [1: 10])
     }
   }
+
+  func test_multiMap_eraseViewReturnsNextEquivalentOccurrence() {
+    let original: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (1, "b"), (1, "c")]
+    let lower = original.index(after: original.startIndex)
+    let upper = original.index(after: lower)
+    var copy = original
+
+    let next = copy[lower ..< upper].erase()
+
+    XCTAssertEqual(next, copy.index(after: copy.startIndex))
+    XCTAssertEqual(copy.map(\.value), ["a", "c"])
+    XCTAssertEqual(original.map(\.value), ["a", "b", "c"])
+  }
+
+  func test_dictionary_duplicateHintInsertionKeepsOriginalKeyAndValue() {
+    var dictionary: RedBlackTreeDictionary<LabeledKey, Int> = [
+      LabeledKey(order: 1, label: "1a"): 10,
+      LabeledKey(order: 2, label: "2a"): 20,
+    ]
+
+    let result = dictionary.insert(
+      key: LabeledKey(order: 1, label: "1b"),
+      value: 99,
+      hint: dictionary.endIndex
+    )
+
+    XCTAssertFalse(result.inserted)
+    XCTAssertEqual(dictionary[result.indexAfterInsert].key.label, "1a")
+    XCTAssertEqual(dictionary[result.indexAfterInsert].value, 10)
+    XCTAssertEqual(dictionary.map(\.key.label), ["1a", "2a"])
+  }
+
+  func test_dictionaryAndMultiMap_encodeNilAsSecondPairElement() throws {
+    let encoder = JSONEncoder()
+    let decoder = JSONDecoder()
+    let dictionary: RedBlackTreeDictionary<Int, Int?> = [2: 20, 1: nil]
+    let map: RedBlackTreeMultiMap<Int, Int?> = [(2, 20), (1, nil), (1, 10)]
+
+    XCTAssertEqual(
+      try decoder.decode([[Int?]].self, from: encoder.encode(dictionary)),
+      [[1, nil], [2, 20]]
+    )
+    XCTAssertEqual(
+      try decoder.decode([[Int?]].self, from: encoder.encode(map)),
+      [[1, nil], [1, 10], [2, 20]]
+    )
+  }
+
+  func test_collections_encodeThrowsForInfinityWhenEncoderRejectsIt() {
+    let encoder = JSONEncoder()
+    encoder.nonConformingFloatEncodingStrategy = .throw
+    let set: RedBlackTreeSet<Double> = [1, .infinity]
+    let multiset: RedBlackTreeMultiSet<Double> = [1, 1, .infinity]
+    let dictionary: RedBlackTreeDictionary<Int, Double> = [1: 10, 2: .infinity, 3: 30]
+    let map: RedBlackTreeMultiMap<Int, Double> = [(1, 10), (1, .infinity), (2, 30)]
+
+    XCTAssertThrowsError(try encoder.encode(set))
+    XCTAssertThrowsError(try encoder.encode(multiset))
+    XCTAssertThrowsError(try encoder.encode(dictionary))
+    XCTAssertThrowsError(try encoder.encode(map))
+  }
 }
 

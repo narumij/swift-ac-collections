@@ -569,10 +569,13 @@ extension RedBlackTreeMappedValuesViewTests {
     XCTAssertTrue(erased.isEmpty)
     XCTAssertEqual(erased.startIndex, erased.endIndex)
 
+    let next = map.lowerBound(3)
     var popped = map[2]
     XCTAssertEqual(popped.popLast(), "b")
     XCTAssertTrue(popped.isEmpty)
     XCTAssertEqual(popped.startIndex, popped.endIndex)
+    XCTAssertTrue(popped.isEnd(next))
+    XCTAssertFalse(popped.isElement(at: next))
     XCTAssertEqual(map.map(\.key), [1, 2, 3])
     XCTAssertEqual(map.map(\.value), ["a", "b", "c"])
   }

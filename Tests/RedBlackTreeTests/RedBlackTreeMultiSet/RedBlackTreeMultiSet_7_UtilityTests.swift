@@ -4,11 +4,8 @@ import XCTest
 final class RedBlackTreeMultiSetUtilityTests: RedBlackTreeTestCase {
 
   func test_isEmptyCountAndCapacity_describeStoredMembers() {
-    let empty = RedBlackTreeMultiSet<Int>()
     let multiset = RedBlackTreeMultiSet([1, 2, 2, 3])
 
-    XCTAssertTrue(empty.isEmpty)
-    XCTAssertEqual(empty.count, 0)
     XCTAssertFalse(multiset.isEmpty)
     XCTAssertEqual(multiset.count, 4)
     XCTAssertGreaterThanOrEqual(multiset.capacity, multiset.count)

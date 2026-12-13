@@ -581,20 +581,6 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
     XCTAssertEqual(original[1], .some(.none))
   }
 
-  func test_sortedKeysWithValues_acceptsSinglePassInput() {
-    let dictionary = RedBlackTreeDictionary(
-      sortedKeysWithValues: SinglePassSequence([(1, "a"), (3, "c")])
-    )
-    XCTAssertEqual(dictionary.map(\.key), [1, 3])
-    XCTAssertEqual(dictionary.map(\.value), ["a", "c"])
-
-    let map = RedBlackTreeMultiMap(
-      sortedKeysWithValues: SinglePassSequence([(1, "a"), (1, "b"), (3, "c")])
-    )
-    XCTAssertEqual(map.map(\.key), [1, 1, 3])
-    XCTAssertEqual(map.map(\.value), ["a", "b", "c"])
-  }
-
   func test_multiMap_filter_usesBothKeyAndValueWithinGroups() {
     let map: RedBlackTreeMultiMap<Int, Int> = [(1, 10), (1, 11), (1, 12), (2, 10), (2, 11)]
     let result: RedBlackTreeMultiMap<Int, Int> = map.filter {

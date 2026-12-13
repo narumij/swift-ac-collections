@@ -18,12 +18,19 @@ final class RedBlackTreeSetSetAlgebraTests: RedBlackTreeTestCase {
 
   /// formUnionが正しく動作すること
   func test_formUnion() {
-    var set1 = RedBlackTreeSet([1, 2, 3])
-    let set2 = RedBlackTreeSet([3, 4, 5])
+    func check(_ lhs: [Int], _ rhs: RedBlackTreeSet<Int>, _ expected: [Int], line: UInt = #line) {
+      var set = RedBlackTreeSet(lhs)
+      set.formUnion(rhs)
+      XCTAssertEqual(set.sorted(), expected, line: line)
+    }
 
-    set1.formUnion(set2)
+    check([1, 2, 3], RedBlackTreeSet([3, 4, 5]), [1, 2, 3, 4, 5])
 
-    XCTAssertEqual(set1.sorted(), [1, 2, 3, 4, 5])
+    // formUnionで相手の集合が空のとき、受け手の要素がそのまま残ること
+    check([1, 2, 3], RedBlackTreeSet<Int>(), [1, 2, 3])
+
+    // formUnionでotherの先頭要素がselfより小さい場合、正しくマージされること
+    check([2, 3], RedBlackTreeSet([1]), [1, 2, 3])
   }
 
   /// intersectionが正しく動作すること
@@ -58,26 +65,23 @@ final class RedBlackTreeSetSetAlgebraTests: RedBlackTreeTestCase {
 
   /// formSymmetricDifferenceが正しく動作すること
   func test_formSymmetricDifference() {
-    var set1 = RedBlackTreeSet([1, 2, 3])
-    let set2 = RedBlackTreeSet([3, 4, 5])
+    func check(_ lhs: [Int], _ rhs: RedBlackTreeSet<Int>, _ expected: [Int], line: UInt = #line) {
+      var set = RedBlackTreeSet(lhs)
+      set.formSymmetricDifference(rhs)
+      XCTAssertEqual(set.sorted(), expected, line: line)
+    }
 
-    set1.formSymmetricDifference(set2)
+    check([1, 2, 3], RedBlackTreeSet([3, 4, 5]), [1, 2, 4, 5])
 
-    XCTAssertEqual(set1.sorted(), [1, 2, 4, 5])
+    // formSymmetricDifferenceで一部要素が異なる場合、正しく計算されること
+    check([1, 3], RedBlackTreeSet([2, 3]), [1, 2])
+
+    // formSymmetricDifferenceでotherが空の場合、全要素が保持されること
+    check([1, 2, 3], RedBlackTreeSet<Int>(), [1, 2, 3])
   }
 }
 
 extension RedBlackTreeSetSetAlgebraTests {
-
-  /// formUnionで相手の集合が空のとき、受け手の要素がそのまま残ること
-  func test_formUnion_withEmptySet() {
-    var set1 = RedBlackTreeSet([1, 2, 3])
-    let set2 = RedBlackTreeSet<Int>()
-
-    set1.formUnion(set2)
-
-    XCTAssertEqual(set1.sorted(), [1, 2, 3])
-  }
 
   /// formUnionで両方空集合のとき、結果も空であること
   func test_formUnion_bothEmpty() {
@@ -87,45 +91,6 @@ extension RedBlackTreeSetSetAlgebraTests {
     set1.formUnion(set2)
 
     XCTAssertTrue(set1.isEmpty)
-  }
-}
-
-extension RedBlackTreeSetSetAlgebraTests {
-
-  /// formUnionでotherの先頭要素がselfより小さい場合、正しくマージされること
-  func test_formUnion_otherElementsBeforeSelf() {
-    var set1 = RedBlackTreeSet([2, 3])
-    let set2 = RedBlackTreeSet([1])
-
-    set1.formUnion(set2)
-
-    XCTAssertEqual(set1.sorted(), [1, 2, 3])
-  }
-}
-
-extension RedBlackTreeSetSetAlgebraTests {
-
-  /// formSymmetricDifferenceで一部要素が異なる場合、正しく計算されること
-  func test_formSymmetricDifference_partialOverlap() {
-    var set1 = RedBlackTreeSet([1, 3])
-    let set2 = RedBlackTreeSet([2, 3])
-
-    set1.formSymmetricDifference(set2)
-
-    XCTAssertEqual(set1.sorted(), [1, 2])
-  }
-}
-
-extension RedBlackTreeSetSetAlgebraTests {
-
-  /// formSymmetricDifferenceでotherが空の場合、全要素が保持されること
-  func test_formSymmetricDifference_otherIsEmpty() {
-    var set1 = RedBlackTreeSet([1, 2, 3])
-    let set2 = RedBlackTreeSet<Int>()  // 空のセット
-
-    set1.formSymmetricDifference(set2)
-
-    XCTAssertEqual(set1.sorted(), [1, 2, 3])
   }
 }
 

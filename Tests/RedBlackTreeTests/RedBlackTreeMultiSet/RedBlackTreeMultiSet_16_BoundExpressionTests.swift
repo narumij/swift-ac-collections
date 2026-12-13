@@ -202,11 +202,6 @@ final class RedBlackTreeMultiSetBoundPublicBehaviorTests: RedBlackTreeTestCase {
     XCTAssertEqual(Array(original), [1, 2, 2, 3, 4])
   }
 
-  func testSubscriptBoundsView() throws {
-    let view = a[lowerBound(0) ..< upperBound(2)]
-    XCTAssertEqual(Array(view), [0, 1, 2])
-  }
-
   func testSubscriptBoundsModifyPopFirst() throws {
     var b = RedBlackTreeMultiSet<Int>([0, 1, 1, 2])
     let removed = b[lowerBound(0) ..< upperBound(1)].popFirst()

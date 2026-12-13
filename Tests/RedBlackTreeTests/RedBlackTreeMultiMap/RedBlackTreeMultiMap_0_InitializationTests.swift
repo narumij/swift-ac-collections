@@ -32,26 +32,17 @@ final class RedBlackTreeMultiMapInitializationTests: RedBlackTreeTestCase {
     XCTAssertGreaterThanOrEqual(multiMap.capacity, 10, "指定したサイズ以上であること")
   }
 
-  /// シーケンス初期化テスト（配列使用）
+  /// シーケンス初期化テスト（配列・AnySequence使用）
   func testSequenceInitialization() {
-    let multiMap = RedBlackTreeMultiMap<String, Int>(keysWithValues: elements)
-
     let expected = [("apple", 1), ("apple", 3), ("banana", 2), ("cherry", 4)]
 
-    XCTAssertFalse(multiMap.isEmpty, "空ではないこと")
-    XCTAssertEqual(multiMap.count, expected.count, "要素数が期待通りであること")
-  }
+    func check(_ multiMap: RedBlackTreeMultiMap<String, Int>, line: UInt = #line) {
+      XCTAssertFalse(multiMap.isEmpty, "空ではないこと", line: line)
+      XCTAssertEqual(multiMap.count, expected.count, "要素数が期待通りであること", line: line)
+    }
 
-  /// シーケンス初期化テスト（AnySequence使用）
-  func testSequenceInitializationWithAnySequence() {
-    let multiMap = RedBlackTreeMultiMap<String, Int>(
-      keysWithValues: AnySequence(elements)
-    )
-
-    let expected = [("apple", 1), ("apple", 3), ("banana", 2), ("cherry", 4)]
-
-    XCTAssertFalse(multiMap.isEmpty, "空ではないこと")
-    XCTAssertEqual(multiMap.count, expected.count, "要素数が期待通りであること")
+    check(RedBlackTreeMultiMap<String, Int>(keysWithValues: elements))
+    check(RedBlackTreeMultiMap<String, Int>(keysWithValues: AnySequence(elements)))
   }
 
   func test_literalInitialization_preservesEveryValueForDuplicateKeys() {
@@ -155,11 +146,12 @@ extension RedBlackTreeMultiMapInitializationTests {
 
   /// ソート済みの入力から、空・単一要素・同値キーを含む全ペアを入力順のまま保持すること。
   func test_sortedKeysWithValues_preservesPairsIncludingEqualKeys() {
-    for pairs in [[], [(2, "only")], [(1, "a"), (2, "b"), (2, "c"), (3, "d")]] {
+    for pairs in [[], [(1, "a"), (1, "b"), (3, "c")], [(2, "only")], [(1, "a"), (2, "b"), (2, "c"), (3, "d")]] {
       let fromArray = RedBlackTreeMultiMap<Int, String>(sortedKeysWithValues: pairs)
       let fromSequence = RedBlackTreeMultiMap<Int, String>(
         sortedKeysWithValues: AnySequence(pairs))
-      for map in [fromArray, fromSequence] {
+      let singlePass = RedBlackTreeMultiMap(sortedKeysWithValues: SinglePassSequence(pairs))
+      for map in [fromArray, fromSequence, singlePass] {
         XCTAssertEqual(map.map(\.key), pairs.map(\.0))
         XCTAssertEqual(map.map(\.value), pairs.map(\.1))
       }

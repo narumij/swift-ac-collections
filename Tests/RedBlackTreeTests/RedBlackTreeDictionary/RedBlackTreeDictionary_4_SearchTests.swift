@@ -25,8 +25,9 @@ final class RedBlackTreeDictionarySearchTests: RedBlackTreeTestCase {
       1: "a", 3: "c", 5: "e",
     ]
 
-    XCTAssertEqual(dictionary.lowerBound(2), dictionary.firstIndex(of: 3))
-    XCTAssertEqual(dictionary.lowerBound(3), dictionary.firstIndex(of: 3))
+    let index = dictionary.firstIndex(of: 3)
+    XCTAssertEqual(dictionary.lowerBound(2), index)
+    XCTAssertEqual(dictionary.lowerBound(3), index)
     XCTAssertEqual(dictionary.upperBound(3), dictionary.firstIndex(of: 5))
     XCTAssertEqual(dictionary.upperBound(5), dictionary.endIndex)
   }
@@ -63,10 +64,12 @@ final class RedBlackTreeDictionarySearchTests: RedBlackTreeTestCase {
 
     XCTAssertNil(empty.min())
     XCTAssertNil(empty.max())
-    XCTAssertEqual(dictionary.min()?.key, 1)
-    XCTAssertEqual(dictionary.min()?.value, "c")
-    XCTAssertEqual(dictionary.max()?.key, 3)
-    XCTAssertEqual(dictionary.max()?.value, "a")
+    let min = dictionary.min()
+    XCTAssertEqual(min?.key, 1)
+    XCTAssertEqual(min?.value, "c")
+    let max = dictionary.max()
+    XCTAssertEqual(max?.key, 3)
+    XCTAssertEqual(max?.value, "a")
   }
 }
 
@@ -79,8 +82,9 @@ final class RedBlackTreeDictionaryFindTests: RedBlackTreeTestCase {
   func testFindReturnsKeyIndexOrEndIndex() {
     let d: RedBlackTreeDictionary = [1: "a", 2: "b", 3: "c"]
     let i = d.find(2)
-    XCTAssertEqual(d[i].key, 2)
-    XCTAssertEqual(d[i].value, "b")
+    let entry = d[i]
+    XCTAssertEqual(entry.key, 2)
+    XCTAssertEqual(entry.value, "b")
     XCTAssertEqual(d.find(9), d.endIndex)
   }
 }

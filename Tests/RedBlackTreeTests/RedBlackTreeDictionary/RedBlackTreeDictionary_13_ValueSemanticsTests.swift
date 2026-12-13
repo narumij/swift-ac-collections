@@ -58,9 +58,9 @@ extension RedBlackTreeDictionaryValueSemanticsTests {
     var taken: [(key: String, value: Box)] = []
     var i = dictionary.startIndex
     while i != dictionary.endIndex {
-      taken.append(dictionary[i])
-      let (k, v) = dictionary[i]
-      XCTAssertEqual(dictionary[k]?.id, v.id)
+      let entry = dictionary[i]
+      taken.append(entry)
+      XCTAssertEqual(dictionary[entry.key]?.id, entry.value.id)
       i = dictionary.index(after: i)
     }
 

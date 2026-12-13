@@ -28,30 +28,12 @@ final class RedBlackTreeSetRemovalInternalXCTests: RedBlackTreeTestCase,
 
     let hint = set._start
 
-    // 新規挿入
-    do {
-      let (h, inserted) = set.__tree_.__emplace_hint_unique(hint, nil, -1)
-      XCTAssertTrue(inserted)
-      XCTAssertEqual(set.__tree_.__get_value(h).pointee, -1)
-      XCTAssertEqual(set.count, 11)
-      XCTAssertTrue(set.contains(-1))
-    }
-
-    // 重複
-    do {
-      let (h, inserted) = set.__tree_.__emplace_hint_unique(hint, nil, -1)
-      XCTAssertFalse(inserted)
-      XCTAssertEqual(set.__tree_.__get_value(h).pointee, -1)
-      XCTAssertEqual(set.count, 11)
-    }
-
-    // 別の新規挿入
-    do {
-      let (h, inserted) = set.__tree_.__emplace_hint_unique(hint, nil, -2)
-      XCTAssertTrue(inserted)
-      XCTAssertEqual(set.__tree_.__get_value(h).pointee, -2)
-      XCTAssertEqual(set.count, 12)
-      XCTAssertTrue(set.contains(-2))
+    for (key, expectedInsert, count) in [(-1, true, 11), (-1, false, 11), (-2, true, 12)] {
+      let (h, inserted) = set.__tree_.__emplace_hint_unique(hint, nil, key)
+      XCTAssertEqual(inserted, expectedInsert)
+      XCTAssertEqual(set.__tree_.__get_value(h).pointee, key)
+      XCTAssertEqual(set.count, count)
+      if expectedInsert { XCTAssertTrue(set.contains(key)) }
     }
   }
 

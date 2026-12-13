@@ -23,20 +23,16 @@ final class RedBlackTreeDictionaryIndexRangeTests: RedBlackTreeTestCase {
 
     var i = dictionary.startIndex
     for _ in 0 ..< dictionary.count {
-      XCTAssertEqual(
-        dictionary.distance(from: i, to: dictionary.index(after: i)),
-        1
-      )
-      i = dictionary.index(after: i)
+      let next = dictionary.index(after: i)
+      XCTAssertEqual(dictionary.distance(from: i, to: next), 1)
+      i = next
     }
     XCTAssertEqual(i, dictionary.endIndex)
 
     for _ in 0 ..< dictionary.count {
-      XCTAssertEqual(
-        dictionary.distance(from: i, to: dictionary.index(before: i)),
-        -1
-      )
-      i = dictionary.index(before: i)
+      let previous = dictionary.index(before: i)
+      XCTAssertEqual(dictionary.distance(from: i, to: previous), -1)
+      i = previous
     }
     XCTAssertEqual(i, dictionary.startIndex)
 

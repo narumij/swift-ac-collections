@@ -104,10 +104,6 @@ final class RedBlackTreeMultiSetBoundPublicBehaviorTests: RedBlackTreeTestCase {
     XCTAssertEqual(a[.last], 2)
   }
 
-  func testViewCount() throws {
-    XCTAssertEqual(a[lowerBound(0) ..< upperBound(2)].count, 3)
-  }
-
   func testEraseBound() throws {
     var b = a
     let removed = b.erase(find(1))
@@ -255,6 +251,7 @@ final class RedBlackTreeMultiSetBoundPublicBehaviorTests: RedBlackTreeTestCase {
 
   func testBoundRangeOperators() throws {
     let view1 = a[lowerBound(0) ..< upperBound(2)]
+    XCTAssertEqual(view1.count, 3)
     XCTAssertEqual(Array(view1), [0, 1, 2])
 
     let view2 = a[lowerBound(0) ... lowerBound(1)]
@@ -272,8 +269,9 @@ final class RedBlackTreeMultiSetBoundPublicBehaviorTests: RedBlackTreeTestCase {
 
   /// 逆向きのBound範囲のviewは空になり、列挙しても要素を返さないこと。
   func testReversedBoundsViewIsEmpty() throws {
-    XCTAssertTrue(a[upperBound(10) ..< lowerBound(-10)].isEmpty)
-    XCTAssertEqual(Array(a[upperBound(10) ..< lowerBound(-10)]), [])
+    let view = a[upperBound(10) ..< lowerBound(-10)]
+    XCTAssertTrue(view.isEmpty)
+    XCTAssertEqual(Array(view), [])
   }
 }
 

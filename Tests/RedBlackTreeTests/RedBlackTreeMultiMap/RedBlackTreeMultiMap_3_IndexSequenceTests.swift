@@ -25,20 +25,16 @@ final class RedBlackTreeMultiMapIndexRangeTests: RedBlackTreeTestCase {
 
     var i = multimap.startIndex
     for _ in 0 ..< multimap.count {
-      XCTAssertEqual(
-        multimap.distance(from: i, to: multimap.index(after: i)),
-        1
-      )
-      i = multimap.index(after: i)
+      let next = multimap.index(after: i)
+      XCTAssertEqual(multimap.distance(from: i, to: next), 1)
+      i = next
     }
     XCTAssertEqual(i, multimap.endIndex)
 
     for _ in 0 ..< multimap.count {
-      XCTAssertEqual(
-        multimap.distance(from: i, to: multimap.index(before: i)),
-        -1
-      )
-      i = multimap.index(before: i)
+      let previous = multimap.index(before: i)
+      XCTAssertEqual(multimap.distance(from: i, to: previous), -1)
+      i = previous
     }
     XCTAssertEqual(i, multimap.startIndex)
 

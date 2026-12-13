@@ -46,10 +46,12 @@ final class RedBlackTreeMultiMapSequenceTests: RedBlackTreeTestCase {
   func test_sortedAndReversed_followElementOrder() {
     let multiMap: RedBlackTreeMultiMap = [(2, 20), (1, 10), (1, 11), (3, 30)]
 
-    XCTAssertEqual(multiMap.sorted().map(\.key), [1, 1, 2, 3])
-    XCTAssertEqual(multiMap.sorted().map(\.value), [10, 11, 20, 30])
-    XCTAssertEqual(multiMap.reversed().map(\.key), [3, 2, 1, 1])
-    XCTAssertEqual(multiMap.reversed().map(\.value), [30, 20, 11, 10])
+    let sorted = multiMap.sorted()
+    XCTAssertEqual(sorted.map(\.key), [1, 1, 2, 3])
+    XCTAssertEqual(sorted.map(\.value), [10, 11, 20, 30])
+    let reversed = multiMap.reversed()
+    XCTAssertEqual(reversed.map(\.key), [3, 2, 1, 1])
+    XCTAssertEqual(reversed.map(\.value), [30, 20, 11, 10])
   }
 }
 

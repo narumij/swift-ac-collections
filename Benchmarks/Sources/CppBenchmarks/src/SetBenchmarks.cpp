@@ -111,3 +111,50 @@ cpp_set_count(void *ptr, const intptr_t *start, size_t count, bool expectMatch) 
     }
   }
 }
+
+#ifdef BENCHMARK_ABSL_BTREE
+#include <absl/container/btree_set.h>
+
+void *
+cpp_btree_set_create(const intptr_t *start, size_t count)
+{
+  return new absl::btree_set<intptr_t>(start, start + count);
+}
+
+void
+cpp_btree_set_destroy(void *ptr)
+{
+  auto set = static_cast<absl::btree_set<intptr_t> *>(ptr);
+  delete set;
+}
+
+void
+cpp_btree_set_lookups(void *ptr, const intptr_t *start, size_t count, bool expectMatch)
+{
+  auto set = static_cast<absl::btree_set<intptr_t> *>(ptr);
+  for (auto it = start; it < start + count; ++it) {
+    auto found = set->find(*it) != set->end();
+    if (found != expectMatch) { abort(); }
+  }
+}
+
+void
+cpp_btree_set_removals(void *ptr, const intptr_t *start, size_t count)
+{
+  auto set = static_cast<absl::btree_set<intptr_t> *>(ptr);
+  for (auto it = start; it < start + count; ++it) {
+    identity(set)->erase(*it);
+  }
+}
+
+void
+cpp_btree_set_insert_integers(const intptr_t *start, size_t count)
+{
+  auto set = absl::btree_set<intptr_t>();
+  auto end = start + count;
+  for (auto p = start; p != end; ++p) {
+    set.insert(*identity(p));
+  }
+  black_hole(&set);
+}
+#endif

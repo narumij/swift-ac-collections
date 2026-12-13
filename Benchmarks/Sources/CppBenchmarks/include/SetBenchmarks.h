@@ -43,6 +43,12 @@ extern void cpp_set_removals(void *ptr, const intptr_t *start, size_t count);
 extern void cpp_set_lookups_2(void *ptr, const intptr_t *start, size_t count, bool expectMatch);
 extern void cpp_set_count(void *ptr, const intptr_t *start, size_t count, bool expectMatch);
 
+extern void *cpp_btree_set_create(const intptr_t *start, size_t count);
+extern void cpp_btree_set_destroy(void *ptr);
+extern void cpp_btree_set_lookups(void *ptr, const intptr_t *start, size_t count, bool expectMatch);
+extern void cpp_btree_set_removals(void *ptr, const intptr_t *start, size_t count);
+extern void cpp_btree_set_insert_integers(const intptr_t *start, size_t count);
+
 #ifdef __cplusplus
 }
 #endif

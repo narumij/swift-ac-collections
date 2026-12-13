@@ -169,20 +169,12 @@ final class RedBlackTreeSetBoundExpressionTests: RedBlackTreeTestCase {
   }
 
   func testLimitedAdvance6() throws {
-    XCTAssertEqual(
-      a._error(start().advanced(by: 1).advanced(by: -5, limit: .debug(.null))),
-      .null
-    )
-
-    XCTAssertEqual(
-      a._error(start().advanced(by: 2).advanced(by: -5, limit: .debug(.null))),
-      .null
-    )
-
-    XCTAssertEqual(
-      a._error(start().advanced(by: 3).advanced(by: -5, limit: .debug(.null))),
-      .null
-    )
+    for i in 1...3 {
+      XCTAssertEqual(
+        a._error(start().advanced(by: i).advanced(by: -5, limit: .debug(.null))),
+        .null, "i = \(i)"
+      )
+    }
 
     XCTAssertEqual(
       a._error(.debug(.null).advanced(by: -5, limit: .debug(.null))),
@@ -349,8 +341,9 @@ final class RedBlackTreeSetBoundPublicBehaviorTests: RedBlackTreeTestCase {
 
   /// 逆向きのBound範囲のviewは空になり、列挙しても要素を返さないこと。
   func testReversedBoundsViewIsEmpty() throws {
-    XCTAssertTrue(a[upperBound(10) ..< lowerBound(-10)].isEmpty)
-    XCTAssertEqual(Array(a[upperBound(10) ..< lowerBound(-10)]), [])
+    let view = a[upperBound(10) ..< lowerBound(-10)]
+    XCTAssertTrue(view.isEmpty)
+    XCTAssertEqual(Array(view), [])
   }
 
   func testViewCountAndEraseBound() throws {

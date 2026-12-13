@@ -275,19 +275,7 @@ import XCTest
         _ = storage.__insert_unique(i)
         XCTAssertTrue(storage.__tree_invariant(storage.__root))
       }
-      XCTAssertEqual(storage.lower_bound(3).index, 3)
-      var begin = storage.__begin_node_
-      XCTAssertEqual(begin.__value_().pointee, 0)
-      begin = storage.__tree_next_iter(begin)
-      XCTAssertEqual(begin.__value_().pointee, 1)
-      begin = storage.__tree_next_iter(begin)
-      XCTAssertEqual(begin.__value_().pointee, 2)
-      begin = storage.__tree_next_iter(begin)
-      XCTAssertEqual(begin.__value_().pointee, 3)
-      begin = storage.__tree_next_iter(begin)
-      XCTAssertEqual(begin.__value_().pointee, 4)
-      begin = storage.__tree_next_iter(begin)
-      XCTAssertEqual(begin, storage.end)
+      checkTraversal(storage)
     }
 
     /// `.copy()`した木が、元の木と同じ構造(root/begin_nodeのindexと左右の子)を持ち、
@@ -318,20 +306,18 @@ import XCTest
         copy.__begin_node_.pointee.__right_.index,
         storage.__begin_node_.pointee.__right_.index)
 
-      XCTAssertEqual(copy.lower_bound(3).index, 3)
-      var begin = copy.__begin_node_
-      XCTAssertEqual(begin.__value_().pointee, 0)
-      begin = copy.__tree_next_iter(begin)
-      XCTAssertEqual(begin.__value_().pointee, 1)
-      begin = copy.__tree_next_iter(begin)
-      XCTAssertEqual(begin.__value_().pointee, 2)
-      begin = copy.__tree_next_iter(begin)
-      XCTAssertEqual(begin.__value_().pointee, 3)
-      begin = copy.__tree_next_iter(begin)
-      XCTAssertEqual(begin.__value_().pointee, 4)
-      begin = copy.__tree_next_iter(begin)
-      XCTAssertEqual(begin, copy.end)
+      checkTraversal(copy)
       XCTAssertTrue(__tree_invariant(storage.__root))
+    }
+
+    private func checkTraversal(_ tree: UnsafeTreeV2<Base>, line: UInt = #line) {
+      XCTAssertEqual(tree.lower_bound(3).index, 3, line: line)
+      var node = tree.__begin_node_
+      for expected in 0..<5 {
+        XCTAssertEqual(node.__value_().pointee, expected, line: line)
+        node = tree.__tree_next_iter(node)
+      }
+      XCTAssertEqual(node, tree.end, line: line)
     }
 
     /// `__retrieve_(.nullptr)`が`.failure(.null)`になること。

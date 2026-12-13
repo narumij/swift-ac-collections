@@ -16,70 +16,45 @@ import XCTest
     /// アライメントと歩幅(`pairStride`)を正しく保ち、`header.queue(pairLayout:)`経由で
     /// 取得したキューとも一致すること。
     func testHeadQueueAlignment() throws {
-      for n in (0..<12).map({ 1 << $0 }) {
-        try checkQueueAlignment(Int8.self, capacity: n, isHead: true)
-        try checkQueueAlignment(Int16.self, capacity: n, isHead: true)
-        try checkQueueAlignment(Int32.self, capacity: n, isHead: true)
-        try checkQueueAlignment(Int64.self, capacity: n, isHead: true)
-        try checkQueueAlignment(Int128.self, capacity: n, isHead: true)
-        try checkQueueAlignment(Int.self, capacity: n, isHead: true)
-        try checkQueueAlignment(SIMD2<Int>.self, capacity: n, isHead: true)
-        try checkQueueAlignment(SIMD3<Int>.self, capacity: n, isHead: true)
-        try checkQueueAlignment(SIMD4<Int>.self, capacity: n, isHead: true)
-        try checkQueueAlignment(SIMD8<Int>.self, capacity: n, isHead: true)
-        try checkQueueAlignment(SIMD16<Int>.self, capacity: n, isHead: true)
-        try checkQueueAlignment(SIMD32<Int>.self, capacity: n, isHead: true)
-        try checkQueueAlignment(
-          RedBlackTreePair<Int32, Int32>.self, capacity: n, isHead: true)
-        try checkQueueAlignment(
-          RedBlackTreePair<Int32, Int>.self, capacity: n, isHead: true)
-        try checkQueueAlignment(
-          RedBlackTreePair<Int, Int32>.self, capacity: n, isHead: true)
-        try checkQueueAlignment(
-          RedBlackTreePair<Int, Int>.self, capacity: n, isHead: true)
-        try checkQueueAlignment(
-          RedBlackTreePair<Int32, SIMD4<Float>>.self, capacity: n, isHead: true)
-        try checkQueueAlignment(
-          RedBlackTreePair<SIMD4<Float>, Int32>.self, capacity: n, isHead: true)
-        try checkQueueAlignment(
-          RedBlackTreePair<Int, SIMD4<Int>>.self, capacity: n, isHead: true)
-        try checkQueueAlignment(
-          RedBlackTreePair<SIMD4<Int>, Int>.self, capacity: n, isHead: true)
-      }
+      try checkAllPayloads(isHead: true)
     }
 
     /// otherバケツでも同様に、各種payload型・容量に対して開始ノード/各要素の
     /// アライメントと歩幅を正しく保つこと。
     func testOtherQueueAlignment() throws {
+      try checkAllPayloads(isHead: false)
+    }
+
+    private func checkAllPayloads(isHead: Bool) throws {
       for n in (0..<12).map({ 1 << $0 }) {
-        try checkQueueAlignment(Int8.self, capacity: n, isHead: false)
-        try checkQueueAlignment(Int16.self, capacity: n, isHead: false)
-        try checkQueueAlignment(Int32.self, capacity: n, isHead: false)
-        try checkQueueAlignment(Int64.self, capacity: n, isHead: false)
-        try checkQueueAlignment(Int128.self, capacity: n, isHead: false)
-        try checkQueueAlignment(Int.self, capacity: n, isHead: false)
-        try checkQueueAlignment(SIMD2<Int>.self, capacity: n, isHead: false)
-        try checkQueueAlignment(SIMD3<Int>.self, capacity: n, isHead: false)
-        try checkQueueAlignment(SIMD4<Int>.self, capacity: n, isHead: false)
-        try checkQueueAlignment(SIMD8<Int>.self, capacity: n, isHead: false)
-        try checkQueueAlignment(SIMD16<Int>.self, capacity: n, isHead: false)
-        try checkQueueAlignment(SIMD32<Int>.self, capacity: n, isHead: false)
+        try checkQueueAlignment(Int8.self, capacity: n, isHead: isHead)
+        try checkQueueAlignment(Int16.self, capacity: n, isHead: isHead)
+        try checkQueueAlignment(Int32.self, capacity: n, isHead: isHead)
+        try checkQueueAlignment(Int64.self, capacity: n, isHead: isHead)
+        try checkQueueAlignment(Int128.self, capacity: n, isHead: isHead)
+        try checkQueueAlignment(Int.self, capacity: n, isHead: isHead)
+        try checkQueueAlignment(SIMD2<Int>.self, capacity: n, isHead: isHead)
+        try checkQueueAlignment(SIMD3<Int>.self, capacity: n, isHead: isHead)
+        try checkQueueAlignment(SIMD4<Int>.self, capacity: n, isHead: isHead)
+        try checkQueueAlignment(SIMD8<Int>.self, capacity: n, isHead: isHead)
+        try checkQueueAlignment(SIMD16<Int>.self, capacity: n, isHead: isHead)
+        try checkQueueAlignment(SIMD32<Int>.self, capacity: n, isHead: isHead)
         try checkQueueAlignment(
-          RedBlackTreePair<Int32, Int32>.self, capacity: n, isHead: false)
+          RedBlackTreePair<Int32, Int32>.self, capacity: n, isHead: isHead)
         try checkQueueAlignment(
-          RedBlackTreePair<Int32, Int>.self, capacity: n, isHead: false)
+          RedBlackTreePair<Int32, Int>.self, capacity: n, isHead: isHead)
         try checkQueueAlignment(
-          RedBlackTreePair<Int, Int32>.self, capacity: n, isHead: false)
+          RedBlackTreePair<Int, Int32>.self, capacity: n, isHead: isHead)
         try checkQueueAlignment(
-          RedBlackTreePair<Int, Int>.self, capacity: n, isHead: false)
+          RedBlackTreePair<Int, Int>.self, capacity: n, isHead: isHead)
         try checkQueueAlignment(
-          RedBlackTreePair<Int32, SIMD4<Float>>.self, capacity: n, isHead: false)
+          RedBlackTreePair<Int32, SIMD4<Float>>.self, capacity: n, isHead: isHead)
         try checkQueueAlignment(
-          RedBlackTreePair<SIMD4<Float>, Int32>.self, capacity: n, isHead: false)
+          RedBlackTreePair<SIMD4<Float>, Int32>.self, capacity: n, isHead: isHead)
         try checkQueueAlignment(
-          RedBlackTreePair<Int, SIMD4<Int>>.self, capacity: n, isHead: false)
+          RedBlackTreePair<Int, SIMD4<Int>>.self, capacity: n, isHead: isHead)
         try checkQueueAlignment(
-          RedBlackTreePair<SIMD4<Int>, Int>.self, capacity: n, isHead: false)
+          RedBlackTreePair<SIMD4<Int>, Int>.self, capacity: n, isHead: isHead)
       }
     }
 

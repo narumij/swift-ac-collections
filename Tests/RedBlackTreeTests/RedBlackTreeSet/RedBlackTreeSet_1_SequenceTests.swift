@@ -156,14 +156,9 @@ final class RedBlackTreeSetSequenceTests: RedBlackTreeTestCase {
     set.remove(35)
 
     // 事後条件: 削除前のスナップショット通りに列挙されること(45は範囲外なので含まない)
-    XCTAssertEqual(iterator.next(), 5)
-    XCTAssertEqual(iterator.next(), 10)
-    XCTAssertEqual(iterator.next(), 15, "CoW挙動により、イテレータのスナップショットは変更されない")
-    XCTAssertEqual(iterator.next(), 20)
-    XCTAssertEqual(iterator.next(), 25)
-    XCTAssertEqual(iterator.next(), 30)
-    XCTAssertEqual(iterator.next(), 35, "CoW挙動により、イテレータのスナップショットは変更されない")
-    XCTAssertEqual(iterator.next(), 40)
+    for expected in [5, 10, 15, 20, 25, 30, 35, 40] {
+      XCTAssertEqual(iterator.next(), expected, "15と35を削除してもイテレータのスナップショットは変わらない")
+    }
     XCTAssertNil(iterator.next())
   }
 }

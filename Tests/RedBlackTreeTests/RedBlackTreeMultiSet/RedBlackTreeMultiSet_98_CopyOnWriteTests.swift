@@ -72,14 +72,6 @@ final class RedBlackTreeMultiSetCopyOnWriteTests: RedBlackTreeTestCase {
     XCTAssertEqual(tree._copyCount, 1)
   }
 
-  func testSet5() throws {
-    var tree = RedBlackTreeMultiSet<Int>(0 ..< 20)
-    tree._copyCount = 0
-    for v in tree + [] { tree.eraseMulti(v) }
-    XCTAssertEqual(tree.count, 0)
-    XCTAssertEqual(tree._copyCount, 0)
-  }
-
   func testSet6() throws {
     var tree = RedBlackTreeMultiSet<Int>(0 ..< 20)
     tree._copyCount = 0

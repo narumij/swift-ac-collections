@@ -51,14 +51,21 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
 
   /// 重複だけのマージでは、満杯でも木をコピーしたり容量を増やしたりしない。
   func test_set_merge_duplicatesOnlyKeepsSharedStorage() {
-    var original = RedBlackTreeSet<Int>(minimumCapacity: 8)
-    let capacity = original.capacity
-    for i in 0..<capacity { original.insert(i) }
+    func check(line: UInt = #line, _ merge: (inout RedBlackTreeSet<Int>) -> Void) {
+      var original = RedBlackTreeSet<Int>(minimumCapacity: 8)
+      let capacity = original.capacity
+      for i in 0..<capacity { original.insert(i) }
+      var copy = original
 
-    var copy = original
-    copy.merge(RedBlackTreeSet([0]))
-    XCTAssertTrue(copy.isTriviallyIdentical(to: original))
-    XCTAssertEqual(copy.capacity, capacity)
+      merge(&copy)
+
+      XCTAssertTrue(copy.isTriviallyIdentical(to: original), line: line)
+      XCTAssertEqual(copy.capacity, capacity, line: line)
+    }
+
+    check { $0.merge(RedBlackTreeSet([0])) }
+    check { $0.merge(RedBlackTreeMultiSet([0, 0, 1, 1])) }
+    check { $0.merge([1, 0, 1]) }
   }
 
   /// 最後の空きを埋めた後に重複が続いても、追加の容量を確保しない。
@@ -115,18 +122,6 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
     XCTAssertEqual(dictionary.capacity, capacity)
   }
 
-  func test_set_mergeMultiSet_duplicatesOnlyKeepsSharedStorage() {
-    var original = RedBlackTreeSet<Int>(minimumCapacity: 8)
-    let capacity = original.capacity
-    for i in 0..<capacity { original.insert(i) }
-    var copy = original
-
-    copy.merge(RedBlackTreeMultiSet([0, 0, 1, 1]))
-
-    XCTAssertTrue(copy.isTriviallyIdentical(to: original))
-    XCTAssertEqual(copy.capacity, capacity)
-  }
-
   func test_set_mergingMultiSet_keepsFirstEquivalentElementWithoutGrowingCapacity() {
     struct Item: Comparable {
       let key: Int
@@ -148,18 +143,6 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
     XCTAssertEqual(result.first { $0.key == 1 }?.id, other.first?.id)
     XCTAssertEqual(result.first { $0.key == 2 }?.id, 1)
     XCTAssertEqual(original.count, capacity - 1)
-  }
-
-  func test_set_mergeSequence_duplicatesOnlyKeepsSharedStorage() {
-    var original = RedBlackTreeSet<Int>(minimumCapacity: 8)
-    let capacity = original.capacity
-    for i in 0..<capacity { original.insert(i) }
-    var copy = original
-
-    copy.merge([1, 0, 1])
-
-    XCTAssertTrue(copy.isTriviallyIdentical(to: original))
-    XCTAssertEqual(copy.capacity, capacity)
   }
 
   func test_set_mergeSequence_trailingDuplicatesDoNotGrowCapacity() {
@@ -581,20 +564,6 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
     XCTAssertEqual(original[1], .some(.none))
   }
 
-  func test_sortedKeysWithValues_acceptsSinglePassInput() {
-    let dictionary = RedBlackTreeDictionary(
-      sortedKeysWithValues: SinglePassSequence([(1, "a"), (3, "c")])
-    )
-    XCTAssertEqual(dictionary.map(\.key), [1, 3])
-    XCTAssertEqual(dictionary.map(\.value), ["a", "c"])
-
-    let map = RedBlackTreeMultiMap(
-      sortedKeysWithValues: SinglePassSequence([(1, "a"), (1, "b"), (3, "c")])
-    )
-    XCTAssertEqual(map.map(\.key), [1, 1, 3])
-    XCTAssertEqual(map.map(\.value), ["a", "b", "c"])
-  }
-
   func test_multiMap_filter_usesBothKeyAndValueWithinGroups() {
     let map: RedBlackTreeMultiMap<Int, Int> = [(1, 10), (1, 11), (1, 12), (2, 10), (2, 11)]
     let result: RedBlackTreeMultiMap<Int, Int> = map.filter {
@@ -869,17 +838,17 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
     XCTAssertEqual(source.map(\.value), [10, 11, 20])
   }
 
-  func test_multiSet_filter_selectsOnlyTheRequestedEquivalentMember() {
-    final class Member: Comparable {
-      let key: Int
-      init(_ key: Int) { self.key = key }
-      static func == (lhs: Member, rhs: Member) -> Bool { lhs.key == rhs.key }
-      static func < (lhs: Member, rhs: Member) -> Bool { lhs.key < rhs.key }
-    }
+  private final class EquivalentMember: Comparable {
+    let key: Int
+    init(_ key: Int) { self.key = key }
+    static func == (lhs: EquivalentMember, rhs: EquivalentMember) -> Bool { lhs.key == rhs.key }
+    static func < (lhs: EquivalentMember, rhs: EquivalentMember) -> Bool { lhs.key < rhs.key }
+  }
 
-    let a = Member(2), b = Member(2), c = Member(2)
+  func test_multiSet_filter_selectsOnlyTheRequestedEquivalentMember() {
+    let a = EquivalentMember(2), b = EquivalentMember(2), c = EquivalentMember(2)
     let source = RedBlackTreeMultiSet([a, b, c])
-    let result: RedBlackTreeMultiSet<Member> = source.filter { $0 === b }
+    let result: RedBlackTreeMultiSet<EquivalentMember> = source.filter { $0 === b }
 
     XCTAssertEqual(result.count, 1)
     XCTAssertTrue(result.first === b)
@@ -887,14 +856,7 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
   }
 
   func test_multiSet_eraseWhere_middleEquivalentMemberInvalidatesOnlyItsIndex() {
-    final class Member: Comparable {
-      let key: Int
-      init(_ key: Int) { self.key = key }
-      static func == (lhs: Member, rhs: Member) -> Bool { lhs.key == rhs.key }
-      static func < (lhs: Member, rhs: Member) -> Bool { lhs.key < rhs.key }
-    }
-
-    let a = Member(2), b = Member(2), c = Member(2)
+    let a = EquivalentMember(2), b = EquivalentMember(2), c = EquivalentMember(2)
     let source = RedBlackTreeMultiSet([a, b, c])
     let indices = [
       source.startIndex,
@@ -3555,6 +3517,14 @@ extension EtcTests {
       [(0, 0), (1, 1), (1, nil), (1, 3), (2, 4)]
     }
 
+    func checkRemainder<I: IteratorProtocol>(_ iterator: inout I, line: UInt = #line)
+    where I.Element == Int? {
+      XCTAssertEqual(iterator.next(), .some(.none), line: line)
+      XCTAssertEqual(iterator.next(), .some(.some(3)), line: line)
+      XCTAssertEqual(iterator.next(), .none, line: line)
+      XCTAssertEqual(iterator.next(), .none, line: line)
+    }
+
     do {
       var map = makeMap()
       var iterator = map[1].makeIterator()
@@ -3562,10 +3532,7 @@ extension EtcTests {
       map.eraseMulti(1)
       map.insert(key: 1, value: 9)
 
-      XCTAssertEqual(iterator.next(), .some(.none))
-      XCTAssertEqual(iterator.next(), .some(.some(3)))
-      XCTAssertEqual(iterator.next(), .none)
-      XCTAssertEqual(iterator.next(), .none)
+      checkRemainder(&iterator)
       XCTAssertEqual(map.map(\.value), [0, 9, 4])
     }
 
@@ -3575,10 +3542,7 @@ extension EtcTests {
       XCTAssertEqual(iterator.next(), .some(.some(1)))
       group.erase()
 
-      XCTAssertEqual(iterator.next(), .some(.none))
-      XCTAssertEqual(iterator.next(), .some(.some(3)))
-      XCTAssertEqual(iterator.next(), .none)
-      XCTAssertEqual(iterator.next(), .none)
+      checkRemainder(&iterator)
       XCTAssertTrue(group.isEmpty)
     }
   }

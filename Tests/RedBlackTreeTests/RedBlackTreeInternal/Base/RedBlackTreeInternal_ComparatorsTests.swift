@@ -147,39 +147,26 @@ final class RedBlackTreeComparatorsTests: RedBlackTreeTestCase {
     let nodes = (0 ... 4)
       .map { set.__tree_.__purified_(set.find($0)).accessible.pointer! }
 
-    func contains(
-      outerFirst: Int,
-      outerLast: Int,
-      innerFirst: Int,
-      innerLast: Int
-    ) -> Bool {
-      SUT.containsRange(
+    let cases = [
+      (0, 4, 1, 3, true),
+      (0, 4, 0, 4, true),
+      (0, 4, 2, 2, true),
+      (1, 4, 0, 3, false),
+      (0, 3, 1, 4, false),
+      (0, 4, 3, 2, false),
+    ]
+    for (outerFirst, outerLast, innerFirst, innerLast, expected) in cases {
+      let result = SUT.containsRange(
         outerFirst: (nodes[outerFirst], nil),
         outerLast: (nodes[outerLast], nil),
         innerFirst: (nodes[innerFirst], nil),
         innerLast: (nodes[innerLast], nil)
       )
-      .result
+      XCTAssertEqual(
+        result.result, expected,
+        "outer: \(outerFirst)..<\(outerLast), inner: \(innerFirst)..<\(innerLast)"
+      )
     }
-
-    XCTAssertTrue(
-      contains(outerFirst: 0, outerLast: 4, innerFirst: 1, innerLast: 3)
-    )
-    XCTAssertTrue(
-      contains(outerFirst: 0, outerLast: 4, innerFirst: 0, innerLast: 4)
-    )
-    XCTAssertTrue(
-      contains(outerFirst: 0, outerLast: 4, innerFirst: 2, innerLast: 2)
-    )
-    XCTAssertFalse(
-      contains(outerFirst: 1, outerLast: 4, innerFirst: 0, innerLast: 3)
-    )
-    XCTAssertFalse(
-      contains(outerFirst: 0, outerLast: 3, innerFirst: 1, innerLast: 4)
-    )
-    XCTAssertFalse(
-      contains(outerFirst: 0, outerLast: 4, innerFirst: 3, innerLast: 2)
-    )
   }
   #endif
 

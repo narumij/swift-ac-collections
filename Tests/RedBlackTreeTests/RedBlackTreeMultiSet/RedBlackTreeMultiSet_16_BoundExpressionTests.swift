@@ -24,9 +24,10 @@ final class RedBlackTreeMultiSetBoundExpressionTests: RedBlackTreeTestCase {
     XCTAssertFalse(a.isValid(start().after.after.after))
   }
 
-  func testEndIsInvalid() throws { XCTAssertFalse(a.isValid(end())) }
-
-  func testLastIsValid() throws { XCTAssertTrue(a.isValid(.last)) }
+  func testLastIsValidAndEndIsInvalid() {
+    XCTAssertTrue(a.isValid(.last))
+    XCTAssertFalse(a.isValid(end()))
+  }
 
   #if _TREE_COPY_COUNTER
   /// 空のMultiSetに対するBound範囲のeraseは、無駄なCoW(共有される空シングルトン
@@ -101,10 +102,6 @@ final class RedBlackTreeMultiSetBoundPublicBehaviorTests: RedBlackTreeTestCase {
     XCTAssertEqual(a[find(5)], nil)
 
     XCTAssertEqual(a[.last], 2)
-  }
-
-  func testViewCount() throws {
-    XCTAssertEqual(a[lowerBound(0) ..< upperBound(2)].count, 3)
   }
 
   func testEraseBound() throws {
@@ -202,11 +199,6 @@ final class RedBlackTreeMultiSetBoundPublicBehaviorTests: RedBlackTreeTestCase {
     XCTAssertEqual(Array(original), [1, 2, 2, 3, 4])
   }
 
-  func testSubscriptBoundsView() throws {
-    let view = a[lowerBound(0) ..< upperBound(2)]
-    XCTAssertEqual(Array(view), [0, 1, 2])
-  }
-
   func testSubscriptBoundsModifyPopFirst() throws {
     var b = RedBlackTreeMultiSet<Int>([0, 1, 1, 2])
     let removed = b[lowerBound(0) ..< upperBound(1)].popFirst()
@@ -259,6 +251,7 @@ final class RedBlackTreeMultiSetBoundPublicBehaviorTests: RedBlackTreeTestCase {
 
   func testBoundRangeOperators() throws {
     let view1 = a[lowerBound(0) ..< upperBound(2)]
+    XCTAssertEqual(view1.count, 3)
     XCTAssertEqual(Array(view1), [0, 1, 2])
 
     let view2 = a[lowerBound(0) ... lowerBound(1)]
@@ -276,8 +269,9 @@ final class RedBlackTreeMultiSetBoundPublicBehaviorTests: RedBlackTreeTestCase {
 
   /// 逆向きのBound範囲のviewは空になり、列挙しても要素を返さないこと。
   func testReversedBoundsViewIsEmpty() throws {
-    XCTAssertTrue(a[upperBound(10) ..< lowerBound(-10)].isEmpty)
-    XCTAssertEqual(Array(a[upperBound(10) ..< lowerBound(-10)]), [])
+    let view = a[upperBound(10) ..< lowerBound(-10)]
+    XCTAssertTrue(view.isEmpty)
+    XCTAssertEqual(Array(view), [])
   }
 }
 

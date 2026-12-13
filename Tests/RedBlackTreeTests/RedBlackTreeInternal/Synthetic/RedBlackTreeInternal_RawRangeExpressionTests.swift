@@ -76,59 +76,43 @@ final class RedBlackTreeInternal_RawRangeExpressionTests: RedBlackTreeTestCase {
   // MARK: - map
 
   func testMap_transformsBoundOnEachCase() {
-    XCTAssertEqual(Expr.range(from: 1, to: 2).map { $0 * 10 }, .range(from: 10, to: 20))
-    XCTAssertEqual(
-      Expr.closedRange(from: 1, through: 2).map { $0 * 10 }, .closedRange(from: 10, through: 20))
-    XCTAssertEqual(Expr.partialRangeTo(2).map { $0 * 10 }, .partialRangeTo(20))
-    XCTAssertEqual(Expr.partialRangeThrough(2).map { $0 * 10 }, .partialRangeThrough(20))
-    XCTAssertEqual(Expr.partialRangeFrom(1).map { $0 * 10 }, .partialRangeFrom(10))
-    XCTAssertEqual(Expr.unboundedRange.map { $0 * 10 }, .unboundedRange)
+    let cases: [(Expr, Expr)] = [
+      (.range(from: 1, to: 2), .range(from: 10, to: 20)),
+      (.closedRange(from: 1, through: 2), .closedRange(from: 10, through: 20)),
+      (.partialRangeTo(2), .partialRangeTo(20)),
+      (.partialRangeThrough(2), .partialRangeThrough(20)),
+      (.partialRangeFrom(1), .partialRangeFrom(10)),
+      (.unboundedRange, .unboundedRange),
+    ]
+    for (input, expected) in cases {
+      XCTAssertEqual(input.map { $0 * 10 }, expected, "\(input)")
+    }
   }
 
   // MARK: - sequence (Result-lifting)
 
   private typealias ResultExpr = _RawRangeExpression<Result<Int, TestError>>
 
-  func testSequence_range_bothSuccess_isSuccess() {
-    let result = sequence(ResultExpr.range(from: .success(1), to: .success(2)))
-    XCTAssertEqual(try? result.get(), .range(from: 1, to: 2))
+  func testSequence_successPreservesRangeAndBounds() {
+    func check(_ input: ResultExpr, _ expected: Expr, line: UInt = #line) {
+      XCTAssertEqual(try? sequence(input).get(), expected, line: line)
+    }
+
+    check(.range(from: .success(1), to: .success(2)), .range(from: 1, to: 2))
+    check(.closedRange(from: .success(1), through: .success(2)), .closedRange(from: 1, through: 2))
+    check(.partialRangeTo(.success(2)), .partialRangeTo(2))
+    check(.partialRangeThrough(.success(2)), .partialRangeThrough(2))
+    check(.partialRangeFrom(.success(1)), .partialRangeFrom(1))
+    check(.unboundedRange, .unboundedRange)
   }
 
-  func testSequence_range_eitherFailure_isFailure() {
+  func testSequence_propagatesBoundFailure() {
     assertFailure(sequence(ResultExpr.range(from: .failure(.a), to: .success(2))), .a)
     assertFailure(sequence(ResultExpr.range(from: .success(1), to: .failure(.b))), .b)
-  }
-
-  func testSequence_closedRange_bothSuccess_isSuccess() {
-    let result = sequence(ResultExpr.closedRange(from: .success(1), through: .success(2)))
-    XCTAssertEqual(try? result.get(), .closedRange(from: 1, through: 2))
-  }
-
-  func testSequence_closedRange_eitherFailure_isFailure() {
     assertFailure(sequence(ResultExpr.closedRange(from: .failure(.a), through: .success(2))), .a)
-  }
-
-  func testSequence_partialRangeTo_propagatesSuccessAndFailure() {
-    XCTAssertEqual(
-      try? sequence(ResultExpr.partialRangeTo(.success(2))).get(), .partialRangeTo(2))
     assertFailure(sequence(ResultExpr.partialRangeTo(.failure(.a))), .a)
-  }
-
-  func testSequence_partialRangeThrough_propagatesSuccessAndFailure() {
-    XCTAssertEqual(
-      try? sequence(ResultExpr.partialRangeThrough(.success(2))).get(), .partialRangeThrough(2))
     assertFailure(sequence(ResultExpr.partialRangeThrough(.failure(.a))), .a)
-  }
-
-  func testSequence_partialRangeFrom_propagatesSuccessAndFailure() {
-    XCTAssertEqual(
-      try? sequence(ResultExpr.partialRangeFrom(.success(1))).get(), .partialRangeFrom(1))
     assertFailure(sequence(ResultExpr.partialRangeFrom(.failure(.a))), .a)
-  }
-
-  func testSequence_unboundedRange_isAlwaysSuccess() {
-    let result: Result<Expr, TestError> = sequence(ResultExpr.unboundedRange)
-    XCTAssertEqual(try? result.get(), .unboundedRange)
   }
 
   // MARK: - traverse (map + sequence composition)

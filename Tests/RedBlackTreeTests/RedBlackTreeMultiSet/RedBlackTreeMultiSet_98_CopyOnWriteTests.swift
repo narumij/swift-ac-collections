@@ -10,17 +10,13 @@ final class RedBlackTreeMultiSetCopyOnWriteTests: RedBlackTreeTestCase {
     // UnsafeTreeの場合、capacity増加はバケット追加で行われるので、コピーしない
     var multiset = RedBlackTreeMultiSet<Int>()
     XCTAssertEqual(multiset._copyCount, 0)
-    multiset.insert(0)
-    XCTAssertGreaterThanOrEqual(multiset._copyCount, 0)  // 挿入に備え、かつ消費
-    while multiset.count < multiset.capacity {
+    for _ in 0..<2 {
       multiset.insert(0)
-      XCTAssertGreaterThanOrEqual(multiset._copyCount, 0)  // capacityを消費仕切るまで変わらない
-    }
-    multiset.insert(0)
-    XCTAssertGreaterThanOrEqual(multiset._copyCount, 0)  // 挿入に備え、かつ消費
-    while multiset.count < multiset.capacity {
-      multiset.insert(0)
-      XCTAssertGreaterThanOrEqual(multiset._copyCount, 0)  // capacityを消費仕切るまで変わらない
+      XCTAssertGreaterThanOrEqual(multiset._copyCount, 0)  // 挿入に備え、かつ消費
+      while multiset.count < multiset.capacity {
+        multiset.insert(0)
+        XCTAssertGreaterThanOrEqual(multiset._copyCount, 0)  // capacityを消費仕切るまで変わらない
+      }
     }
     multiset.insert(0)
     XCTAssertGreaterThanOrEqual(multiset._copyCount, 0)  // 挿入に備え、かつ消費
@@ -70,14 +66,6 @@ final class RedBlackTreeMultiSetCopyOnWriteTests: RedBlackTreeTestCase {
     tree.forEach { v in tree.eraseMulti(v) }
     XCTAssertEqual(tree.count, 0)
     XCTAssertEqual(tree._copyCount, 1)
-  }
-
-  func testSet5() throws {
-    var tree = RedBlackTreeMultiSet<Int>(0 ..< 20)
-    tree._copyCount = 0
-    for v in tree + [] { tree.eraseMulti(v) }
-    XCTAssertEqual(tree.count, 0)
-    XCTAssertEqual(tree._copyCount, 0)
   }
 
   func testSet6() throws {

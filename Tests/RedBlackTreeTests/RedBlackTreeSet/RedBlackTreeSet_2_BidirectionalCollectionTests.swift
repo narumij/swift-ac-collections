@@ -27,32 +27,11 @@ final class RedBlackTreeSetBidirectionalCollectionTests: RedBlackTreeTestCase {
     // endIndexへの要素アクセスの拒否は、終了テストで確認する。
   }
 
-  /// countが要素数と一致すること
-  func test_count_matchesElementCount() {
-    // 事前条件: 集合に[1,2,3,4,5]
+  /// 要素数と先頭から末尾までの距離が一致すること
+  func test_count_matchesElementCountAndDistanceToEnd() {
     let set = RedBlackTreeSet([1, 2, 3, 4, 5])
-
-    // 実行: count取得
-    let count = set.count
-
-    // 事後条件:
-    // - count == 5
-    XCTAssertEqual(count, 5)
-  }
-
-  /// distance(from:to:)が正しい距離を返すこと
-  func test_distance_fromTo() {
-    // 事前条件: 集合に[1,2,3,4,5]
-    let set = RedBlackTreeSet([1, 2, 3, 4, 5])
-    let start = set.startIndex
-    let end = set.endIndex
-
-    // 実行: distance計算
-    let distance = set.distance(from: start, to: end)
-
-    // 事後条件:
-    // - distance == count
-    XCTAssertEqual(distance, set.count)
+    XCTAssertEqual(set.count, 5)
+    XCTAssertEqual(set.distance(from: set.startIndex, to: set.endIndex), set.count)
   }
 
   /// index操作（offsetBy:）が正しく動作すること

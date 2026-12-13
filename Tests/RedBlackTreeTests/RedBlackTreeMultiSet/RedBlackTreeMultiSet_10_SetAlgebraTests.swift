@@ -18,14 +18,15 @@ final class RedBlackTreeMultiSetSetAlgebraTests: RedBlackTreeTestCase {
     XCTAssertEqual(Array(lhs), [1, 2, 2, 3, 3, 4])
   }
 
+  private struct Tagged: Comparable {
+    let key: Int
+    let tag: String
+    static func < (a: Self, b: Self) -> Bool { a.key < b.key }
+    static func == (a: Self, b: Self) -> Bool { a.key == b.key }
+  }
+
   /// std::set_unionと同じく、同値要素は左の全要素と、右の末尾max(n − m, 0)個を残すこと（RBT-074）
   func test_union_keepsSameOccurrencesAsSetUnion() {
-    struct Tagged: Comparable {
-      let key: Int
-      let tag: String
-      static func < (a: Self, b: Self) -> Bool { a.key < b.key }
-      static func == (a: Self, b: Self) -> Bool { a.key == b.key }
-    }
     func tagged(_ pairs: [(Int, String)]) -> RedBlackTreeMultiSet<Tagged> {
       RedBlackTreeMultiSet(pairs.map { Tagged(key: $0.0, tag: $0.1) })
     }
@@ -74,12 +75,6 @@ final class RedBlackTreeMultiSetSetAlgebraTests: RedBlackTreeTestCase {
 
   /// 同値要素は左の先頭から両入力の少ない方の個数だけ残すこと（RBT-074）。
   func test_intersection_keepsLeadingOccurrencesFromLeft() {
-    struct Tagged: Comparable {
-      let key: Int
-      let tag: String
-      static func < (a: Self, b: Self) -> Bool { a.key < b.key }
-      static func == (a: Self, b: Self) -> Bool { a.key == b.key }
-    }
     let lhs = RedBlackTreeMultiSet([
       Tagged(key: 2, tag: "a1"), Tagged(key: 2, tag: "a2"),
       Tagged(key: 2, tag: "a3"), Tagged(key: 3, tag: "a4"),

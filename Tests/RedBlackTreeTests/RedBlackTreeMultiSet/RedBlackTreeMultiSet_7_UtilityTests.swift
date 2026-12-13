@@ -4,11 +4,8 @@ import XCTest
 final class RedBlackTreeMultiSetUtilityTests: RedBlackTreeTestCase {
 
   func test_isEmptyCountAndCapacity_describeStoredMembers() {
-    let empty = RedBlackTreeMultiSet<Int>()
     let multiset = RedBlackTreeMultiSet([1, 2, 2, 3])
 
-    XCTAssertTrue(empty.isEmpty)
-    XCTAssertEqual(empty.count, 0)
     XCTAssertFalse(multiset.isEmpty)
     XCTAssertEqual(multiset.count, 4)
     XCTAssertGreaterThanOrEqual(multiset.capacity, multiset.count)
@@ -33,14 +30,5 @@ final class RedBlackTreeMultiSetUtilityTests: RedBlackTreeTestCase {
 
     XCTAssertEqual(Array(original), [1, 2, 2, 3])
     XCTAssertEqual(Array(copy), [2, 2, 2, 3])
-  }
-
-  func test_insertingContentsOf_returnsChangedCopy() {
-    let original = RedBlackTreeMultiSet([1, 2])
-
-    let result = original.inserting(contentsOf: [2, 3, 3])
-
-    XCTAssertEqual(Array(original), [1, 2])
-    XCTAssertEqual(Array(result), [1, 2, 2, 3, 3])
   }
 }

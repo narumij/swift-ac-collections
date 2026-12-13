@@ -43,90 +43,48 @@ final class RedBlackTreeDictionaryInitializationTests: RedBlackTreeTestCase {
     XCTAssertEqual(dict.count, 0, "要素数は0であるべき")
   }
 
-  /// シーケンスで初期化（配列使用）
-  func testInitWithUniqueKeysFromArray() {
-    let dict = RedBlackTreeDictionary<String, Int>(
-      uniqueKeysWithValues: elements
-    )
-
+  /// シーケンスで初期化（配列・AnySequence使用）
+  func testInitWithUniqueKeys() {
     let expected = [("apple", 1), ("banana", 2), ("cherry", 3)]
 
-    XCTAssertEqual(dict.count, elements.count)
-    XCTAssertEqual(dict.map { $0.key }, expected.map { $0.0 })
-    XCTAssertEqual(dict.map { $0.value }, expected.map { $0.1 })
+    func check(_ dict: RedBlackTreeDictionary<String, Int>, line: UInt = #line) {
+      XCTAssertEqual(dict.count, elements.count, line: line)
+      XCTAssertEqual(dict.map { $0.key }, expected.map { $0.0 }, line: line)
+      XCTAssertEqual(dict.map { $0.value }, expected.map { $0.1 }, line: line)
+    }
+
+    check(RedBlackTreeDictionary<String, Int>(uniqueKeysWithValues: elements))
+    check(RedBlackTreeDictionary<String, Int>(uniqueKeysWithValues: AnySequence(elements)))
   }
 
-  /// シーケンスで初期化（AnySequence使用）
-  func testInitWithUniqueKeysFromAnySequence() {
-    let dict = RedBlackTreeDictionary<String, Int>(
-      uniqueKeysWithValues: AnySequence(elements)
-    )
-
-    let expected = [("apple", 1), ("banana", 2), ("cherry", 3)]
-
-    XCTAssertEqual(dict.count, elements.count)
-    XCTAssertEqual(dict.map { $0.key }, expected.map { $0.0 })
-    XCTAssertEqual(dict.map { $0.value }, expected.map { $0.1 })
-  }
-
-  /// 重複キーあり（マージルール適用）配列使用
-  func testInitWithDuplicateKeysMergingValues() throws {
-    let dict = RedBlackTreeDictionary<String, Int>(
-      duplicate,
-      uniquingKeysWith: +
-    )
-
+  /// 重複キーあり（マージルール適用）配列・AnySequence使用
+  func testInitWithDuplicateKeysMergingValues() {
     let expect = [("apple", 4), ("banana", 2)]
 
-    XCTAssertEqual(dict.count, 2)
-    XCTAssertEqual(dict.map { $0.key }, expect.map { $0.0 })
-    XCTAssertEqual(dict.map { $0.value }, expect.map { $0.1 })
+    func check(_ dict: RedBlackTreeDictionary<String, Int>, line: UInt = #line) {
+      XCTAssertEqual(dict.count, 2, line: line)
+      XCTAssertEqual(dict.map { $0.key }, expect.map { $0.0 }, line: line)
+      XCTAssertEqual(dict.map { $0.value }, expect.map { $0.1 }, line: line)
+    }
+
+    check(RedBlackTreeDictionary<String, Int>(duplicate, uniquingKeysWith: +))
+    check(RedBlackTreeDictionary<String, Int>(AnySequence(duplicate), uniquingKeysWith: +))
   }
 
-  /// 重複キーあり（マージルール適用）AnySequence使用
-  func testInitWithDuplicateKeysMergingValuesAnySequence() throws {
-    let dict = RedBlackTreeDictionary<String, Int>(
-      AnySequence(duplicate),
-      uniquingKeysWith: +
-    )
-
-    let expect = [("apple", 4), ("banana", 2)]
-
-    XCTAssertEqual(dict.count, 2)
-    XCTAssertEqual(dict.map { $0.key }, expect.map { $0.0 })
-    XCTAssertEqual(dict.map { $0.value }, expect.map { $0.1 })
-  }
-
-  /// グルーピング初期化（配列使用）
-  func testInitGroupingValuesByFirstCharacter() throws {
-    let dict = RedBlackTreeDictionary<String, [String]>(
-      grouping: items,
-      by: { String($0.first!) }
-    )
-
+  /// グルーピング初期化（配列・AnySequence使用）
+  func testInitGroupingValuesByFirstCharacter() {
     let expect = [
       ("a", ["apple", "apricot"]), ("b", ["banana", "blueberry"]),
     ]
 
-    XCTAssertEqual(dict.count, 2)
-    XCTAssertEqual(dict.map { $0.key }, expect.map { $0.0 })
-    XCTAssertEqual(dict.map { $0.value }, expect.map { $0.1 })
-  }
+    func check(_ dict: RedBlackTreeDictionary<String, [String]>, line: UInt = #line) {
+      XCTAssertEqual(dict.count, 2, line: line)
+      XCTAssertEqual(dict.map { $0.key }, expect.map { $0.0 }, line: line)
+      XCTAssertEqual(dict.map { $0.value }, expect.map { $0.1 }, line: line)
+    }
 
-  /// グルーピング初期化（AnySequence使用）
-  func testInitGroupingValuesByFirstCharacterAnySequence() throws {
-    let dict = RedBlackTreeDictionary<String, [String]>(
-      grouping: AnySequence(items),
-      by: { String($0.first!) }
-    )
-
-    let expect = [
-      ("a", ["apple", "apricot"]), ("b", ["banana", "blueberry"]),
-    ]
-
-    XCTAssertEqual(dict.count, 2)
-    XCTAssertEqual(dict.map { $0.key }, expect.map { $0.0 })
-    XCTAssertEqual(dict.map { $0.value }, expect.map { $0.1 })
+    check(RedBlackTreeDictionary<String, [String]>(grouping: items, by: { String($0.first!) }))
+    check(RedBlackTreeDictionary<String, [String]>(grouping: AnySequence(items), by: { String($0.first!) }))
   }
 
   // 重複キーを含む`init(uniqueKeysWithValues:)`の停止は、子processで実行する
@@ -157,24 +115,24 @@ final class RedBlackTreeDictionaryInitializationTests: RedBlackTreeTestCase {
     XCTAssertGreaterThanOrEqual(dict.capacity, initialCapacity, "初期サイズ以上であること")
     XCTAssertTrue(dict.isEmpty, "容量予約後も要素は追加されない")
   }
+  private final class Box {
+    let id: Int;
+    init(_ id: Int) { self.id = id }
+  }
+  private struct StopError: Error, Equatable {}
+  private final class WeakBox {
+    weak var box: Box?
+    init(_ box: Box) { self.box = box }
+  }
+
   /// 重複統合closureのエラーはそのまま投げられ、投げた後はclosureを呼ばないこと。
   /// 途中まで作られた辞書が保持した参照値も、エラーの後に残らないこと（RBT-044 D2）
   func testInitUniquingKeysRethrowsCombineErrorAndReleasesPartialValues() {
-    final class Box {
-      let id: Int;
-      init(_ id: Int) { self.id = id }
-    }
-    struct StopError: Error, Equatable {}
-    final class WeakBox { weak var box: Box? }
 
     var observers: [WeakBox] = []
     do {
       let boxes = (0 ..< 4).map(Box.init)
-      observers = boxes.map { box in
-        let observer = WeakBox()
-        observer.box = box
-        return observer
-      }
+      observers = boxes.map(WeakBox.init)
       var combined: [(Int, Int)] = []
       XCTAssertThrowsError(
         try RedBlackTreeDictionary<Int, Box>(boxes.map { (1, $0) }) {
@@ -197,21 +155,11 @@ final class RedBlackTreeDictionaryInitializationTests: RedBlackTreeTestCase {
   /// grouping初期化のキー関数のエラーはそのまま投げられ、投げた後はキー関数を呼ばないこと。
   /// 途中まで作られたgroupが保持した要素も、エラーの後に残らないこと（RBT-044 D2）
   func testInitGroupingRethrowsKeyErrorAndReleasesPartialGroups() {
-    final class Box {
-      let id: Int;
-      init(_ id: Int) { self.id = id }
-    }
-    struct StopError: Error, Equatable {}
-    final class WeakBox { weak var box: Box? }
 
     var observers: [WeakBox] = []
     do {
       let boxes = (0 ..< 4).map(Box.init)
-      observers = boxes.map { box in
-        let observer = WeakBox()
-        observer.box = box
-        return observer
-      }
+      observers = boxes.map(WeakBox.init)
       var visited: [Int] = []
       XCTAssertThrowsError(
         try RedBlackTreeDictionary<Int, [Box]>(grouping: boxes) { box in
@@ -240,11 +188,12 @@ extension RedBlackTreeDictionaryInitializationTests {
 
 extension RedBlackTreeDictionaryInitializationTests {
   func test_sortedKeysWithValues_acceptsEmptySingletonAndStrictlyIncreasingInput() {
-    for pairs in [[], [(2, "two")], [(1, "one"), (3, "three"), (5, "five")]] {
+    for pairs in [[], [(1, "a"), (3, "c")], [(2, "two")], [(1, "one"), (3, "three"), (5, "five")]] {
       let unlabeled = RedBlackTreeDictionary<Int, String>(sortedKeysWithValues: AnySequence(pairs))
       let labeled = RedBlackTreeDictionary<Int, String>(
         sortedKeysWithValues: pairs.map { (key: $0.0, value: $0.1) })
-      for dictionary in [unlabeled, labeled] {
+      let singlePass = RedBlackTreeDictionary(sortedKeysWithValues: SinglePassSequence(pairs))
+      for dictionary in [unlabeled, labeled, singlePass] {
         XCTAssertEqual(dictionary.count, pairs.count)
         XCTAssertEqual(dictionary.map(\.key), pairs.map(\.0))
         XCTAssertEqual(dictionary.map(\.value), pairs.map(\.1))

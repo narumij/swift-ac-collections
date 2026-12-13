@@ -108,32 +108,16 @@ extension RedBlackTreeSetSearchTests {
 
 extension RedBlackTreeSetSearchTests {
 
-  /// elements(in:) が指定範囲の要素を正しく返すこと (半開区間)
   func test_elementsInRange() {
     let set = RedBlackTreeSet([1, 2, 3, 4, 5, 6, 7])
-    let sub = set.elements(in: 3 ..< 6)
-    XCTAssertEqual(sub + [], [3, 4, 5])
+    XCTAssertEqual(set.elements(in: 3 ..< 6) + [], [3, 4, 5])
+    XCTAssertEqual(set.elements(in: 3 ... 6) + [], [3, 4, 5, 6])
   }
 
-  /// elements(in:) が指定範囲の要素を正しく返すこと (閉区間)
-  func test_elementsInClosedRange() {
-    let set = RedBlackTreeSet([1, 2, 3, 4, 5, 6, 7])
-    let sub = set.elements(in: 3 ... 6)
-    XCTAssertEqual(sub + [], [3, 4, 5, 6])
-  }
-
-  /// 値の半開範囲を指定する添字が、その範囲の要素を返すこと
   func test_subscriptValueRange() {
     let set = RedBlackTreeSet([1, 2, 3, 4, 5, 6, 7])
-    let sub = set[3 ..< 6]
-    XCTAssertEqual(sub + [], [3, 4, 5])
-  }
-
-  /// 値の閉範囲を指定する添字が、両端を含む要素を返すこと
-  func test_subscriptClosedValueRange() {
-    let set = RedBlackTreeSet([1, 2, 3, 4, 5, 6, 7])
-    let sub = set[3 ... 6]
-    XCTAssertEqual(sub + [], [3, 4, 5, 6])
+    XCTAssertEqual(set[3 ..< 6] + [], [3, 4, 5])
+    XCTAssertEqual(set[3 ... 6] + [], [3, 4, 5, 6])
   }
 }
 

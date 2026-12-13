@@ -115,53 +115,34 @@ import XCTest
       XCTAssertEqual(storage._buffer.header[2].index, 2)
       XCTAssertEqual(storage._buffer.header[3].index, 3)
       XCTAssertEqual(storage._buffer.header.recycleHead, storage.nullptr)
-      XCTAssertEqual(storage._buffer.header.___recycleNodes, [])
-      XCTAssertEqual(storage._buffer.header.recycleCount, 0)
-      XCTAssertEqual(payloadInitializedCount, 4)
-      XCTAssertEqual(payloadDeinitializedCount, 0)
+
+      func checkPool(_ nodes: [_TrackingTag], deinitialized: Int, line: UInt = #line) {
+        XCTAssertEqual(storage._buffer.header.___recycleNodes, nodes, line: line)
+        XCTAssertEqual(storage._buffer.header.recycleCount, nodes.count, line: line)
+        XCTAssertEqual(payloadInitializedCount, 4, line: line)
+        XCTAssertEqual(payloadDeinitializedCount, deinitialized, line: line)
+      }
+
+      checkPool([], deinitialized: 0)
       storage._buffer.header.___pushRecycle(storage._buffer.header[0])
       XCTAssertEqual(storage._buffer.header.recycleHead, storage._buffer.header[0])
       XCTAssertEqual(storage._buffer.header[0].__left_, storage.nullptr)
-      XCTAssertEqual(storage._buffer.header.___recycleNodes, [0])
-      XCTAssertEqual(storage._buffer.header.recycleCount, 1)
-      XCTAssertEqual(payloadInitializedCount, 4)
-      XCTAssertEqual(payloadDeinitializedCount, 1)
+      checkPool([0], deinitialized: 1)
       storage._buffer.header.___pushRecycle(storage._buffer.header[1])
-      XCTAssertEqual(storage._buffer.header.___recycleNodes, [1, 0])
-      XCTAssertEqual(storage._buffer.header.recycleCount, 2)
-      XCTAssertEqual(payloadInitializedCount, 4)
-      XCTAssertEqual(payloadDeinitializedCount, 2)
+      checkPool([1, 0], deinitialized: 2)
       storage._buffer.header.___pushRecycle(storage._buffer.header[2])
-      XCTAssertEqual(storage._buffer.header.___recycleNodes, [2, 1, 0])
-      XCTAssertEqual(storage._buffer.header.recycleCount, 3)
-      XCTAssertEqual(payloadInitializedCount, 4)
-      XCTAssertEqual(payloadDeinitializedCount, 3)
+      checkPool([2, 1, 0], deinitialized: 3)
       storage._buffer.header.___pushRecycle(storage._buffer.header[3])
-      XCTAssertEqual(storage._buffer.header.___recycleNodes, [3, 2, 1, 0])
-      XCTAssertEqual(storage._buffer.header.recycleCount, 4)
-      XCTAssertEqual(payloadInitializedCount, 4)
-      XCTAssertEqual(payloadDeinitializedCount, 4)
+      checkPool([3, 2, 1, 0], deinitialized: 4)
       XCTAssertEqual(storage._buffer.header.___popRecycle(), storage._buffer.header[3])
-      XCTAssertEqual(storage._buffer.header.___recycleNodes, [2, 1, 0])
-      XCTAssertEqual(storage._buffer.header.recycleCount, 3)
-      XCTAssertEqual(payloadInitializedCount, 4)
-      XCTAssertEqual(payloadDeinitializedCount, 4)
+      checkPool([2, 1, 0], deinitialized: 4)
       XCTAssertEqual(storage._buffer.header.___popRecycle(), storage._buffer.header[2])
-      XCTAssertEqual(storage._buffer.header.___recycleNodes, [1, 0])
-      XCTAssertEqual(storage._buffer.header.recycleCount, 2)
-      XCTAssertEqual(payloadInitializedCount, 4)
-      XCTAssertEqual(payloadDeinitializedCount, 4)
+      checkPool([1, 0], deinitialized: 4)
       XCTAssertEqual(storage._buffer.header.___popRecycle(), storage._buffer.header[1])
-      XCTAssertEqual(storage._buffer.header.___recycleNodes, [0])
-      XCTAssertEqual(storage._buffer.header.recycleCount, 1)
-      XCTAssertEqual(payloadInitializedCount, 4)
-      XCTAssertEqual(payloadDeinitializedCount, 4)
+      checkPool([0], deinitialized: 4)
       XCTAssertEqual(storage._buffer.header.___popRecycle(), storage._buffer.header[0])
-      XCTAssertEqual(storage._buffer.header.___recycleNodes, [])
-      XCTAssertEqual(storage._buffer.header.recycleCount, 0)
-      XCTAssertEqual(payloadInitializedCount, 4)
-      XCTAssertEqual(payloadDeinitializedCount, 4)
-      
+      checkPool([], deinitialized: 4)
+
       for i in 0..<4 {
         // pop時にtrueにする仕様なため
         XCTAssertTrue(storage._buffer.header[_TrackingTag(i)].pointee.___has_payload_content)
@@ -188,7 +169,6 @@ import XCTest
       XCTAssertEqual(storage._buffer.header.___recycleNodes, copy._buffer.header.___recycleNodes)
       var (s, c) = (storage._buffer.header.recycleHead, copy._buffer.header.recycleHead)
       while s != storage.nullptr, c != storage.nullptr {
-        XCTAssertEqual(s.index, s.index)
         XCTAssertEqual(
           s.pointee.__right_.index, c.pointee.__right_.index)
         XCTAssertEqual(
@@ -201,15 +181,20 @@ import XCTest
     /// 正しいLIFO順でノードを積み重ねること(ネストしたスコープでも整合する)。
     func testConstructDestroy() async throws {
       var storage = UnsafeTreeV2<Base>.create(minimumCapacity: 4)
+
+      func checkPool(_ nodes: [_TrackingTag], line: UInt = #line) {
+        XCTAssertEqual(storage._buffer.header.recycleHead.index, nodes[0], line: line)
+        XCTAssertEqual(storage._buffer.header.___recycleNodes, nodes, line: line)
+        XCTAssertEqual(storage._buffer.header.recycleCount, nodes.count, line: line)
+      }
+
         do {
           let p = storage.__construct_node(-1)
           XCTAssertEqual(storage.count, 1)
           XCTAssertEqual(p.index, 0)
           storage.destroy(p)
           XCTAssertEqual(storage.count, 0)
-          XCTAssertEqual(storage._buffer.header.recycleHead.index, 0)
-          XCTAssertEqual(storage._buffer.header.___recycleNodes, [0])
-          XCTAssertEqual(storage._buffer.header.recycleCount, 1)
+          checkPool([0])
           XCTAssertEqual(storage.__left_(0), .nullptr)
         }
         do {
@@ -222,15 +207,11 @@ import XCTest
             XCTAssertEqual(p.index, 1)
             storage.destroy(p)
             XCTAssertEqual(storage.count, 1)
-            XCTAssertEqual(storage._buffer.header.recycleHead.index, 1)
-            XCTAssertEqual(storage._buffer.header.___recycleNodes, [1])
-            XCTAssertEqual(storage._buffer.header.recycleCount, 1)
+            checkPool([1])
           }
           storage.destroy(p)
           XCTAssertEqual(storage.count, 0)
-          XCTAssertEqual(storage._buffer.header.recycleHead.index, 0)
-          XCTAssertEqual(storage._buffer.header.___recycleNodes, [0, 1])
-          XCTAssertEqual(storage._buffer.header.recycleCount, 2)
+          checkPool([0, 1])
           XCTAssertEqual(storage.__left_(1), .nullptr)
         }
         do {
@@ -247,22 +228,16 @@ import XCTest
               XCTAssertEqual(p.index, 2)
               storage.destroy(p)
               XCTAssertEqual(storage.count, 2)
-              XCTAssertEqual(storage._buffer.header.recycleHead.index, 2)
-              XCTAssertEqual(storage._buffer.header.___recycleNodes, [2])
-              XCTAssertEqual(storage._buffer.header.recycleCount, 1)
+              checkPool([2])
               XCTAssertEqual(storage.__left_(2), .nullptr)
             }
             storage.destroy(p)
             XCTAssertEqual(storage.count, 1)
-            XCTAssertEqual(storage._buffer.header.recycleHead.index, 1)
-            XCTAssertEqual(storage._buffer.header.___recycleNodes, [1, 2])
-            XCTAssertEqual(storage._buffer.header.recycleCount, 2)
+            checkPool([1, 2])
             XCTAssertEqual(storage.__left_(2), .nullptr)
           }
           storage.destroy(p)
-          XCTAssertEqual(storage._buffer.header.recycleHead.index, 0)
-          XCTAssertEqual(storage._buffer.header.___recycleNodes, [0, 1, 2])
-          XCTAssertEqual(storage._buffer.header.recycleCount, 3)
+          checkPool([0, 1, 2])
           XCTAssertEqual(storage.__left_(2), .nullptr)
         }
     }
@@ -275,19 +250,7 @@ import XCTest
         _ = storage.__insert_unique(i)
         XCTAssertTrue(storage.__tree_invariant(storage.__root))
       }
-      XCTAssertEqual(storage.lower_bound(3).index, 3)
-      var begin = storage.__begin_node_
-      XCTAssertEqual(begin.__value_().pointee, 0)
-      begin = storage.__tree_next_iter(begin)
-      XCTAssertEqual(begin.__value_().pointee, 1)
-      begin = storage.__tree_next_iter(begin)
-      XCTAssertEqual(begin.__value_().pointee, 2)
-      begin = storage.__tree_next_iter(begin)
-      XCTAssertEqual(begin.__value_().pointee, 3)
-      begin = storage.__tree_next_iter(begin)
-      XCTAssertEqual(begin.__value_().pointee, 4)
-      begin = storage.__tree_next_iter(begin)
-      XCTAssertEqual(begin, storage.end)
+      checkTraversal(storage)
     }
 
     /// `.copy()`した木が、元の木と同じ構造(root/begin_nodeのindexと左右の子)を持ち、
@@ -318,20 +281,18 @@ import XCTest
         copy.__begin_node_.pointee.__right_.index,
         storage.__begin_node_.pointee.__right_.index)
 
-      XCTAssertEqual(copy.lower_bound(3).index, 3)
-      var begin = copy.__begin_node_
-      XCTAssertEqual(begin.__value_().pointee, 0)
-      begin = copy.__tree_next_iter(begin)
-      XCTAssertEqual(begin.__value_().pointee, 1)
-      begin = copy.__tree_next_iter(begin)
-      XCTAssertEqual(begin.__value_().pointee, 2)
-      begin = copy.__tree_next_iter(begin)
-      XCTAssertEqual(begin.__value_().pointee, 3)
-      begin = copy.__tree_next_iter(begin)
-      XCTAssertEqual(begin.__value_().pointee, 4)
-      begin = copy.__tree_next_iter(begin)
-      XCTAssertEqual(begin, copy.end)
+      checkTraversal(copy)
       XCTAssertTrue(__tree_invariant(storage.__root))
+    }
+
+    private func checkTraversal(_ tree: UnsafeTreeV2<Base>, line: UInt = #line) {
+      XCTAssertEqual(tree.lower_bound(3).index, 3, line: line)
+      var node = tree.__begin_node_
+      for expected in 0..<5 {
+        XCTAssertEqual(node.__value_().pointee, expected, line: line)
+        node = tree.__tree_next_iter(node)
+      }
+      XCTAssertEqual(node, tree.end, line: line)
     }
 
     /// `__retrieve_(.nullptr)`が`.failure(.null)`になること。

@@ -25,20 +25,16 @@ final class RedBlackTreeMultiMapIndexRangeTests: RedBlackTreeTestCase {
 
     var i = multimap.startIndex
     for _ in 0 ..< multimap.count {
-      XCTAssertEqual(
-        multimap.distance(from: i, to: multimap.index(after: i)),
-        1
-      )
-      i = multimap.index(after: i)
+      let next = multimap.index(after: i)
+      XCTAssertEqual(multimap.distance(from: i, to: next), 1)
+      i = next
     }
     XCTAssertEqual(i, multimap.endIndex)
 
     for _ in 0 ..< multimap.count {
-      XCTAssertEqual(
-        multimap.distance(from: i, to: multimap.index(before: i)),
-        -1
-      )
-      i = multimap.index(before: i)
+      let previous = multimap.index(before: i)
+      XCTAssertEqual(multimap.distance(from: i, to: previous), -1)
+      i = previous
     }
     XCTAssertEqual(i, multimap.startIndex)
 
@@ -56,15 +52,11 @@ final class RedBlackTreeMultiMapIndexRangeTests: RedBlackTreeTestCase {
 
     XCTAssertTrue(multimap.isElement(at: multimap.startIndex))
     XCTAssertFalse(multimap.isEnd(multimap.startIndex))
-    XCTAssertFalse(multimap.isElement(at: multimap.endIndex))
-    XCTAssertTrue(multimap.isEnd(multimap.endIndex))
-  }
 
-  func testIsEndRecognizesEmptyMultiMapEndIndex() {
-    let multimap = RedBlackTreeMultiMap<Int, String>()
-
-    XCTAssertFalse(multimap.isElement(at: multimap.endIndex))
-    XCTAssertTrue(multimap.isEnd(multimap.endIndex))
+    for tree in [multimap, RedBlackTreeMultiMap<Int, String>()] {
+      XCTAssertFalse(tree.isElement(at: tree.endIndex), "count = \(tree.count)")
+      XCTAssertTrue(tree.isEnd(tree.endIndex), "count = \(tree.count)")
+    }
   }
 
   func testIsElementAndIsEndRejectStaleIndex() {
@@ -141,6 +133,7 @@ final class RedBlackTreeMultiMapIndexRangeTests: RedBlackTreeTestCase {
 
     let (copy, index) = makeSurvivingCopyAndIndex()
 
+    XCTAssertEqual(copy.count, 4, "削除・再挿入後のcopyの要素数は元と同じ")
     XCTAssertFalse(copy.isElement(at: index))
     XCTAssertFalse(copy.isEnd(index))
     XCTAssertEqual(copy.count(forKey: 1), 2, "キー自体はcopyに存在する")

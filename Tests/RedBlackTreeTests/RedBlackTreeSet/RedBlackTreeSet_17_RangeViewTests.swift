@@ -68,16 +68,15 @@ final class RedBlackTreeSetRangeViewTests: RedBlackTreeTestCase {
 
   func testPartialRanges() {
     let set = RedBlackTreeSet(0 ..< 6)
-    let upper = set.index(set.startIndex, offsetBy: 3)
-    let lower = set.index(set.startIndex, offsetBy: 3)
+    let i = set.index(set.startIndex, offsetBy: 3)
 
-    let toView = set[..<upper]
+    let toView = set[..<i]
     XCTAssertEqual(Array(toView), [0, 1, 2])
 
-    let throughView = set[...upper]
+    let throughView = set[...i]
     XCTAssertEqual(Array(throughView), [0, 1, 2, 3])
 
-    let fromView = set[lower...]
+    let fromView = set[i...]
     XCTAssertEqual(Array(fromView), [3, 4, 5])
   }
 

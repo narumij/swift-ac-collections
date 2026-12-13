@@ -10,33 +10,18 @@ final class RedBlackTreeDictionarySequenceTests: RedBlackTreeTestCase {
       uniqueKeysWithValues: elements
     )
 
-    var collectedPairs = [(String, Int)]()
-
-    for element in dict { collectedPairs.append((element.key, element.value)) }
-
     let expected = [("apple", 1), ("banana", 2), ("cherry", 3)]
 
     // キーと値が含まれていることを確認
-    XCTAssertEqual(collectedPairs.map { $0.0 }, expected.map { $0.0 })
-    XCTAssertEqual(collectedPairs.map { $0.1 }, expected.map { $0.1 })
-  }
+    var iterated = [(String, Int)]()
+    for element in dict { iterated.append((element.key, element.value)) }
+    var visited = [(String, Int)]()
+    dict.forEach { visited.append(($0.key, $0.value)) }
 
-  func testSequenceConformance2() {
-    let dict = RedBlackTreeDictionary<String, Int>(
-      uniqueKeysWithValues: elements
-    )
-
-    var collectedPairs = [(String, Int)]()
-
-    dict.forEach { element in
-      collectedPairs.append((element.key, element.value))
+    for (api, pairs) in [("for-in", iterated), ("forEach", visited)] {
+      XCTAssertEqual(pairs.map(\.0), expected.map(\.0), api)
+      XCTAssertEqual(pairs.map(\.1), expected.map(\.1), api)
     }
-
-    let expected = [("apple", 1), ("banana", 2), ("cherry", 3)]
-
-    // キーと値が含まれていることを確認
-    XCTAssertEqual(collectedPairs.map { $0.0 }, expected.map { $0.0 })
-    XCTAssertEqual(collectedPairs.map { $0.1 }, expected.map { $0.1 })
   }
 
   func testEmptyDictionary() {
@@ -115,7 +100,8 @@ final class RedBlackTreeDictionarySortedTests: RedBlackTreeTestCase {
   /// `sorted()`はキー順の組の配列を返すこと。
   func testSortedReturnsPairsInKeyOrder() {
     let d: RedBlackTreeDictionary = [3: "c", 1: "a", 2: "b"]
-    XCTAssertEqual(d.sorted().map(\.key), [1, 2, 3])
-    XCTAssertEqual(d.sorted().map(\.value), ["a", "b", "c"])
+    let sorted = d.sorted()
+    XCTAssertEqual(sorted.map(\.key), [1, 2, 3])
+    XCTAssertEqual(sorted.map(\.value), ["a", "b", "c"])
   }
 }

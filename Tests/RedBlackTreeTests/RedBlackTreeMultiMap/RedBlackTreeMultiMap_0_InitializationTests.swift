@@ -32,26 +32,17 @@ final class RedBlackTreeMultiMapInitializationTests: RedBlackTreeTestCase {
     XCTAssertGreaterThanOrEqual(multiMap.capacity, 10, "指定したサイズ以上であること")
   }
 
-  /// シーケンス初期化テスト（配列使用）
+  /// シーケンス初期化テスト（配列・AnySequence使用）
   func testSequenceInitialization() {
-    let multiMap = RedBlackTreeMultiMap<String, Int>(keysWithValues: elements)
-
     let expected = [("apple", 1), ("apple", 3), ("banana", 2), ("cherry", 4)]
 
-    XCTAssertFalse(multiMap.isEmpty, "空ではないこと")
-    XCTAssertEqual(multiMap.count, expected.count, "要素数が期待通りであること")
-  }
+    func check(_ multiMap: RedBlackTreeMultiMap<String, Int>, line: UInt = #line) {
+      XCTAssertFalse(multiMap.isEmpty, "空ではないこと", line: line)
+      XCTAssertEqual(multiMap.count, expected.count, "要素数が期待通りであること", line: line)
+    }
 
-  /// シーケンス初期化テスト（AnySequence使用）
-  func testSequenceInitializationWithAnySequence() {
-    let multiMap = RedBlackTreeMultiMap<String, Int>(
-      keysWithValues: AnySequence(elements)
-    )
-
-    let expected = [("apple", 1), ("apple", 3), ("banana", 2), ("cherry", 4)]
-
-    XCTAssertFalse(multiMap.isEmpty, "空ではないこと")
-    XCTAssertEqual(multiMap.count, expected.count, "要素数が期待通りであること")
+    check(RedBlackTreeMultiMap<String, Int>(keysWithValues: elements))
+    check(RedBlackTreeMultiMap<String, Int>(keysWithValues: AnySequence(elements)))
   }
 
   func test_literalInitialization_preservesEveryValueForDuplicateKeys() {
@@ -85,35 +76,20 @@ final class RedBlackTreeMultiMapInitializationTests: RedBlackTreeTestCase {
   // MARK: - キャパシティは別腹
 
   /// reserveCapacityにより容量が指定値以上に増加すること
-  func test_empty_reserveCapacity_shouldIncreaseCapacity() {
-    // 事前条件: 空集合を生成
-    var multiMap = RedBlackTreeMultiMap<String, Int>()
+  func test_reserveCapacity_shouldIncreaseCapacity() {
+    for count in [0, 1] {
+      var map = count == 0
+        ? RedBlackTreeMultiMap<String, Int>()
+        : RedBlackTreeMultiMap(keysWithValues: [("a", 1)])
+      XCTAssertEqual(map.isEmpty, count == 0)
+      XCTAssertEqual(map.count, count)
 
-    // 実行: reserveCapacity(20)
-    multiMap.reserveCapacity(20)
+      map.reserveCapacity(20)
 
-    // 事後条件:
-    XCTAssertGreaterThanOrEqual(multiMap.capacity, 20, "指定したサイズ以上であること")
-    XCTAssertTrue(multiMap.isEmpty, "空であること")
-  }
-
-  /// reserveCapacityにより容量が指定値以上に増加すること
-  func test_reserveCapacity_shouldIncreaseCapacity2() {
-    var multiset = RedBlackTreeMultiMap<String, Int>(keysWithValues: [("a", 1)])
-    let initialCount = multiset.count
-
-    // 事前条件:
-    XCTAssertFalse(multiset.isEmpty, "空では無いこと")
-    XCTAssertEqual(multiset.count, 1, "要素数1であること")
-    XCTAssertEqual(multiset.count, initialCount)
-
-    // 実行: reserveCapacity(20)
-    multiset.reserveCapacity(20)
-
-    // 事後条件:
-    XCTAssertGreaterThanOrEqual(multiset.capacity, 20, "指定したサイズ以上であること")
-    XCTAssertFalse(multiset.isEmpty, "空ではないまま変化しないこと")
-    XCTAssertEqual(multiset.count, initialCount, "要素数1のまま変化しないこと")
+      XCTAssertGreaterThanOrEqual(map.capacity, 20)
+      XCTAssertEqual(map.isEmpty, count == 0)
+      XCTAssertEqual(map.count, count)
+    }
   }
 }
 
@@ -155,11 +131,12 @@ extension RedBlackTreeMultiMapInitializationTests {
 
   /// ソート済みの入力から、空・単一要素・同値キーを含む全ペアを入力順のまま保持すること。
   func test_sortedKeysWithValues_preservesPairsIncludingEqualKeys() {
-    for pairs in [[], [(2, "only")], [(1, "a"), (2, "b"), (2, "c"), (3, "d")]] {
+    for pairs in [[], [(1, "a"), (1, "b"), (3, "c")], [(2, "only")], [(1, "a"), (2, "b"), (2, "c"), (3, "d")]] {
       let fromArray = RedBlackTreeMultiMap<Int, String>(sortedKeysWithValues: pairs)
       let fromSequence = RedBlackTreeMultiMap<Int, String>(
         sortedKeysWithValues: AnySequence(pairs))
-      for map in [fromArray, fromSequence] {
+      let singlePass = RedBlackTreeMultiMap(sortedKeysWithValues: SinglePassSequence(pairs))
+      for map in [fromArray, fromSequence, singlePass] {
         XCTAssertEqual(map.map(\.key), pairs.map(\.0))
         XCTAssertEqual(map.map(\.value), pairs.map(\.1))
       }

@@ -56,37 +56,19 @@ final class RedBlackTreeMultiSetInsertionTests: RedBlackTreeTestCase {
     XCTAssertEqual(Array(fromMultiSet), [1, 2, 2, 2, 3, 3, 3])
   }
 
-  func test_insertContentsOf_emptyTreeIntoSharedMultiSetDoesNotCopy() {
+  func test_insertContentsOf_emptyInputIntoSharedMultiSetDoesNotCopy() {
     let original: RedBlackTreeMultiSet<Int> = [1, 2, 2, 3]
 
-    var fromSet = original
-    fromSet.insert(contentsOf: RedBlackTreeSet<Int>())
-    XCTAssertEqual(Array(fromSet), [1, 2, 2, 3])
-    XCTAssertTrue(
-      fromSet.isTriviallyIdentical(to: original),
-      "空のSetのinsert(contentsOf:)で木がコピーされた"
-    )
+    func check(line: UInt = #line, _ insert: (inout RedBlackTreeMultiSet<Int>) -> Void) {
+      var copy = original
+      insert(&copy)
+      XCTAssertEqual(Array(copy), [1, 2, 2, 3], line: line)
+      XCTAssertTrue(copy.isTriviallyIdentical(to: original), line: line)
+    }
 
-    var fromMultiSet = original
-    fromMultiSet.insert(contentsOf: RedBlackTreeMultiSet<Int>())
-    XCTAssertEqual(Array(fromMultiSet), [1, 2, 2, 3])
-    XCTAssertTrue(
-      fromMultiSet.isTriviallyIdentical(to: original),
-      "空のMultiSetのinsert(contentsOf:)で木がコピーされた"
-    )
-  }
-
-  func test_insertContentsOf_emptySequenceIntoSharedMultiSetDoesNotCopy() {
-    let original: RedBlackTreeMultiSet<Int> = [1, 2, 2, 3]
-    var shared = original
-
-    shared.insert(contentsOf: [Int]())
-
-    XCTAssertEqual(Array(shared), [1, 2, 2, 3])
-    XCTAssertTrue(
-      shared.isTriviallyIdentical(to: original),
-      "空のSequenceのinsert(contentsOf:)で木がコピーされた"
-    )
+    check { $0.insert(contentsOf: RedBlackTreeSet<Int>()) }
+    check { $0.insert(contentsOf: RedBlackTreeMultiSet<Int>()) }
+    check { $0.insert(contentsOf: [Int]()) }
   }
 
   func test_insertContentsOf_singlePassSequenceConsumesEveryElementOnce() {
@@ -464,8 +446,8 @@ import XCTest
 
 final class RedBlackTreeMultiSetInsertingContentsOfTests: RedBlackTreeTestCase {
 
-  /// `inserting(contentsOf:)`は、multisetでもsetでも全出現を加えた新しいmultisetを返し、入力を変えないこと。
-  func testInsertingContentsOfMultiSetAndSet() {
+  /// `inserting(contentsOf:)`は、multiset・set・配列のどれでも全出現を加えた新しいmultisetを返し、入力を変えないこと。
+  func testInsertingContentsOfPreservesInputs() {
     let m = RedBlackTreeMultiSet<Int>([1, 2])
     let other = RedBlackTreeMultiSet<Int>([2, 3])
     XCTAssertEqual(Array(m.inserting(contentsOf: other)), [1, 2, 2, 3])
@@ -473,6 +455,7 @@ final class RedBlackTreeMultiSetInsertingContentsOfTests: RedBlackTreeTestCase {
       Array(m.inserting(contentsOf: RedBlackTreeSet<Int>([2, 4]))),
       [1, 2, 2, 4]
     )
+    XCTAssertEqual(Array(m.inserting(contentsOf: [2, 3, 3])), [1, 2, 2, 3, 3])
     XCTAssertEqual(Array(m), [1, 2])
     XCTAssertEqual(Array(other), [2, 3])
   }

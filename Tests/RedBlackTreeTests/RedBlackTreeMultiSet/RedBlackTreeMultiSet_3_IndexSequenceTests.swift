@@ -8,15 +8,11 @@ final class RedBlackTreeMultiSetIndexRangeTests: RedBlackTreeTestCase {
 
     XCTAssertTrue(multiset.isElement(at: multiset.startIndex))
     XCTAssertFalse(multiset.isEnd(multiset.startIndex))
-    XCTAssertFalse(multiset.isElement(at: multiset.endIndex))
-    XCTAssertTrue(multiset.isEnd(multiset.endIndex))
-  }
 
-  func testIsEndRecognizesEmptyMultiSetEndIndex() {
-    let multiset = RedBlackTreeMultiSet<Int>()
-
-    XCTAssertFalse(multiset.isElement(at: multiset.endIndex))
-    XCTAssertTrue(multiset.isEnd(multiset.endIndex))
+    for tree in [multiset, RedBlackTreeMultiSet<Int>()] {
+      XCTAssertFalse(tree.isElement(at: tree.endIndex), "count = \(tree.count)")
+      XCTAssertTrue(tree.isEnd(tree.endIndex), "count = \(tree.count)")
+    }
   }
 
   func testIsElementAndIsEndRejectStaleIndex() {
@@ -73,6 +69,7 @@ final class RedBlackTreeMultiSetIndexRangeTests: RedBlackTreeTestCase {
 
     let (copy, index) = makeSurvivingCopyAndIndex()
 
+    XCTAssertEqual(copy.count, 4, "削除・再挿入後のcopyの要素数は元と同じ")
     XCTAssertFalse(copy.isElement(at: index))
     XCTAssertFalse(copy.isEnd(index))
     XCTAssertEqual(copy.count(of: 1), 2, "要素自体はcopyに存在する")

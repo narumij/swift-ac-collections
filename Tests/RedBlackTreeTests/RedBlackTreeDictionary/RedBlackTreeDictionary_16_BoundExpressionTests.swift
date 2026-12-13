@@ -24,9 +24,10 @@ final class RedBlackTreeDictionaryBoundExpressionTests: RedBlackTreeTestCase {
     XCTAssertFalse(a.isValid(start().after.after.after))
   }
 
-  func testEndIsInvalid() throws { XCTAssertFalse(a.isValid(end())) }
-
-  func testLastIsValid() throws { XCTAssertTrue(a.isValid(.last)) }
+  func testLastIsValidAndEndIsInvalid() {
+    XCTAssertTrue(a.isValid(.last))
+    XCTAssertFalse(a.isValid(end()))
+  }
 
   #if _TREE_COPY_COUNTER
   /// 空のDictionaryに対するBound範囲のeraseは、無駄なCoW(共有される空シングルトン
@@ -83,12 +84,15 @@ final class RedBlackTreeDictionaryBoundPublicBehaviorTests: RedBlackTreeTestCase
 
   /// 解決できる`after`は要素を返し、末尾を越えた`after`は解決できず`nil`になること。
   func testAfterResolvesUntilTheEnd() throws {
-    XCTAssertEqual(a[start()]?.key, 0)
-    XCTAssertEqual(a[start()]?.value, "a")
-    XCTAssertEqual(a[start().after]?.key, 1)
-    XCTAssertEqual(a[start().after]?.value, "b")
-    XCTAssertEqual(a[start().after.after]?.key, 2)
-    XCTAssertEqual(a[start().after.after]?.value, "c")
+    let first = a[start()]
+    XCTAssertEqual(first?.key, 0)
+    XCTAssertEqual(first?.value, "a")
+    let second = a[start().after]
+    XCTAssertEqual(second?.key, 1)
+    XCTAssertEqual(second?.value, "b")
+    let third = a[start().after.after]
+    XCTAssertEqual(third?.key, 2)
+    XCTAssertEqual(third?.value, "c")
     XCTAssertNil(a[start().after.after.after])
   }
 
@@ -98,8 +102,9 @@ final class RedBlackTreeDictionaryBoundPublicBehaviorTests: RedBlackTreeTestCase
     XCTAssertEqual(a[lowerBound(-1)]?.value, "a")
     XCTAssertEqual(a[lowerBound(0)]?.value, "a")
     XCTAssertEqual(a[lowerBound(1)]?.value, "b")
-    XCTAssertEqual(a[lowerBound(2)]?.key, 2)
-    XCTAssertEqual(a[lowerBound(2)]?.value, "c")
+    let lower = a[lowerBound(2)]
+    XCTAssertEqual(lower?.key, 2)
+    XCTAssertEqual(lower?.value, "c")
     XCTAssertNil(a[lowerBound(3)])
 
     XCTAssertEqual(a[upperBound(-1)]?.value, "a")
@@ -107,16 +112,14 @@ final class RedBlackTreeDictionaryBoundPublicBehaviorTests: RedBlackTreeTestCase
     XCTAssertEqual(a[upperBound(1)]?.value, "c")
     XCTAssertNil(a[upperBound(2)])
 
-    XCTAssertEqual(a[find(1)]?.key, 1)
-    XCTAssertEqual(a[find(1)]?.value, "b")
+    let found = a[find(1)]
+    XCTAssertEqual(found?.key, 1)
+    XCTAssertEqual(found?.value, "b")
     XCTAssertNil(a[find(5)])
 
-    XCTAssertEqual(a[.last]?.key, 2)
-    XCTAssertEqual(a[.last]?.value, "c")
-  }
-
-  func testViewCount() throws {
-    XCTAssertEqual(a[lowerBound(0) ..< upperBound(2)].count, 3)
+    let last = a[.last]
+    XCTAssertEqual(last?.key, 2)
+    XCTAssertEqual(last?.value, "c")
   }
 
   func testEraseBound() throws {
@@ -252,13 +255,6 @@ final class RedBlackTreeDictionaryBoundPublicBehaviorTests: RedBlackTreeTestCase
     XCTAssertEqual(pairs(b), ["0:a", "1:b", "2:c", "3:d", "4:e"])
   }
 
-  func testSubscriptBoundsView() throws {
-    XCTAssertEqual(
-      pairs(a[lowerBound(0) ..< upperBound(2)]),
-      ["0:a", "1:b", "2:c"]
-    )
-  }
-
   func testSubscriptBoundsModifyPopFirst() throws {
     var b: RedBlackTreeDictionary = [0: "a", 1: "b", 2: "c", 3: "d"]
     let removed = b[lowerBound(0) ..< upperBound(2)].popFirst()
@@ -274,10 +270,9 @@ final class RedBlackTreeDictionaryBoundPublicBehaviorTests: RedBlackTreeTestCase
   }
 
   func testBoundRangeOperators() throws {
-    XCTAssertEqual(
-      pairs(a[lowerBound(0) ..< upperBound(2)]),
-      ["0:a", "1:b", "2:c"]
-    )
+    let view = a[lowerBound(0) ..< upperBound(2)]
+    XCTAssertEqual(view.count, 3)
+    XCTAssertEqual(pairs(view), ["0:a", "1:b", "2:c"])
     XCTAssertEqual(pairs(a[lowerBound(0) ... lowerBound(1)]), ["0:a", "1:b"])
     XCTAssertEqual(pairs(a[..<upperBound(1)]), ["0:a", "1:b"])
     XCTAssertEqual(pairs(a[...upperBound(1)]), ["0:a", "1:b", "2:c"])
@@ -290,8 +285,9 @@ final class RedBlackTreeDictionaryBoundPublicBehaviorTests: RedBlackTreeTestCase
 
   /// 逆向きのBound範囲のviewは空になり、列挙しても要素を返さないこと。
   func testReversedBoundsViewIsEmpty() throws {
-    XCTAssertTrue(a[upperBound(10) ..< lowerBound(-10)].isEmpty)
-    XCTAssertEqual(pairs(a[upperBound(10) ..< lowerBound(-10)]), [])
+    let view = a[upperBound(10) ..< lowerBound(-10)]
+    XCTAssertTrue(view.isEmpty)
+    XCTAssertEqual(pairs(view), [])
   }
 }
 
@@ -351,8 +347,9 @@ extension RedBlackTreeDictionaryBoundPublicBehaviorTests {
   func testTopLevelBoundsMatchStaticMembers() throws {
     let b: RedBlackTreeDictionary = [0: "a", 2: "b", 4: "c"]
     XCTAssertEqual(b[start()]?.value, b[.start]?.value)
-    XCTAssertEqual(b[last()]?.value, b[.last]?.value)
-    XCTAssertEqual(b[last()]?.value, "c")
+    let lastValue = b[last()]?.value
+    XCTAssertEqual(lastValue, b[.last]?.value)
+    XCTAssertEqual(lastValue, "c")
     XCTAssertNil(b[end()])
     for k in -1 ... 5 {
       XCTAssertEqual(

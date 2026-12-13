@@ -10,37 +10,20 @@ final class RedBlackTreeMultiMapSequenceTests: RedBlackTreeTestCase {
   func testSequenceConformance() {
     let multiMap = RedBlackTreeMultiMap<String, Int>(keysWithValues: elements)
 
-    var collectedPairs = [(String, Int)]()
-
-    for element in multiMap {
-      collectedPairs.append((element.key, element.value))
-    }
-
     // 含まれるキーと値の組を確認（重複あり）
     let expectedPairs: [(String, Int)] = [
       ("apple", 1), ("apple", 3), ("banana", 2), ("cherry", 4),
     ]
 
-    XCTAssertEqual(collectedPairs.map { $0.0 }, expectedPairs.map { $0.0 })
-    XCTAssertEqual(collectedPairs.map { $0.1 }, expectedPairs.map { $0.1 })
-  }
+    var iterated = [(String, Int)]()
+    for element in multiMap { iterated.append((element.key, element.value)) }
+    var visited = [(String, Int)]()
+    multiMap.forEach { visited.append(($0.key, $0.value)) }
 
-  func testSequenceConformance2() {
-    let multiMap = RedBlackTreeMultiMap<String, Int>(keysWithValues: elements)
-
-    var collectedPairs = [(String, Int)]()
-
-    multiMap.forEach { element in
-      collectedPairs.append((element.key, element.value))
+    for (api, pairs) in [("for-in", iterated), ("forEach", visited)] {
+      XCTAssertEqual(pairs.map(\.0), expectedPairs.map(\.0), api)
+      XCTAssertEqual(pairs.map(\.1), expectedPairs.map(\.1), api)
     }
-
-    // 含まれるキーと値の組を確認（重複あり）
-    let expectedPairs: [(String, Int)] = [
-      ("apple", 1), ("apple", 3), ("banana", 2), ("cherry", 4),
-    ]
-
-    XCTAssertEqual(collectedPairs.map { $0.0 }, expectedPairs.map { $0.0 })
-    XCTAssertEqual(collectedPairs.map { $0.1 }, expectedPairs.map { $0.1 })
   }
 
   func testEmptyMultiMap() {
@@ -63,10 +46,12 @@ final class RedBlackTreeMultiMapSequenceTests: RedBlackTreeTestCase {
   func test_sortedAndReversed_followElementOrder() {
     let multiMap: RedBlackTreeMultiMap = [(2, 20), (1, 10), (1, 11), (3, 30)]
 
-    XCTAssertEqual(multiMap.sorted().map(\.key), [1, 1, 2, 3])
-    XCTAssertEqual(multiMap.sorted().map(\.value), [10, 11, 20, 30])
-    XCTAssertEqual(multiMap.reversed().map(\.key), [3, 2, 1, 1])
-    XCTAssertEqual(multiMap.reversed().map(\.value), [30, 20, 11, 10])
+    let sorted = multiMap.sorted()
+    XCTAssertEqual(sorted.map(\.key), [1, 1, 2, 3])
+    XCTAssertEqual(sorted.map(\.value), [10, 11, 20, 30])
+    let reversed = multiMap.reversed()
+    XCTAssertEqual(reversed.map(\.key), [3, 2, 1, 1])
+    XCTAssertEqual(reversed.map(\.value), [30, 20, 11, 10])
   }
 }
 

@@ -18,13 +18,9 @@ extension RedBlackTreeMultiSetProtocolConformanceTests {
 // MARK: - elementsEqual / lexicographicallyPrecedes
 extension RedBlackTreeMultiSetProtocolConformanceTests {
 
-  func test_elementsEqual_trueForSameElementsInOrderIncludingDuplicates() {
+  func test_elementsEqual_comparesMultiplicity() {
     let multiset: RedBlackTreeMultiSet = [1, 1, 2]
     XCTAssertTrue(multiset.elementsEqual([1, 1, 2]))
-  }
-
-  func test_elementsEqual_falseWhenMultiplicityDiffers() {
-    let multiset: RedBlackTreeMultiSet = [1, 1, 2]
     XCTAssertFalse(multiset.elementsEqual([1, 2, 2]))
   }
 
@@ -64,33 +60,20 @@ extension RedBlackTreeMultiSetProtocolConformanceTests {
 // MARK: - CustomReflectable
 extension RedBlackTreeMultiSetProtocolConformanceTests {
 
+  /// 重複を含む全要素がラベルなしの子として反映されること
   func test_customReflectable_mirrorContainsElements() {
-    let set: RedBlackTreeMultiSet = [3, 1, 2]
-    let mirror = set.customMirror
+    func check(_ set: RedBlackTreeMultiSet<Int>, _ expected: [Int], line: UInt = #line) {
+      let mirror = set.customMirror
+      XCTAssertEqual(mirror.displayStyle, .set, line: line)
+      let elements = mirror.children.compactMap { $0.value as? Int }.sorted()
+      XCTAssertEqual(elements, expected, line: line)
+      XCTAssertEqual(elements.count, set.count, line: line)
+      XCTAssertEqual(mirror.children.count, set.count, line: line)
+      XCTAssertTrue(mirror.children.allSatisfy { $0.label == nil }, line: line)
+    }
 
-    XCTAssertEqual(mirror.displayStyle, .set)
-
-    let elements = mirror.children.compactMap { $0.value as? Int }.sorted()
-    XCTAssertEqual(elements, [1, 2, 3])
-    XCTAssertEqual(elements.count, set.count)
-  }
-
-  /// 重複する要素も、個別の子としてすべて反映されること
-  func test_customReflectable_duplicateElementsAreEachRepresented() {
-    let set: RedBlackTreeMultiSet = [1, 1, 2]
-    let mirror = set.customMirror
-
-    let elements = mirror.children.compactMap { $0.value as? Int }.sorted()
-    XCTAssertEqual(elements, [1, 1, 2])
-    XCTAssertEqual(mirror.children.count, set.count)
-  }
-
-  /// すべての子がラベル無し(unlabeled)であること
-  func test_customReflectable_childrenAreUnlabeled() {
-    let set: RedBlackTreeMultiSet = [1, 1, 2]
-    let mirror = set.customMirror
-
-    XCTAssertTrue(mirror.children.allSatisfy { $0.label == nil })
+    check([3, 1, 2], [1, 2, 3])
+    check([1, 1, 2], [1, 1, 2])
   }
 
   /// 空のMultiSetの子は0件であること
@@ -105,15 +88,10 @@ extension RedBlackTreeMultiSetProtocolConformanceTests {
 // MARK: - Is Trivially Identical
 extension RedBlackTreeMultiSetProtocolConformanceTests {
 
-  func test_isTriviallyIdentical_copyIsIdentical() {
-    let a: RedBlackTreeMultiSet = [1, 2, 2]
-    let b = a
-    XCTAssertTrue(a.isTriviallyIdentical(to: b))
-  }
-
   func test_isTriviallyIdentical_mutationBreaksIdentity() {
     let a: RedBlackTreeMultiSet = [1, 2, 2]
     var b = a
+    XCTAssertTrue(a.isTriviallyIdentical(to: b))
     b.insert(3)
     XCTAssertFalse(a.isTriviallyIdentical(to: b))
   }
@@ -122,19 +100,15 @@ extension RedBlackTreeMultiSetProtocolConformanceTests {
 // MARK: - Equatable
 extension RedBlackTreeMultiSetProtocolConformanceTests {
 
-  func test_equatable_setsAreEqual() {
+  func test_equatable_comparesElementsAndMultiplicity() {
     let a: RedBlackTreeMultiSet = [1, 2, 2]
-    let b: RedBlackTreeMultiSet = [2, 1, 2]
-    XCTAssertEqual(a, b)
-  }
-
-  func test_equatable_setsAreNotEqual() {
-    let a: RedBlackTreeMultiSet = [1, 2, 2]
-    let b: RedBlackTreeMultiSet = [1, 2, 3]
-    let c: RedBlackTreeMultiSet = [1, 1, 2]
-    XCTAssertNotEqual(a, b)
-    XCTAssertNotEqual(a, c)
-    XCTAssertNotEqual(c, a)
+    let reordered: RedBlackTreeMultiSet = [2, 1, 2]
+    let different: RedBlackTreeMultiSet = [1, 2, 3]
+    let repeated: RedBlackTreeMultiSet = [1, 1, 2]
+    XCTAssertEqual(a, reordered)
+    XCTAssertNotEqual(a, different)
+    XCTAssertNotEqual(a, repeated)
+    XCTAssertNotEqual(repeated, a)
   }
 
   func test_equatable_rangeViewsFromDifferentTreesCompareByElements() {

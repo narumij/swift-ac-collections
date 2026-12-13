@@ -24,9 +24,10 @@ final class RedBlackTreeMultiMapBoundExpressionTests: RedBlackTreeTestCase {
     XCTAssertFalse(a.isValid(start().after.after.after))
   }
 
-  func testEndIsInvalid() throws { XCTAssertFalse(a.isValid(end())) }
-
-  func testLastIsValid() throws { XCTAssertTrue(a.isValid(.last)) }
+  func testLastIsValidAndEndIsInvalid() {
+    XCTAssertTrue(a.isValid(.last))
+    XCTAssertFalse(a.isValid(end()))
+  }
 
   #if _TREE_COPY_COUNTER
   /// 空のMultiMapに対するBound範囲のeraseは、無駄なCoW(共有される空シングルトン
@@ -125,15 +126,12 @@ final class RedBlackTreeMultiMapBoundPublicBehaviorTests: RedBlackTreeTestCase {
     XCTAssertEqual(b[upperBound(1)]?.value, "d")
   }
 
-  func testViewCount() throws {
-    XCTAssertEqual(a[lowerBound(0) ..< upperBound(2)].count, 3)
-  }
-
   /// 重複keyの区間のviewは、同じkeyのvalueを挿入順にすべて含み、個数も一致すること。
   func testDuplicateKeyRangeViewsKeepValueOrderAndCount() throws {
     let b = duplicates()
-    XCTAssertEqual(pairs(b[equalRange(1)]), ["1:b", "1:c"])
-    XCTAssertEqual(b[equalRange(1)].count, 2)
+    let group = b[equalRange(1)]
+    XCTAssertEqual(pairs(group), ["1:b", "1:c"])
+    XCTAssertEqual(group.count, 2)
     XCTAssertEqual(pairs(b[lowerBound(1) ..< upperBound(1)]), ["1:b", "1:c"])
     XCTAssertEqual(pairs(b[lowerBound(0) ... lowerBound(1)]), ["0:a", "1:b"])
     XCTAssertEqual(pairs(b[..<upperBound(1)]), ["0:a", "1:b", "1:c"])
@@ -251,13 +249,6 @@ final class RedBlackTreeMultiMapBoundPublicBehaviorTests: RedBlackTreeTestCase {
     XCTAssertEqual(original.map(\.value), ["a", "b", "c", "d", "e"])
   }
 
-  func testSubscriptBoundsView() throws {
-    XCTAssertEqual(
-      pairs(a[lowerBound(0) ..< upperBound(2)]),
-      ["0:a", "1:b", "2:c"]
-    )
-  }
-
   func testSubscriptBoundsModifyPopFirst() throws {
     var b: RedBlackTreeMultiMap = [0: "a", 1: "b", 2: "c", 3: "d"]
     let removed = b[lowerBound(0) ..< upperBound(1)].popFirst()
@@ -310,10 +301,9 @@ final class RedBlackTreeMultiMapBoundPublicBehaviorTests: RedBlackTreeTestCase {
   }
 
   func testBoundRangeOperators() throws {
-    XCTAssertEqual(
-      pairs(a[lowerBound(0) ..< upperBound(2)]),
-      ["0:a", "1:b", "2:c"]
-    )
+    let view = a[lowerBound(0) ..< upperBound(2)]
+    XCTAssertEqual(view.count, 3)
+    XCTAssertEqual(pairs(view), ["0:a", "1:b", "2:c"])
     XCTAssertEqual(pairs(a[lowerBound(0) ... lowerBound(1)]), ["0:a", "1:b"])
     XCTAssertEqual(pairs(a[..<upperBound(1)]), ["0:a", "1:b"])
     XCTAssertEqual(pairs(a[...upperBound(1)]), ["0:a", "1:b", "2:c"])
@@ -326,8 +316,9 @@ final class RedBlackTreeMultiMapBoundPublicBehaviorTests: RedBlackTreeTestCase {
 
   /// 逆向きのBound範囲のviewは空になり、列挙しても要素を返さないこと。
   func testReversedBoundsViewIsEmpty() throws {
-    XCTAssertTrue(a[upperBound(10) ..< lowerBound(-10)].isEmpty)
-    XCTAssertEqual(pairs(a[upperBound(10) ..< lowerBound(-10)]), [])
+    let view = a[upperBound(10) ..< lowerBound(-10)]
+    XCTAssertTrue(view.isEmpty)
+    XCTAssertEqual(pairs(view), [])
   }
 }
 
@@ -392,8 +383,9 @@ extension RedBlackTreeMultiMapBoundPublicBehaviorTests {
   /// 重複keyの群でも、`.first(k)`は群の先頭（`lowerBound(k)`と同じ要素）を指すこと。
   func testFirstOnDuplicateKeys() throws {
     let b = duplicates()
-    XCTAssertEqual(b[.first(1)]?.value, "b")
-    XCTAssertEqual(b[.first(1)]?.value, b[lowerBound(1)]?.value)
+    let head = b[.first(1)]?.value
+    XCTAssertEqual(head, "b")
+    XCTAssertEqual(head, b[lowerBound(1)]?.value)
     XCTAssertEqual(pairs(b[.first(1) ..< upperBound(1)]), ["1:b", "1:c"])
   }
 }
@@ -410,8 +402,9 @@ extension RedBlackTreeMultiMapBoundPublicBehaviorTests {
     b.insert((2, "d"))
     b.insert((4, "e"))
     XCTAssertEqual(b[start()]?.value, b[.start]?.value)
-    XCTAssertEqual(b[last()]?.value, b[.last]?.value)
-    XCTAssertEqual(b[last()]?.value, "e")
+    let lastValue = b[last()]?.value
+    XCTAssertEqual(lastValue, b[.last]?.value)
+    XCTAssertEqual(lastValue, "e")
     XCTAssertNil(b[end()])
     for k in -1 ... 5 {
       XCTAssertEqual(

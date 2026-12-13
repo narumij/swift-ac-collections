@@ -129,39 +129,20 @@ final class RedBlackTreeSetInsertionTests: RedBlackTreeTestCase {
     XCTAssertEqual(set + [], [1, 2, 3, 4])
   }
 
-  /// 共有中のSetに空のSet・MultiSetをmergeしても、木をコピーしないこと（RBT-098）
-  func test_merge_emptyTreeIntoSharedSetDoesNotCopy() {
+  /// 共有中のSetに空のSet・MultiSet・Sequenceをmergeしても木をコピーしないこと（RBT-098、RBT-101）
+  func test_merge_emptyInputIntoSharedSetDoesNotCopy() {
     let original: RedBlackTreeSet<Int> = [1, 2, 3]
 
-    var fromSet = original
-    fromSet.merge(RedBlackTreeSet<Int>())
-    XCTAssertEqual(Array(fromSet), [1, 2, 3])
-    XCTAssertTrue(
-      fromSet.isTriviallyIdentical(to: original),
-      "空のSetのmergeで木がコピーされた"
-    )
+    func check(line: UInt = #line, _ merge: (inout RedBlackTreeSet<Int>) -> Void) {
+      var copy = original
+      merge(&copy)
+      XCTAssertEqual(Array(copy), [1, 2, 3], line: line)
+      XCTAssertTrue(copy.isTriviallyIdentical(to: original), line: line)
+    }
 
-    var fromMultiSet = original
-    fromMultiSet.merge(RedBlackTreeMultiSet<Int>())
-    XCTAssertEqual(Array(fromMultiSet), [1, 2, 3])
-    XCTAssertTrue(
-      fromMultiSet.isTriviallyIdentical(to: original),
-      "空のMultiSetのmergeで木がコピーされた"
-    )
-  }
-
-  /// 共有中のSetに空のSequenceをmergeしても、木をコピーしないこと（RBT-101）
-  func test_merge_emptySequenceIntoSharedSetDoesNotCopy() {
-    let original: RedBlackTreeSet<Int> = [1, 2, 3]
-    var shared = original
-
-    shared.merge([Int]())
-
-    XCTAssertEqual(Array(shared), [1, 2, 3])
-    XCTAssertTrue(
-      shared.isTriviallyIdentical(to: original),
-      "空のSequenceのmergeで木がコピーされた"
-    )
+    check { $0.merge(RedBlackTreeSet<Int>()) }
+    check { $0.merge(RedBlackTreeMultiSet<Int>()) }
+    check { $0.merge([Int]()) }
   }
 
   /// 一度しか走査できないSequenceをmergeしても、先頭を含むすべての要素を取り込み、走査は1回だけであること（RBT-103）

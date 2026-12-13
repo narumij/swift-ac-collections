@@ -628,17 +628,12 @@ final class RedBlackTreeDictionaryInsertionTests: RedBlackTreeTestCase {
 
     let successor = dictionary.erase(exactly: index)
 
+    XCTAssertNotNil(successor)
     XCTAssertEqual(successor, dictionary.index(forKey: "c"))
     XCTAssertNil(dictionary["b"])
     XCTAssertEqual(dictionary.map(\.key), ["a", "c"])
-  }
 
-  /// 削除済みのIndexや`endIndex`に対する`erase(exactly:)`は、何も削除せず`nil`を返すこと。
-  func test_eraseExactly_returnsNilForStaleOrEndIndex() {
-    var dictionary: RedBlackTreeDictionary = ["a": 1, "b": 2, "c": 3]
-    let index = dictionary.index(forKey: "b")!
-    XCTAssertNotNil(dictionary.erase(exactly: index))
-
+    // 削除済みのIndexとendIndexでは何も削除しない。
     XCTAssertNil(dictionary.erase(exactly: index))
     XCTAssertNil(dictionary.erase(exactly: dictionary.endIndex))
     XCTAssertEqual(dictionary.map(\.key), ["a", "c"])

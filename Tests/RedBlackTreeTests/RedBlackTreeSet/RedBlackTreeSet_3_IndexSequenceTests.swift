@@ -8,15 +8,11 @@ final class RedBlackTreeSetIndexRangeTests: RedBlackTreeTestCase {
 
     XCTAssertTrue(set.isElement(at: set.startIndex))
     XCTAssertFalse(set.isEnd(set.startIndex))
-    XCTAssertFalse(set.isElement(at: set.endIndex))
-    XCTAssertTrue(set.isEnd(set.endIndex))
-  }
 
-  func testIsEndRecognizesEmptySetEndIndex() {
-    let set = RedBlackTreeSet<Int>()
-
-    XCTAssertFalse(set.isElement(at: set.endIndex))
-    XCTAssertTrue(set.isEnd(set.endIndex))
+    for tree in [set, RedBlackTreeSet<Int>()] {
+      XCTAssertFalse(tree.isElement(at: tree.endIndex), "count = \(tree.count)")
+      XCTAssertTrue(tree.isEnd(tree.endIndex), "count = \(tree.count)")
+    }
   }
 
   func testIsElementAndIsEndRejectStaleIndex() {
@@ -73,6 +69,7 @@ final class RedBlackTreeSetIndexRangeTests: RedBlackTreeTestCase {
 
     let (copy, index) = makeSurvivingCopyAndIndex()
 
+    XCTAssertEqual(copy.count, 3, "削除・再挿入後のcopyは3要素を持つ")
     XCTAssertFalse(copy.isElement(at: index))
     XCTAssertFalse(copy.isEnd(index))
     XCTAssertTrue(copy.contains(1), "要素自体はcopyに存在する")

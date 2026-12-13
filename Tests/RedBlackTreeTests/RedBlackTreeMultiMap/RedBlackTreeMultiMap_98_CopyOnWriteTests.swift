@@ -24,17 +24,13 @@ final class RedBlackTreeMultiMapCopyOnWriteTests: RedBlackTreeTestCase {
     // UnsafeTreeの場合、capacity増加はバケット追加で行われるので、コピーしない
     var multiset = RedBlackTreeMultiMap<Int, Int>()
     XCTAssertEqual(multiset._copyCount, 0)
-    multiset.insert(key: 0, value: 0)
-    XCTAssertGreaterThanOrEqual(multiset._copyCount, 0)  // 挿入に備え、かつ消費
-    while multiset.count < multiset.capacity {
+    for _ in 0..<2 {
       multiset.insert(key: 0, value: 0)
-      XCTAssertGreaterThanOrEqual(multiset._copyCount, 0)  // capacityを消費仕切るまで変わらない
-    }
-    multiset.insert(key: 0, value: 0)
-    XCTAssertGreaterThanOrEqual(multiset._copyCount, 0)  // 挿入に備え、かつ消費
-    while multiset.count < multiset.capacity {
-      multiset.insert(key: 0, value: 0)
-      XCTAssertGreaterThanOrEqual(multiset._copyCount, 0)  // capacityを消費仕切るまで変わらない
+      XCTAssertGreaterThanOrEqual(multiset._copyCount, 0)  // 挿入に備え、かつ消費
+      while multiset.count < multiset.capacity {
+        multiset.insert(key: 0, value: 0)
+        XCTAssertGreaterThanOrEqual(multiset._copyCount, 0)  // capacityを消費仕切るまで変わらない
+      }
     }
     multiset.insert(key: 0, value: 0)
     XCTAssertGreaterThanOrEqual(multiset._copyCount, 0)  // 挿入に備え、かつ消費
@@ -75,27 +71,11 @@ final class RedBlackTreeMultiMapCopyOnWriteTests: RedBlackTreeTestCase {
     XCTAssertEqual(tree._copyCount, 0)  // mapで操作が済んでいるので、インデックス破壊の心配がない
   }
 
-  func testSet3_3() throws {
-    tree._copyCount = 0
-    for v in tree + [] {
-      tree.eraseUnique(v.key)  // strong ensure unique
-    }
-    XCTAssertEqual(tree.count, 0)
-    XCTAssertEqual(tree._copyCount, 0)  // mapで操作が済んでいるので、インデックス破壊の心配がない
-  }
-
   func testSet4() throws {
     tree._copyCount = 0
     tree.forEach { v in tree.eraseUnique(v.key) }
     XCTAssertEqual(tree.count, 0)
     XCTAssertEqual(tree._copyCount, 1)
-  }
-
-  func testSet5() throws {
-    tree._copyCount = 0
-    for v in tree + [] { tree.eraseUnique(v.key) }
-    XCTAssertEqual(tree.count, 0)
-    XCTAssertEqual(tree._copyCount, 0)
   }
 
   func testSet6() throws {
@@ -124,20 +104,6 @@ final class RedBlackTreeMultiMapCopyOnWriteTests: RedBlackTreeTestCase {
     tree.forEach { v in tree.eraseMulti(v.key) }
     XCTAssertEqual(tree.count, 0)
     XCTAssertEqual(tree._copyCount, 1)
-  }
-
-  func testSet10() throws {
-    tree._copyCount = 0
-    for v in tree + [] { tree.eraseMulti(v.key) }
-    XCTAssertEqual(tree.count, 0)
-    XCTAssertEqual(tree._copyCount, 0)
-  }
-
-  func testSet11() throws {
-    tree._copyCount = 0
-    for v in tree.filter({ _ in true }) { tree.eraseMulti(v.key) }
-    XCTAssertEqual(tree.count, 0)
-    XCTAssertEqual(tree._copyCount, 0)
   }
 
   func testSet3000() throws {

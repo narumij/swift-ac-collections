@@ -4,16 +4,11 @@ import XCTest
 
 final class RedBlackTreeMultiMapIndexValidityXCTests: RedBlackTreeTestCase {
 
-  func testEmptyArrayLiteralUsesReadOnlyStorage() {
-    let multiMap: RedBlackTreeMultiMap<Int, Int> = []
-
-    XCTAssertTrue(multiMap.__tree_.isReadOnly)
-  }
-
-  func testEmptyDictionaryLiteralUsesReadOnlyStorage() {
-    let multiMap: RedBlackTreeMultiMap<Int, Int> = [:]
-
-    XCTAssertTrue(multiMap.__tree_.isReadOnly)
+  func testEmptyLiteralsUseReadOnlyStorage() {
+    let array: RedBlackTreeMultiMap<Int, Int> = []
+    let dictionary: RedBlackTreeMultiMap<Int, Int> = [:]
+    XCTAssertTrue(array.__tree_.isReadOnly)
+    XCTAssertTrue(dictionary.__tree_.isReadOnly)
   }
 
   func testUnsafeRawIndicesAreValidOnlyForLiveNodes() {
@@ -88,44 +83,6 @@ final class RedBlackTreeMultiMapIndexValidityXCTests: RedBlackTreeTestCase {
     XCTAssertFalse(multiMap.isElement(at: stale))
   }
 
-  /// 発行元を手放した後も、CoWコピーに残る要素へIndexを解決できること。
-  func testIndexFromFreedOriginResolvesInSurvivingCopy() {
-    typealias Collection = RedBlackTreeMultiMap<Int, String>
-
-    @inline(never)
-    func makeSurvivingCopyAndIndex() -> (Collection, Collection.Index) {
-      let source: Collection = [(0, "a"), (1, "b"), (1, "c"), (2, "d")]
-      var copy = source
-      copy.insert((3, "e"))
-      let index = source.firstIndex(of: 1)!
-      return (copy, index)
-    }
-
-    let (copy, index) = makeSurvivingCopyAndIndex()
-
-    XCTAssertTrue(copy.isElement(at: index))
-  }
-
-  /// コピー側で対象要素を削除・再挿入した後、発行元のIndexは拒否されること。
-  func
-    testIndexFromFreedOriginIsRejectedAfterRemovalAndReinsertionInCopy()
-  {
-    typealias Collection = RedBlackTreeMultiMap<Int, String>
-
-    @inline(never)
-    func makeSurvivingCopyAndIndex() -> (Collection, Collection.Index) {
-      let source: Collection = [(0, "a"), (1, "b"), (1, "c"), (2, "d")]
-      var copy = source
-      copy.remove(at: copy.firstIndex(of: 1)!)
-      copy.insert((1, "z"))
-      return (copy, source.firstIndex(of: 1)!)
-    }
-
-    let (copy, index) = makeSurvivingCopyAndIndex()
-
-    XCTAssertEqual(copy.count, 4, "削除・再挿入後のcopyの要素数は元と同じ")
-    XCTAssertFalse(copy.isElement(at: index))
-  }
 }
 #endif
 

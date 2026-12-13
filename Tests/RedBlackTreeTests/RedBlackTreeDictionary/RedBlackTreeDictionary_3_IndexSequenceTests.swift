@@ -23,20 +23,16 @@ final class RedBlackTreeDictionaryIndexRangeTests: RedBlackTreeTestCase {
 
     var i = dictionary.startIndex
     for _ in 0 ..< dictionary.count {
-      XCTAssertEqual(
-        dictionary.distance(from: i, to: dictionary.index(after: i)),
-        1
-      )
-      i = dictionary.index(after: i)
+      let next = dictionary.index(after: i)
+      XCTAssertEqual(dictionary.distance(from: i, to: next), 1)
+      i = next
     }
     XCTAssertEqual(i, dictionary.endIndex)
 
     for _ in 0 ..< dictionary.count {
-      XCTAssertEqual(
-        dictionary.distance(from: i, to: dictionary.index(before: i)),
-        -1
-      )
-      i = dictionary.index(before: i)
+      let previous = dictionary.index(before: i)
+      XCTAssertEqual(dictionary.distance(from: i, to: previous), -1)
+      i = previous
     }
     XCTAssertEqual(i, dictionary.startIndex)
 
@@ -52,15 +48,11 @@ final class RedBlackTreeDictionaryIndexRangeTests: RedBlackTreeTestCase {
 
     XCTAssertTrue(dictionary.isElement(at: dictionary.startIndex))
     XCTAssertFalse(dictionary.isEnd(dictionary.startIndex))
-    XCTAssertFalse(dictionary.isElement(at: dictionary.endIndex))
-    XCTAssertTrue(dictionary.isEnd(dictionary.endIndex))
-  }
 
-  func testIsEndRecognizesEmptyDictionaryEndIndex() {
-    let dictionary = RedBlackTreeDictionary<Int, String>()
-
-    XCTAssertFalse(dictionary.isElement(at: dictionary.endIndex))
-    XCTAssertTrue(dictionary.isEnd(dictionary.endIndex))
+    for tree in [dictionary, RedBlackTreeDictionary<Int, String>()] {
+      XCTAssertFalse(tree.isElement(at: tree.endIndex), "count = \(tree.count)")
+      XCTAssertTrue(tree.isEnd(tree.endIndex), "count = \(tree.count)")
+    }
   }
 
   func testIsElementAndIsEndRejectStaleIndex() {
@@ -120,6 +112,7 @@ final class RedBlackTreeDictionaryIndexRangeTests: RedBlackTreeTestCase {
 
     let (copy, index) = makeSurvivingCopyAndIndex()
 
+    XCTAssertEqual(copy.count, 3, "削除・再挿入後のcopyの要素数は元と同じ")
     XCTAssertFalse(copy.isElement(at: index))
     XCTAssertFalse(copy.isEnd(index))
     XCTAssertEqual(copy[1], "z", "キー自体はcopyに存在する")

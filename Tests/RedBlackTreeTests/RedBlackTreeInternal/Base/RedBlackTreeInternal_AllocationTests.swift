@@ -48,7 +48,7 @@ final class AllocationTests: RedBlackTreeTestCase {
       XCTAssertEqual(storage.count, 0)
       XCTAssertEqual(storage._buffer.header.recycleCount, 5)
 
-      do {
+      for requested in [1, 15] {
         let initializedCount = storage.initializedCount
         // ストレージのリファレンスが2になる
         var set = RedBlackTreeSet(__tree_: storage)
@@ -56,7 +56,7 @@ final class AllocationTests: RedBlackTreeTestCase {
         XCTAssertEqual(set.__tree_.initializedCount, 5)
         XCTAssertEqual(set.__tree_.count, 0)
         XCTAssertEqual(set.__tree_._buffer.header.recycleCount, 5)
-        set.__tree_.ensureUniqueAndCapacity(to: 1)
+        set.__tree_.ensureUniqueAndCapacity(to: requested)
         // リファレンスが2なので、CoWが発火する
 
         // LV1が本体保持になっているので、結果が異なる
@@ -64,27 +64,7 @@ final class AllocationTests: RedBlackTreeTestCase {
 
         // ノードの配置はバラバラになりうるので、初期化されたサイズを下回ると、壊れる
         XCTAssertGreaterThanOrEqual(set.__tree_.capacity, initializedCount)
-        XCTAssertGreaterThanOrEqual(set.__tree_.capacity, 1)
-        XCTAssertEqual(set.__tree_.count, 0)
-      }
-
-      do {
-        let initializedCount = storage.initializedCount
-        // ストレージのリファレンスが2になる
-        var set = RedBlackTreeSet(__tree_: storage)
-        XCTAssertEqual(set.__tree_.capacity, actualCapacity)
-        XCTAssertEqual(set.__tree_.initializedCount, 5)
-        XCTAssertEqual(set.__tree_.count, 0)
-        XCTAssertEqual(set.__tree_._buffer.header.recycleCount, 5)
-        set.__tree_.ensureUniqueAndCapacity(to: 15)
-        // リファレンスが2なので、CoWが発火する
-
-        // LV1が本体保持になっているので、結果が異なる
-        XCTAssertFalse(storage.isIdentical(to: set.__tree_))
-
-        // ノードの配置はバラバラになりうるので、初期化されたサイズを下回ると、壊れる
-        XCTAssertGreaterThanOrEqual(set.__tree_.capacity, initializedCount)
-        XCTAssertGreaterThanOrEqual(set.__tree_.capacity, 15)
+        XCTAssertGreaterThanOrEqual(set.__tree_.capacity, requested)
         XCTAssertEqual(set.__tree_.count, 0)
       }
     }

@@ -158,16 +158,13 @@ extension RedBlackTreeDictionaryProtocolConformanceTests {
     requiresSendable(dict[...])
     requiresSendable(dict[...].startIndex)
     requiresSendable(dict.values.startIndex)
-  }
 
-  func test_sendable_iteratorsOfSendableKeysAndValues_compile() {
-    func requiresSendable<T: Sendable>(_ value: T) {}
-    let dict: RedBlackTreeDictionary<Int, String> = [1: "a", 2: "b"]
-    requiresSendable(dict.makeIterator())
-    requiresSendable(dict.keys.makeIterator())
-    requiresSendable(dict.values)
-    requiresSendable(dict.values.makeIterator())
-    requiresSendable(dict.reversed())
+    let multiple: RedBlackTreeDictionary<Int, String> = [1: "a", 2: "b"]
+    requiresSendable(multiple.makeIterator())
+    requiresSendable(multiple.keys.makeIterator())
+    requiresSendable(multiple.values)
+    requiresSendable(multiple.values.makeIterator())
+    requiresSendable(multiple.reversed())
   }
 }
 #endif
@@ -175,16 +172,12 @@ extension RedBlackTreeDictionaryProtocolConformanceTests {
 // MARK: - elementsEqual / lexicographicallyPrecedes
 extension RedBlackTreeDictionaryProtocolConformanceTests {
 
-  func test_elementsEqual_trueForSameKeyValuePairsInKeyOrder() {
+  func test_elementsEqual_comparesPairsInKeyOrder() {
     let a: RedBlackTreeDictionary = [1: "a", 2: "b"]
-    let b: RedBlackTreeDictionary = [2: "b", 1: "a"]
-    XCTAssertTrue(a.elementsEqual(b, by: ==))
-  }
-
-  func test_elementsEqual_falseWhenValuesDiffer() {
-    let a: RedBlackTreeDictionary = [1: "a", 2: "b"]
-    let b: RedBlackTreeDictionary = [1: "a", 2: "z"]
-    XCTAssertFalse(a.elementsEqual(b, by: ==))
+    let same: RedBlackTreeDictionary = [2: "b", 1: "a"]
+    let different: RedBlackTreeDictionary = [1: "a", 2: "z"]
+    XCTAssertTrue(a.elementsEqual(same, by: ==))
+    XCTAssertFalse(a.elementsEqual(different, by: ==))
   }
 
   func test_lexicographicallyPrecedes_trueWhenSmallerAtFirstDifference() {

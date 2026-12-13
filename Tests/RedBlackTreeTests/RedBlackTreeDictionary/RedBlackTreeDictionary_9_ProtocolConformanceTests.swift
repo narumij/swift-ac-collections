@@ -175,16 +175,12 @@ extension RedBlackTreeDictionaryProtocolConformanceTests {
 // MARK: - elementsEqual / lexicographicallyPrecedes
 extension RedBlackTreeDictionaryProtocolConformanceTests {
 
-  func test_elementsEqual_trueForSameKeyValuePairsInKeyOrder() {
+  func test_elementsEqual_comparesPairsInKeyOrder() {
     let a: RedBlackTreeDictionary = [1: "a", 2: "b"]
-    let b: RedBlackTreeDictionary = [2: "b", 1: "a"]
-    XCTAssertTrue(a.elementsEqual(b, by: ==))
-  }
-
-  func test_elementsEqual_falseWhenValuesDiffer() {
-    let a: RedBlackTreeDictionary = [1: "a", 2: "b"]
-    let b: RedBlackTreeDictionary = [1: "a", 2: "z"]
-    XCTAssertFalse(a.elementsEqual(b, by: ==))
+    let same: RedBlackTreeDictionary = [2: "b", 1: "a"]
+    let different: RedBlackTreeDictionary = [1: "a", 2: "z"]
+    XCTAssertTrue(a.elementsEqual(same, by: ==))
+    XCTAssertFalse(a.elementsEqual(different, by: ==))
   }
 
   func test_lexicographicallyPrecedes_trueWhenSmallerAtFirstDifference() {

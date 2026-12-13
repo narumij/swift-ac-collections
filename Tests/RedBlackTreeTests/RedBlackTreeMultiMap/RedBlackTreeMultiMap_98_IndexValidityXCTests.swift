@@ -4,16 +4,11 @@ import XCTest
 
 final class RedBlackTreeMultiMapIndexValidityXCTests: RedBlackTreeTestCase {
 
-  func testEmptyArrayLiteralUsesReadOnlyStorage() {
-    let multiMap: RedBlackTreeMultiMap<Int, Int> = []
-
-    XCTAssertTrue(multiMap.__tree_.isReadOnly)
-  }
-
-  func testEmptyDictionaryLiteralUsesReadOnlyStorage() {
-    let multiMap: RedBlackTreeMultiMap<Int, Int> = [:]
-
-    XCTAssertTrue(multiMap.__tree_.isReadOnly)
+  func testEmptyLiteralsUseReadOnlyStorage() {
+    let array: RedBlackTreeMultiMap<Int, Int> = []
+    let dictionary: RedBlackTreeMultiMap<Int, Int> = [:]
+    XCTAssertTrue(array.__tree_.isReadOnly)
+    XCTAssertTrue(dictionary.__tree_.isReadOnly)
   }
 
   func testUnsafeRawIndicesAreValidOnlyForLiveNodes() {

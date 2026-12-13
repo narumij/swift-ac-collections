@@ -133,110 +133,39 @@ final class RedBlackTreeSetBoundExpressionTests: RedBlackTreeTestCase {
   }
 
   func testLimitedAdvance2() throws {
-    XCTAssertTrue(a._isEqual(end().advanced(by: -5, limit: start()), start()))
-    XCTAssertTrue(
-      a._isEqual(
-        end().advanced(by: -5, limit: start().advanced(by: 1)),
-        start().advanced(by: 1)
+    let cases: [(RedBlackTreeBoundExpression<Int>, Int)] = [(end(), -5), (start(), 5)]
+    for (origin, distance) in cases {
+      XCTAssertTrue(a._isEqual(origin.advanced(by: distance, limit: start()), start()))
+      for i in 1...3 {
+        let limit: RedBlackTreeBoundExpression<Int> = start().advanced(by: i)
+        XCTAssertTrue(
+          a._isEqual(origin.advanced(by: distance, limit: limit), limit),
+          "distance = \(distance), i = \(i)"
+        )
+      }
+      XCTAssertEqual(
+        a._error(origin.advanced(by: distance, limit: start().advanced(by: 4))),
+        .upperOutOfBounds, "distance = \(distance)"
       )
-    )
-    XCTAssertTrue(
-      a._isEqual(
-        end().advanced(by: -5, limit: start().advanced(by: 2)),
-        start().advanced(by: 2)
-      )
-    )
-    XCTAssertTrue(
-      a._isEqual(
-        end().advanced(by: -5, limit: start().advanced(by: 3)),
-        start().advanced(by: 3)
-      )
-    )
-    XCTAssertEqual(
-      a._error(end().advanced(by: -5, limit: start().advanced(by: 4))),
-      .upperOutOfBounds
-    )
-  }
-
-  func testLimitedAdvance3() throws {
-    XCTAssertTrue(a._isEqual(start().advanced(by: 5, limit: start()), start()))
-    XCTAssertTrue(
-      a._isEqual(
-        start().advanced(by: 5, limit: start().advanced(by: 1)),
-        start().advanced(by: 1)
-      )
-    )
-    XCTAssertTrue(
-      a._isEqual(
-        start().advanced(by: 5, limit: start().advanced(by: 2)),
-        start().advanced(by: 2)
-      )
-    )
-    XCTAssertTrue(
-      a._isEqual(
-        start().advanced(by: 5, limit: start().advanced(by: 3)),
-        start().advanced(by: 3)
-      )
-    )
-    XCTAssertEqual(
-      a._error(start().advanced(by: 5, limit: start().advanced(by: 4))),
-      .upperOutOfBounds
-    )
+    }
   }
 
   func testLimitedAdvance4() throws {
-
-    XCTAssertTrue(
-      a._isEqual(
-        start().advanced(by: 1)
-          .advanced(by: -5, limit: start().advanced(by: 1)),
-        start().advanced(by: 1)
-      )
-    )
-    XCTAssertTrue(
-      a._isEqual(
-        start().advanced(by: 2)
-          .advanced(by: -5, limit: start().advanced(by: 2)),
-        start().advanced(by: 2)
-      )
-    )
-    XCTAssertTrue(
-      a._isEqual(
-        start().advanced(by: 3)
-          .advanced(by: -5, limit: start().advanced(by: 3)),
-        start().advanced(by: 3)
-      )
-    )
-    XCTAssertTrue(
-      a._isEqual(
-        start().advanced(by: 4)
-          .advanced(by: -5, limit: start().advanced(by: 4)),
-        start().advanced(by: 4)
-      )
-    )
+    for i in 1...4 {
+      let position: RedBlackTreeBoundExpression<Int> = start().advanced(by: i)
+      XCTAssertTrue(a._isEqual(position.advanced(by: -5, limit: position), position), "i = \(i)")
+    }
   }
 
   func testLimitedAdvance5() throws {
-    XCTAssertEqual(
-      a._error(
-        start().advanced(by: 1).advanced(by: -5, limit: start().advanced(by: 2))
-      ),
-      .lowerOutOfBounds
-    )
-
-    XCTAssertEqual(
-      a._error(
-        start().advanced(by: 2).advanced(by: -5, limit: start().advanced(by: 3))
-      ),
-      .lowerOutOfBounds
-    )
-
-    XCTAssertEqual(
-      a._error(
-        start().advanced(by: 3).advanced(by: -5, limit: start().advanced(by: 4))
-      ),
-      .upperOutOfBounds
-    )
+    for i in 1...3 {
+      let position: RedBlackTreeBoundExpression<Int> = start().advanced(by: i)
+      let limit: RedBlackTreeBoundExpression<Int> = start().advanced(by: i + 1)
+      XCTAssertEqual(
+        a._error(position.advanced(by: -5, limit: limit)),
+        i == 3 ? .upperOutOfBounds : .lowerOutOfBounds, "i = \(i)"
+      )
+    }
   }
 
   func testLimitedAdvance6() throws {
@@ -262,34 +191,30 @@ final class RedBlackTreeSetBoundExpressionTests: RedBlackTreeTestCase {
   }
 
   func testLowerBound() throws {
-    XCTAssertTrue(a._isEqual(lowerBound(-2), start().advanced(by: 0)))
-    XCTAssertTrue(a._isEqual(lowerBound(-1), start().advanced(by: 0)))
-    XCTAssertTrue(a._isEqual(lowerBound(0), start().advanced(by: 0)))
-    XCTAssertTrue(a._isEqual(lowerBound(1), start().advanced(by: 1)))
-    XCTAssertTrue(a._isEqual(lowerBound(2), start().advanced(by: 2)))
-    XCTAssertTrue(a._isEqual(lowerBound(3), start().advanced(by: 3)))
-    XCTAssertTrue(a._isEqual(lowerBound(4), end()))
-    XCTAssertTrue(a._isEqual(lowerBound(5), end()))
+    for (key, offset) in [(-2, 0), (-1, 0), (0, 0), (1, 1), (2, 2), (3, 3)] {
+      XCTAssertTrue(a._isEqual(lowerBound(key), start().advanced(by: offset)), "key = \(key)")
+    }
+    for key in [4, 5] {
+      XCTAssertTrue(a._isEqual(lowerBound(key), end()), "key = \(key)")
+    }
   }
 
   func testUpperBound() throws {
-    XCTAssertTrue(a._isEqual(upperBound(-2), start().advanced(by: 0)))
-    XCTAssertTrue(a._isEqual(upperBound(-1), start().advanced(by: 0)))
-    XCTAssertTrue(a._isEqual(upperBound(0), start().advanced(by: 1)))
-    XCTAssertTrue(a._isEqual(upperBound(1), start().advanced(by: 2)))
-    XCTAssertTrue(a._isEqual(upperBound(2), start().advanced(by: 3)))
-    XCTAssertTrue(a._isEqual(upperBound(3), end()))
-    XCTAssertTrue(a._isEqual(upperBound(4), end()))
+    for (key, offset) in [(-2, 0), (-1, 0), (0, 1), (1, 2), (2, 3)] {
+      XCTAssertTrue(a._isEqual(upperBound(key), start().advanced(by: offset)), "key = \(key)")
+    }
+    for key in [3, 4] {
+      XCTAssertTrue(a._isEqual(upperBound(key), end()), "key = \(key)")
+    }
   }
 
   func testFind() throws {
-    XCTAssertTrue(a._isEqual(find(-1), end()))
-    XCTAssertTrue(a._isEqual(find(0), start().advanced(by: 0)))
-    XCTAssertTrue(a._isEqual(find(1), start().advanced(by: 1)))
-    XCTAssertTrue(a._isEqual(find(2), start().advanced(by: 2)))
-    XCTAssertTrue(a._isEqual(find(3), start().advanced(by: 3)))
-    XCTAssertTrue(a._isEqual(find(4), end()))
-    XCTAssertTrue(a._isEqual(find(5), end()))
+    for (key, offset) in [(0, 0), (1, 1), (2, 2), (3, 3)] {
+      XCTAssertTrue(a._isEqual(find(key), start().advanced(by: offset)), "key = \(key)")
+    }
+    for key in [-1, 4, 5] {
+      XCTAssertTrue(a._isEqual(find(key), end()), "key = \(key)")
+    }
   }
   
   // TODO: firstのテストが抜けてる気がするが

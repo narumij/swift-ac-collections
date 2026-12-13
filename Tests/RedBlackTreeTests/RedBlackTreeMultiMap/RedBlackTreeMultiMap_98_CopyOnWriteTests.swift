@@ -24,17 +24,13 @@ final class RedBlackTreeMultiMapCopyOnWriteTests: RedBlackTreeTestCase {
     // UnsafeTreeの場合、capacity増加はバケット追加で行われるので、コピーしない
     var multiset = RedBlackTreeMultiMap<Int, Int>()
     XCTAssertEqual(multiset._copyCount, 0)
-    multiset.insert(key: 0, value: 0)
-    XCTAssertGreaterThanOrEqual(multiset._copyCount, 0)  // 挿入に備え、かつ消費
-    while multiset.count < multiset.capacity {
+    for _ in 0..<2 {
       multiset.insert(key: 0, value: 0)
-      XCTAssertGreaterThanOrEqual(multiset._copyCount, 0)  // capacityを消費仕切るまで変わらない
-    }
-    multiset.insert(key: 0, value: 0)
-    XCTAssertGreaterThanOrEqual(multiset._copyCount, 0)  // 挿入に備え、かつ消費
-    while multiset.count < multiset.capacity {
-      multiset.insert(key: 0, value: 0)
-      XCTAssertGreaterThanOrEqual(multiset._copyCount, 0)  // capacityを消費仕切るまで変わらない
+      XCTAssertGreaterThanOrEqual(multiset._copyCount, 0)  // 挿入に備え、かつ消費
+      while multiset.count < multiset.capacity {
+        multiset.insert(key: 0, value: 0)
+        XCTAssertGreaterThanOrEqual(multiset._copyCount, 0)  // capacityを消費仕切るまで変わらない
+      }
     }
     multiset.insert(key: 0, value: 0)
     XCTAssertGreaterThanOrEqual(multiset._copyCount, 0)  // 挿入に備え、かつ消費

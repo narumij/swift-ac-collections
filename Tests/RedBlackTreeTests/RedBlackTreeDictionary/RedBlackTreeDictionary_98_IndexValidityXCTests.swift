@@ -4,15 +4,10 @@ import XCTest
 
 final class RedBlackTreeDictionaryIndexValidityXCTests: RedBlackTreeTestCase {
 
-  func testEmptyArrayLiteralUsesReadOnlyStorage() {
-    let dictionary: RedBlackTreeDictionary<Int, Int> = []
-
-    XCTAssertTrue(dictionary.__tree_.isReadOnly)
-  }
-
-  func testEmptyDictionaryLiteralUsesReadOnlyStorage() {
+  func testEmptyLiteralsUseReadOnlyStorage() {
+    let array: RedBlackTreeDictionary<Int, Int> = []
     let dictionary: RedBlackTreeDictionary<Int, Int> = [:]
-
+    XCTAssertTrue(array.__tree_.isReadOnly)
     XCTAssertTrue(dictionary.__tree_.isReadOnly)
   }
 

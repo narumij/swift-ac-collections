@@ -18,13 +18,9 @@ extension RedBlackTreeMultiSetProtocolConformanceTests {
 // MARK: - elementsEqual / lexicographicallyPrecedes
 extension RedBlackTreeMultiSetProtocolConformanceTests {
 
-  func test_elementsEqual_trueForSameElementsInOrderIncludingDuplicates() {
+  func test_elementsEqual_comparesMultiplicity() {
     let multiset: RedBlackTreeMultiSet = [1, 1, 2]
     XCTAssertTrue(multiset.elementsEqual([1, 1, 2]))
-  }
-
-  func test_elementsEqual_falseWhenMultiplicityDiffers() {
-    let multiset: RedBlackTreeMultiSet = [1, 1, 2]
     XCTAssertFalse(multiset.elementsEqual([1, 2, 2]))
   }
 

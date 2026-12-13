@@ -168,13 +168,14 @@ final class RedBlackTreeMappedValuesViewTests: RedBlackTreeTestCase {
 }
 
 extension RedBlackTreeMappedValuesViewTests {
+  private final class Ref {}
+  private struct Probe {
+    var ref = Ref()
+    mutating func isUnique() -> Bool { isKnownUniquelyReferenced(&ref) }
+  }
+
   /// `values[i]`で値をその場で変更するとき、値を取り出してコピーせず、格納された値を直接変更すること（RBT-093）。
   func test_subscript_modifyInPlace_doesNotCopyValue() {
-    final class Ref {}
-    struct Probe {
-      var ref = Ref()
-      mutating func isUnique() -> Bool { isKnownUniquelyReferenced(&ref) }
-    }
     var dictionary: RedBlackTreeDictionary<Int, Probe> = [0: Probe()]
     let i = dictionary.startIndex
 
@@ -183,11 +184,6 @@ extension RedBlackTreeMappedValuesViewTests {
 
   /// MultiMapの`values[i]`でも、値をその場で変更するときに値をコピーしないこと（RBT-093）。
   func test_subscript_modifyInPlace_doesNotCopyValue_multiMap() {
-    final class Ref {}
-    struct Probe {
-      var ref = Ref()
-      mutating func isUnique() -> Bool { isKnownUniquelyReferenced(&ref) }
-    }
     var multiMap: RedBlackTreeMultiMap<Int, Probe> = [
       (0, Probe()), (0, Probe()),
     ]
@@ -392,11 +388,6 @@ extension RedBlackTreeMappedValuesViewTests {
 
   /// `map[key][i]`で値をその場で変更するとき、値をコピーしないこと（RBT-093）。
   func test_keyGroupSubscript_modifyInPlace_doesNotCopyValue() {
-    final class Ref {}
-    struct Probe {
-      var ref = Ref()
-      mutating func isUnique() -> Bool { isKnownUniquelyReferenced(&ref) }
-    }
     var map: RedBlackTreeMultiMap<Int, Probe> = [
       (0, Probe()), (1, Probe()), (1, Probe()), (2, Probe()),
     ]

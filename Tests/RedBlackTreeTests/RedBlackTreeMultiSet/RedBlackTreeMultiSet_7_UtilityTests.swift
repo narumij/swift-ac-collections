@@ -31,13 +31,4 @@ final class RedBlackTreeMultiSetUtilityTests: RedBlackTreeTestCase {
     XCTAssertEqual(Array(original), [1, 2, 2, 3])
     XCTAssertEqual(Array(copy), [2, 2, 2, 3])
   }
-
-  func test_insertingContentsOf_returnsChangedCopy() {
-    let original = RedBlackTreeMultiSet([1, 2])
-
-    let result = original.inserting(contentsOf: [2, 3, 3])
-
-    XCTAssertEqual(Array(original), [1, 2])
-    XCTAssertEqual(Array(result), [1, 2, 2, 3, 3])
-  }
 }

@@ -446,8 +446,8 @@ import XCTest
 
 final class RedBlackTreeMultiSetInsertingContentsOfTests: RedBlackTreeTestCase {
 
-  /// `inserting(contentsOf:)`は、multisetでもsetでも全出現を加えた新しいmultisetを返し、入力を変えないこと。
-  func testInsertingContentsOfMultiSetAndSet() {
+  /// `inserting(contentsOf:)`は、multiset・set・配列のどれでも全出現を加えた新しいmultisetを返し、入力を変えないこと。
+  func testInsertingContentsOfPreservesInputs() {
     let m = RedBlackTreeMultiSet<Int>([1, 2])
     let other = RedBlackTreeMultiSet<Int>([2, 3])
     XCTAssertEqual(Array(m.inserting(contentsOf: other)), [1, 2, 2, 3])
@@ -455,6 +455,7 @@ final class RedBlackTreeMultiSetInsertingContentsOfTests: RedBlackTreeTestCase {
       Array(m.inserting(contentsOf: RedBlackTreeSet<Int>([2, 4]))),
       [1, 2, 2, 4]
     )
+    XCTAssertEqual(Array(m.inserting(contentsOf: [2, 3, 3])), [1, 2, 2, 3, 3])
     XCTAssertEqual(Array(m), [1, 2])
     XCTAssertEqual(Array(other), [2, 3])
   }

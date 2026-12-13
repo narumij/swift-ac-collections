@@ -36,6 +36,7 @@ final class RedBlackTreeSetInitializationTests: RedBlackTreeTestCase {
       XCTAssertEqual(set.count, 3, line: line)
     }
 
+    check(RedBlackTreeSet([1, 2, 3]))
     check(RedBlackTreeSet([3, 1, 2, 1, 3]))
     check(RedBlackTreeSet(1 ... 3))
     check(RedBlackTreeSet(stride(from: 3, through: 1, by: -1)))

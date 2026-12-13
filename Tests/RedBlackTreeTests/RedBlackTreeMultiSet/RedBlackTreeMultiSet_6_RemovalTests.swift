@@ -95,15 +95,16 @@ final class RedBlackTreeMultiSetRemovalTests: RedBlackTreeTestCase {
     XCTAssertEqual(multiset[next], 2)
   }
 
+  private final class Member: Comparable {
+    let key: Int
+    init(_ key: Int) { self.key = key }
+    static func == (lhs: Member, rhs: Member) -> Bool { lhs.key == rhs.key }
+    static func < (lhs: Member, rhs: Member) -> Bool { lhs.key < rhs.key }
+  }
+
   /// 同値だが別個体の参照が並ぶとき、remove(at:)は指定位置の個体そのものを取り除いて返し、
   /// erase(_:)は指定位置の個体を取り除いて直後の個体のIndexを返すこと。ほかの個体は残ること（RBT-043 M2）
   func test_removeAtAndErase_removeTheSelectedEquivalentInstance() {
-    final class Member: Comparable {
-      let key: Int
-      init(_ key: Int) { self.key = key }
-      static func == (lhs: Member, rhs: Member) -> Bool { lhs.key == rhs.key }
-      static func < (lhs: Member, rhs: Member) -> Bool { lhs.key < rhs.key }
-    }
     let first = Member(2)
     let middle = Member(2)
     let last = Member(2)
@@ -131,12 +132,6 @@ final class RedBlackTreeMultiSetRemovalTests: RedBlackTreeTestCase {
   /// 等価な別個体を含む共有元は変わらないこと。変更側の途中状態は契約がないため、
   /// 元の個体だけを順序どおりに持つことだけを確かめる（RBT-043 M4）
   func test_eraseWhere_rethrowsPredicateErrorAndKeepsSharedOriginal() {
-    final class Member: Comparable {
-      let key: Int
-      init(_ key: Int) { self.key = key }
-      static func == (lhs: Member, rhs: Member) -> Bool { lhs.key == rhs.key }
-      static func < (lhs: Member, rhs: Member) -> Bool { lhs.key < rhs.key }
-    }
     struct StopError: Error, Equatable {}
     let members = [Member(1), Member(2), Member(2), Member(3)]
     let original = RedBlackTreeMultiSet(members)
@@ -654,12 +649,6 @@ extension RedBlackTreeMultiSetRemovalTests {
 
   /// 件数指定の削除は、同値群の中でも先頭・末尾の個体から取り除くこと。
   func test_removeFirstAndLastCount_removeEquivalentInstancesFromTheirEnds() {
-    final class Member: Comparable {
-      let key: Int
-      init(_ key: Int) { self.key = key }
-      static func == (lhs: Member, rhs: Member) -> Bool { lhs.key == rhs.key }
-      static func < (lhs: Member, rhs: Member) -> Bool { lhs.key < rhs.key }
-    }
     let first = Member(2), middle = Member(2), last = Member(2)
     let source = RedBlackTreeMultiSet([Member(1), first, middle, last, Member(3)])
     var front = source

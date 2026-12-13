@@ -133,8 +133,9 @@ final class RedBlackTreeMultiMapBoundPublicBehaviorTests: RedBlackTreeTestCase {
   /// 重複keyの区間のviewは、同じkeyのvalueを挿入順にすべて含み、個数も一致すること。
   func testDuplicateKeyRangeViewsKeepValueOrderAndCount() throws {
     let b = duplicates()
-    XCTAssertEqual(pairs(b[equalRange(1)]), ["1:b", "1:c"])
-    XCTAssertEqual(b[equalRange(1)].count, 2)
+    let group = b[equalRange(1)]
+    XCTAssertEqual(pairs(group), ["1:b", "1:c"])
+    XCTAssertEqual(group.count, 2)
     XCTAssertEqual(pairs(b[lowerBound(1) ..< upperBound(1)]), ["1:b", "1:c"])
     XCTAssertEqual(pairs(b[lowerBound(0) ... lowerBound(1)]), ["0:a", "1:b"])
     XCTAssertEqual(pairs(b[..<upperBound(1)]), ["0:a", "1:b", "1:c"])
@@ -386,8 +387,9 @@ extension RedBlackTreeMultiMapBoundPublicBehaviorTests {
   /// 重複keyの群でも、`.first(k)`は群の先頭（`lowerBound(k)`と同じ要素）を指すこと。
   func testFirstOnDuplicateKeys() throws {
     let b = duplicates()
-    XCTAssertEqual(b[.first(1)]?.value, "b")
-    XCTAssertEqual(b[.first(1)]?.value, b[lowerBound(1)]?.value)
+    let head = b[.first(1)]?.value
+    XCTAssertEqual(head, "b")
+    XCTAssertEqual(head, b[lowerBound(1)]?.value)
     XCTAssertEqual(pairs(b[.first(1) ..< upperBound(1)]), ["1:b", "1:c"])
   }
 }

@@ -97,11 +97,6 @@ extension RedBlackTreeSetProtocolConformanceMoreTests {
     func requiresSendable<T: Sendable>(_ value: T) {}
     let set: RedBlackTreeSet = [1, 2, 3]
     requiresSendable(set)
-  }
-
-  func test_sendable_iteratorsOfSendableElements_compile() {
-    func requiresSendable<T: Sendable>(_ value: T) {}
-    let set: RedBlackTreeSet = [1, 2, 3]
     requiresSendable(set.makeIterator())
     requiresSendable(set.reversed())
   }

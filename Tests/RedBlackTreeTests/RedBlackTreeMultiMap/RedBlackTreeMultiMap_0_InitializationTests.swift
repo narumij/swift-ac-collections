@@ -76,35 +76,20 @@ final class RedBlackTreeMultiMapInitializationTests: RedBlackTreeTestCase {
   // MARK: - キャパシティは別腹
 
   /// reserveCapacityにより容量が指定値以上に増加すること
-  func test_empty_reserveCapacity_shouldIncreaseCapacity() {
-    // 事前条件: 空集合を生成
-    var multiMap = RedBlackTreeMultiMap<String, Int>()
+  func test_reserveCapacity_shouldIncreaseCapacity() {
+    for count in [0, 1] {
+      var map = count == 0
+        ? RedBlackTreeMultiMap<String, Int>()
+        : RedBlackTreeMultiMap(keysWithValues: [("a", 1)])
+      XCTAssertEqual(map.isEmpty, count == 0)
+      XCTAssertEqual(map.count, count)
 
-    // 実行: reserveCapacity(20)
-    multiMap.reserveCapacity(20)
+      map.reserveCapacity(20)
 
-    // 事後条件:
-    XCTAssertGreaterThanOrEqual(multiMap.capacity, 20, "指定したサイズ以上であること")
-    XCTAssertTrue(multiMap.isEmpty, "空であること")
-  }
-
-  /// reserveCapacityにより容量が指定値以上に増加すること
-  func test_reserveCapacity_shouldIncreaseCapacity2() {
-    var multiset = RedBlackTreeMultiMap<String, Int>(keysWithValues: [("a", 1)])
-    let initialCount = multiset.count
-
-    // 事前条件:
-    XCTAssertFalse(multiset.isEmpty, "空では無いこと")
-    XCTAssertEqual(multiset.count, 1, "要素数1であること")
-    XCTAssertEqual(multiset.count, initialCount)
-
-    // 実行: reserveCapacity(20)
-    multiset.reserveCapacity(20)
-
-    // 事後条件:
-    XCTAssertGreaterThanOrEqual(multiset.capacity, 20, "指定したサイズ以上であること")
-    XCTAssertFalse(multiset.isEmpty, "空ではないまま変化しないこと")
-    XCTAssertEqual(multiset.count, initialCount, "要素数1のまま変化しないこと")
+      XCTAssertGreaterThanOrEqual(map.capacity, 20)
+      XCTAssertEqual(map.isEmpty, count == 0)
+      XCTAssertEqual(map.count, count)
+    }
   }
 }
 

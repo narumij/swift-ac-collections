@@ -8,15 +8,11 @@ final class RedBlackTreeMultiSetIndexRangeTests: RedBlackTreeTestCase {
 
     XCTAssertTrue(multiset.isElement(at: multiset.startIndex))
     XCTAssertFalse(multiset.isEnd(multiset.startIndex))
-    XCTAssertFalse(multiset.isElement(at: multiset.endIndex))
-    XCTAssertTrue(multiset.isEnd(multiset.endIndex))
-  }
 
-  func testIsEndRecognizesEmptyMultiSetEndIndex() {
-    let multiset = RedBlackTreeMultiSet<Int>()
-
-    XCTAssertFalse(multiset.isElement(at: multiset.endIndex))
-    XCTAssertTrue(multiset.isEnd(multiset.endIndex))
+    for tree in [multiset, RedBlackTreeMultiSet<Int>()] {
+      XCTAssertFalse(tree.isElement(at: tree.endIndex), "count = \(tree.count)")
+      XCTAssertTrue(tree.isEnd(tree.endIndex), "count = \(tree.count)")
+    }
   }
 
   func testIsElementAndIsEndRejectStaleIndex() {

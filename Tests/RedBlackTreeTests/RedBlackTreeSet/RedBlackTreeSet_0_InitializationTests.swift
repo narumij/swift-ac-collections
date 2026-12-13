@@ -29,37 +29,16 @@ final class RedBlackTreeSetInitializationTests: RedBlackTreeTestCase {
     XCTAssertGreaterThanOrEqual(set.capacity, 10, "指定したサイズ以上であること")
   }
 
-  /// Sequenceからの初期化が重複を含まない要素数を、プロパティが示していること
+  /// 重複を除いた要素数を返すこと
   func test_sequenceInitialization() {
-    // 事前条件: Sequence [3, 1, 2, 1, 3]
-    let set = RedBlackTreeSet<Int>([3, 1, 2, 1, 3])
+    func check(_ set: RedBlackTreeSet<Int>, line: UInt = #line) {
+      XCTAssertFalse(set.isEmpty, line: line)
+      XCTAssertEqual(set.count, 3, line: line)
+    }
 
-    // 事後条件: 重複含まずソート済み [1, 2, 3]
-    let expected = [1, 2, 3]
-    XCTAssertFalse(set.isEmpty, "空でではないこと")
-    XCTAssertEqual(set.count, expected.count, "要素数が期待通りであること")
-  }
-
-  /// Rangeからの初期化が範囲通りの要素数を、プロパティが示していること
-  func test_rangeInitialization() {
-    // 事前条件: Range [1...3]
-    let set = RedBlackTreeSet<Int>(1 ... 3)
-
-    // 事後条件: ソート済み [1, 2, 3]
-    let expected = [1, 2, 3]
-    XCTAssertFalse(set.isEmpty, "空でではないこと")
-    XCTAssertEqual(set.count, expected.count, "要素数が期待通りであること")
-  }
-
-  /// Rangeからの初期化が範囲通りの要素数を、プロパティが示していること
-  func test_reverseRangeInitialization() {
-    // 事前条件: for(i = 3; i >= 0; --i) { }
-    let set = RedBlackTreeSet<Int>(stride(from: 3, through: 1, by: -1))
-
-    // 事後条件: ソート済み [1, 2, 3]
-    let expected = [1, 2, 3]
-    XCTAssertFalse(set.isEmpty, "空でではないこと")
-    XCTAssertEqual(set.count, expected.count, "要素数が期待通りであること")
+    check(RedBlackTreeSet([3, 1, 2, 1, 3]))
+    check(RedBlackTreeSet(1 ... 3))
+    check(RedBlackTreeSet(stride(from: 3, through: 1, by: -1)))
   }
 
   // MARK: - キャパシティは別腹

@@ -56,15 +56,11 @@ final class RedBlackTreeMultiMapIndexRangeTests: RedBlackTreeTestCase {
 
     XCTAssertTrue(multimap.isElement(at: multimap.startIndex))
     XCTAssertFalse(multimap.isEnd(multimap.startIndex))
-    XCTAssertFalse(multimap.isElement(at: multimap.endIndex))
-    XCTAssertTrue(multimap.isEnd(multimap.endIndex))
-  }
 
-  func testIsEndRecognizesEmptyMultiMapEndIndex() {
-    let multimap = RedBlackTreeMultiMap<Int, String>()
-
-    XCTAssertFalse(multimap.isElement(at: multimap.endIndex))
-    XCTAssertTrue(multimap.isEnd(multimap.endIndex))
+    for tree in [multimap, RedBlackTreeMultiMap<Int, String>()] {
+      XCTAssertFalse(tree.isElement(at: tree.endIndex), "count = \(tree.count)")
+      XCTAssertTrue(tree.isEnd(tree.endIndex), "count = \(tree.count)")
+    }
   }
 
   func testIsElementAndIsEndRejectStaleIndex() {

@@ -101,9 +101,15 @@ extension RedBlackTreeMultiMapProtocolConformanceTests {
   }
 
   func test_equatable_mapsAreNotEqual() {
-    let a: RedBlackTreeMultiMap<Int, String> = [(1, "a")]
-    let b: RedBlackTreeMultiMap<Int, String> = [(1, "b")]
-    XCTAssertNotEqual(a, b)
+    typealias Map = RedBlackTreeMultiMap<Int, String>
+    func check(_ a: Map, _ b: Map, line: UInt = #line) {
+      XCTAssertNotEqual(a, b, line: line)
+      XCTAssertNotEqual(b, a, line: line)
+    }
+
+    check([(1, "a")], [(1, "b")])
+    check([(1, "a"), (1, "b")], [(1, "a"), (2, "b")])
+    check([(1, "a")], [(1, "a"), (1, "a")])
   }
 
   /// `==`は反復順のペア列を比べるので、同値キー群の中の順序だけが違う2つは等しくない（RBT-117）
@@ -113,20 +119,6 @@ extension RedBlackTreeMultiMapProtocolConformanceTests {
     XCTAssertEqual(a.map(\.value), ["a", "b"])
     XCTAssertEqual(b.map(\.value), ["b", "a"])
     XCTAssertNotEqual(a, b)
-  }
-
-  func test_equatable_sameValuesWithDifferentKeysAreNotEqual() {
-    let a: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (1, "b")]
-    let b: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (2, "b")]
-    XCTAssertNotEqual(a, b)
-    XCTAssertNotEqual(b, a)
-  }
-
-  func test_equatable_extraDuplicatePairMakesMapsUnequal() {
-    let a: RedBlackTreeMultiMap<Int, String> = [(1, "a")]
-    let b: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (1, "a")]
-    XCTAssertNotEqual(a, b)
-    XCTAssertNotEqual(b, a)
   }
 
   func test_equatable_rangeViewsFromDifferentTreesCompareByElements() {

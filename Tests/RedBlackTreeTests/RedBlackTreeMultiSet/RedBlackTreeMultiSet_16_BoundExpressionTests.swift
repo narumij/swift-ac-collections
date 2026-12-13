@@ -24,9 +24,10 @@ final class RedBlackTreeMultiSetBoundExpressionTests: RedBlackTreeTestCase {
     XCTAssertFalse(a.isValid(start().after.after.after))
   }
 
-  func testEndIsInvalid() throws { XCTAssertFalse(a.isValid(end())) }
-
-  func testLastIsValid() throws { XCTAssertTrue(a.isValid(.last)) }
+  func testLastIsValidAndEndIsInvalid() {
+    XCTAssertTrue(a.isValid(.last))
+    XCTAssertFalse(a.isValid(end()))
+  }
 
   #if _TREE_COPY_COUNTER
   /// 空のMultiSetに対するBound範囲のeraseは、無駄なCoW(共有される空シングルトン

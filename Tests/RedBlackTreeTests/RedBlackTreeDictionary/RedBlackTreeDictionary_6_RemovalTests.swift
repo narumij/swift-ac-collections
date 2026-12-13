@@ -138,24 +138,24 @@ final class RedBlackTreeDictionaryRemovalTests: RedBlackTreeTestCase {
     XCTAssertNil(weakSecond)
   }
 
-  func test_popFirst_returnsNilOrRemovesLowestKey() {
-    var empty = RedBlackTreeDictionary<Int, String>()
+  func test_popFirst_removesLowestKey() {
     var dictionary: RedBlackTreeDictionary<Int, String> = [
       3: "c", 1: "a", 2: "b",
     ]
 
-    XCTAssertNil(empty.popFirst())
     XCTAssertEqual(dictionary.popFirst()?.key, 1)
     XCTAssertEqual(dictionary.map(\.key), [2, 3])
   }
 
   /// 空のコンテナに対する削除操作で、バッファをコピーしないこと。
   func test_removalMethods_onEmptyDictionary_doNotTriggerCopyOnWrite() {
-    #if _TREE_COPY_COUNTER
     var empty = RedBlackTreeDictionary<Int, String>()
+    #if _TREE_COPY_COUNTER
     XCTAssertEqual(empty._copyCount, 0)
+    #endif
 
     XCTAssertNil(empty.popFirst())
+    #if _TREE_COPY_COUNTER
     XCTAssertEqual(empty._copyCount, 0)
 
     XCTAssertNil(empty.popLast())

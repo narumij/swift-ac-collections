@@ -51,29 +51,15 @@ final class RedBlackTreeSetSequenceTests: RedBlackTreeTestCase {
   // MARK: - その他のSequence操作
 
   /// forでRedBlackTreeSetの要素を正しく列挙できること
-  func test_empty_set_for() {
-    // 事前条件: 集合に[]を用意すること
-    let set = RedBlackTreeSet<Int>()
-
-    // 実行: forで要素を列挙する
-    var elements: [Int] = []
-    for element in set { elements.append(element) }
-
-    // 事後条件:
-    XCTAssertEqual(elements, [], "空配列であること")
-  }
-
-  /// forでRedBlackTreeSetの要素を正しく列挙できること
   func test_set_for() {
-    // 事前条件: 集合に[1, 2, 3, 4, 5]を用意すること
-    let set = RedBlackTreeSet<Int>([1, 2, 3, 4, 5])
-
-    // 実行: forで要素を列挙する
-    var elements: [Int] = []
-    for element in set { elements.append(element) }
-
-    // 事後条件:
-    XCTAssertEqual(elements, [1, 2, 3, 4, 5], "初期値通りであること")
+    for (set, expected) in [
+      (RedBlackTreeSet<Int>(), []),
+      (RedBlackTreeSet<Int>([1, 2, 3, 4, 5]), [1, 2, 3, 4, 5]),
+    ] {
+      var elements: [Int] = []
+      for element in set { elements.append(element) }
+      XCTAssertEqual(elements, expected)
+    }
   }
 
   /// forEachでRedBlackTreeSetの要素を正しく列挙できること
@@ -89,27 +75,14 @@ final class RedBlackTreeSetSequenceTests: RedBlackTreeTestCase {
   }
 
   /// filterでRedBlackTreeSetの要素を正しく絞り込めること
-  func test_empty_set_filter() {
-    // 事前条件: 集合に[]を用意すること
-    let set = RedBlackTreeSet<Int>()
-
-    // 実行: filterで要素を偶数に絞り込む
-    let elements: [Int] = set.filter { $0 % 2 == 0 }
-
-    // 事後条件:
-    XCTAssertEqual(elements, [], "空配列であること")
-  }
-
-  /// filterでRedBlackTreeSetの要素を正しく絞り込めること
   func test_set_filter() {
-    // 事前条件: 集合に[1, 2, 3, 4, 5]を用意すること
-    let set = RedBlackTreeSet<Int>([1, 2, 3, 4, 5])
-
-    // 実行: filterで要素を偶数に絞り込む
-    let elements: [Int] = set.filter { $0 % 2 == 0 }
-
-    // 事後条件:
-    XCTAssertEqual(elements, [2, 4], "偶数のみであること")
+    for (set, expected) in [
+      (RedBlackTreeSet<Int>(), []),
+      (RedBlackTreeSet<Int>([1, 2, 3, 4, 5]), [2, 4]),
+    ] {
+      let elements: [Int] = set.filter { $0 % 2 == 0 }
+      XCTAssertEqual(elements, expected)
+    }
   }
 
   /// filter(_:) が型推論時にRedBlackTreeSetを返し、順序と一意性を維持すること
@@ -162,27 +135,14 @@ final class RedBlackTreeSetSequenceTests: RedBlackTreeTestCase {
   }
 
   /// reduceでRedBlackTreeSetの要素を正しくたたみこめること
-  func test_empty_set_reduce() {
-    // 事前条件: 集合に[]を用意すること
-    let set = RedBlackTreeSet<Int>()
-
-    // 実行: reduceで要素を合算すると
-    let element = set.reduce(0, +)
-
-    // 事後条件:
-    XCTAssertEqual(element, 0, "初期値であること")
-  }
-
-  /// reduceでRedBlackTreeSetの要素を正しくたたみこめること
   func test_set_reduce() {
-    // 事前条件: 集合に[1, 2, 3, 4, 5]を用意すること
-    let set = RedBlackTreeSet<Int>([1, 2, 3, 4, 5])
-
-    // 実行: reduceで要素を合算すると
-    let element = set.reduce(0, +)
-
-    // 事後条件:
-    XCTAssertEqual(element, 15, "合計値であること")
+    for (set, expected) in [
+      (RedBlackTreeSet<Int>(), 0),
+      (RedBlackTreeSet<Int>([1, 2, 3, 4, 5]), 15),
+    ] {
+      let element = set.reduce(0, +)
+      XCTAssertEqual(element, expected)
+    }
   }
 
   /// makeIterator()で作成したイテレータは、生成後に元の集合が変更されても取得済みのスナップショットを返し続けること(CoW挙動)

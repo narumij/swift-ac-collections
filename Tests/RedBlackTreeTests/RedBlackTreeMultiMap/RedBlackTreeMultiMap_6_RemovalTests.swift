@@ -9,22 +9,22 @@ final class RedBlackTreeMultiMapRemovalTests: RedBlackTreeTestCase {
     XCTAssertEqual(map.popFirst()?.value, "a")
     XCTAssertEqual(map.popLast()?.value, "d")
     XCTAssertEqual(map.map(\.value), ["b", "c"])
-
-    var empty = RedBlackTreeMultiMap<Int, String>()
-    XCTAssertNil(empty.popFirst())
-    XCTAssertNil(empty.popLast())
   }
 
   /// 空のコンテナに対する削除操作で、バッファをコピーしないこと。
   func test_popFirstAndPopLast_onEmptyMultiMap_doNotTriggerCopyOnWrite() {
-    #if _TREE_COPY_COUNTER
     var empty = RedBlackTreeMultiMap<Int, String>()
+    #if _TREE_COPY_COUNTER
     XCTAssertEqual(empty._copyCount, 0)
+    #endif
 
     XCTAssertNil(empty.popFirst())
+    #if _TREE_COPY_COUNTER
     XCTAssertEqual(empty._copyCount, 0)
+    #endif
 
     XCTAssertNil(empty.popLast())
+    #if _TREE_COPY_COUNTER
     XCTAssertEqual(empty._copyCount, 0)
 
     empty.removeAll(keepingCapacity: true)

@@ -29,13 +29,6 @@ final class RedBlackTreeSetRemoveTests: RedBlackTreeTestCase {
     XCTAssertNil(set.remove(probe))
   }
 
-  /// popFirst() が空セットの場合に nil を返すこと
-  func test_popFirst_empty() {
-    var set = RedBlackTreeSet<Int>()
-    let popped = set.popFirst()
-    XCTAssertNil(popped, "空セットの場合、popFirst() は nil を返すこと")
-  }
-
   /// popFirst() が先頭の要素を取り出し、セットが更新されること
   func test_popFirst_nonEmpty() {
     var set = RedBlackTreeSet([1, 2, 3])
@@ -93,6 +86,7 @@ final class RedBlackTreeSetRemoveTests: RedBlackTreeTestCase {
     let removed = set.removeFirst()
     XCTAssertEqual(removed, 1, "最初の要素を削除すること")
     XCTAssertFalse(set.contains(1), "削除後、最初の要素はセットに含まれないこと")
+    XCTAssertEqual(set.sorted(), [2, 3])
   }
 
   /// removeLast() が最後の要素を削除すること
@@ -234,11 +228,13 @@ final class RedBlackTreeSetRemoveTests: RedBlackTreeTestCase {
 
   /// 空のコンテナに対する削除操作で、バッファをコピーしないこと。
   func test_removalMethods_onEmptySet_doNotTriggerCopyOnWrite() {
-    #if _TREE_COPY_COUNTER
     var set = RedBlackTreeSet<Int>()
+    #if _TREE_COPY_COUNTER
     XCTAssertEqual(set._copyCount, 0)
+    #endif
 
     XCTAssertNil(set.popFirst())
+    #if _TREE_COPY_COUNTER
     XCTAssertEqual(set._copyCount, 0)
 
     XCTAssertNil(set.popLast())
@@ -288,15 +284,6 @@ extension RedBlackTreeSetRemoveTests {
     XCTAssertEqual(removed, 10)
     XCTAssertTrue(set.isEmpty)
   }
-
-  /// removeFirstが複数要素のとき先頭要素を削除すること
-  func test_removeFirst_multipleElements() {
-    var set = RedBlackTreeSet([1, 2, 3])
-    let removed = set.removeFirst()
-    XCTAssertEqual(removed, 1)
-    XCTAssertEqual(set.sorted(), [2, 3])
-  }
-
 }
 
 extension RedBlackTreeSetRemoveTests {

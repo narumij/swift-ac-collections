@@ -88,15 +88,10 @@ extension RedBlackTreeMultiSetProtocolConformanceTests {
 // MARK: - Is Trivially Identical
 extension RedBlackTreeMultiSetProtocolConformanceTests {
 
-  func test_isTriviallyIdentical_copyIsIdentical() {
-    let a: RedBlackTreeMultiSet = [1, 2, 2]
-    let b = a
-    XCTAssertTrue(a.isTriviallyIdentical(to: b))
-  }
-
   func test_isTriviallyIdentical_mutationBreaksIdentity() {
     let a: RedBlackTreeMultiSet = [1, 2, 2]
     var b = a
+    XCTAssertTrue(a.isTriviallyIdentical(to: b))
     b.insert(3)
     XCTAssertFalse(a.isTriviallyIdentical(to: b))
   }
@@ -105,19 +100,15 @@ extension RedBlackTreeMultiSetProtocolConformanceTests {
 // MARK: - Equatable
 extension RedBlackTreeMultiSetProtocolConformanceTests {
 
-  func test_equatable_setsAreEqual() {
+  func test_equatable_comparesElementsAndMultiplicity() {
     let a: RedBlackTreeMultiSet = [1, 2, 2]
-    let b: RedBlackTreeMultiSet = [2, 1, 2]
-    XCTAssertEqual(a, b)
-  }
-
-  func test_equatable_setsAreNotEqual() {
-    let a: RedBlackTreeMultiSet = [1, 2, 2]
-    let b: RedBlackTreeMultiSet = [1, 2, 3]
-    let c: RedBlackTreeMultiSet = [1, 1, 2]
-    XCTAssertNotEqual(a, b)
-    XCTAssertNotEqual(a, c)
-    XCTAssertNotEqual(c, a)
+    let reordered: RedBlackTreeMultiSet = [2, 1, 2]
+    let different: RedBlackTreeMultiSet = [1, 2, 3]
+    let repeated: RedBlackTreeMultiSet = [1, 1, 2]
+    XCTAssertEqual(a, reordered)
+    XCTAssertNotEqual(a, different)
+    XCTAssertNotEqual(a, repeated)
+    XCTAssertNotEqual(repeated, a)
   }
 
   func test_equatable_rangeViewsFromDifferentTreesCompareByElements() {

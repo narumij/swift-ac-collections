@@ -9,22 +9,22 @@ final class RedBlackTreeMultiSetRemovalTests: RedBlackTreeTestCase {
     XCTAssertEqual(multiset.popFirst(), 1)
     XCTAssertEqual(multiset.popLast(), 3)
     XCTAssertEqual(Array(multiset), [1, 2, 3])
-
-    var empty = RedBlackTreeMultiSet<Int>()
-    XCTAssertNil(empty.popFirst())
-    XCTAssertNil(empty.popLast())
   }
 
   /// 空のコンテナに対する削除操作で、バッファをコピーしないこと。
   func test_popFirstAndPopLast_onEmptyMultiSet_doNotTriggerCopyOnWrite() {
-    #if _TREE_COPY_COUNTER
     var empty = RedBlackTreeMultiSet<Int>()
+    #if _TREE_COPY_COUNTER
     XCTAssertEqual(empty._copyCount, 0)
+    #endif
 
     XCTAssertNil(empty.popFirst())
+    #if _TREE_COPY_COUNTER
     XCTAssertEqual(empty._copyCount, 0)
+    #endif
 
     XCTAssertNil(empty.popLast())
+    #if _TREE_COPY_COUNTER
     XCTAssertEqual(empty._copyCount, 0)
 
     empty.removeAll(keepingCapacity: true)

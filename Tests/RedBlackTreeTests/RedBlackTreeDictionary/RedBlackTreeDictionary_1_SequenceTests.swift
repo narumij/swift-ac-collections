@@ -100,7 +100,8 @@ final class RedBlackTreeDictionarySortedTests: RedBlackTreeTestCase {
   /// `sorted()`はキー順の組の配列を返すこと。
   func testSortedReturnsPairsInKeyOrder() {
     let d: RedBlackTreeDictionary = [3: "c", 1: "a", 2: "b"]
-    XCTAssertEqual(d.sorted().map(\.key), [1, 2, 3])
-    XCTAssertEqual(d.sorted().map(\.value), ["a", "b", "c"])
+    let sorted = d.sorted()
+    XCTAssertEqual(sorted.map(\.key), [1, 2, 3])
+    XCTAssertEqual(sorted.map(\.value), ["a", "b", "c"])
   }
 }

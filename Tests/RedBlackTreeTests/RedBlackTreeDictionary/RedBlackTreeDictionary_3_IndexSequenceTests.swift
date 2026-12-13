@@ -52,15 +52,11 @@ final class RedBlackTreeDictionaryIndexRangeTests: RedBlackTreeTestCase {
 
     XCTAssertTrue(dictionary.isElement(at: dictionary.startIndex))
     XCTAssertFalse(dictionary.isEnd(dictionary.startIndex))
-    XCTAssertFalse(dictionary.isElement(at: dictionary.endIndex))
-    XCTAssertTrue(dictionary.isEnd(dictionary.endIndex))
-  }
 
-  func testIsEndRecognizesEmptyDictionaryEndIndex() {
-    let dictionary = RedBlackTreeDictionary<Int, String>()
-
-    XCTAssertFalse(dictionary.isElement(at: dictionary.endIndex))
-    XCTAssertTrue(dictionary.isEnd(dictionary.endIndex))
+    for tree in [dictionary, RedBlackTreeDictionary<Int, String>()] {
+      XCTAssertFalse(tree.isElement(at: tree.endIndex), "count = \(tree.count)")
+      XCTAssertTrue(tree.isEnd(tree.endIndex), "count = \(tree.count)")
+    }
   }
 
   func testIsElementAndIsEndRejectStaleIndex() {

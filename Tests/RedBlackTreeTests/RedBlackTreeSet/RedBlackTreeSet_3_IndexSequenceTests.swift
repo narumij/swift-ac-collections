@@ -8,15 +8,11 @@ final class RedBlackTreeSetIndexRangeTests: RedBlackTreeTestCase {
 
     XCTAssertTrue(set.isElement(at: set.startIndex))
     XCTAssertFalse(set.isEnd(set.startIndex))
-    XCTAssertFalse(set.isElement(at: set.endIndex))
-    XCTAssertTrue(set.isEnd(set.endIndex))
-  }
 
-  func testIsEndRecognizesEmptySetEndIndex() {
-    let set = RedBlackTreeSet<Int>()
-
-    XCTAssertFalse(set.isElement(at: set.endIndex))
-    XCTAssertTrue(set.isEnd(set.endIndex))
+    for tree in [set, RedBlackTreeSet<Int>()] {
+      XCTAssertFalse(tree.isElement(at: tree.endIndex), "count = \(tree.count)")
+      XCTAssertTrue(tree.isEnd(tree.endIndex), "count = \(tree.count)")
+    }
   }
 
   func testIsElementAndIsEndRejectStaleIndex() {

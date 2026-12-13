@@ -105,22 +105,22 @@ final class RedBlackTreeMappedValuesViewTests: RedBlackTreeTestCase {
 
     XCTAssertEqual(dictionary.values.popLast(), "c")
     XCTAssertEqual(dictionary.map(\.key), [2])
-
-    var empty = RedBlackTreeDictionary<Int, String>()
-    XCTAssertNil(empty.values.popFirst())
-    XCTAssertNil(empty.values.popLast())
   }
 
   /// 空のビューに対する削除操作で、バッファをコピーしないこと。
   func test_valuesRemovalMethods_onEmptyView_doNotTriggerCopyOnWrite() {
-    #if _TREE_COPY_COUNTER
     var empty = RedBlackTreeDictionary<Int, String>()
+    #if _TREE_COPY_COUNTER
     XCTAssertEqual(empty._copyCount, 0)
+    #endif
 
     XCTAssertNil(empty.values.popFirst())
+    #if _TREE_COPY_COUNTER
     XCTAssertEqual(empty._copyCount, 0)
+    #endif
 
     XCTAssertNil(empty.values.popLast())
+    #if _TREE_COPY_COUNTER
     XCTAssertEqual(empty._copyCount, 0)
 
     empty.values.erase()

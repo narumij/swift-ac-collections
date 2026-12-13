@@ -218,6 +218,7 @@ let package = Package(
       dependencies: [
         "RedBlackTreeCollections", "RedBlackTreeFixture",
       ],
+      exclude: ["Experimental/MultiSetAlgebra/README.md"],
       swiftSettings: _settings
     ),
     .testTarget(

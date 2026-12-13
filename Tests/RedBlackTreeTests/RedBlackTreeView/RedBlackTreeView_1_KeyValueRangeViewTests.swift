@@ -49,7 +49,9 @@ final class RedBlackTreeKeyValueRangeViewTests: RedBlackTreeTestCase {
   func test_removeFirstAndRemoveLast_removeEndpointsAndReturnRemovedElement() {
     var dictionary: RedBlackTreeDictionary = [1: "a", 2: "b", 3: "c"]
 
-    XCTAssertEqual(dictionary[...].removeFirst().key, 1)
+    let first = dictionary[...].removeFirst()
+    XCTAssertEqual(first.key, 1)
+    XCTAssertEqual(first.value, "a")
     XCTAssertEqual(dictionary.map(\.key), [2, 3])
 
     XCTAssertEqual(dictionary[...].removeLast().key, 3)

@@ -104,3 +104,71 @@ final class RedBlackTreeMultiMapTransformingAndCombiningTests: RedBlackTreeTestC
     XCTAssertEqual(source.map(\.value), [10, 11, 12, 20])
   }
 }
+
+extension RedBlackTreeMultiMapTransformingAndCombiningTests {
+
+  func test_multiMap_filter_usesBothKeyAndValueWithinGroups() {
+    let map: RedBlackTreeMultiMap<Int, Int> = [(1, 10), (1, 11), (1, 12), (2, 10), (2, 11)]
+    let result: RedBlackTreeMultiMap<Int, Int> = map.filter {
+      $0.key == 1 ? $0.value.isMultiple(of: 2) : $0.value == 11
+    }
+
+    XCTAssertEqual(result.map(\.key), [1, 1, 2])
+    XCTAssertEqual(result.map(\.value), [10, 12, 11])
+    XCTAssertEqual(map.map(\.key), [1, 1, 1, 2, 2])
+    XCTAssertEqual(map.map(\.value), [10, 11, 12, 10, 11])
+  }
+
+  func test_multiMap_compactMapValues_removesOnlyTheOuterNil() {
+    let map: RedBlackTreeMultiMap<Int, Int> = [(1, 10), (1, 20), (1, 30)]
+    let result: RedBlackTreeMultiMap<Int, Int?> = map.compactMapValues { value -> Int?? in
+      switch value {
+      case 10: return .some(.none)
+      case 20: return .none
+      default: return .some(.some(value))
+      }
+    }
+
+    XCTAssertEqual(result.map(\.key), [1, 1])
+    XCTAssertEqual(result.map(\.value), [nil, 30])
+  }
+
+  func test_multiMap_compactMapValues_retainedPairKeepsItsOwnKey() {
+    let map: RedBlackTreeMultiMap<LabeledKey, Int> = [
+      (LabeledKey(order: 1, label: "a"), 10), (LabeledKey(order: 1, label: "b"), 20),
+    ]
+
+    let result = map.compactMapValues { $0 == 10 ? nil : $0 * 2 }
+
+    XCTAssertEqual(result.map(\.key.label), ["b"])
+    XCTAssertEqual(result.map(\.value), [40])
+  }
+
+  func test_multiMap_mapValuesKeepsEachKeyEvenForNilResults() {
+    let original: RedBlackTreeMultiMap<LabeledKey, Int> = [
+      (LabeledKey(order: 1, label: "a"), 10),
+      (LabeledKey(order: 1, label: "b"), 20),
+      (LabeledKey(order: 1, label: "c"), 30),
+    ]
+    let result = original.mapValues { $0 == 20 ? nil : $0 + 1 }
+
+    XCTAssertEqual(result.map(\.key.label), ["a", "b", "c"])
+    XCTAssertEqual(result.map(\.value), [11, nil, 31])
+    XCTAssertEqual(original.map(\.key.label), ["a", "b", "c"])
+    XCTAssertEqual(original.map(\.value), [10, 20, 30])
+  }
+
+  func test_multiMap_compactMapValuesKeepsLaterMatchesAfterSkippingOne() {
+    let original: RedBlackTreeMultiMap<Int, Int> = [(1, 10), (1, 11), (1, 12), (1, 13), (2, 20)]
+    var visited: [Int] = []
+    let result = original.compactMapValues { value -> Int? in
+      visited.append(value)
+      return value == 11 ? nil : value * 2
+    }
+
+    XCTAssertEqual(visited, [10, 11, 12, 13, 20])
+    XCTAssertEqual(result.map(\.key), [1, 1, 1, 2])
+    XCTAssertEqual(result.map(\.value), [20, 24, 26, 40])
+    XCTAssertEqual(original.map(\.value), [10, 11, 12, 13, 20])
+  }
+}

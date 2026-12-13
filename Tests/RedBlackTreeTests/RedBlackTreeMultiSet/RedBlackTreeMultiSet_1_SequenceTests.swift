@@ -200,3 +200,45 @@ final class RedBlackTreeMultiSetFilterTests: RedBlackTreeTestCase {
     )
   }
 }
+
+extension RedBlackTreeMultiSetSequenceTests {
+
+  func test_multiSet_iteratorsKeepTheirOwnMembersAcrossUpdateAndRemoval() {
+    var set: RedBlackTreeMultiSet<LabeledKey> = [
+      .init(order: 1, label: "a"), .init(order: 1, label: "b"),
+      .init(order: 1, label: "c"), .init(order: 2, label: "d"),
+    ]
+    var before = set.makeIterator()
+    XCTAssertEqual(before.next()?.label, "a")
+    let second = set.index(after: set.startIndex)
+    set.update(.init(order: 1, label: "x"), at: second)
+    var after = set.makeIterator()
+    XCTAssertEqual(after.next()?.label, "a")
+    set.removeAll()
+
+    XCTAssertEqual(before.next()?.label, "b")
+    XCTAssertEqual(after.next()?.label, "x")
+    for label in ["c", "d"] {
+      XCTAssertEqual(before.next()?.label, label)
+      XCTAssertEqual(after.next()?.label, label)
+    }
+    for _ in 0..<2 {
+      XCTAssertNil(before.next())
+      XCTAssertNil(after.next())
+    }
+    XCTAssertTrue(set.isEmpty)
+  }
+}
+
+extension RedBlackTreeMultiSetFilterTests {
+
+  func test_multiSet_filter_selectsOnlyTheRequestedEquivalentMember() {
+    let a = EquivalentMember(2), b = EquivalentMember(2), c = EquivalentMember(2)
+    let source = RedBlackTreeMultiSet([a, b, c])
+    let result: RedBlackTreeMultiSet<EquivalentMember> = source.filter { $0 === b }
+
+    XCTAssertEqual(result.count, 1)
+    XCTAssertTrue(result.first === b)
+    XCTAssertEqual(source.map(ObjectIdentifier.init), [a, b, c].map(ObjectIdentifier.init))
+  }
+}

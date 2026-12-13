@@ -154,3 +154,76 @@ final class RedBlackTreeMultiSetSetAlgebraTests: RedBlackTreeTestCase {
     }
   }
 }
+
+extension RedBlackTreeMultiSetSetAlgebraTests {
+
+  func test_multiSet_differences_cancelEqualMultiplicities() {
+    let lhs = RedBlackTreeMultiSet([1, 1, 1, 2, 2, 3])
+    let rhs = RedBlackTreeMultiSet([1, 2, 2, 3, 3, 3])
+
+    XCTAssertEqual(Array(lhs.difference(rhs)), [1, 1])
+    XCTAssertEqual(Array(lhs.symmetricDifference(rhs)), [1, 1, 3, 3])
+
+    var difference = lhs
+    difference.formDifference(rhs)
+    XCTAssertEqual(Array(difference), [1, 1])
+
+    var symmetricDifference = lhs
+    symmetricDifference.formSymmetricDifference(rhs)
+    XCTAssertEqual(Array(symmetricDifference), [1, 1, 3, 3])
+
+    XCTAssertEqual(Array(lhs), [1, 1, 1, 2, 2, 3])
+    XCTAssertEqual(Array(rhs), [1, 2, 2, 3, 3, 3])
+  }
+
+  func test_multiSet_unionAndIntersectionKeepLeftMembersForEqualInputs() {
+    let lhs = RedBlackTreeMultiSet(["a", "b"].map { LabeledKey(order: 1, label: $0) })
+    let rhs = RedBlackTreeMultiSet(["x", "y"].map { LabeledKey(order: 1, label: $0) })
+    XCTAssertEqual(lhs, rhs)
+    XCTAssertEqual(lhs.union(rhs).map(\.label), ["a", "b"])
+    XCTAssertEqual(lhs.intersection(rhs).map(\.label), ["a", "b"])
+
+    var union = lhs
+    union.formUnion(rhs)
+    var intersection = lhs
+    intersection.formIntersection(rhs)
+    XCTAssertEqual(union.map(\.label), ["a", "b"])
+    XCTAssertEqual(intersection.map(\.label), ["a", "b"])
+    XCTAssertEqual(lhs.map(\.label), ["a", "b"])
+    XCTAssertEqual(rhs.map(\.label), ["x", "y"])
+  }
+
+  func test_multiSet_intersectionKeepsLeftMembersWhenRightIsSmaller() {
+    let lhs: RedBlackTreeMultiSet<LabeledKey> = [
+      .init(order: 1, label: "a"), .init(order: 2, label: "b"),
+      .init(order: 2, label: "c"), .init(order: 3, label: "d"),
+    ]
+    let rhs = RedBlackTreeMultiSet(["x", "y"].map { LabeledKey(order: 2, label: $0) })
+    var copy = lhs
+    copy.formIntersection(rhs)
+
+    XCTAssertEqual(lhs.intersection(rhs).map(\.label), ["b", "c"])
+    XCTAssertEqual(copy.map(\.label), ["b", "c"])
+    XCTAssertEqual(lhs.map(\.label), ["a", "b", "c", "d"])
+    XCTAssertEqual(rhs.map(\.label), ["x", "y"])
+  }
+
+  func test_multiSet_emptyRightOperandClearsIntersectionAndPreservesDifferences() {
+    let lhs: RedBlackTreeMultiSet = [1, 2, 2, 3]
+    let empty = RedBlackTreeMultiSet<Int>()
+    XCTAssertTrue(lhs.intersection(empty).isEmpty)
+    XCTAssertEqual(lhs.difference(empty), lhs)
+    XCTAssertEqual(lhs.symmetricDifference(empty), lhs)
+
+    var intersection = lhs
+    intersection.formIntersection(empty)
+    var difference = lhs
+    difference.formDifference(empty)
+    var symmetricDifference = lhs
+    symmetricDifference.formSymmetricDifference(empty)
+    XCTAssertTrue(intersection.isEmpty)
+    XCTAssertEqual(difference, lhs)
+    XCTAssertEqual(symmetricDifference, lhs)
+    XCTAssertEqual(Array(lhs), [1, 2, 2, 3])
+  }
+}

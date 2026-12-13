@@ -594,3 +594,73 @@ extension RedBlackTreeMappedValuesViewTests {
     XCTAssertEqual(map.map(\.value), ["a", "c"])
   }
 }
+
+extension RedBlackTreeMappedValuesViewTests {
+
+  func test_dictionary_swapAtUsesIndicesFromBeforeAndAfterCopy() throws {
+    let original: RedBlackTreeDictionary<Int, Int> = [1: 10, 2: 20, 3: 30]
+    let oldIndex = try XCTUnwrap(original.index(forKey: 2))
+    var copy = original
+    copy.removeValue(forKey: 1)
+    copy[4] = 40
+    let newIndex = try XCTUnwrap(copy.index(forKey: 4))
+    let beforeSwap = copy
+    copy.values.swapAt(oldIndex, newIndex)
+
+    XCTAssertEqual(copy.map(\.key), [2, 3, 4])
+    XCTAssertEqual(copy.map(\.value), [40, 30, 20])
+    XCTAssertEqual(original.map(\.value), [10, 20, 30])
+    XCTAssertEqual(beforeSwap.map(\.value), [20, 30, 40])
+  }
+
+  func test_wholeValuesWriteBackRemovalOnThrowAfterRemoveFirst() {
+    struct Stop: Error {}
+    typealias Dict = RedBlackTreeDictionary<Int, Int>
+    typealias Map = RedBlackTreeMultiMap<Int, Int>
+    func editDictionary(_ values: inout Dict.Values) throws {
+      XCTAssertEqual(values.removeFirst(), 10)
+      throw Stop()
+    }
+    func editMultiMap(_ values: inout Map.Values) throws {
+      XCTAssertEqual(values.removeFirst(), 10)
+      throw Stop()
+    }
+
+    let dictionary: Dict = [1: 10, 2: 20, 3: 30]
+    var d = dictionary
+    XCTAssertThrowsError(try editDictionary(&d.values)) { XCTAssertTrue($0 is Stop) }
+    XCTAssertEqual(d, [2: 20, 3: 30])
+    XCTAssertEqual(dictionary, [1: 10, 2: 20, 3: 30])
+
+    let map: Map = [(1, 10), (1, 11), (2, 20)]
+    var m = map
+    XCTAssertThrowsError(try editMultiMap(&m.values)) { XCTAssertTrue($0 is Stop) }
+    XCTAssertEqual(m, [(1, 11), (2, 20)])
+    XCTAssertEqual(map, [(1, 10), (1, 11), (2, 20)])
+  }
+
+  func test_keyGroupComparisonUsesInteriorValues() {
+    let map: RedBlackTreeMultiMap<Int, Int> = [
+      (1, 10), (1, 30), (1, 40), (2, 10), (2, 20), (2, 40),
+    ]
+    XCTAssertNotEqual(map[1], map[2])
+    XCTAssertLessThan(map[2], map[1])
+    XCTAssertFalse(map[1] < map[2])
+  }
+
+  func test_dictionary_valuesIteratorKeepsUnreadValuesAfterSwap() {
+    var dictionary: RedBlackTreeDictionary<Int, Int?> = [0: 0, 1: nil, 2: 2, 3: 3]
+    var values = dictionary.values.makeIterator()
+    XCTAssertEqual(values.next(), .some(.some(0)))
+    let i = dictionary.lowerBound(1)
+    let j = dictionary.lowerBound(2)
+    dictionary.values.swapAt(i, j)
+
+    XCTAssertEqual(values.next(), .some(.none))
+    XCTAssertEqual(values.next(), .some(.some(2)))
+    XCTAssertEqual(values.next(), .some(.some(3)))
+    XCTAssertEqual(values.next(), .none)
+    XCTAssertEqual(values.next(), .none)
+    XCTAssertEqual(Array(dictionary.values), [0, 2, nil, 3])
+  }
+}

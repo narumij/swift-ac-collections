@@ -489,3 +489,16 @@ extension RedBlackTreeKeyValueRangeViewTests {
     XCTAssertEqual(set.map(\.value), ["a", "c"])
   }
 }
+
+extension RedBlackTreeKeyValueRangeViewTests {
+
+  func test_keyValueRangeComparisonIncludesKeys() {
+    let dictionary: RedBlackTreeDictionary = [1: 30, 2: 10, 3: 30]
+    let a = dictionary[1...1]
+    let b = dictionary[2...2]
+    let c = dictionary[3...3]
+    XCTAssertNotEqual(a, c)
+    XCTAssertLessThan(a, b)
+    XCTAssertFalse(b < a)
+  }
+}

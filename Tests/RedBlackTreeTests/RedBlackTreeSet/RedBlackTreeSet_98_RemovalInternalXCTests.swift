@@ -178,4 +178,29 @@ final class RedBlackTreeSetRemovalInternalXCTests: RedBlackTreeTestCase,
     XCTAssertEqual(set.capacity, 0)
   }
 }
+
+extension RedBlackTreeSetRemovalInternalXCTests {
+
+  func test_eraseReversedRange_throwsInvalidRangeWithoutRemovingElements() {
+    var set: RedBlackTreeSet<Int> = [1, 2, 3]
+    let range = set.__tree_.__purified_safe_(set.find(3)..<set.find(1)).relative(to: set.__tree_)
+
+    XCTAssertThrowsError(try set.__tree_.___erase_range_with_many_care(_range: range)) {
+      XCTAssertEqual($0 as? SealError, .invalidRange)
+    }
+    XCTAssertEqual(Array(set), [1, 2, 3])
+  }
+
+  func test_eraseWhereReversedRange_returnsInvalidRangeBeforeEvaluatingPredicate() {
+    var set: RedBlackTreeSet<Int> = [1, 2, 3]
+    let range = set.__tree_.__purified_safe_(set.find(3)..<set.find(1)).relative(to: set.__tree_)
+
+    let result = set.__tree_.___erase_validate_range_if_with_many_care(range) { _ in
+      XCTFail("逆順の範囲では述語を評価しない")
+      return true
+    }
+    XCTAssertEqual(result.error, .invalidRange)
+    XCTAssertEqual(Array(set), [1, 2, 3])
+  }
+}
 #endif

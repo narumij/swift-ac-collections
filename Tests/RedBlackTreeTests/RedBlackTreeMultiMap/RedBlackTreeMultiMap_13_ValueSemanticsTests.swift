@@ -90,3 +90,55 @@ extension RedBlackTreeMultiMapValueSemanticsTests {
     XCTAssertEqual(shared.map(\.value), [[1], [2]])
   }
 }
+
+extension RedBlackTreeMultiMapValueSemanticsTests {
+
+  func test_multiMap_reserveCapacity_preservesIndexOfSecondEquivalentMember() {
+    var source: RedBlackTreeMultiMap<Int, Int> = [(0, 0), (1, 10), (1, 11), (2, 20)]
+    source.eraseMulti(0)
+    let i = source.index(after: source.startIndex)
+    let end = source.endIndex
+    var copy = source
+    let requested = source.capacity + 1
+    copy.reserveCapacity(requested)
+
+    XCTAssertGreaterThanOrEqual(copy.capacity, requested)
+    guard copy.isElement(at: i) else { return XCTFail("Expected a valid element index") }
+    XCTAssertEqual(copy[i].value, 11)
+    XCTAssertTrue(copy.isEnd(end))
+    XCTAssertEqual(copy.map(\.value), [10, 11, 20])
+    XCTAssertEqual(source.map(\.value), [10, 11, 20])
+  }
+
+  func test_multiMap_clearingOrReplacingInCopyLeavesSourceIntact() {
+    let source: RedBlackTreeMultiMap<Int, Int> = [(1, 10), (2, 20)]
+    var grown = source
+    let requested = source.capacity + 17
+    grown.reserveCapacity(requested)
+    XCTAssertGreaterThanOrEqual(grown.capacity, requested)
+    XCTAssertGreaterThan(grown.capacity, source.capacity)
+    XCTAssertFalse(source.isTriviallyIdentical(to: grown))
+    XCTAssertFalse(grown.isTriviallyIdentical(to: source))
+    checkEqualHashes(source, grown)
+    var replaced = source
+    _ = replaced.removeLast()
+    replaced.insert(key: 9, value: 90)
+    XCTAssertEqual(replaced.count, source.count)
+    XCTAssertNotEqual(replaced, source)
+    XCTAssertFalse(replaced.isTriviallyIdentical(to: source))
+    XCTAssertFalse(source.isTriviallyIdentical(to: replaced))
+
+    for explicit in [false, true] {
+      var copy = source
+      if explicit {
+        copy.removeAll(keepingCapacity: false)
+      } else {
+        copy.removeAll()
+      }
+      XCTAssertTrue(copy.isEmpty)
+      copy.insert(key: 9, value: 90)
+      XCTAssertEqual(copy, [(9, 90)])
+      XCTAssertEqual(source, [(1, 10), (2, 20)])
+    }
+  }
+}

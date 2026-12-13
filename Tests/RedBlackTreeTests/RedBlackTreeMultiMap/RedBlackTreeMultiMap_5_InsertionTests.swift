@@ -394,3 +394,100 @@ extension RedBlackTreeMultiMapInsertionTests {
     XCTAssertEqual(group.map(\.value), ["new", "first"])
   }
 }
+
+extension RedBlackTreeMultiMapInsertionTests {
+
+  func test_multiMap_insert_returnsNewPairForExistingKey() {
+    var map: RedBlackTreeMultiMap<Int, String> = [(1, "a")]
+
+    let pair = map.insert((1, "b"))
+    XCTAssertTrue(pair.inserted)
+    XCTAssertEqual(pair.memberAfterInsert.key, 1)
+    XCTAssertEqual(pair.memberAfterInsert.value, "b")
+
+    let labeled = map.insert(key: 1, value: "c")
+    XCTAssertTrue(labeled.inserted)
+    XCTAssertEqual(labeled.memberAfterInsert.key, 1)
+    XCTAssertEqual(labeled.memberAfterInsert.value, "c")
+    XCTAssertEqual(Array(map[1]), ["a", "b", "c"])
+  }
+
+  func test_multiMap_sameHintKeepsPointingToOriginalPairAcrossInsertions() {
+    let source: RedBlackTreeMultiMap<Int, Int> = [(0, 0), (1, 10), (1, 11), (1, 12), (2, 99)]
+    let hint = source.index(after: source.lowerBound(1))
+    var copy = source
+    copy.eraseMulti(0)
+
+    for value in [50, 51] {
+      let before = copy
+      let previousValues = before.map(\.value)
+      let inserted = copy.insert((1, value), hint: hint)
+      XCTAssertEqual(copy[inserted].value, value)
+      XCTAssertEqual(copy[copy.index(after: inserted)].value, 11)
+      XCTAssertEqual(copy[hint].value, 11)
+      XCTAssertEqual(before.map(\.value), previousValues)
+    }
+    XCTAssertEqual(copy.map(\.value), [10, 50, 51, 11, 12, 99])
+    XCTAssertEqual(source.map(\.value), [0, 10, 11, 12, 99])
+  }
+
+  func test_multiMap_indexInserting_returnsNewOccurrenceBeforeNextKey() {
+    var map: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (3, "z")]
+    let result = map.index(inserting: (1, "b"))
+
+    XCTAssertTrue(result.inserted)
+    XCTAssertEqual(map[result.index].value, "b")
+    XCTAssertEqual(map.map(\.value), ["a", "b", "z"])
+  }
+
+  func test_multiMap_sharedMiddleUpdatePreservesOccurrenceInBothTrees() {
+    let original: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (1, "b"), (1, "c")]
+    let i = original.index(after: original.startIndex)
+    var copy = original
+    let old = copy.updateValue("X", at: i)
+
+    XCTAssertEqual(old, "b")
+    XCTAssertEqual(copy.map(\.value), ["a", "X", "c"])
+    XCTAssertEqual(original.map(\.value), ["a", "b", "c"])
+    XCTAssertTrue(copy.isElement(at: i))
+    XCTAssertTrue(original.isElement(at: i))
+    XCTAssertEqual(copy[i].value, "X")
+    XCTAssertEqual(original[i].value, "b")
+  }
+}
+
+extension RedBlackTreeMultiMapInsertContentsOfTests {
+
+  func test_multiMap_selfInsertion_appendsEachEquivalentGroupInOrder() {
+    let original: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (1, "b"), (2, "c")]
+    var map = original
+    map.insert(contentsOf: map)
+
+    XCTAssertEqual(map.map(\.key), [1, 1, 1, 1, 2, 2])
+    XCTAssertEqual(map.map(\.value), ["a", "b", "a", "b", "c", "c"])
+    XCTAssertEqual(original.map(\.key), [1, 1, 2])
+    XCTAssertEqual(original.map(\.value), ["a", "b", "c"])
+  }
+
+  func test_multiMap_bulkInsertionPreservesIndexOfExistingOccurrence() {
+    let original: RedBlackTreeMultiMap<Int, String> = [(2, "a"), (2, "b")]
+    let i = original.index(after: original.startIndex)
+    let pairs = [(1, "x"), (2, "c")]
+
+    for useSequence in [false, true] {
+      var copy = original
+      if useSequence {
+        copy.insert(contentsOf: SinglePassSequence(pairs))
+      } else {
+        copy.insert(contentsOf: RedBlackTreeMultiMap(keysWithValues: pairs))
+      }
+
+      XCTAssertEqual(copy.map(\.value), ["x", "a", "b", "c"])
+      XCTAssertEqual(original.map(\.value), ["a", "b"])
+      guard copy.isElement(at: i) else { return XCTFail("Expected the saved index to remain valid") }
+      XCTAssertEqual(copy[i].value, "b")
+      XCTAssertTrue(original.isElement(at: i))
+      XCTAssertEqual(original[i].value, "b")
+    }
+  }
+}

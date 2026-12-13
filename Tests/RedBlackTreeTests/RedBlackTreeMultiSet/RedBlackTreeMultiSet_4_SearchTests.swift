@@ -104,3 +104,27 @@ extension RedBlackTreeMultiSetSearchTests {
     XCTAssertNil(empty.lastIndex(before: 0))
   }
 }
+
+extension RedBlackTreeMultiSetSearchTests {
+
+  func test_multiSet_equalRange_missingKeyIsEmptyAtInsertionPosition() {
+    let set = RedBlackTreeMultiSet([10, 10, 20, 20])
+    let position = set.index(set.startIndex, offsetBy: 2)
+    let view = set[set.equalRange(15)]
+
+    XCTAssertEqual(view.startIndex, position)
+    XCTAssertEqual(view.endIndex, position)
+  }
+
+  func test_multiSet_equivalentExtremesPreserveFirstAndLastOccurrences() {
+    var set = RedBlackTreeMultiSet<LabeledKey>()
+    for label in ["a", "b", "c"] {
+      set.insert(LabeledKey(order: 1, label: label))
+    }
+
+    XCTAssertEqual(set.first?.label, "a")
+    XCTAssertEqual(set.min()?.label, "a")
+    XCTAssertEqual(set.last?.label, "c")
+    XCTAssertEqual(set.max()?.label, "c")
+  }
+}

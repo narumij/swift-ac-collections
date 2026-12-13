@@ -170,3 +170,85 @@ extension RedBlackTreeMultiMapInitializationTests {
     XCTAssertNil(first, "失敗した初期化が要素を保持し続けないこと")
   }
 }
+
+extension RedBlackTreeMultiMapInitializationTests {
+
+  /// 一意な木では、小さな容量を予約し直しても確保済みの容量を維持する。
+  func test_multiMap_reserveCapacity_preservesCapacityWhenUnique() {
+    var map = RedBlackTreeMultiMap<Int, Int>(keysWithValues: [(1, 10), (1, 20)])
+    map.reserveCapacity(100)
+    let capacity = map.capacity
+
+    map.reserveCapacity(3)
+
+    XCTAssertEqual(map.capacity, capacity)
+  }
+
+  /// 共有した木では、コピー側の予約に不要な余剰容量を引き継がない。
+  func test_multiMap_reserveCapacity_dropsExcessCapacityWhenShared() {
+    var original = RedBlackTreeMultiMap<Int, Int>(keysWithValues: [(1, 10), (1, 20)])
+    original.reserveCapacity(100)
+    let capacity = original.capacity
+    var copy = original
+
+    copy.reserveCapacity(3)
+
+    XCTAssertGreaterThanOrEqual(copy.capacity, 3)
+    XCTAssertLessThan(copy.capacity, capacity)
+    XCTAssertEqual(original.capacity, capacity)
+    XCTAssertEqual(original.map { $0.value }, [10, 20])
+    XCTAssertEqual(copy, original)
+  }
+
+  func test_multiMap_groupingKeepsEachComputedKey() {
+    let map = RedBlackTreeMultiMap(grouping: [12, 20, 11]) {
+      LabeledKey(order: $0 / 10, label: String($0))
+    }
+    XCTAssertEqual(map.map(\.key.label), ["12", "11", "20"])
+    XCTAssertEqual(map.map(\.value), [12, 11, 20])
+  }
+
+  func test_multiMap_grouping_classifiesEveryNilInSinglePassInput() {
+    let input = SinglePassSequence<Int?>([nil, 21, 12, nil, 11])
+    var calls: [Int?: Int] = [:]
+    let map = RedBlackTreeMultiMap(grouping: input) { value in
+      calls[value, default: 0] += 1
+      return (value ?? 10) / 10
+    }
+
+    XCTAssertTrue(input.isExhausted)
+    XCTAssertEqual(calls, [nil: 2, 21: 1, 12: 1, 11: 1])
+    XCTAssertEqual(map.map(\.key), [1, 1, 1, 1, 2])
+    XCTAssertEqual(map.map(\.value), [nil, 12, nil, 11, 21])
+  }
+
+  func test_multiMap_keysWithValues_preservesEquivalentPairsFromSinglePassInput() {
+    let input = SinglePassSequence<(LabeledKey, Int?)>([
+      (.init(order: 2, label: "x"), 20),
+      (.init(order: 1, label: "a"), 10),
+      (.init(order: 2, label: "y"), nil),
+      (.init(order: 1, label: "b"), 11),
+      (.init(order: 1, label: "c"), nil),
+    ])
+    let map = RedBlackTreeMultiMap(keysWithValues: input)
+
+    XCTAssertTrue(input.isExhausted)
+    XCTAssertEqual(map.map(\.key.label), ["a", "b", "c", "x", "y"])
+    XCTAssertEqual(map.map(\.value), [10, 11, nil, 20, nil])
+  }
+
+  func test_multiMap_sortedKeysWithValues_preservesEquivalentPairsFromSinglePassInput() {
+    let input = SinglePassSequence<(LabeledKey, Int?)>([
+      (.init(order: 1, label: "a"), 10),
+      (.init(order: 1, label: "b"), 11),
+      (.init(order: 1, label: "c"), nil),
+      (.init(order: 2, label: "x"), 20),
+      (.init(order: 2, label: "y"), nil),
+    ])
+    let map = RedBlackTreeMultiMap(sortedKeysWithValues: input)
+
+    XCTAssertTrue(input.isExhausted)
+    XCTAssertEqual(map.map(\.key.label), ["a", "b", "c", "x", "y"])
+    XCTAssertEqual(map.map(\.value), [10, 11, nil, 20, nil])
+  }
+}

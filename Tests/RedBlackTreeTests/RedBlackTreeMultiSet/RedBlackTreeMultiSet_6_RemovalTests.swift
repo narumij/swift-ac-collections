@@ -708,3 +708,61 @@ extension RedBlackTreeMultiSetRemovalTests {
     XCTAssertEqual(Array(original), [0, 2, 2, 4, 6, 8, 10])
   }
 }
+
+extension RedBlackTreeMultiSetRemovalTests {
+
+  func test_multiSet_removesExtremeOccurrencesWithinEquivalentGroups() {
+    struct Member: Comparable {
+      let key: Int
+      let label: String
+      static func == (lhs: Self, rhs: Self) -> Bool { lhs.key == rhs.key }
+      static func < (lhs: Self, rhs: Self) -> Bool { lhs.key < rhs.key }
+    }
+    let original = RedBlackTreeMultiSet([
+      Member(key: 1, label: "a"), Member(key: 1, label: "b"),
+      Member(key: 2, label: "c"), Member(key: 2, label: "d"),
+    ])
+
+    var popped = original
+    XCTAssertEqual(popped.popFirst()?.label, "a")
+    XCTAssertEqual(popped.popLast()?.label, "d")
+    XCTAssertEqual(popped.map(\.label), ["b", "c"])
+
+    var removed = original
+    XCTAssertEqual(removed.removeFirst().label, "a")
+    XCTAssertEqual(removed.removeLast().label, "d")
+    XCTAssertEqual(removed.map(\.label), ["b", "c"])
+    XCTAssertEqual(original.map(\.label), ["a", "b", "c", "d"])
+  }
+
+  func test_multiSet_eraseWhere_middleEquivalentMemberInvalidatesOnlyItsIndex() {
+    let a = EquivalentMember(2), b = EquivalentMember(2), c = EquivalentMember(2)
+    let source = RedBlackTreeMultiSet([a, b, c])
+    let indices = [
+      source.startIndex,
+      source.index(after: source.startIndex),
+      source.index(before: source.endIndex),
+    ]
+    var copy = source
+    copy.erase { $0 === b }
+
+    XCTAssertEqual(copy.map(ObjectIdentifier.init), [a, c].map(ObjectIdentifier.init))
+    XCTAssertEqual(indices.map { copy.isElement(at: $0) }, [true, false, true])
+    XCTAssertEqual(source.map(ObjectIdentifier.init), [a, b, c].map(ObjectIdentifier.init))
+    XCTAssertTrue(indices.allSatisfy { source.isElement(at: $0) })
+  }
+
+  func test_multiSet_popOnlyElementFromEitherEndEmptiesCopy() {
+    let original: RedBlackTreeMultiSet = [7]
+    var front = original
+    XCTAssertEqual(front.popFirst(), 7)
+    XCTAssertTrue(front.isEmpty)
+    XCTAssertNil(front.popFirst())
+
+    var back = original
+    XCTAssertEqual(back.popLast(), 7)
+    XCTAssertTrue(back.isEmpty)
+    XCTAssertNil(back.popLast())
+    XCTAssertEqual(Array(original), [7])
+  }
+}

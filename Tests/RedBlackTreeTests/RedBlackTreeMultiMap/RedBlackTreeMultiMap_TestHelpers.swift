@@ -16,3 +16,7 @@ where
 {
   XCTAssertTrue(lhs.elementsEqual(rhs, by: ==), file: (file), line: line)
 }
+
+func makeBoundTestMap() -> RedBlackTreeMultiMap<Int, String> {
+  [(0, "z"), (1, "a"), (1, "b"), (1, "c"), (3, "e")]
+}

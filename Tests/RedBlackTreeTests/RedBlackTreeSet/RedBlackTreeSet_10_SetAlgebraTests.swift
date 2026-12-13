@@ -202,3 +202,48 @@ extension RedBlackTreeSetSetAlgebraTests {
     XCTAssertEqual(Array(b), [2, 4, 8])
   }
 }
+
+extension RedBlackTreeSetSetAlgebraTests {
+
+  func test_set_strictInclusion_excludesEqualSets() {
+    let set = RedBlackTreeSet([1, 2])
+    let equal = RedBlackTreeSet([2, 1, 1])
+    let larger = RedBlackTreeSet([1, 2, 3])
+
+    XCTAssertTrue(set.isSubset(of: equal))
+    XCTAssertTrue(set.isSuperset(of: equal))
+    XCTAssertFalse(set.isStrictSubset(of: equal))
+    XCTAssertFalse(set.isStrictSuperset(of: equal))
+    XCTAssertTrue(set.isStrictSubset(of: larger))
+    XCTAssertTrue(larger.isStrictSuperset(of: set))
+  }
+
+  func test_set_emptyReceiverTakesRightElementsInUnionAndSymmetricDifference() {
+    let empty = RedBlackTreeSet<Int>()
+    let rhs: RedBlackTreeSet = [1, 3]
+    var union = empty
+    var symmetric = empty
+    union.formUnion(rhs)
+    symmetric.formSymmetricDifference(rhs)
+
+    XCTAssertEqual(Array(union), [1, 3])
+    XCTAssertEqual(Array(symmetric), [1, 3])
+    XCTAssertTrue(empty.isEmpty)
+    XCTAssertEqual(Array(rhs), [1, 3])
+  }
+}
+
+extension RedBlackTreeSetDifferenceTests {
+
+  func test_set_differenceKeepsRemainingLeftElementsAfterLastMatch() {
+    let lhs: RedBlackTreeSet = [1, 3, 5, 7]
+    let rhs: RedBlackTreeSet = [0, 3]
+    var copy = lhs
+    copy.formDifference(rhs)
+
+    XCTAssertEqual(Array(lhs.difference(rhs)), [1, 5, 7])
+    XCTAssertEqual(Array(copy), [1, 5, 7])
+    XCTAssertEqual(Array(lhs), [1, 3, 5, 7])
+    XCTAssertEqual(Array(rhs), [0, 3])
+  }
+}

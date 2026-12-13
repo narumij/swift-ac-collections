@@ -752,3 +752,440 @@ extension RedBlackTreeDictionaryInsertionTests {
     XCTAssertEqual(dictionary, [1: 1, 2: 2, 3: 3])
   }
 }
+
+extension RedBlackTreeDictionaryInsertionTests {
+
+  func test_dictionary_storedNilIsDistinctFromMissingKeyOnUpdateAndRemoval() {
+    for useHint in [false, true] {
+      var dictionary = RedBlackTreeDictionary<Int, Int?>()
+      func update(_ value: Int?) -> Int?? {
+        if useHint {
+          return dictionary.updateValue(value, forKey: 1, hint: dictionary.endIndex)
+        }
+        return dictionary.updateValue(value, forKey: 1)
+      }
+
+      XCTAssertEqual(update(nil), .none)
+      XCTAssertEqual(update(7), .some(.none))
+      XCTAssertEqual(update(nil), .some(.some(7)))
+      XCTAssertEqual(dictionary.removeValue(forKey: 1), .some(.none))
+      XCTAssertEqual(dictionary.removeValue(forKey: 1), .none)
+    }
+  }
+
+  func test_dictionary_updateValuePreservesStoredKeyForEquivalentKey() {
+    struct Key: Comparable {
+      let order: Int
+      let label: String
+      static func == (lhs: Self, rhs: Self) -> Bool { lhs.order == rhs.order }
+      static func < (lhs: Self, rhs: Self) -> Bool { lhs.order < rhs.order }
+    }
+    let original: RedBlackTreeDictionary<Key, Int> = [Key(order: 1, label: "old"): 10]
+    let key = Key(order: 1, label: "new")
+
+    for useHint in [false, true] {
+      var copy = original
+      let previous = useHint
+        ? copy.updateValue(99, forKey: key, hint: copy.endIndex)
+        : copy.updateValue(99, forKey: key)
+
+      XCTAssertEqual(previous, 10)
+      XCTAssertEqual(copy.map(\.key.label), ["old"])
+      XCTAssertEqual(copy[key], 99)
+      XCTAssertEqual(original.map(\.key.label), ["old"])
+      XCTAssertEqual(original[key], 10)
+    }
+  }
+
+  func test_dictionary_duplicateHintInsertionKeepsOriginalKeyAndValue() {
+    var dictionary: RedBlackTreeDictionary<LabeledKey, Int> = [
+      LabeledKey(order: 1, label: "1a"): 10,
+      LabeledKey(order: 2, label: "2a"): 20,
+    ]
+
+    let result = dictionary.insert(
+      key: LabeledKey(order: 1, label: "1b"),
+      value: 99,
+      hint: dictionary.endIndex
+    )
+
+    XCTAssertFalse(result.inserted)
+    XCTAssertEqual(dictionary[result.indexAfterInsert].key.label, "1a")
+    XCTAssertEqual(dictionary[result.indexAfterInsert].value, 10)
+    XCTAssertEqual(dictionary.map(\.key.label), ["1a", "2a"])
+  }
+
+  func test_dictionary_subscriptWritesBackInsertionAndRemovalOnThrow() {
+    struct Stop: Error {}
+    func assignThenThrow(_ value: inout Int?, _ replacement: Int?) throws {
+      value = replacement
+      throw Stop()
+    }
+
+    let original: RedBlackTreeDictionary = [1: 10, 3: 30]
+    var inserted = original
+    XCTAssertThrowsError(try assignThenThrow(&inserted[2], 20)) { XCTAssertTrue($0 is Stop) }
+    XCTAssertEqual(inserted, [1: 10, 2: 20, 3: 30])
+
+    var removed = original
+    XCTAssertThrowsError(try assignThenThrow(&removed[1], nil)) { XCTAssertTrue($0 is Stop) }
+    XCTAssertEqual(removed, [3: 30])
+    XCTAssertEqual(original, [1: 10, 3: 30])
+  }
+}
+
+extension RedBlackTreeDictionaryMergingTests {
+
+  /// 満杯の辞書で既存キーの値を結合しても、容量を増やさない。
+  func test_dictionary_merge_existingKeyDoesNotGrowCapacity() {
+    var dictionary = RedBlackTreeDictionary<Int, Int>(minimumCapacity: 8)
+    let capacity = dictionary.capacity
+    for i in 0..<capacity { dictionary[i] = i }
+    let other: RedBlackTreeDictionary<Int, Int> = [1: 10]
+
+    dictionary.merge(other, uniquingKeysWith: +)
+
+    XCTAssertEqual(dictionary[1], 11)
+    XCTAssertEqual(dictionary.capacity, capacity)
+  }
+
+  /// 満杯の辞書で最初の結合が失敗しても、容量を増やさない。
+  func test_dictionary_merge_throwingCombineDoesNotGrowCapacity() {
+    enum Failure: Error { case stop }
+    var dictionary = RedBlackTreeDictionary<Int, Int>(minimumCapacity: 8)
+    let capacity = dictionary.capacity
+    for i in 0..<capacity { dictionary[i] = i }
+    let other: RedBlackTreeDictionary<Int, Int> = [1: 10]
+
+    XCTAssertThrowsError(try dictionary.merge(other) { _, _ in throw Failure.stop })
+    XCTAssertEqual(dictionary.capacity, capacity)
+  }
+
+  func test_dictionary_mergeSequence_existingKeysDoNotGrowCapacity() {
+    var dictionary = RedBlackTreeDictionary<Int, Int>(minimumCapacity: 8)
+    let capacity = dictionary.capacity
+    for i in 0..<capacity { dictionary[i] = i }
+
+    dictionary.merge([(1, 2), (0, 4), (1, 3)]) { $0 * 10 + $1 }
+
+    XCTAssertEqual(dictionary[1], 123)
+    XCTAssertEqual(dictionary[0], 4)
+    XCTAssertEqual(dictionary.capacity, capacity)
+  }
+
+  func test_dictionary_merge_throwingOnFirstPairKeepsSharedStorage() {
+    enum Failure: Error { case stop }
+    let original: RedBlackTreeDictionary<Int, Int> = [1: 10, 3: 30]
+    let other: RedBlackTreeDictionary<Int, Int> = [1: 2, 2: 4]
+    var copy = original
+
+    XCTAssertThrowsError(try copy.merge(other) { _, _ in throw Failure.stop })
+
+    XCTAssertTrue(copy.isTriviallyIdentical(to: original))
+  }
+
+  func test_dictionary_merge_sharedFirstCollisionCombinesOnceAndContinues() {
+    let original: RedBlackTreeDictionary<Int, Int> = [1: 10, 3: 30]
+    let other: RedBlackTreeDictionary<Int, Int> = [1: 2, 2: 4, 3: 6]
+    var copy = original
+
+    copy.merge(other, uniquingKeysWith: -)
+
+    XCTAssertEqual(copy, [1: 8, 2: 4, 3: 24])
+    XCTAssertEqual(original, [1: 10, 3: 30])
+  }
+
+  func test_dictionary_merge_stopsAtSecondCollisionAndRemainsUsable() {
+    final class Box {}
+    struct Stop: Error {}
+    let left = [0, 2, 4].map { ($0, Box()) }
+    let right = (0...5).map { ($0, Box()) }
+    let original = RedBlackTreeDictionary(uniqueKeysWithValues: left)
+    let other = RedBlackTreeDictionary(uniqueKeysWithValues: right)
+
+    for useSequence in [false, true] {
+      var copy = original
+      var calls = 0
+      func combine(_ old: Box, _ new: Box) throws -> Box {
+        calls += 1
+        if calls == 2 { throw Stop() }
+        return Box()
+      }
+
+      if useSequence {
+        XCTAssertThrowsError(try copy.merge(right, uniquingKeysWith: combine)) {
+          XCTAssertTrue($0 is Stop)
+        }
+      } else {
+        XCTAssertThrowsError(try copy.merge(other, uniquingKeysWith: combine)) {
+          XCTAssertTrue($0 is Stop)
+        }
+      }
+
+      XCTAssertEqual(calls, 2)
+      let keys = copy.map(\.key)
+      XCTAssertEqual(copy.count, keys.count)
+      let added = Box()
+      copy[6] = added
+      XCTAssertTrue(copy.removeValue(forKey: 6) === added)
+      XCTAssertEqual(copy.map(\.key), keys)
+      XCTAssertEqual(copy.count, keys.count)
+      XCTAssertTrue(original.elementsEqual(left) { $0.key == $1.0 && $0.value === $1.1 })
+      XCTAssertTrue(other.elementsEqual(right) { $0.key == $1.0 && $0.value === $1.1 })
+    }
+  }
+
+  func test_dictionary_merging_releasesIntermediateValueOnSecondCollision() {
+    final class Box {}
+    struct Stop: Error {}
+    let left = [0, 2, 4].map { ($0, Box()) }
+    let right = (0...5).map { ($0, Box()) }
+    let original = RedBlackTreeDictionary(uniqueKeysWithValues: left)
+    let other = RedBlackTreeDictionary(uniqueKeysWithValues: right)
+
+    for useSequence in [false, true] {
+      weak var intermediate: Box?
+      var calls = 0
+      func combine(_ old: Box, _ new: Box) throws -> Box {
+        calls += 1
+        if calls == 2 { throw Stop() }
+        let value = Box()
+        intermediate = value
+        return value
+      }
+
+      if useSequence {
+        XCTAssertThrowsError(try original.merging(right, uniquingKeysWith: combine)) {
+          XCTAssertTrue($0 is Stop)
+        }
+      } else {
+        XCTAssertThrowsError(try original.merging(other, uniquingKeysWith: combine)) {
+          XCTAssertTrue($0 is Stop)
+        }
+      }
+
+      XCTAssertEqual(calls, 2)
+      XCTAssertNil(intermediate)
+      XCTAssertTrue(original.elementsEqual(left) { $0.key == $1.0 && $0.value === $1.1 })
+      XCTAssertTrue(other.elementsEqual(right) { $0.key == $1.0 && $0.value === $1.1 })
+    }
+  }
+
+  func test_dictionary_selfMergeCombinesEachKeyOnce() {
+    let original: RedBlackTreeDictionary = [1: 2, 2: 3]
+
+    for useMutatingMerge in [true, false] {
+      var calls: [[Int]] = []
+      func combine(_ old: Int, _ new: Int) -> Int {
+        calls.append([old, new])
+        return old + new
+      }
+
+      var result = original
+      if useMutatingMerge {
+        result.merge(result, uniquingKeysWith: combine)
+      } else {
+        result = original.merging(original, uniquingKeysWith: combine)
+      }
+
+      XCTAssertEqual(calls.sorted { $0[0] < $1[0] }, [[2, 2], [3, 3]])
+      XCTAssertEqual(result, [1: 4, 2: 6])
+      XCTAssertEqual(original, [1: 2, 2: 3])
+    }
+  }
+
+  func test_dictionary_nilCombineResultBecomesExistingValueForNextCollision() {
+    let original: RedBlackTreeDictionary<Int, Int?> = [1: 10]
+
+    for useMutatingMerge in [true, false] {
+      let input = SinglePassSequence<(Int, Int?)>([(1, 1), (2, nil), (1, 2)])
+      var oldValues: [Int?] = []
+      var newValues: [Int?] = []
+      func combine(_ old: Int?, _ new: Int?) -> Int? {
+        oldValues.append(old)
+        newValues.append(new)
+        return nil
+      }
+
+      var result = original
+      if useMutatingMerge {
+        result.merge(input, uniquingKeysWith: combine)
+      } else {
+        result = original.merging(input, uniquingKeysWith: combine)
+      }
+
+      XCTAssertEqual(oldValues, [10, nil])
+      XCTAssertEqual(newValues, [1, 2])
+      XCTAssertEqual(result.map(\.key), [1, 2])
+      XCTAssertEqual(result.map(\.value), [nil, nil])
+      XCTAssertEqual(original, [1: 10])
+    }
+  }
+
+  func test_dictionary_singlePassMergeCombinesNilValuesAndRepeatedKeys() {
+    func check(
+      _ original: RedBlackTreeDictionary<Int, Int?>,
+      _ pairs: [(Int, Int?)],
+      calls expectedCalls: [[Int?]: Int],
+      result expected: RedBlackTreeDictionary<Int, Int?>,
+      line: UInt = #line
+    ) {
+      let keys = original.map(\.key)
+      let values = original.map(\.value)
+      for useMutatingMerge in [true, false] {
+        let input = SinglePassSequence(pairs)
+        var calls: [[Int?]: Int] = [:]
+        func combine(_ old: Int?, _ new: Int?) -> Int? {
+          calls[[old, new], default: 0] += 1
+          return (old ?? 10) * 10 + (new ?? 9)
+        }
+
+        var result = original
+        if useMutatingMerge {
+          result.merge(input, uniquingKeysWith: combine)
+        } else {
+          result = original.merging(input, uniquingKeysWith: combine)
+        }
+
+        XCTAssertTrue(input.isExhausted, line: line)
+        XCTAssertEqual(calls, expectedCalls, line: line)
+        XCTAssertEqual(result, expected, line: line)
+        XCTAssertEqual(original.map(\.key), keys, line: line)
+        XCTAssertEqual(original.map(\.value), values, line: line)
+      }
+    }
+
+    check(
+      [1: nil, 2: 7], [(1, 2), (2, nil), (1, 3)],
+      calls: [[nil, 2]: 1, [7, nil]: 1, [102, 3]: 1],
+      result: [1: 1023, 2: 79])
+    check(
+      [:], [(2, 4), (1, nil), (2, 3), (1, 6)],
+      calls: [[4, 3]: 1, [nil, 6]: 1],
+      result: [1: 106, 2: 43])
+    check(
+      [0: 8], [(3, nil), (5, 4), (3, 6), (5, 2)],
+      calls: [[nil, 6]: 1, [4, 2]: 1],
+      result: [0: 8, 3: 106, 5: 42])
+  }
+
+  func test_dictionary_singlePassMergePropagatesErrorWithAccumulatedValueAndIncomingNil() {
+    struct Stop: Error, Equatable {
+      let call: Int
+      let old: Int?
+      let new: Int?
+    }
+    let original: RedBlackTreeDictionary<Int, Int?> = [1: 4]
+    for useMutatingMerge in [true, false] {
+      let input = SinglePassSequence<(Int, Int?)>([(1, 2), (1, nil), (1, 9), (1, 10)])
+      var calls: [[Int?]] = []
+      func combine(_ old: Int?, _ new: Int?) throws -> Int? {
+        calls.append([old, new])
+        if calls.count == 2 { throw Stop(call: calls.count, old: old, new: new) }
+        return (old ?? 10) * 10 + (new ?? 9)
+      }
+
+      let expected = Stop(call: 2, old: 42, new: nil)
+      if useMutatingMerge {
+        var copy = original
+        XCTAssertThrowsError(try copy.merge(input, uniquingKeysWith: combine)) {
+          XCTAssertEqual($0 as? Stop, expected)
+        }
+        let keys = copy.map(\.key)
+        XCTAssertEqual(copy.count, keys.count)
+        copy[2] = 20
+        XCTAssertEqual(copy.removeValue(forKey: 2), .some(.some(20)))
+        XCTAssertEqual(copy.map(\.key), keys)
+        XCTAssertEqual(copy.count, keys.count)
+      } else {
+        XCTAssertThrowsError(try original.merging(input, uniquingKeysWith: combine)) {
+          XCTAssertEqual($0 as? Stop, expected)
+        }
+      }
+      XCTAssertEqual(calls, [[4, 2], [42, nil]])
+      XCTAssertEqual(original, [1: 4])
+    }
+  }
+
+  func test_dictionary_mergePreservesSavedPositionsAndRangeAcrossInsertionAndUpdate() {
+    let original: RedBlackTreeDictionary<Int, Int?> = [2: 20, 4: 40]
+    let two = original.startIndex
+    let four = original.index(after: two)
+    let range = two ..< four
+    let end = original.endIndex
+    func combine(_ old: Int?, _ new: Int?) -> Int? { (old ?? 10) * 10 + (new ?? 9) }
+
+    for useSequence in [true, false] {
+      var copy = original
+      if useSequence {
+        let input = SinglePassSequence<(Int, Int?)>([(1, 10), (2, 3), (3, 30)])
+        copy.merge(input, uniquingKeysWith: combine)
+        XCTAssertTrue(input.isExhausted)
+      } else {
+        let other: RedBlackTreeDictionary<Int, Int?> = [1: 10, 2: 3, 3: 30]
+        copy.merge(other, uniquingKeysWith: combine)
+        XCTAssertEqual(other, [1: 10, 2: 3, 3: 30])
+      }
+
+      XCTAssertEqual(copy, [1: 10, 2: 203, 3: 30, 4: 40])
+      guard copy.isElement(at: two), copy.isElement(at: four) else {
+        return XCTFail("Expected both saved positions to remain valid")
+      }
+      XCTAssertEqual(copy[two].key, 2)
+      XCTAssertEqual(copy[two].value, 203)
+      XCTAssertEqual(copy[four].key, 4)
+      XCTAssertEqual(copy[four].value, 40)
+      guard copy.containsSubrange(range) else { return XCTFail("Lost saved range") }
+      XCTAssertEqual(copy[range].map(\.key), [2, 3])
+      XCTAssertEqual(copy[range].map(\.value), [203, 30])
+      XCTAssertTrue(copy.isEnd(end))
+      XCTAssertEqual(original, [2: 20, 4: 40])
+    }
+  }
+
+  func test_dictionary_mergeCombinesCollisionsBeyondUnderestimatedCount() {
+    let original: RedBlackTreeDictionary<Int, Int?> = [0: 7]
+    for useMutatingMerge in [true, false] {
+      let input = SinglePassWithLowerBound<(Int, Int?)>([(1, 2), (0, 3), (1, 4)])
+      var calls: [[Int?]: Int] = [:]
+      func combine(_ old: Int?, _ new: Int?) -> Int? {
+        calls[[old, new], default: 0] += 1
+        return (old ?? 10) * 10 + (new ?? 9)
+      }
+
+      var result = original
+      if useMutatingMerge {
+        result.merge(input, uniquingKeysWith: combine)
+      } else {
+        result = original.merging(input, uniquingKeysWith: combine)
+      }
+      XCTAssertTrue(input.input.isExhausted)
+      XCTAssertEqual(calls, [[7, 3]: 1, [2, 4]: 1])
+      XCTAssertEqual(result, [0: 73, 1: 24])
+      XCTAssertEqual(original, [0: 7])
+    }
+  }
+
+  func test_dictionary_mergeWithDictionaryCombinesNilOnEitherSide() {
+    let original: RedBlackTreeDictionary<Int, Int?> = [1: nil, 2: 7]
+    let other: RedBlackTreeDictionary<Int, Int?> = [1: 2, 2: nil]
+    for useMutatingMerge in [true, false] {
+      var calls: [[Int?]: Int] = [:]
+      func combine(_ old: Int?, _ new: Int?) -> Int? {
+        calls[[old, new], default: 0] += 1
+        return (old ?? 10) * 10 + (new ?? 9)
+      }
+
+      var result = original
+      if useMutatingMerge {
+        result.merge(other, uniquingKeysWith: combine)
+      } else {
+        result = original.merging(other, uniquingKeysWith: combine)
+      }
+      XCTAssertEqual(calls, [[nil, 2]: 1, [7, nil]: 1])
+      XCTAssertEqual(result, [1: 102, 2: 79])
+      XCTAssertEqual(original, [1: nil, 2: 7])
+      XCTAssertEqual(other, [1: 2, 2: nil])
+    }
+  }
+}

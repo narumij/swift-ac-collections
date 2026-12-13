@@ -735,3 +735,19 @@ extension RedBlackTreeDictionaryRemovalTests {
     XCTAssertEqual(original.map(\.value), ["a", "b", "d", "f", "h", "j"])
   }
 }
+
+extension RedBlackTreeDictionaryRemovalTests {
+
+  func test_dictionary_reinsertingKeysAfterRemoveAllKeepingCapacity() {
+    var dictionary: RedBlackTreeDictionary = [1: 10, 2: 20, 3: 30]
+    XCTAssertEqual(dictionary.removeValue(forKey: 2), 20)
+    dictionary.removeAll(keepingCapacity: true)
+
+    XCTAssertTrue(dictionary.isEmpty)
+    XCTAssertNil(dictionary.updateValue(-30, forKey: 3))
+    XCTAssertNil(dictionary.updateValue(-20, forKey: 2))
+    XCTAssertNil(dictionary[1])
+    XCTAssertEqual(dictionary.map(\.key), [2, 3])
+    XCTAssertEqual(dictionary.map(\.value), [-20, -30])
+  }
+}

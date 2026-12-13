@@ -406,3 +406,35 @@ extension RedBlackTreeMultiSetBoundPublicBehaviorTests {
     }
   }
 }
+
+extension RedBlackTreeMultiSetBoundPublicBehaviorTests {
+
+  func test_multiSet_eraseBoundRange_insideEquivalentGroupVisitsOnlySelectedMembers() {
+    let a = LabeledKey(order: 1, label: "a")
+    let original = RedBlackTreeMultiSet([
+      a, LabeledKey(order: 1, label: "b"), LabeledKey(order: 1, label: "c"),
+      LabeledKey(order: 1, label: "d"),
+    ])
+    var copy = original
+    var visited: [String] = []
+
+    copy.erase(lowerBound(a).after ..< upperBound(a).before) {
+      visited.append($0.label)
+      return $0.label != "c"
+    }
+
+    XCTAssertEqual(visited, ["b", "c"])
+    XCTAssertEqual(copy.map(\.label), ["a", "c", "d"])
+    XCTAssertEqual(original.map(\.label), ["a", "b", "c", "d"])
+  }
+
+  func test_multiSet_eraseFirstOffsetReturnsSelectedOccurrence() {
+    let members = ["a", "b", "c", "d"].map { LabeledKey(order: 1, label: $0) }
+    let original = RedBlackTreeMultiSet(members)
+    var copy = original
+
+    XCTAssertEqual(copy.erase(.first(members[0]).after)?.label, "b")
+    XCTAssertEqual(copy.map(\.label), ["a", "c", "d"])
+    XCTAssertEqual(original.map(\.label), ["a", "b", "c", "d"])
+  }
+}

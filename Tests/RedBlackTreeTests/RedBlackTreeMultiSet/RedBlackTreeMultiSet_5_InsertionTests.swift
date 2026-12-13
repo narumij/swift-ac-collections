@@ -473,3 +473,77 @@ private struct InsertionOrderRandom: RandomNumberGenerator {
     return z ^ (z &>> 31)
   }
 }
+
+extension RedBlackTreeMultiSetInsertionTests {
+
+  func test_multiSet_sharedMiddleUpdatePreservesOccurrenceInBothTrees() {
+    let original = RedBlackTreeMultiSet(["a", "b", "c"].map { LabeledKey(order: 1, label: $0) })
+    let i = original.index(after: original.startIndex)
+    var copy = original
+    let old = copy.update(LabeledKey(order: 1, label: "X"), at: i)
+
+    XCTAssertEqual(old.label, "b")
+    XCTAssertEqual(copy.map(\.label), ["a", "X", "c"])
+    XCTAssertEqual(original.map(\.label), ["a", "b", "c"])
+    XCTAssertTrue(copy.isElement(at: i))
+    XCTAssertTrue(original.isElement(at: i))
+    XCTAssertEqual(copy[i].label, "X")
+    XCTAssertEqual(original[i].label, "b")
+  }
+
+  func test_multiSet_selfInsertionRepeatsEachGroupInOrder() {
+    let original: RedBlackTreeMultiSet<LabeledKey> = [
+      LabeledKey(order: 1, label: "a"), LabeledKey(order: 1, label: "b"),
+      LabeledKey(order: 2, label: "c"),
+    ]
+    var copy = original
+    copy.insert(contentsOf: copy)
+    let result = original.inserting(contentsOf: original)
+
+    let expected = ["a", "b", "a", "b", "c", "c"]
+    XCTAssertEqual(copy.map(\.label), expected)
+    XCTAssertEqual(result.map(\.label), expected)
+    XCTAssertEqual(original.map(\.label), ["a", "b", "c"])
+  }
+
+  func test_multiSet_bulkInsertionPreservesIndexOfSecondEquivalentMember() {
+    let original = RedBlackTreeMultiSet(["a", "b"].map { LabeledKey(order: 1, label: $0) })
+    let i = original.index(after: original.startIndex)
+    let input = [LabeledKey(order: 0, label: "z"), LabeledKey(order: 1, label: "c")]
+
+    func check(_ copy: RedBlackTreeMultiSet<LabeledKey>) {
+      XCTAssertEqual(copy.map(\.label), ["z", "a", "b", "c"])
+      guard copy.isElement(at: i) else { return XCTFail("Saved index must remain valid") }
+      XCTAssertEqual(copy[i].label, "b")
+    }
+
+    var copy = original
+    copy.insert(contentsOf: RedBlackTreeSet(input))
+    check(copy)
+    copy = original
+    copy.insert(contentsOf: RedBlackTreeMultiSet(input))
+    check(copy)
+    copy = original
+    copy.insert(contentsOf: SinglePassSequence(input))
+    check(copy)
+    XCTAssertEqual(original[i].label, "b")
+    XCTAssertEqual(original.map(\.label), ["a", "b"])
+  }
+}
+
+extension RedBlackTreeMultiSetInsertingContentsOfTests {
+
+  func test_multiSet_insertingKeepsFirstMemberOfSinglePassInput() {
+    let original = RedBlackTreeMultiSet(["a", "b"].map { LabeledKey(order: 1, label: $0) })
+    let input = SinglePassSequence([
+      LabeledKey(order: 0, label: "z"), LabeledKey(order: 1, label: "c"),
+      LabeledKey(order: 1, label: "d"),
+    ])
+    let result = original.inserting(contentsOf: input)
+
+    XCTAssertEqual(result.map(\.label), ["z", "a", "b", "c", "d"])
+    XCTAssertEqual(original.map(\.label), ["a", "b"])
+    XCTAssertEqual(input.makeIteratorCount, 1)
+    XCTAssertTrue(input.isExhausted)
+  }
+}

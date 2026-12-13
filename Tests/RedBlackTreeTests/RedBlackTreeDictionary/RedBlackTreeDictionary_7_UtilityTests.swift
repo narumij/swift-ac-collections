@@ -72,11 +72,15 @@ final class RedBlackTreeDictionaryUtilityTests: RedBlackTreeTestCase {
     }
 
     var visited: [Int] = []
+    func transform(_ value: Int) throws -> Box {
+      visited.append(value)
+      if value == 20 { throw StopError() }
+      return track(Box(value))
+    }
+
     XCTAssertThrowsError(
       try source.mapValues { value -> Box in
-        visited.append(value)
-        if value == 20 { throw StopError() }
-        return track(Box(value))
+        try transform(value)
       }
     ) { error in XCTAssertEqual(error as? StopError, StopError()) }
     XCTAssertEqual(visited, [10, 20])
@@ -84,9 +88,7 @@ final class RedBlackTreeDictionaryUtilityTests: RedBlackTreeTestCase {
     visited = []
     XCTAssertThrowsError(
       try source.compactMapValues { value -> Box? in
-        visited.append(value)
-        if value == 20 { throw StopError() }
-        return track(Box(value))
+        try transform(value)
       }
     ) { error in XCTAssertEqual(error as? StopError, StopError()) }
     XCTAssertEqual(visited, [10, 20])

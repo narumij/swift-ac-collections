@@ -37,11 +37,9 @@ extension RedBlackTreeMultiMapValueSemanticsTests {
   /// 位置添字で、同値キーの要素を挿入順どおりに読めること（RBT-102）。
   func test_positionSubscript_readsEquivalentKeysInOrder() {
     var map = RedBlackTreeMultiMap<String, String>()
-    map.insert(key: "b", value: "b0")
-    map.insert(key: "a", value: "a0")
-    map.insert(key: "b", value: "b1")
-    map.insert(key: "a", value: "a1")
-    map.insert(key: "b", value: "b2")
+    for (key, value) in [("b", "b0"), ("a", "a0"), ("b", "b1"), ("a", "a1"), ("b", "b2")] {
+      map.insert(key: key, value: value)
+    }
 
     var pairs: [String] = []
     var i = map.startIndex

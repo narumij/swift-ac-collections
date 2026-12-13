@@ -3376,3 +3376,205 @@ extension EtcTests {
     XCTAssertEqual(middle.map(label), ["0", "1a", "1b", "3", "5", "6"])
   }
 }
+
+extension EtcTests {
+
+  func test_set_iteratorsKeepTheirOwnMembersAcrossUpdateAndRemoval() {
+    var set: RedBlackTreeSet<LabeledKey> = [
+      .init(order: 0, label: "a"), .init(order: 1, label: "b"),
+      .init(order: 2, label: "c"), .init(order: 3, label: "d"),
+    ]
+    var before = set.makeIterator()
+    XCTAssertEqual(before.next()?.label, "a")
+    set.update(with: .init(order: 1, label: "x"))
+    var after = set.makeIterator()
+    XCTAssertEqual(after.next()?.label, "a")
+    set.removeAll()
+
+    XCTAssertEqual(before.next()?.label, "b")
+    XCTAssertEqual(after.next()?.label, "x")
+    for label in ["c", "d"] {
+      XCTAssertEqual(before.next()?.label, label)
+      XCTAssertEqual(after.next()?.label, label)
+    }
+    for _ in 0..<2 {
+      XCTAssertNil(before.next())
+      XCTAssertNil(after.next())
+    }
+    XCTAssertTrue(set.isEmpty)
+  }
+
+  func test_multiSet_iteratorsKeepTheirOwnMembersAcrossUpdateAndRemoval() {
+    var set: RedBlackTreeMultiSet<LabeledKey> = [
+      .init(order: 1, label: "a"), .init(order: 1, label: "b"),
+      .init(order: 1, label: "c"), .init(order: 2, label: "d"),
+    ]
+    var before = set.makeIterator()
+    XCTAssertEqual(before.next()?.label, "a")
+    let second = set.index(after: set.startIndex)
+    set.update(.init(order: 1, label: "x"), at: second)
+    var after = set.makeIterator()
+    XCTAssertEqual(after.next()?.label, "a")
+    set.removeAll()
+
+    XCTAssertEqual(before.next()?.label, "b")
+    XCTAssertEqual(after.next()?.label, "x")
+    for label in ["c", "d"] {
+      XCTAssertEqual(before.next()?.label, label)
+      XCTAssertEqual(after.next()?.label, label)
+    }
+    for _ in 0..<2 {
+      XCTAssertNil(before.next())
+      XCTAssertNil(after.next())
+    }
+    XCTAssertTrue(set.isEmpty)
+  }
+
+  func test_dictionary_iteratorsKeepTheirOwnPairsAcrossUpdateAndRemoval() throws {
+    var map: RedBlackTreeDictionary<Int, Int?> = [0: 0, 1: nil, 2: 2, 3: 3]
+    var before = map.makeIterator()
+    let first = try XCTUnwrap(before.next())
+    XCTAssertEqual(first.key, 0)
+    XCTAssertEqual(first.value, 0)
+    map.updateValue(9, forKey: 1)
+    var after = map.makeIterator()
+    let start = try XCTUnwrap(after.next())
+    XCTAssertEqual(start.key, 0)
+    XCTAssertEqual(start.value, 0)
+    map.removeAll()
+
+    for position in 1...3 {
+      let old = try XCTUnwrap(before.next())
+      let new = try XCTUnwrap(after.next())
+      XCTAssertEqual(old.key, position)
+      XCTAssertEqual(new.key, position)
+      XCTAssertEqual(old.value, position == 1 ? nil : position)
+      XCTAssertEqual(new.value, position == 1 ? 9 : position)
+    }
+    for _ in 0..<2 {
+      XCTAssertNil(before.next())
+      XCTAssertNil(after.next())
+    }
+    XCTAssertTrue(map.isEmpty)
+  }
+
+  func test_multiMap_iteratorsKeepTheirOwnPairsAcrossUpdateAndRemoval() throws {
+    var map: RedBlackTreeMultiMap<Int, Int?> = [(1, 0), (1, nil), (1, 2), (1, 3)]
+    var before = map.makeIterator()
+    let first = try XCTUnwrap(before.next())
+    XCTAssertEqual(first.key, 1)
+    XCTAssertEqual(first.value, 0)
+    let second = map.index(after: map.startIndex)
+    map.updateValue(9, at: second)
+    var after = map.makeIterator()
+    let start = try XCTUnwrap(after.next())
+    XCTAssertEqual(start.key, 1)
+    XCTAssertEqual(start.value, 0)
+    map.removeAll()
+
+    for position in 1...3 {
+      let old = try XCTUnwrap(before.next())
+      let new = try XCTUnwrap(after.next())
+      XCTAssertEqual(old.key, 1)
+      XCTAssertEqual(new.key, 1)
+      XCTAssertEqual(old.value, position == 1 ? nil : position)
+      XCTAssertEqual(new.value, position == 1 ? 9 : position)
+    }
+    for _ in 0..<2 {
+      XCTAssertNil(before.next())
+      XCTAssertNil(after.next())
+    }
+    XCTAssertTrue(map.isEmpty)
+  }
+
+  func test_multiMap_pairIteratorStopsAtRemovedUpperBoundWithinKeyGroup() throws {
+    var map: RedBlackTreeMultiMap<Int, Int> = [
+      (0, 0), (1, 1), (1, 2), (1, 3), (1, 4), (1, 5), (2, 6),
+    ]
+    let lower = map.lowerBound(1)
+    let upper = map.index(before: map.upperBound(1))
+    var iterator = map[lower ..< upper].makeIterator()
+    let first = try XCTUnwrap(iterator.next())
+    XCTAssertEqual(first.key, 1)
+    XCTAssertEqual(first.value, 1)
+    map.eraseMulti(1)
+    map.insert(key: 1, value: 9)
+
+    for value in 2...4 {
+      let pair = try XCTUnwrap(iterator.next())
+      XCTAssertEqual(pair.key, 1)
+      XCTAssertEqual(pair.value, value)
+    }
+    XCTAssertNil(iterator.next())
+    XCTAssertNil(iterator.next())
+    XCTAssertEqual(map.map(\.value), [0, 9, 6])
+  }
+
+  func test_multiMap_keyIteratorKeepsEquivalentKeysAfterGroupReplacement() {
+    let b = LabeledKey(order: 1, label: "b")
+    var map: RedBlackTreeMultiMap<LabeledKey, Int> = [
+      (.init(order: 0, label: "a"), 0), (b, 1),
+      (.init(order: 1, label: "c"), 2), (.init(order: 1, label: "d"), 3),
+    ]
+    var keys = map.keys.makeIterator()
+    XCTAssertEqual(keys.next()?.label, "a")
+    map.eraseMulti(b)
+    map.insert(key: .init(order: 1, label: "x"), value: 9)
+
+    for label in ["b", "c", "d"] {
+      XCTAssertEqual(keys.next()?.label, label)
+    }
+    XCTAssertNil(keys.next())
+    XCTAssertNil(keys.next())
+    XCTAssertEqual(map.map(\.key.label), ["a", "x"])
+  }
+
+  func test_dictionary_valuesIteratorKeepsUnreadValuesAfterSwap() {
+    var dictionary: RedBlackTreeDictionary<Int, Int?> = [0: 0, 1: nil, 2: 2, 3: 3]
+    var values = dictionary.values.makeIterator()
+    XCTAssertEqual(values.next(), .some(.some(0)))
+    let i = dictionary.lowerBound(1)
+    let j = dictionary.lowerBound(2)
+    dictionary.values.swapAt(i, j)
+
+    XCTAssertEqual(values.next(), .some(.none))
+    XCTAssertEqual(values.next(), .some(.some(2)))
+    XCTAssertEqual(values.next(), .some(.some(3)))
+    XCTAssertEqual(values.next(), .none)
+    XCTAssertEqual(values.next(), .none)
+    XCTAssertEqual(Array(dictionary.values), [0, 2, nil, 3])
+  }
+
+  func test_multiMap_groupIteratorDistinguishesStoredNilFromEndAfterErasure() {
+    func makeMap() -> RedBlackTreeMultiMap<Int, Int?> {
+      [(0, 0), (1, 1), (1, nil), (1, 3), (2, 4)]
+    }
+
+    do {
+      var map = makeMap()
+      var iterator = map[1].makeIterator()
+      XCTAssertEqual(iterator.next(), .some(.some(1)))
+      map.eraseMulti(1)
+      map.insert(key: 1, value: 9)
+
+      XCTAssertEqual(iterator.next(), .some(.none))
+      XCTAssertEqual(iterator.next(), .some(.some(3)))
+      XCTAssertEqual(iterator.next(), .none)
+      XCTAssertEqual(iterator.next(), .none)
+      XCTAssertEqual(map.map(\.value), [0, 9, 4])
+    }
+
+    do {
+      var group = makeMap()[1]
+      var iterator = group.makeIterator()
+      XCTAssertEqual(iterator.next(), .some(.some(1)))
+      group.erase()
+
+      XCTAssertEqual(iterator.next(), .some(.none))
+      XCTAssertEqual(iterator.next(), .some(.some(3)))
+      XCTAssertEqual(iterator.next(), .none)
+      XCTAssertEqual(iterator.next(), .none)
+      XCTAssertTrue(group.isEmpty)
+    }
+  }
+}

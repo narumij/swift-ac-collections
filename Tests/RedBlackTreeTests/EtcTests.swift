@@ -1132,9 +1132,10 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
     XCTAssertEqual(original.map(\.value), [10, 20, 30])
   }
 
-  private struct LabeledKey: Comparable {
+  private struct LabeledKey: Comparable, Hashable {
     let order: Int
     let label: String
+    func hash(into hasher: inout Hasher) { hasher.combine(order) }
     static func == (lhs: Self, rhs: Self) -> Bool { lhs.order == rhs.order }
     static func < (lhs: Self, rhs: Self) -> Bool { lhs.order < rhs.order }
   }
@@ -2672,3 +2673,318 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
   }
 }
 
+
+extension EtcTests {
+
+  func test_emptyTreesExposeTheirMirrorStyle() {
+    func check<T: CustomStringConvertible & CustomDebugStringConvertible & CustomReflectable>(
+      _ tree: T, _ style: Mirror.DisplayStyle
+    ) {
+      let mirror = Mirror(reflecting: tree)
+      XCTAssertEqual(mirror.displayStyle, style)
+      XCTAssertTrue(mirror.children.isEmpty)
+    }
+    check(RedBlackTreeSet<Int>(), .set)
+    check(RedBlackTreeMultiSet<Int>(), .set)
+    check(RedBlackTreeDictionary<Int, Int>(), .dictionary)
+    check(RedBlackTreeMultiMap<Int, Int>(), .dictionary)
+  }
+
+  func test_descriptionsAndMirrorsPreserveDistinctMembersAndPairs() {
+    func check<T: CustomStringConvertible & CustomDebugStringConvertible>(
+      _ tree: T, _ labels: [String]
+    ) {
+      for text in [tree.description, tree.debugDescription] {
+        for label in labels {
+          XCTAssertTrue(text.contains(label), "\(label) missing from \(text)")
+        }
+      }
+    }
+
+    let a = LabeledKey(order: 1, label: "firstKey")
+    let b = LabeledKey(order: 1, label: "secondKey")
+    let c = LabeledKey(order: 2, label: "thirdKey")
+    let set: RedBlackTreeMultiSet = [a, b, c]
+    let labels = Mirror(reflecting: set).children.compactMap { ($0.value as? LabeledKey)?.label }
+    XCTAssertEqual(labels.sorted(), [a.label, b.label, c.label])
+    check(set, [a.label, b.label, c.label])
+
+    let dictionary: RedBlackTreeDictionary = [a: "redValue", c: "blueValue"]
+    check(dictionary, [a.label, c.label, "redValue", "blueValue"])
+
+    let map: RedBlackTreeMultiMap<LabeledKey, String> = [(a, "redValue"), (b, "greenValue"), (c, "blueValue")]
+    let pairs = Mirror(reflecting: map).children.compactMap { child -> String? in
+      guard let pair = child.value as? (key: LabeledKey, value: String) else { return nil }
+      return "\(pair.key.label):\(pair.value)"
+    }
+    XCTAssertEqual(pairs.sorted(), ["firstKey:redValue", "secondKey:greenValue", "thirdKey:blueValue"])
+    check(map, ["redValue", "greenValue", "blueValue"])
+  }
+
+  private func checkEqualHashes<T: Hashable>(_ lhs: T, _ rhs: T, line: UInt = #line) {
+    XCTAssertEqual(lhs, rhs, line: line)
+    var left = Hasher()
+    var right = left
+    lhs.hash(into: &left)
+    rhs.hash(into: &right)
+    XCTAssertEqual(left.finalize(), right.finalize(), line: line)
+  }
+
+  func test_equalHashesIgnoreLabelsOfEquivalentKeysAndValues() {
+    let a = LabeledKey(order: 1, label: "first")
+    let b = LabeledKey(order: 1, label: "second")
+    checkEqualHashes(RedBlackTreeSet([a]), [b])
+    checkEqualHashes(RedBlackTreeMultiSet([a]), [b])
+    let dictionary: RedBlackTreeDictionary = [a: a]
+    checkEqualHashes(dictionary, [b: a])
+    checkEqualHashes(dictionary, [a: b])
+    let map: RedBlackTreeMultiMap<LabeledKey, LabeledKey> = [(a, a)]
+    checkEqualHashes(map, [(b, a)])
+    checkEqualHashes(map, [(a, b)])
+  }
+
+  func test_reservedEmptyCopiesKeepCapacityWhenCleared() {
+    func check<T: Hashable>(
+      _ source: T, capacity: KeyPath<T, Int>, empty: KeyPath<T, Bool>,
+      reserve: (inout T, Int) -> Void, clear: (inout T) -> Void,
+      identical: (T, T) -> Bool
+    ) {
+      let initial = source[keyPath: capacity]
+      XCTAssertGreaterThanOrEqual(initial, 33)
+      XCTAssertTrue(source[keyPath: empty])
+      var copy = source
+      clear(&copy)
+      XCTAssertTrue(copy[keyPath: empty])
+      XCTAssertEqual(copy[keyPath: capacity], initial)
+
+      var grown = source
+      XCTAssertTrue(identical(source, grown))
+      XCTAssertTrue(identical(grown, source))
+      reserve(&grown, initial + 17)
+      XCTAssertGreaterThanOrEqual(grown[keyPath: capacity], initial + 17)
+      XCTAssertFalse(identical(source, grown))
+      XCTAssertFalse(identical(grown, source))
+      checkEqualHashes(source, grown)
+      XCTAssertEqual(source[keyPath: capacity], initial)
+    }
+
+    check(
+      RedBlackTreeSet<Int>(minimumCapacity: 33), capacity: \.capacity, empty: \.isEmpty,
+      reserve: { $0.reserveCapacity($1) }, clear: { $0.removeAll(keepingCapacity: true) },
+      identical: { $0.isTriviallyIdentical(to: $1) })
+    check(
+      RedBlackTreeMultiSet<Int>(minimumCapacity: 33), capacity: \.capacity, empty: \.isEmpty,
+      reserve: { $0.reserveCapacity($1) }, clear: { $0.removeAll(keepingCapacity: true) },
+      identical: { $0.isTriviallyIdentical(to: $1) })
+    check(
+      RedBlackTreeDictionary<Int, Int>(minimumCapacity: 33), capacity: \.capacity, empty: \.isEmpty,
+      reserve: { $0.reserveCapacity($1) }, clear: { $0.removeAll(keepingCapacity: true) },
+      identical: { $0.isTriviallyIdentical(to: $1) })
+    check(
+      RedBlackTreeMultiMap<Int, Int>(minimumCapacity: 33), capacity: \.capacity, empty: \.isEmpty,
+      reserve: { $0.reserveCapacity($1) }, clear: { $0.removeAll(keepingCapacity: true) },
+      identical: { $0.isTriviallyIdentical(to: $1) })
+  }
+
+  func test_reserveCapacityHonorsOddMinimum() {
+    var set = RedBlackTreeSet<Int>()
+    var multiSet = RedBlackTreeMultiSet<Int>()
+    var dictionary = RedBlackTreeDictionary<Int, Int>()
+    set.reserveCapacity(33)
+    XCTAssertGreaterThanOrEqual(set.capacity, 33)
+    multiSet.reserveCapacity(33)
+    XCTAssertGreaterThanOrEqual(multiSet.capacity, 33)
+    dictionary.reserveCapacity(33)
+    XCTAssertGreaterThanOrEqual(dictionary.capacity, 33)
+  }
+
+  func test_set_clearingOrReplacingInCopyLeavesSourceIntact() {
+    let source: RedBlackTreeSet<Int> = [1, 2]
+    var replaced = source
+    _ = replaced.removeLast()
+    replaced.insert(9)
+    XCTAssertEqual(replaced.count, source.count)
+    XCTAssertNotEqual(replaced, source)
+    XCTAssertFalse(replaced.isTriviallyIdentical(to: source))
+    XCTAssertFalse(source.isTriviallyIdentical(to: replaced))
+
+    for explicit in [false, true] {
+      var copy = source
+      if explicit {
+        copy.removeAll(keepingCapacity: false)
+      } else {
+        copy.removeAll()
+      }
+      XCTAssertTrue(copy.isEmpty)
+      copy.insert(9)
+      XCTAssertEqual(copy, [9])
+      XCTAssertEqual(source, [1, 2])
+    }
+  }
+
+  func test_set_reservingCapacityPreservesSavedPositions() {
+    for shared in [false, true] {
+      var tree = RedBlackTreeSet<LabeledKey>(minimumCapacity: 17)
+      for (id, order) in [3, 2, 1, 2].enumerated() {
+        let key = LabeledKey(order: order, label: String(id))
+        tree.insert(key)
+      }
+      let capacity = tree.capacity
+      let end = tree.endIndex
+      let positions = (0..<tree.count).map { tree.index(tree.startIndex, offsetBy: $0) }
+      let source = shared ? tree : nil
+      tree.reserveCapacity(capacity + 17)
+      XCTAssertGreaterThanOrEqual(tree.capacity, capacity + 17)
+      XCTAssertTrue(tree.isEnd(end))
+      let labels = ["2", "1", "0"]
+      XCTAssertEqual(tree.map(\.label), labels)
+      for (index, label) in zip(positions, labels) {
+        guard tree.isElement(at: index) else { return XCTFail("Lost element at \(index)") }
+        XCTAssertEqual(tree[index].label, label)
+      }
+      if let source {
+        XCTAssertEqual(source.capacity, capacity)
+        XCTAssertEqual(source.map(\.label), labels)
+        XCTAssertFalse(tree.isTriviallyIdentical(to: source))
+        XCTAssertFalse(source.isTriviallyIdentical(to: tree))
+        checkEqualHashes(source, tree)
+      }
+    }
+  }
+
+  func test_multiSet_clearingOrReplacingInCopyLeavesSourceIntact() {
+    let source: RedBlackTreeMultiSet<Int> = [1, 2]
+    var replaced = source
+    _ = replaced.removeLast()
+    replaced.insert(9)
+    XCTAssertEqual(replaced.count, source.count)
+    XCTAssertNotEqual(replaced, source)
+    XCTAssertFalse(replaced.isTriviallyIdentical(to: source))
+    XCTAssertFalse(source.isTriviallyIdentical(to: replaced))
+
+    for explicit in [false, true] {
+      var copy = source
+      if explicit {
+        copy.removeAll(keepingCapacity: false)
+      } else {
+        copy.removeAll()
+      }
+      XCTAssertTrue(copy.isEmpty)
+      copy.insert(9)
+      XCTAssertEqual(copy, [9])
+      XCTAssertEqual(source, [1, 2])
+    }
+  }
+
+  func test_multiSet_reservingCapacityPreservesSavedPositions() {
+    for shared in [false, true] {
+      var tree = RedBlackTreeMultiSet<LabeledKey>(minimumCapacity: 17)
+      for (id, order) in [3, 2, 1, 2].enumerated() {
+        let key = LabeledKey(order: order, label: String(id))
+        tree.insert(key)
+      }
+      let capacity = tree.capacity
+      let end = tree.endIndex
+      let positions = (0..<tree.count).map { tree.index(tree.startIndex, offsetBy: $0) }
+      let source = shared ? tree : nil
+      tree.reserveCapacity(capacity + 17)
+      XCTAssertGreaterThanOrEqual(tree.capacity, capacity + 17)
+      XCTAssertTrue(tree.isEnd(end))
+      let labels = ["2", "1", "3", "0"]
+      XCTAssertEqual(tree.map(\.label), labels)
+      for (index, label) in zip(positions, labels) {
+        guard tree.isElement(at: index) else { return XCTFail("Lost element at \(index)") }
+        XCTAssertEqual(tree[index].label, label)
+      }
+      if let source {
+        XCTAssertEqual(source.capacity, capacity)
+        XCTAssertEqual(source.map(\.label), labels)
+        XCTAssertFalse(tree.isTriviallyIdentical(to: source))
+        XCTAssertFalse(source.isTriviallyIdentical(to: tree))
+        checkEqualHashes(source, tree)
+      }
+    }
+  }
+
+  func test_dictionary_clearingOrReplacingInCopyLeavesSourceIntact() {
+    let source: RedBlackTreeDictionary<Int, Int> = [(1, 10), (2, 20)]
+    var replaced = source
+    _ = replaced.removeLast()
+    replaced.insert(key: 9, value: 90)
+    XCTAssertEqual(replaced.count, source.count)
+    XCTAssertNotEqual(replaced, source)
+    XCTAssertFalse(replaced.isTriviallyIdentical(to: source))
+    XCTAssertFalse(source.isTriviallyIdentical(to: replaced))
+
+    for explicit in [false, true] {
+      var copy = source
+      if explicit {
+        copy.removeAll(keepingCapacity: false)
+      } else {
+        copy.removeAll()
+      }
+      XCTAssertTrue(copy.isEmpty)
+      copy.insert(key: 9, value: 90)
+      XCTAssertEqual(copy, [(9, 90)])
+      XCTAssertEqual(source, [(1, 10), (2, 20)])
+    }
+  }
+
+  func test_dictionary_reservingCapacityPreservesSavedPositions() {
+    for shared in [false, true] {
+      var tree = RedBlackTreeDictionary<LabeledKey, Int>(minimumCapacity: 17)
+      for (id, order) in [3, 2, 1, 2].enumerated() {
+        let key = LabeledKey(order: order, label: String(id))
+        tree.insert(key: key, value: id)
+      }
+      let capacity = tree.capacity
+      let end = tree.endIndex
+      let positions = (0..<tree.count).map { tree.index(tree.startIndex, offsetBy: $0) }
+      let source = shared ? tree : nil
+      tree.reserveCapacity(capacity + 17)
+      XCTAssertGreaterThanOrEqual(tree.capacity, capacity + 17)
+      XCTAssertTrue(tree.isEnd(end))
+      let labels = ["2", "1", "0"]
+      XCTAssertEqual(tree.map(\.key.label), labels)
+      for (index, label) in zip(positions, labels) {
+        guard tree.isElement(at: index) else { return XCTFail("Lost element at \(index)") }
+        XCTAssertEqual(tree[index].key.label, label)
+        XCTAssertEqual(String(tree[index].value), label)
+      }
+      if let source {
+        XCTAssertEqual(source.capacity, capacity)
+        XCTAssertEqual(source.map(\.key.label), labels)
+        XCTAssertFalse(tree.isTriviallyIdentical(to: source))
+        XCTAssertFalse(source.isTriviallyIdentical(to: tree))
+        checkEqualHashes(source, tree)
+      }
+    }
+  }
+
+  func test_multiMap_clearingOrReplacingInCopyLeavesSourceIntact() {
+    let source: RedBlackTreeMultiMap<Int, Int> = [(1, 10), (2, 20)]
+    var grown = source
+    grown.reserveCapacity(source.capacity + 17)
+    checkEqualHashes(source, grown)
+    var replaced = source
+    _ = replaced.removeLast()
+    replaced.insert(key: 9, value: 90)
+    XCTAssertEqual(replaced.count, source.count)
+    XCTAssertNotEqual(replaced, source)
+    XCTAssertFalse(replaced.isTriviallyIdentical(to: source))
+    XCTAssertFalse(source.isTriviallyIdentical(to: replaced))
+
+    for explicit in [false, true] {
+      var copy = source
+      if explicit {
+        copy.removeAll(keepingCapacity: false)
+      } else {
+        copy.removeAll()
+      }
+      XCTAssertTrue(copy.isEmpty)
+      copy.insert(key: 9, value: 90)
+      XCTAssertEqual(copy, [(9, 90)])
+      XCTAssertEqual(source, [(1, 10), (2, 20)])
+    }
+  }
+}

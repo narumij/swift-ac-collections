@@ -953,5 +953,79 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
     XCTAssertEqual(map.map(\.key), [1, 1, 1, 1, 2])
     XCTAssertEqual(map.map(\.value), [12, 11, 12, 13, 20])
   }
+
+  func test_partialKeyRanges_includeOrExcludeTheEntireBoundaryGroup() {
+    let set: RedBlackTreeSet = [1, 2, 3]
+    XCTAssertEqual(Array(set[2...]), [2, 3])
+    XCTAssertEqual(Array(set[..<2]), [1])
+    XCTAssertEqual(Array(set[...2]), [1, 2])
+
+    let multiset: RedBlackTreeMultiSet = [1, 2, 2, 3]
+    XCTAssertEqual(Array(multiset[2...]), [2, 2, 3])
+    XCTAssertEqual(Array(multiset[..<2]), [1])
+    XCTAssertEqual(Array(multiset[...2]), [1, 2, 2])
+
+    let map: RedBlackTreeMultiMap<Int, String> = [(1, "a"), (2, "b"), (2, "c"), (3, "d")]
+    XCTAssertEqual(map[2...].map(\.value), ["b", "c", "d"])
+    XCTAssertEqual(map[..<2].map(\.value), ["a"])
+    XCTAssertEqual(map[...2].map(\.value), ["a", "b", "c"])
+  }
+
+  func test_outsideKeys_findFirstAndLastOccurrences() {
+    let set: RedBlackTreeSet = [20]
+    XCTAssertEqual(set.firstIndex(after: 10), set.startIndex)
+    XCTAssertEqual(set.lastIndex(before: 30), set.startIndex)
+
+    let multiset: RedBlackTreeMultiSet = [20, 20]
+    XCTAssertEqual(multiset.firstIndex(after: 10), multiset.startIndex)
+    XCTAssertEqual(multiset.lastIndex(before: 30), multiset.index(before: multiset.endIndex))
+
+    let map: RedBlackTreeMultiMap<Int, String> = [(20, "a"), (20, "b")]
+    XCTAssertEqual(map.firstIndex(after: 10).map { map[$0].value }, "a")
+    XCTAssertEqual(map.lastIndex(before: 30).map { map[$0].value }, "b")
+  }
+
+  func test_dictionary_reinsertingKeysAfterRemoveAllKeepingCapacity() {
+    var dictionary: RedBlackTreeDictionary = [1: 10, 2: 20, 3: 30]
+    XCTAssertEqual(dictionary.removeValue(forKey: 2), 20)
+    dictionary.removeAll(keepingCapacity: true)
+
+    XCTAssertTrue(dictionary.isEmpty)
+    XCTAssertNil(dictionary.updateValue(-30, forKey: 3))
+    XCTAssertNil(dictionary.updateValue(-20, forKey: 2))
+    XCTAssertNil(dictionary[1])
+    XCTAssertEqual(dictionary.map(\.key), [2, 3])
+    XCTAssertEqual(dictionary.map(\.value), [-20, -30])
+  }
+
+  func test_multiMap_iteratorsKeepUnreadRangeAfterParentErasesUpperBoundGroup() {
+    func makeMap() -> RedBlackTreeMultiMap<Int, String> {
+      [(0, "z"), (1, "a"), (1, "b"), (2, "c"), (2, "d"), (3, "e")]
+    }
+
+    do {
+      var map = makeMap()
+      let lower = map.index(after: map.lowerBound(1))
+      let upper = map.index(after: map.lowerBound(2))
+      var keys = map[lower ..< upper].keys.makeIterator()
+      XCTAssertEqual(keys.next(), 1)
+      map.eraseMulti(2)
+      XCTAssertEqual(keys.next(), 2)
+      XCTAssertNil(keys.next())
+      XCTAssertEqual(map.map(\.value), ["z", "a", "b", "e"])
+    }
+
+    do {
+      var map = makeMap()
+      let lower = map.index(after: map.lowerBound(1))
+      let upper = map.index(after: map.lowerBound(2))
+      var values = map[lower ..< upper].values.makeIterator()
+      XCTAssertEqual(values.next(), "b")
+      map.eraseMulti(2)
+      XCTAssertEqual(values.next(), "c")
+      XCTAssertNil(values.next())
+      XCTAssertEqual(map.map(\.value), ["z", "a", "b", "e"])
+    }
+  }
 }
 

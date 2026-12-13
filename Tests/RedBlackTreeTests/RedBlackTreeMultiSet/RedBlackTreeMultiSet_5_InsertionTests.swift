@@ -236,7 +236,8 @@ final class RedBlackTreeMultiSetInsertionTests: RedBlackTreeTestCase {
     let hint = multiset.index(after: multiset.startIndex)  // bを指す
 
     let x = Member(key: 1, label: "X")
-    multiset.insert(x, hint: hint)
+    let index = multiset.insert(x, hint: hint)
+    XCTAssertTrue(multiset[index] === x)
 
     XCTAssertEqual(multiset.map(\.label), ["a", "X", "b", "c"])
   }

@@ -22,7 +22,8 @@
 
 @frozen
 @_documentation(visibility: internal)
-public struct UnsafeTreeV2<Base: ___TreeBase> {
+@usableFromInline
+package struct UnsafeTreeV2<Base: ___TreeBase> {
 
   @inlinable
   internal init(_buffer: ManagedBufferPointer<Header, Element>) {

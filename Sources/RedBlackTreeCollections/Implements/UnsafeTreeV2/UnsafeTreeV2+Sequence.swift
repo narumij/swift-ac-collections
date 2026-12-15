@@ -45,7 +45,7 @@ extension UnsafeTreeV2 {
 extension UnsafeTreeV2: Equatable where _PayloadValue: Equatable {
 
   @inlinable
-  public static func == (lhs: UnsafeTreeV2<Base>, rhs: UnsafeTreeV2<Base>) -> Bool {
+  package static func == (lhs: UnsafeTreeV2<Base>, rhs: UnsafeTreeV2<Base>) -> Bool {
 
     if lhs.count != rhs.count {
       return false
@@ -66,7 +66,7 @@ extension UnsafeTreeV2: Equatable where _PayloadValue: Equatable {
 extension UnsafeTreeV2: Comparable where _PayloadValue: Comparable {
 
   @inlinable
-  public static func < (lhs: UnsafeTreeV2<Base>, rhs: UnsafeTreeV2<Base>) -> Bool {
+  package static func < (lhs: UnsafeTreeV2<Base>, rhs: UnsafeTreeV2<Base>) -> Bool {
 
     // なぜかワンライナー気味にするとコンパイルエラーとなる。めんどくさいのでバグレポはしない
 

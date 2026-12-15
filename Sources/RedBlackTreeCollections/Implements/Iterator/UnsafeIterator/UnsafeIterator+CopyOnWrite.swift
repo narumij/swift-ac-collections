@@ -31,7 +31,9 @@ extension UnsafeIterator {
     Source: UnsafeAssosiatedIterator
   {
     public typealias Base = Source.Base
-    public typealias Tree = UnsafeTreeV2<Source.Base>
+    
+    @usableFromInline
+    package typealias Tree = UnsafeTreeV2<Source.Base>
 
     @usableFromInline
     var tree: Tree

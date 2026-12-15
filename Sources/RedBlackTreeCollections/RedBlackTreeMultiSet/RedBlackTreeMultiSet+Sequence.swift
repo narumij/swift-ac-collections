@@ -59,7 +59,7 @@ extension RedBlackTreeMultiSet {
   /// - Returns: An iterator over the multiset's elements.
   /// - Complexity: O(1)
   @inlinable
-  public func makeIterator() -> Tree._PayloadValues {
+  public func makeIterator() -> RedBlackTreeIterator.Values<Base> {
     .init(start: _start, end: _end, tree: __tree_)
   }
 }

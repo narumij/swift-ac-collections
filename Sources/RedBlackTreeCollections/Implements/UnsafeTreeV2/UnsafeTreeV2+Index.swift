@@ -28,16 +28,6 @@ extension UnsafeTreeV2 where Base: ___TreeIndex {
 
 extension UnsafeTreeV2 {
 
-  public typealias _PayloadValues = RedBlackTreeIterator.Values<Base>
-}
-
-extension UnsafeTreeV2 where Base: PairValueTrait {
-
-  public typealias _KeyValues = RedBlackTreeIterator.KeyValues<Base>
-}
-
-extension UnsafeTreeV2 {
-
   @inlinable
   func index(_ p: _NodePtr) -> Result<_TieWrap, SealError> {
     _buffer.withUnsafeMutablePointerToHeader { $0.index(p) }

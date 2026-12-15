@@ -194,6 +194,8 @@ package func traverse<T, S, E>(
   sequence(range.map(f))
 }
 
-public typealias _NodeRangeExpression = _RawRangeExpression<UnsafeMutablePointer<UnsafeNode>>
+@usableFromInline
+package typealias _NodeRangeExpression = _RawRangeExpression<UnsafeMutablePointer<UnsafeNode>>
 
-public typealias _SafeRangeExpression = Result<_NodeRangeExpression, SealError>
+@usableFromInline
+package typealias _SafeRangeExpression = Result<_NodeRangeExpression, SealError>

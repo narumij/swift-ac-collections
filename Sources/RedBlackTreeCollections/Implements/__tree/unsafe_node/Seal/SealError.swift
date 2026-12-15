@@ -20,7 +20,8 @@
 //
 //===----------------------------------------------------------------------===//
 
-public enum SealError: Error {
+@usableFromInline
+package enum SealError: Error {
 
   // nullptrが生じた
   //

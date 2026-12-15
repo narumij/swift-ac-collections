@@ -20,7 +20,8 @@
 //
 //===----------------------------------------------------------------------===//
 
-public protocol _BaseNode_SignedDistanceInterface: ~Copyable, _NodePtrType {
+@usableFromInline
+package protocol _BaseNode_SignedDistanceInterface: ~Copyable, _NodePtrType {
   static func ___signed_distance(_: _NodePtr, _: _NodePtr) -> Int
   static func ___signed_safe_distance(_: _NodePtr, _: _NodePtr) -> Result<Int, SealError>
   static func ___signed_stable_distance(_: _NodePtr, _: _NodePtr) -> Int
@@ -28,7 +29,8 @@ public protocol _BaseNode_SignedDistanceInterface: ~Copyable, _NodePtrType {
   static func ___signed_bitmap128_distance(_: _NodePtr, _: _NodePtr) -> Int
 }
 
-public protocol _BaseNode_SignedDistanceProtocol: ~Copyable,
+@usableFromInline
+package protocol _BaseNode_SignedDistanceProtocol: ~Copyable,
   _UnsafeNodePtrType
     & _BaseNode_SignedDistanceInterface
     & _BaseNode_PtrCompInterface
@@ -44,7 +46,7 @@ extension _BaseNode_SignedDistanceProtocol where Self: ~Copyable {
 
 //  @available(*, deprecated, renamed: "___signed_safe_distance") // 調査用
   @inlinable
-  public static func
+  package static func
     ___signed_distance(_ __first: _InputIter, _ __last: _InputIter)
     -> difference_type
   {
@@ -59,7 +61,7 @@ extension _BaseNode_SignedDistanceProtocol where Self: ~Copyable {
   }
   
   @inlinable
-  public static func
+  package static func
     ___signed_safe_distance(_ __first: _InputIter, _ __last: _InputIter)
     -> Result<difference_type, SealError>
   {
@@ -74,7 +76,7 @@ extension _BaseNode_SignedDistanceProtocol where Self: ~Copyable {
   }
   
   @inlinable
-  public static func
+  package static func
     ___signed_stable_distance(_ __first: _InputIter, _ __last: _InputIter)
     -> difference_type
   {
@@ -89,7 +91,7 @@ extension _BaseNode_SignedDistanceProtocol where Self: ~Copyable {
   }
   
   @inlinable
-  public static func
+  package static func
     ___signed_bitmap64_distance(_ __first: _InputIter, _ __last: _InputIter)
     -> difference_type
   {
@@ -104,7 +106,7 @@ extension _BaseNode_SignedDistanceProtocol where Self: ~Copyable {
   }
   
   @inlinable
-  public static func
+  package static func
     ___signed_bitmap128_distance(_ __first: _InputIter, _ __last: _InputIter)
     -> difference_type
   {

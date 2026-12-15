@@ -24,7 +24,8 @@
 public typealias ___TreeBase = _UnsafeNodePtrType & ComparableKeyTrait
   & _Base_IsMultiInterface
 
-public typealias ___TreeIndex = _BasePaylodValue_ElementInterface
+@usableFromInline
+package typealias ___TreeIndex = _BasePaylodValue_ElementInterface
   & _BaseNode_SignedDistanceInterface & _BaseNode_PtrCompInterface
 
 public protocol _BaseBridge {

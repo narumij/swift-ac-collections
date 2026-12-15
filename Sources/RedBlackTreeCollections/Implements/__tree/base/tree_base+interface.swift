@@ -83,7 +83,8 @@ public protocol _BaseNode_PtrCompInterface: ~Copyable, _UnsafeNodePtrType {
   @inlinable static func ___ptr_comp(_ l: _NodePtr, _ r: _NodePtr) -> Bool
 }
 
-public protocol _BaseNode_PtrRangeCompInterface: ~Copyable, _NodePtrType {
+@usableFromInline
+package protocol _BaseNode_PtrRangeCompInterface: ~Copyable, _NodePtrType {
   @inlinable static func ___ptr_range_comp(_ __f: _NodePtr, _ __p: _NodePtr, _ __l: _NodePtr)
     -> Bool
 }

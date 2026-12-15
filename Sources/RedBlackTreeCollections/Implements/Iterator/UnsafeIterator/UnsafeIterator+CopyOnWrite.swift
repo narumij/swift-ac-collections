@@ -20,7 +20,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-extension UnsafeIterator {
+extension _UnsafeIterator {
 
   @frozen
   public struct _CopyOnWrite<Source>:
@@ -82,4 +82,4 @@ extension UnsafeIterator {
   }
 }
 
-extension UnsafeIterator._CopyOnWrite: @unchecked Sendable where Source: Sendable {}
+extension _UnsafeIterator._CopyOnWrite: @unchecked Sendable where Source: Sendable {}

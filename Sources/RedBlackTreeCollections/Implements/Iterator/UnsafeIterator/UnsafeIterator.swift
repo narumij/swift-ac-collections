@@ -21,9 +21,9 @@
 //===----------------------------------------------------------------------===//
 
 @_documentation(visibility: internal)
-public enum UnsafeIterator {}
+public enum _UnsafeIterator {}
 
-extension UnsafeIterator {
+extension _UnsafeIterator {
 
   public typealias ValueObverse<Base> = _CopyOnWrite<_Payload<Base, _Obverse4>>
   where Base: ___TreeBase

@@ -20,7 +20,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-extension UnsafeIterator {
+extension _UnsafeIterator {
 
   public struct _Key<Base: ___TreeBase, Source>:
     _UnsafeNodePtrType,
@@ -53,4 +53,4 @@ extension UnsafeIterator {
   }
 }
 
-extension UnsafeIterator._Key: @unchecked Sendable where Base._Key: Sendable, Base._MappedValue: Sendable {}
+extension _UnsafeIterator._Key: @unchecked Sendable where Base._Key: Sendable, Base._MappedValue: Sendable {}

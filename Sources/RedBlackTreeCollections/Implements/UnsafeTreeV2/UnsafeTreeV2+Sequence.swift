@@ -206,7 +206,7 @@ extension UnsafeTreeV2 {
   @usableFromInline
   internal func
     unsafeSequence(_ __first: _NodePtr, _ __last: _NodePtr)
-    -> UnsafeIterator._Obverse4
+    -> _UnsafeIterator._Obverse4
   {
     .init(nullptr: nullptr, _start: __first, _end: __last)
   }
@@ -214,7 +214,7 @@ extension UnsafeTreeV2 {
   @usableFromInline
   internal func
     unsafeValues(_ __first: _NodePtr, _ __last: _NodePtr)
-    -> UnsafeIterator._Payload<Base, UnsafeIterator._Obverse4>
+    -> _UnsafeIterator._Payload<Base, _UnsafeIterator._Obverse4>
   {
     .init(source: .init(nullptr: nullptr, _start: __first, _end: __last))
   }

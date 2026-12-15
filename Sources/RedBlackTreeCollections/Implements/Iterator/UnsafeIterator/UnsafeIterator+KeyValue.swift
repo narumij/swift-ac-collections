@@ -20,7 +20,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-extension UnsafeIterator {
+extension _UnsafeIterator {
 
   public struct _KeyValue<Base, Source>:
     _UnsafeNodePtrType,
@@ -53,18 +53,18 @@ extension UnsafeIterator {
   }
 }
 
-extension UnsafeIterator._KeyValue: @unchecked Sendable where Base._Key: Sendable, Base._MappedValue: Sendable {}
+extension _UnsafeIterator._KeyValue: @unchecked Sendable where Base._Key: Sendable, Base._MappedValue: Sendable {}
 
-extension UnsafeIterator._KeyValue {
+extension _UnsafeIterator._KeyValue {
   /// - Complexity: O(1)
   @inlinable
-  public func keys() -> UnsafeIterator._Key<Base, Source> {
+  public func keys() -> _UnsafeIterator._Key<Base, Source> {
     .init(source: _source)
   }
 
   /// - Complexity: O(1)
   @inlinable
-  public func values() -> UnsafeIterator._MappedValue<Base, Source> {
+  public func values() -> _UnsafeIterator._MappedValue<Base, Source> {
     .init(source: _source)
   }
 }

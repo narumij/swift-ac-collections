@@ -25,5 +25,5 @@ public protocol _UnsafeAssosiatedIterator: _UnsafeNodePtrType, IteratorProtocol
 where Source.Element == _NodePtr {
   associatedtype Base: ___TreeBase
   associatedtype Source: IteratorProtocol
-  init(source: Source)
+  init(_source: Source)
 }

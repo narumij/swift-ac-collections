@@ -36,8 +36,8 @@ extension _UnsafeIterator {
     var _source: Source
 
     @inlinable
-    public init(source: Source) {
-      self._source = source
+    public init(_source: Source) {
+      self._source = _source
     }
 
     @inlinable
@@ -59,12 +59,12 @@ extension _UnsafeIterator._KeyValue {
   /// - Complexity: O(1)
   @inlinable
   public func keys() -> _UnsafeIterator._Key<Base, Source> {
-    .init(source: _source)
+    .init(_source: _source)
   }
 
   /// - Complexity: O(1)
   @inlinable
   public func values() -> _UnsafeIterator._MappedValue<Base, Source> {
-    .init(source: _source)
+    .init(_source: _source)
   }
 }

@@ -36,8 +36,8 @@ extension _UnsafeIterator {
     var _source: Source
 
     @inlinable
-    public init(source: Source) {
-      self._source = source
+    public init(_source: Source) {
+      self._source = _source
     }
 
     @inlinable

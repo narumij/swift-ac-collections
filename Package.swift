@@ -13,6 +13,9 @@ var defines: [String] = [
 //  "_TREE_ASSERT_INTERNAL",
 //  "_UNSAFE_TREE_ASSERT_INTERNAL",
 //  "ENABLE_EXPERIMENTAL_LRU",
+//  "ENABLE_PERFORMANCE_TESTING",
+//  "ENABLE_HEAVY_PERFORMANCE_TEST",
+
 ]
 
 var _settings: [SwiftSetting] =

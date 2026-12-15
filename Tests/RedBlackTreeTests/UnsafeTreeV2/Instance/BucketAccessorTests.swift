@@ -44,7 +44,7 @@ final class BucketAccessorTests: RedBlackTreeTestCase {
     )
     for i in 0 ..< capacity {
       accessor[i]
-        .initialize(to: .create(tag: .zero, nullptr: UnsafeNode.nullptr))
+        .initialize(to: .create(tag: .zero, nullptr: _UnsafeNode.nullptr))
       accessor[i].__value_(as: _PayloadValue.self).initialize(to: .zero)
     }
     // This is an example of a performance test case.

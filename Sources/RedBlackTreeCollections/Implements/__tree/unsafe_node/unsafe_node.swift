@@ -112,10 +112,11 @@
 @_documentation(visibility: internal)
 public struct _UnsafeNode {
 
-  public typealias Pointer = UnsafeMutablePointer<_UnsafeNode>
+  @usableFromInline
+  package typealias Pointer = UnsafeMutablePointer<_UnsafeNode>
 
   @inlinable
-  public init(
+  package init(
     ___tracking_tag: _TrackingTag,
     __left_: Pointer,
     __right_: Pointer,
@@ -162,12 +163,15 @@ public struct _UnsafeNode {
   // 特殊値:
   // - `nullptr` は `-2`
   // - `end` は `-1`
-  public var ___tracking_tag: _TrackingTag
+  @usableFromInline
+  package var ___tracking_tag: _TrackingTag
 
   #if USE_COMPACT_NODE_METADATA
-    public typealias Seal = UInt16
+    @usableFromInline
+    package typealias Seal = UInt16
   #else
-    public typealias Seal = UInt32
+    @usableFromInline
+    package typealias Seal = UInt32
   #endif
 
   // salt付きに変更することで、まったく縁の無い木のノードを受け付けにくくすることができる
@@ -180,7 +184,8 @@ public struct _UnsafeNode {
   // 循環に問題ないことが判明すると循環を選択しがち。
   // 当初は循環を想定していたが、AIからの懸念を受けて一度は上限で止める方式を導入した。
   // その後、問題の整理を進め、循環でよいことを相談・確認したうえで元の方式に戻した。
-  public var ___recycle_count: Seal = 0
+  @usableFromInline
+  package var ___recycle_count: Seal = 0
 
   // Indicates whether the payload stored after this node is currently loaded.
   //
@@ -195,7 +200,8 @@ public struct _UnsafeNode {
   // `true` の場合、ペイロードは初期化済みで解放対象となる。
   // `false` の場合、ペイロードは未使用または回収済み。
   //
-  public var ___has_payload_content: Bool
+  @usableFromInline
+  package var ___has_payload_content: Bool
 
   // MARK: - Color
 
@@ -207,7 +213,8 @@ public struct _UnsafeNode {
   //
   // 赤黒木ノードの色を表すフラグ。
   // `true` の場合は黒、`false` の場合は赤。
-  public var __is_black_: Bool = false
+  @usableFromInline
+  package var __is_black_: Bool = false
 
   // MARK: - Tree Links
 
@@ -216,21 +223,24 @@ public struct _UnsafeNode {
   // ---
   //
   // 赤黒木ノードの左の子ノードを指すポインタ。
-  public var __left_: Pointer
+  @usableFromInline
+  package var __left_: Pointer
 
   // Right child pointer of this red-black tree node.
   //
   // ---
   //
   // 赤黒木ノードの右の子ノードを指すポインタ。
-  public var __right_: Pointer
+  @usableFromInline
+  package var __right_: Pointer
 
   // Parent pointer of this red-black tree node.
   //
   // ---
   //
   // 赤黒木ノードの親ノードを指すポインタ。
-  public var __parent_: Pointer
+  @usableFromInline
+  package var __parent_: Pointer
 }
 
 extension _UnsafeNode {

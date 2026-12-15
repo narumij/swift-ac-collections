@@ -82,7 +82,7 @@ extension UnsafeMutablePointer where Pointee == _UnsafeNode {
 
 extension _UnsafeNode {
 
-  /// `UnsafeNode`と`Payload`を隣接配置するときに領域全体へ要求するalignmentを返す。
+  /// `_UnsafeNode`と`Payload`を隣接配置するときに領域全体へ要求するalignmentを返す。
   ///
   /// メモリ上では次の組を連続して配置する。
   ///
@@ -102,7 +102,7 @@ extension _UnsafeNode {
     max(MemoryLayout<Self>.alignment, MemoryLayout<Payload>.alignment)
   }
 
-  /// `UnsafeNode`と`Payload`一組から次の組までのbyte strideを返す。
+  /// `_UnsafeNode`と`Payload`一組から次の組までのbyte strideを返す。
   ///
   /// 単純な`Node.stride + Payload.stride`を、両型に必要なalignmentの倍数へ
   /// 切り上げる。これにより先頭のNodeと直後のPayloadが整列していれば、後続する
@@ -125,7 +125,7 @@ extension _UnsafeNode {
     return (size + alignment - 1) / alignment * alignment
   }
 
-  /// alignment調整前のslot領域から、最初の`UnsafeNode`の位置を求める。
+  /// alignment調整前のslot領域から、最初の`_UnsafeNode`の位置を求める。
   ///
   /// `__value_`はNode直後をPayloadとして扱う。このためNodeだけを先に整列すると、
   /// PayloadのalignmentがNodeより強い場合にPayloadが未整列になる。ここではPayloadの
@@ -147,7 +147,7 @@ extension _UnsafeNode {
   ///   - payload: Nodeへ積載する型。
   /// - Returns: `node(0)`の開始アドレス。
   ///
-  /// - Important: `storage`は少なくとも`UnsafeNode`のalignmentを満たす必要がある。
+  /// - Important: `storage`は少なくとも`_UnsafeNode`のalignmentを満たす必要がある。
   ///   また呼び出し側は戻り値以降に、要求capacity分の領域が確保済みであることを
   ///   保証しなければならない。
   @inlinable

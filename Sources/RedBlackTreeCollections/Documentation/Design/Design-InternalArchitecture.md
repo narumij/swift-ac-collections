@@ -31,7 +31,7 @@ find / bounds / insert / erase / remove / balancing
                 │
                 ▼
 ノード・ストレージ層
-UnsafeNode / UnsafeTreeV2BufferHeader
+_UnsafeNode / UnsafeTreeV2BufferHeader
 FreshPool / RecyclePool / BucketAllocator
                 │
                 ▼
@@ -65,10 +65,10 @@ _NodePtrSealing / _TieWrap
 - キー比較とノード比較
 
 Set系では `_Key == _PayloadValue` である。
-Dictionary系ではpayloadに `RedBlackTreePair<Key, Value>` を使い、
+Dictionary系ではpayloadに `_RedBlackTreePair<Key, Value>` を使い、
 公開要素との間を変換する。
 
-`RedBlackTreePair`はDictionary/MultiMapの内部保持型であり、Swift 6.2で観測されたtupleの
+`_RedBlackTreePair`はDictionary/MultiMapの内部保持型であり、Swift 6.2で観測されたtupleの
 性能低下を避けながら、公開要素の`(key:value:)` tupleとの往復を担う。keyとmapped valueの
 順序を保持し、`Equatable`、`Hashable`、`Comparable`は両成分のtuple semanticsに従う。
 Codable表現はkey、valueの順のunkeyed containerである。この表現は内部型であっても、
@@ -176,18 +176,18 @@ rootへ戻れること、rootが黒であることを検査する。`__tree_sub_
 
 ## ノードとpayload
 
-`UnsafeNode` は木構造のメタデータを保持する。payloadは、そのalignmentに関わらずノード先頭からstride分だけ進んだ領域に配置され、独自アロケータが管理する。
+`_UnsafeNode` は木構造のメタデータを保持する。payloadは、そのalignmentに関わらずノード先頭からstride分だけ進んだ領域に配置され、独自アロケータが管理する。
 
 概念上の配置は次のとおり。
 
 ```text
-| UnsafeNode | Payload | UnsafeNode | Payload | ...
+| _UnsafeNode | Payload | _UnsafeNode | Payload | ...
 ^`_NodePtr`  ^ value storage
 ```
 
 ノードは左、右、親、色、tracking tag、recycle count、payload有無などを保持する。
 Set系のpayloadはキーそのものであり、Dictionary系は
-`RedBlackTreePair<Key, Value>` である。
+`_RedBlackTreePair<Key, Value>` である。
 
 ## ストレージとアロケータ
 
@@ -227,7 +227,7 @@ CoWによるコピー直後はtracking tagから O(1) で解決できるよう�
 ## Index、Iterator、Range
 
 - `UnsafeIndexV3`: ノードとend nodeのsealed pointerを保持する `_TieWrap` の内部別名
-- `UnsafeIterator`: 現行経路では木のスナップショットを保持してCoW共有する走査実装の名前空間
+- `_UnsafeIterator`: 現行経路では木のスナップショットを保持してCoW共有する走査実装の名前空間
 - `_RawRange`: 解決済みの内部半開範囲
 - `_RawRangeExpression`: 半開・閉・部分・非有界の内部表現
 - `RedBlackTreeIndexRange<Bound>`: 型付きIndexを端点とする公開側の半開範囲

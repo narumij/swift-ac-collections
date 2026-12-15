@@ -24,7 +24,7 @@ import XCTest
     }
 
     /// 先頭バケツ(headバケツ)の確保サイズで、各種payload型(整数・SIMD・
-    /// `RedBlackTreePair`の組み合わせ)に対し、ヘッダ/begin_ptr/end_node/先頭ノード/
+    /// `_RedBlackTreePair`の組み合わせ)に対し、ヘッダ/begin_ptr/end_node/先頭ノード/
     /// 先頭payloadの全てが正しくアライメントされ、書き込んだバイトパターンが
     /// 重複・越境なく一致すること。
     func testHeadAllocationSize() throws {

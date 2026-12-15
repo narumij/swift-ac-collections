@@ -16,29 +16,29 @@ payloadを配置する規則を記録する。
 この実装が必要とするのは、特定プラットフォーム上のバイト数を設計へ固定することではなく、
 コンパイルされた型の `stride` と `alignment` から一貫して配置を計算することである。
 
-`UnsafeNode`、`_Bucket`、pointer、payloadの具体的なサイズは、architecture、ビルド条件、
+`_UnsafeNode`、`_Bucket`、pointer、payloadの具体的なサイズは、architecture、ビルド条件、
 `USE_COMPACT_NODE_METADATA`、payload型によって変わり得る。したがって、文書中の図は
 fieldの順序やバイト幅を表すABI図ではない。コード上の契約は次の値から導かれる。
 
-- `MemoryLayout<UnsafeNode>.stride`
-- `MemoryLayout<UnsafeNode>.alignment`
+- `MemoryLayout<_UnsafeNode>.stride`
+- `MemoryLayout<_UnsafeNode>.alignment`
 - `MemoryLayout<Payload>.stride`
 - `MemoryLayout<Payload>.alignment`
 - `MemoryLayout<_Bucket>.stride`
 - `MemoryLayout<_Bucket>.alignment`
-- `MemoryLayout<UnsafeMutablePointer<UnsafeNode>>.stride`
-- `MemoryLayout<UnsafeMutablePointer<UnsafeNode>>.alignment`
+- `MemoryLayout<UnsafeMutablePointer<_UnsafeNode>>.stride`
+- `MemoryLayout<UnsafeMutablePointer<_UnsafeNode>>.alignment`
 
 実測値を性能比較へ使う場合は、対象のtoolchain、architecture、コンパイル条件とともに記録する。
 
 ## 一つのelement slot
 
-通常ノードは `UnsafeNode` とpayloadを一つのslotとして配置する。
+通常ノードは `_UnsafeNode` とpayloadを一つのslotとして配置する。
 
 ```text
 slot i
 ┌──────────────────────┬──────────────────────┬───────────────┐
-│ UnsafeNode           │ Payload              │ tail padding  │
+│ _UnsafeNode          │ Payload              │ tail padding  │
 └──────────────────────┴──────────────────────┴───────────────┘
 ^ nodeAddress          ^ payloadAddress       ^ next nodeAddress
 ```
@@ -46,13 +46,13 @@ slot i
 記号を次のように置く。
 
 ```text
-N = MemoryLayout<UnsafeNode>.stride
+N = MemoryLayout<_UnsafeNode>.stride
 P = MemoryLayout<Payload>.stride
-A = max(UnsafeNode.alignment, Payload.alignment)
+A = max(_UnsafeNode.alignment, Payload.alignment)
 S = alignUp(N + P, to: A)
 ```
 
-`_MemoryLayout.init(UnsafeNode.self, Payload.self)` が保持するpair layoutは、
+`_MemoryLayout.init(_UnsafeNode.self, Payload.self)` が保持するpair layoutは、
 `alignment = A`、`stride = S` である。`A` は2の累乗であるため、実装では
 次の式で切り上げている。
 
@@ -68,7 +68,7 @@ payload(i) = node(i) + N
 ```
 
 payloadアクセスに使う `p.advanced(by: 1)` は、typed pointerを
-`MemoryLayout<UnsafeNode>.stride` だけ進める。このため、NodeとPayloadの間へ
+`MemoryLayout<_UnsafeNode>.stride` だけ進める。このため、NodeとPayloadの間へ
 paddingを挿入することはできない。payloadのalignmentは、slot列の `start` 自体を
 調整して満たす。
 
@@ -78,7 +78,7 @@ paddingを挿入することはできない。payloadのalignmentは、slot列�
 ## slot列の開始位置
 
 bucket header直後の未調整アドレスを `storage` とする。payloadのalignmentが
-`UnsafeNode` 以下なら、`storage` がそのまま最初のnodeになる。
+`_UnsafeNode` 以下なら、`storage` がそのまま最初のnodeになる。
 
 payloadのalignmentがより大きい場合は、payload位置を先にalignし、そこから
 `N` byte戻った位置をnodeの開始位置にする。
@@ -91,10 +91,10 @@ start        = payloadStart - N
 ```text
 storage
   │  leading gap       slot 0
-  ▼◄────────────►┌────────────┬────────────┐
-                 │ UnsafeNode │ Payload    │
-                 └────────────┴────────────┘
-                 ^            ^ aligned to Payload.alignment
+  ▼◄────────────►┌─────────────┬────────────┐
+                 │ _UnsafeNode │ Payload    │
+                 └─────────────┴────────────┘
+                 ^             ^ aligned to Payload.alignment
                  start
 ```
 
@@ -177,21 +177,21 @@ bucket先頭はNodeとPayloadのうち厳しい方のalignmentを満たす。同
 
 ```text
 MemoryLayout<_Bucket>.alignment <= A
-MemoryLayout<UnsafeMutablePointer<UnsafeNode>>.alignment <= A
+MemoryLayout<UnsafeMutablePointer<_UnsafeNode>>.alignment <= A
 ```
 
 つまりallocationへ渡すalignmentは、実際には同じ領域へ配置する全型のalignmentを
-満たさなければならない。現行実装では `UnsafeNode.alignment` が `_Bucket` とpointerの
+満たさなければならない。現行実装では `_UnsafeNode.alignment` が `_Bucket` とpointerの
 alignment以上であることを前提として、pair layoutの `A` をそのまま使用している。
 
 加えて、slot列の開始位置を調整することで次を同時に成立させる。
 
-- `node(i)` は `UnsafeNode.alignment` を満たす。
+- `node(i)` は `_UnsafeNode.alignment` を満たす。
 - `payload(i)` は `Payload.alignment` を満たす。
 - `S` は `A` の倍数なので、すべての後続slotでも同じ条件が保たれる。
 
 この推論はSwiftが返すalignmentが2の累乗であることと、`N` が
-`UnsafeNode.alignment` の倍数であることに依存する。
+`_UnsafeNode.alignment` の倍数であることに依存する。
 
 ## 初期化状態は配置と別に管理する
 
@@ -202,10 +202,10 @@ alignment以上であることを前提として、pair layoutの `A` をその�
 | `_Bucket` | bucket作成時 | bucket解放時 |
 | begin pointer | primary bucket作成時 | primary bucket解放時 |
 | end node | primary bucket作成時 | primary bucket解放時 |
-| 通常の`UnsafeNode` | Fresh Poolから初回取得時 | 使用歴のあるslotをbucket解放時に走査 |
+| 通常の`_UnsafeNode` | Fresh Poolから初回取得時 | 使用歴のあるslotをbucket解放時に走査 |
 | payload | nodeを要素として構築するとき | `___has_payload_content == true` のとき |
 
-Recycle Pool上のslotには初期化済みの `UnsafeNode` が残るが、payloadは破棄済みである。
+Recycle Pool上のslotには初期化済みの `_UnsafeNode` が残るが、payloadは破棄済みである。
 したがってslotのアドレスだけからpayloadを読み出してはならず、
 `___has_payload_content` とpoolの状態を守る必要がある。
 
@@ -238,13 +238,13 @@ tracking tag順に単一primary bucketへ再配置されるため、再び `star
 
 ## 維持すべき不変条件
 
-- payloadは常に対応する `UnsafeNode` の直後、`p.advanced(by: 1)` にある。
+- payloadは常に対応する `_UnsafeNode` の直後、`p.advanced(by: 1)` にある。
 - slot strideはNodeとPayloadのstrideの和をpair alignmentへ切り上げた値である。
 - slot列のstartはNodeとPayloadの双方のalignmentを満たす。
 - primary bucketだけがbegin pointerとend nodeを持つ。
 - capacity 0のprimary bucketにもbegin pointerとend nodeが存在する。
 - secondary bucketのcapacityは1以上である。
-- raw allocationのalignmentは、`_Bucket`、begin pointer、`UnsafeNode`、payloadの
+- raw allocationのalignmentは、`_Bucket`、begin pointer、`_UnsafeNode`、payloadの
   すべてのalignmentを満たす。
 - 初期化されていないslotをtyped valueとして読み書きまたは破棄しない。
 - payloadは `___has_payload_content` がtrueの場合だけ読み出し・破棄する。
@@ -254,8 +254,8 @@ tracking tag順に単一primary bucketへ再配置されるため、再び `star
 
 次の変更はメモリレイアウト全体の再検証を必要とする。
 
-- `UnsafeNode` または `_Bucket` のfield、型、コンパイル条件を変える。
-- `_Bucket`、pointer、`UnsafeNode`のalignmentの大小関係を変える。
+- `_UnsafeNode` または `_Bucket` のfield、型、コンパイル条件を変える。
+- `_Bucket`、pointer、`_UnsafeNode`のalignmentの大小関係を変える。
 - payload位置を `p.advanced(by: 1)` 以外へ変える。
 - pair strideまたはstart alignmentの算式を変える。
 - primary bucketのbegin pointer、end nodeの順序を変える。
@@ -264,17 +264,17 @@ tracking tag順に単一primary bucketへ再配置されるため、再び `star
 
 変更時には少なくとも次を確認する。
 
-1. alignmentが `UnsafeNode` より小さい、等しい、大きいpayloadでstartが正しい。
+1. alignmentが `_UnsafeNode` より小さい、等しい、大きいpayloadでstartが正しい。
 2. capacity 0、1、複数の確保量が領域末尾を越えない。
 3. capacityが1以上なら、最後のpayloadの末尾とallocationの末尾が一致する。
 4. `node(i)` と `payload(i)` が各型のalignmentを満たす。
 5. queue、accessor、traverser、iterator、deinitializerが同じslotを指す。
 6. Fresh、live、Recycleの各状態で初期化と破棄が一度ずつ対応する。
-7. build configurationごとの `UnsafeNode` レイアウト差を前提にしても算式が成立する。
+7. build configurationごとの `_UnsafeNode` レイアウト差を前提にしても算式が成立する。
 
 ### 参照計算と塗り分けによる検証
 
-`UnsafeNode`の参照レイアウト計算は、原木だけを使うfixtureが生メモリを確保するための
+`_UnsafeNode`の参照レイアウト計算は、原木だけを使うfixtureが生メモリを確保するための
 リファレンス実装である。製品側の`RawBuffer`計算とは別の入口から、pair alignment、
 pair stride、prefixを含む確保byte数、および最初のnode位置が一致することを照合する。
 

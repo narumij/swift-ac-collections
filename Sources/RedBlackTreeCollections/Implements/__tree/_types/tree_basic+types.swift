@@ -159,7 +159,7 @@ where _PayloadValue == _Key {}
 // DictionaryやMultiMapは積載型と比較型は互いに異なり、対応値型がある
 public protocol _KeyValueBaseType: ~Copyable, _BaseType & _MappedValueType {}
 
-// DictionaryやMultiMapは積載型にRedBlackTreePairを用いる
+// DictionaryやMultiMapは積載型に_RedBlackTreePairを用いる
 public protocol _PairBaseType: ~Copyable, _KeyValueBaseType
 where _PayloadValue == _RedBlackTreePair<_Key, _MappedValue> {}
 

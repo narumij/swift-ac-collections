@@ -136,7 +136,7 @@ final class TreeFoundamentalValueTests: TreeTestCase {
     XCTAssertTrue(TreeNodeOnlyFixture.MultiSealKey.isMulti)
   }
 
-  /// `RedBlackTreePair`の同値性・hash・辞書順比較がtupleの両成分に従うこと。
+  /// `_RedBlackTreePair`の同値性・hash・辞書順比較がtupleの両成分に従うこと。
   func testRedBlackTreePair_valueSemanticsFollowTuple() {
     let a = PairBase.__payload_((key: "a", value: 2))
     let same = PairBase.__payload_((key: "a", value: 2))

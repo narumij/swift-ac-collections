@@ -33,8 +33,8 @@ RedBlackTreeCollectionsは、生ポインタと独自アロケータを使って
 
 | 層 | 主な型 | 役割 |
 | --- | --- | --- |
-| raw | `UnsafeMutablePointer<UnsafeNode>` | 所有中の内部処理で使う最速経路 |
-| safe result | `_SafePtr` | 生ポインタまたは `SealError` を伝える |
+| raw | `UnsafeMutablePointer<_UnsafeNode>` | 所有中の内部処理で使う最速経路 |
+| safe result | `_SafePtr` | 生ポインタまたは `_SealError` を伝える |
 | sealed | `_NodePtrSealing` / `_SealedPtr` | アドレスとノード世代を組にする |
 | tree tied | `_TieWrap` / `UnsafeIndexV3` | ノードとend nodeのsealed pointerを保持する |
 | public index | `RedBlackTreeKeyOnlyIndex` / `RedBlackTreeKeyValueIndex` | 要素型に対応した公開Index。内部に`UnsafeIndexV3`を保持する |
@@ -94,7 +94,7 @@ CoWで分岐した木が生き残っていれば、対応ノードとして解�
 
 ## エラー表現
 
-ポインタ検証は `SealError` で失敗理由を運ぶ。主な区分は次のとおりである。
+ポインタ検証は `_SealError` で失敗理由を運ぶ。主な区分は次のとおりである。
 
 - `.null`: 想定外のnull pointer
 - `.garbaged`: payloadが破棄されたノード
@@ -179,7 +179,7 @@ Index生成はノードとend nodeの情報を読み取って値を作る。共�
 - DebugとReleaseの両方で検証経路が成立すること
 - sanitizerおよび削除・再利用を繰り返すテストで問題がないこと
 
-通常ケースは、`_SafePtr`と`_SealedPtr`が成功値と`SealError`を失わず伝播し、payloadを
+通常ケースは、`_SafePtr`と`_SealedPtr`が成功値と`_SealError`を失わず伝播し、payloadを
 持たないnodeを`.garbaged`として拒否することまで確認する。nodeを再利用した場合は、同じ
 アドレスであっても保存済みsealと現在のrecycle countが一致せず、`.unsealed`になることを
 直接検証する。

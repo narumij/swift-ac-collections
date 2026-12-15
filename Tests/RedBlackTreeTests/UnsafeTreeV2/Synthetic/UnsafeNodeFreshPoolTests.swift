@@ -21,7 +21,7 @@ struct FreshPoolFixture<_PayloadValue>: _FreshPool {
 
   }
 
-  typealias _NodePtr = UnsafeMutablePointer<UnsafeNode>
+  typealias _NodePtr = UnsafeMutablePointer<_UnsafeNode>
   var freshBucketHead: _BucketPointer?
   //    var freshBucketCurrent: _BucketPointer?
   var freshBucketLast: _BucketPointer?
@@ -29,7 +29,7 @@ struct FreshPoolFixture<_PayloadValue>: _FreshPool {
   var freshPoolUsedCount: Int = 0
   var count: Int = 0
   var freshBucketCount: Int = 0
-  var nullptr: _NodePtr { UnsafeNode.nullptr }
+  var nullptr: _NodePtr { _UnsafeNode.nullptr }
   var freshBucketAllocator: RedBlackTreeCollections._BucketAllocator
 }
 

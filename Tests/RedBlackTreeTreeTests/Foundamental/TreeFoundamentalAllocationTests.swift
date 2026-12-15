@@ -71,7 +71,7 @@ import XCTest
       XCTAssertEqual(deinitCount, 1)
     }
 
-    /// payloadのalignmentがUnsafeNodeより大きい場合も、型付きポインタが正しく整列すること。
+    /// payloadのalignmentが_UnsafeNodeより大きい場合も、型付きポインタが正しく整列すること。
     func testConstructNode_honorsPayloadAlignment() {
       typealias Payload = SIMD16<Double>
       let fixture = TreeOwnedNodeFixture<Payload>()

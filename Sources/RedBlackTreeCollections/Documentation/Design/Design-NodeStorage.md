@@ -16,7 +16,7 @@ bucketへまとめて確保する。ノード本体とpayloadの配置、特殊�
 
 - 木の管理状態は `UnsafeTreeV2BufferHeader` に置き、ノード領域はbucket群で管理する。
 - 先頭bucketだけが `begin_ptr` とend nodeを持つ。
-- 通常ノードは `UnsafeNode` とpayloadを一組として隣接配置する。
+- 通常ノードは `_UnsafeNode` とpayloadを一組として隣接配置する。
 - 未使用slotはFresh Pool、削除済みslotはRecycle Poolとして管理する。
 - 削除時にはpayloadだけを破棄し、ノード領域は次の挿入へ再利用する。
 - 通常の容量拡張では既存ノードを移動せず、bucketを末尾へ追加する。
@@ -89,34 +89,34 @@ primary bucketはcapacityが0でも作成できる。この場合も木を表現
 
 ## element slotのレイアウト
 
-通常ノードslotは、木構造のmetadataを持つ `UnsafeNode` と、コレクション固有の
+通常ノードslotは、木構造のmetadataを持つ `_UnsafeNode` と、コレクション固有の
 payloadを隣接配置する。
 
 ```text
 element slot
-┌────────────┬──────────────────┐
-│ UnsafeNode │ PayloadValue     │
-└────────────┴──────────────────┘
-^ node ptr   ^ p.advanced(by: 1)
+┌─────────────┬──────────────────┐
+│ _UnsafeNode │ PayloadValue     │
+└─────────────┴──────────────────┘
+^ node ptr    ^ p.advanced(by: 1)
 ```
 
 Set系ではpayloadがキーそのものであり、Dictionary系では
-`RedBlackTreePair<Key, Value>` である。木アルゴリズムはnode pointerを扱い、
+`_RedBlackTreePair<Key, Value>` である。木アルゴリズムはnode pointerを扱い、
 payloadへのアクセスは常にノード直後の領域を使う。
 
 この配置には次の外部不変条件がある。
 
 - payloadは `p.advanced(by: 1)` に置かれる。
 - payloadの開始位置はpayload型のalignmentを満たす。
-- 連続するslotの間隔は `UnsafeNode + PayloadValue` のpair strideに従う。
-- `UnsafeNode` 自身はpaddingやpayload型を知らない。
-- `UnsafeNode` のサイズまたは配置を変える場合、allocator側も同時に更新する。
+- 連続するslotの間隔は `_UnsafeNode + PayloadValue` のpair strideに従う。
+- `_UnsafeNode` 自身はpaddingやpayload型を知らない。
+- `_UnsafeNode` のサイズまたは配置を変える場合、allocator側も同時に更新する。
 
-payloadのalignmentが `UnsafeNode` より大きい場合、allocatorは最初の
-`UnsafeNode` の前へpaddingを入れる。ノードの直後をpayload位置として維持するため、
+payloadのalignmentが `_UnsafeNode` より大きい場合、allocatorは最初の
+`_UnsafeNode` の前へpaddingを入れる。ノードの直後をpayload位置として維持するため、
 paddingはNodeとPayloadの間ではなく、slot列の開始位置に置かれる。
 
-## `UnsafeNode` が保持する情報
+## `_UnsafeNode` が保持する情報
 
 通常ノードは概念上、次の情報を持つ。
 
@@ -144,7 +144,7 @@ Indexの検証については `Design-MemorySafety.md` で扱う。
 ### nullptr
 
 子や親が存在しない状態にはSwiftのoptional pointerではなく、共有された
-`UnsafeNode.nullptr` を使う。通常ノードとは別に確保されたsingletonであり、
+`_UnsafeNode.nullptr` を使う。通常ノードとは別に確保されたsingletonであり、
 tracking tagには特殊値 `.nullptr` が設定される。
 
 ### end node
@@ -197,7 +197,7 @@ begin_ptr ──► minimum node
 ### Fresh Pool
 
 Fresh Poolは各bucketの未使用slotを先頭から供給する。slotを初めて取り出すときに
-`UnsafeNode` を初期化し、`freshPoolUsedCount` に対応するtracking tagを
+`_UnsafeNode` を初期化し、`freshPoolUsedCount` に対応するtracking tagを
 割り当てる。
 
 現在のbucketを使い切ると次のbucketへ進む。容量拡張は新しいbucketをchainの末尾へ
@@ -224,7 +224,7 @@ Recycle Poolから取り出すときは先頭を外し、有効要素数を増�
 ```text
 未使用slot
     │ Fresh Poolから取得
-    │ UnsafeNode初期化・tracking tag割当
+    │ _UnsafeNode初期化・tracking tag割当
     ▼
 有効ノード ◄────────────────────────────┐
     │                                     │
@@ -259,7 +259,7 @@ bucket全体を破棄するとき、allocatorは使用歴のあるノードを�
 
 - payloadが有効なら、型消去されたdeinitializerでpayloadを破棄する。
 - Recycle Pool上のノードはpayload破棄済みなので、二重に破棄しない。
-- その後に `UnsafeNode` 自体をdeinitializeする。
+- その後に `_UnsafeNode` 自体をdeinitializeする。
 - primary bucketではbegin pointerとend nodeも別途deinitializeする。
 - 最後にraw memoryを解放する。
 
@@ -384,9 +384,9 @@ bucketを所有せず、解放時にIndex側の状態を変更する処理もな
 | `_BucketAllocator` | 型別レイアウト計算、raw memory確保、payloadとnodeの破棄 |
 | `_Bucket` | 一つの確保領域のcapacity、使用数、次bucketの保持 |
 | `_BucketQueue` | Fresh Poolとして未使用slotを順に供給 |
-| `UnsafeNode` | 木のリンク、色、tracking metadata、payload初期化状態 |
+| `_UnsafeNode` | 木のリンク、色、tracking metadata、payload初期化状態 |
 
-`UnsafeNode` はpayload型、bucket、所有者を知らない。
+`_UnsafeNode` はpayload型、bucket、所有者を知らない。
 `_BucketAllocator` は赤黒木のリンク構造を知らない。
 `UnsafeTreeV2BufferHeader` が両者を接続する。
 
@@ -398,7 +398,7 @@ bucketを所有せず、解放時にIndex側の状態を変更する処理もな
 - 空の木ではbeginがendを指し、rootがnullptrである。
 - 非空木のrootはend nodeを親に持ち、end nodeの左リンクから参照される。
 - begin pointerは非空木の最小nodeを指す。
-- 通常payloadは対応する `UnsafeNode` の直後にあり、正しくalignされている。
+- 通常payloadは対応する `_UnsafeNode` の直後にあり、正しくalignされている。
 - payloadを持つノードだけをdeinitializeする。
 - payload全体またはfieldの所有権を`move()`したstorageを、通常の削除経路で再度deinitializeしない。
 - unique挿入で拒否した一時nodeを残さず、multi挿入した同値payloadは個別に所有する。
@@ -416,7 +416,7 @@ bucketを所有せず、解放時にIndex側の状態を変更する処理もな
 
 次の変更はレイアウト全体へ影響するため、局所的な修正として扱わない。
 
-- `UnsafeNode` のfield、サイズ、alignmentの変更
+- `_UnsafeNode` のfield、サイズ、alignmentの変更
 - payload位置またはpair strideの変更
 - primary bucketのbegin pointerまたはend nodeの配置変更
 - tracking tagの採番方法の変更

@@ -61,7 +61,7 @@ final class TreeFoundamentalSafePtrTests: TreeTestCase, _UnsafeNodePtrType {
     XCTAssertTrue(successA != failureNull)
   }
 
-  /// `UnsafeMutablePointer<UnsafeNode>.unchecked`が常に`.success(self)`を返すこと。
+  /// `UnsafeMutablePointer<_UnsafeNode>.unchecked`が常に`.success(self)`を返すこと。
   func testPointer_unchecked_alwaysSucceeds() {
     var fixture = makeFixture()
     let node = fixture.node(0)

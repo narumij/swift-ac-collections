@@ -158,7 +158,7 @@ UnsafeTreeV2BufferHeaderが木構造とallocator、pool、寿命管理の境界�
 
 ### [ノードストレージの設計](Design-NodeStorage.md)
 
-primary/secondary bucket、UnsafeNode + Payloadのレイアウト、
+primary/secondary bucket、_UnsafeNode + Payloadのレイアウト、
 Fresh Pool、Recycle Pool、特殊ノード、容量拡張、CoW時の再配置を説明する。
 この実装の物理的な土台を扱う。
 

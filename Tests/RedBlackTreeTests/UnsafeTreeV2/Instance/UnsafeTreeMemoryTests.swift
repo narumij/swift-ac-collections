@@ -18,7 +18,7 @@ final class UnsafeTreeMemoryTests: RedBlackTreeTestCase {
     // Put teardown code here. This method is called after the invocation of each test method in the class.
   }
 
-  /// `_UnsafeNode`/`_Bucket`のサイズが64バイト以内であり、各`RedBlackTreePair`の
+  /// `_UnsafeNode`/`_Bucket`のサイズが64バイト以内であり、各`_RedBlackTreePair`の
   /// 組み合わせが期待通りのサイズになること。
   func testSizes() throws {
     XCTAssertLessThanOrEqual(MemoryLayout<_UnsafeNode>.size, 64)
@@ -59,7 +59,7 @@ final class UnsafeTreeMemoryTests: RedBlackTreeTestCase {
     )
   }
 
-  /// 各`RedBlackTreePair`の組み合わせのアライメント・歩幅が期待値と一致すること。
+  /// 各`_RedBlackTreePair`の組み合わせのアライメント・歩幅が期待値と一致すること。
   func testPairAlignmentsAndStrides() throws {
     XCTAssertEqual(MemoryLayout<_RedBlackTreePair<Int32, Int32>>.alignment, 4)
     XCTAssertEqual(MemoryLayout<_RedBlackTreePair<Int32, Int32>>.stride, 8)

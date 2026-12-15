@@ -34,7 +34,7 @@ final class KeyValueComparerTests: RedBlackTreeTestCase, _KeyValueTrait, UniqueM
 
   let keys: [_Key] = (0..<3).map { .init(internalKey: $0) }
 
-  // KeyValueTraitが継承する製品側の既定比較を、独自のComparableキーで確認する。
+  // _KeyValueTraitが継承する製品側の既定比較を、独自のComparableキーで確認する。
   func testDefaultValueComparisonUsesKeyOrdering() throws {
 
     XCTAssertTrue(Self.value_comp(keys[0], keys[1]))

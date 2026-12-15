@@ -30,7 +30,8 @@ extension UnsafeIterator {
     Source.Element == UnsafeMutablePointer<_UnsafeNode>,
     Source: IteratorProtocol
   {
-    public var _source: Source
+    @usableFromInline
+    var _source: Source
 
     @inlinable
     public init(source: Source) {

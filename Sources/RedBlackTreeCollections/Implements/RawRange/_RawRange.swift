@@ -20,7 +20,8 @@
 //
 //===----------------------------------------------------------------------===//
 
-public struct _RawRange<Bound> {
+@usableFromInline
+package struct _RawRange<Bound> {
 
   @usableFromInline
   package var lowerBound: Bound

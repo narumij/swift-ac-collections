@@ -24,7 +24,7 @@ extension UnsafeIterator {
 
   public struct _MappedValue<Base, Source>:
     _UnsafeNodePtrType,
-    UnsafeAssosiatedIterator,
+    _UnsafeAssosiatedIterator,
     IteratorProtocol,
     Sequence
   where

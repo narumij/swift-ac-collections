@@ -24,7 +24,7 @@ extension UnsafeIterator {
 
   public struct _Key<Base: ___TreeBase, Source>:
     _UnsafeNodePtrType,
-    UnsafeAssosiatedIterator,
+    _UnsafeAssosiatedIterator,
     IteratorProtocol,
     Sequence
   where

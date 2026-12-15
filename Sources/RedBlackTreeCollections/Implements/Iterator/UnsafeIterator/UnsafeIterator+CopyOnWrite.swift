@@ -28,7 +28,7 @@ extension UnsafeIterator {
     IteratorProtocol,
     Sequence
   where
-    Source: UnsafeAssosiatedIterator
+    Source: _UnsafeAssosiatedIterator
   {
     public typealias Base = Source.Base
     

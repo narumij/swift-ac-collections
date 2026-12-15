@@ -21,14 +21,14 @@
 //===----------------------------------------------------------------------===//
 
 @usableFromInline
-package typealias _SealedTag = Result<_TrackingTagSealing, SealError>
+package typealias _SealedTag = Result<_TrackingTagSealing, _SealError>
 
 // トラッキング番号解決の補助データ構造
 @frozen
 @usableFromInline
 package enum _TrackingTagSealing: Equatable {
   case end
-  case tag(raw: _TrackingTag, seal: UnsafeNode.Seal)
+  case tag(raw: _TrackingTag, seal: _UnsafeNode.Seal)
 }
 
 extension _TrackingTagSealing {
@@ -36,7 +36,7 @@ extension _TrackingTagSealing {
   // - Parameter raw
   // `_TrackingTag`はIntのエイリアス
   @inlinable
-  static func seal(raw: _TrackingTag, seal: UnsafeNode.Seal) -> Self {
+  static func seal(raw: _TrackingTag, seal: _UnsafeNode.Seal) -> Self {
     switch raw {
     case .end:
       return .end

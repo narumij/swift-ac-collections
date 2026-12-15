@@ -132,7 +132,7 @@
 
   extension Graphviz {
 
-    /// ノードに表示する値。`RedBlackTreePair`は型名を省き、キーと値の組だけを表示します。
+    /// ノードに表示する値。`_RedBlackTreePair`は型名を省き、キーと値の組だけを表示します。
     static func valueText(_ value: Any) -> String {
       let children = Mirror(reflecting: value).children
       if children.count == 1, let child = children.first, child.label == "tuple" {

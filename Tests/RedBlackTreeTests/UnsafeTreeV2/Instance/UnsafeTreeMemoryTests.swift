@@ -18,23 +18,23 @@ final class UnsafeTreeMemoryTests: RedBlackTreeTestCase {
     // Put teardown code here. This method is called after the invocation of each test method in the class.
   }
 
-  /// `UnsafeNode`/`_Bucket`のサイズが64バイト以内であり、各`RedBlackTreePair`の
+  /// `_UnsafeNode`/`_Bucket`のサイズが64バイト以内であり、各`_RedBlackTreePair`の
   /// 組み合わせが期待通りのサイズになること。
   func testSizes() throws {
-    XCTAssertLessThanOrEqual(MemoryLayout<UnsafeNode>.size, 64)
+    XCTAssertLessThanOrEqual(MemoryLayout<_UnsafeNode>.size, 64)
     XCTAssertLessThanOrEqual(MemoryLayout<_Bucket>.size, 64)
 
-    XCTAssertEqual(MemoryLayout<RedBlackTreePair<Int32, Int32>>.size, 8)
-    XCTAssertEqual(MemoryLayout<RedBlackTreePair<Int32, Int>>.size, 16)
-    XCTAssertEqual(MemoryLayout<RedBlackTreePair<Int, Int32>>.size, 12)
-    XCTAssertEqual(MemoryLayout<RedBlackTreePair<Int, Int>>.size, 16)
-    XCTAssertEqual(MemoryLayout<RedBlackTreePair<Int32, SIMD4<Float>>>.size, 32)
-    XCTAssertEqual(MemoryLayout<RedBlackTreePair<SIMD4<Float>, Int32>>.size, 20)
-    XCTAssertEqual(MemoryLayout<RedBlackTreePair<Int, SIMD4<Int>>>.size, 48)
-    XCTAssertEqual(MemoryLayout<RedBlackTreePair<SIMD4<Int>, Int>>.size, 40)
+    XCTAssertEqual(MemoryLayout<_RedBlackTreePair<Int32, Int32>>.size, 8)
+    XCTAssertEqual(MemoryLayout<_RedBlackTreePair<Int32, Int>>.size, 16)
+    XCTAssertEqual(MemoryLayout<_RedBlackTreePair<Int, Int32>>.size, 12)
+    XCTAssertEqual(MemoryLayout<_RedBlackTreePair<Int, Int>>.size, 16)
+    XCTAssertEqual(MemoryLayout<_RedBlackTreePair<Int32, SIMD4<Float>>>.size, 32)
+    XCTAssertEqual(MemoryLayout<_RedBlackTreePair<SIMD4<Float>, Int32>>.size, 20)
+    XCTAssertEqual(MemoryLayout<_RedBlackTreePair<Int, SIMD4<Int>>>.size, 48)
+    XCTAssertEqual(MemoryLayout<_RedBlackTreePair<SIMD4<Int>, Int>>.size, 40)
   }
 
-  /// Releaseビルドでの`_Bucket`/`UnsafeNode`のサイズ・歩幅が、
+  /// Releaseビルドでの`_Bucket`/`_UnsafeNode`のサイズ・歩幅が、
   /// `USE_COMPACT_NODE_METADATA`の有無それぞれで期待値と一致すること。
   func testStride() throws {
 
@@ -43,64 +43,64 @@ final class UnsafeTreeMemoryTests: RedBlackTreeTestCase {
     #endif
 
     #if !DEBUG && USE_COMPACT_NODE_METADATA
-    XCTAssertEqual(MemoryLayout<UnsafeNode>.stride, 32)
+    XCTAssertEqual(MemoryLayout<_UnsafeNode>.stride, 32)
     #endif
 
     #if !DEBUG && !USE_COMPACT_NODE_METADATA
-    XCTAssertEqual(MemoryLayout<UnsafeNode>.stride, 40)
+    XCTAssertEqual(MemoryLayout<_UnsafeNode>.stride, 40)
     #endif
   }
 
-  /// `UnsafeNode`と`UnsafeTreeV2BufferHeader`のアライメントが一致すること。
+  /// `_UnsafeNode`と`UnsafeTreeV2BufferHeader`のアライメントが一致すること。
   func testAligments0() throws {
     XCTAssertEqual(
-      MemoryLayout<UnsafeNode>.alignment,
+      MemoryLayout<_UnsafeNode>.alignment,
       MemoryLayout<UnsafeTreeV2BufferHeader>.alignment
     )
   }
 
-  /// 各`RedBlackTreePair`の組み合わせのアライメント・歩幅が期待値と一致すること。
+  /// 各`_RedBlackTreePair`の組み合わせのアライメント・歩幅が期待値と一致すること。
   func testPairAlignmentsAndStrides() throws {
-    XCTAssertEqual(MemoryLayout<RedBlackTreePair<Int32, Int32>>.alignment, 4)
-    XCTAssertEqual(MemoryLayout<RedBlackTreePair<Int32, Int32>>.stride, 8)
+    XCTAssertEqual(MemoryLayout<_RedBlackTreePair<Int32, Int32>>.alignment, 4)
+    XCTAssertEqual(MemoryLayout<_RedBlackTreePair<Int32, Int32>>.stride, 8)
 
-    XCTAssertEqual(MemoryLayout<RedBlackTreePair<Int32, Int>>.alignment, 8)
-    XCTAssertEqual(MemoryLayout<RedBlackTreePair<Int32, Int>>.stride, 16)
+    XCTAssertEqual(MemoryLayout<_RedBlackTreePair<Int32, Int>>.alignment, 8)
+    XCTAssertEqual(MemoryLayout<_RedBlackTreePair<Int32, Int>>.stride, 16)
 
-    XCTAssertEqual(MemoryLayout<RedBlackTreePair<Int, Int32>>.alignment, 8)
-    XCTAssertEqual(MemoryLayout<RedBlackTreePair<Int, Int32>>.stride, 16)
+    XCTAssertEqual(MemoryLayout<_RedBlackTreePair<Int, Int32>>.alignment, 8)
+    XCTAssertEqual(MemoryLayout<_RedBlackTreePair<Int, Int32>>.stride, 16)
 
-    XCTAssertEqual(MemoryLayout<RedBlackTreePair<Int, Int>>.alignment, 8)
-    XCTAssertEqual(MemoryLayout<RedBlackTreePair<Int, Int>>.stride, 16)
+    XCTAssertEqual(MemoryLayout<_RedBlackTreePair<Int, Int>>.alignment, 8)
+    XCTAssertEqual(MemoryLayout<_RedBlackTreePair<Int, Int>>.stride, 16)
 
     XCTAssertEqual(
-      MemoryLayout<RedBlackTreePair<Int32, SIMD4<Float>>>.alignment,
+      MemoryLayout<_RedBlackTreePair<Int32, SIMD4<Float>>>.alignment,
       16
     )
     XCTAssertEqual(
-      MemoryLayout<RedBlackTreePair<Int32, SIMD4<Float>>>.stride,
+      MemoryLayout<_RedBlackTreePair<Int32, SIMD4<Float>>>.stride,
       32
     )
 
     XCTAssertEqual(
-      MemoryLayout<RedBlackTreePair<SIMD4<Float>, Int32>>.alignment,
+      MemoryLayout<_RedBlackTreePair<SIMD4<Float>, Int32>>.alignment,
       16
     )
     XCTAssertEqual(
-      MemoryLayout<RedBlackTreePair<SIMD4<Float>, Int32>>.stride,
+      MemoryLayout<_RedBlackTreePair<SIMD4<Float>, Int32>>.stride,
       32
     )
 
     XCTAssertEqual(
-      MemoryLayout<RedBlackTreePair<Int, SIMD4<Int>>>.alignment,
+      MemoryLayout<_RedBlackTreePair<Int, SIMD4<Int>>>.alignment,
       16
     )
-    XCTAssertEqual(MemoryLayout<RedBlackTreePair<Int, SIMD4<Int>>>.stride, 48)
+    XCTAssertEqual(MemoryLayout<_RedBlackTreePair<Int, SIMD4<Int>>>.stride, 48)
 
     XCTAssertEqual(
-      MemoryLayout<RedBlackTreePair<SIMD4<Int>, Int>>.alignment,
+      MemoryLayout<_RedBlackTreePair<SIMD4<Int>, Int>>.alignment,
       16
     )
-    XCTAssertEqual(MemoryLayout<RedBlackTreePair<SIMD4<Int>, Int>>.stride, 48)
+    XCTAssertEqual(MemoryLayout<_RedBlackTreePair<SIMD4<Int>, Int>>.stride, 48)
   }
 }

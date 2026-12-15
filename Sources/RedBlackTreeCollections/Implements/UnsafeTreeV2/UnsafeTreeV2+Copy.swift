@@ -149,7 +149,7 @@ extension UnsafeTreeV2BufferHeader {
 
     // ノードを新ノードで再構築するメソッド内ユーティリティ
     @inline(__always)
-    func node(_ s: borrowing UnsafeNode) -> UnsafeNode {
+    func node(_ s: borrowing _UnsafeNode) -> _UnsafeNode {
       // 値は別途管理
       return .init(
         ___tracking_tag: s.___tracking_tag,

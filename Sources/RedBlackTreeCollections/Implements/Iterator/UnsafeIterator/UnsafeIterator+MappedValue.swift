@@ -20,24 +20,24 @@
 //
 //===----------------------------------------------------------------------===//
 
-extension UnsafeIterator {
+extension _UnsafeIterator {
 
   public struct _MappedValue<Base, Source>:
     _UnsafeNodePtrType,
-    UnsafeAssosiatedIterator,
+    _UnsafeAssosiatedIterator,
     IteratorProtocol,
     Sequence
   where
-    Base: ___TreeBase & PairValueTrait,
+    Base: ___TreeBase & _PairValueTrait,
     Source: IteratorProtocol,
-    Source.Element == UnsafeMutablePointer<UnsafeNode>
+    Source.Element == UnsafeMutablePointer<_UnsafeNode>
   {
-    public
-      var _source: Source
+    @usableFromInline
+    var _source: Source
 
     @inlinable
-    public init(source: Source) {
-      self._source = source
+    public init(_source: Source) {
+      self._source = _source
     }
 
     @inlinable
@@ -53,4 +53,4 @@ extension UnsafeIterator {
   }
 }
 
-extension UnsafeIterator._MappedValue: @unchecked Sendable where Base._Key: Sendable, Base._MappedValue: Sendable {}
+extension _UnsafeIterator._MappedValue: @unchecked Sendable where Base._Key: Sendable, Base._MappedValue: Sendable {}

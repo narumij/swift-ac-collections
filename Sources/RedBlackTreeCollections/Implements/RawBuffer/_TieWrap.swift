@@ -22,7 +22,8 @@
 
 // 結束バンド V3
 @frozen
-public struct _TieWrap {
+@usableFromInline
+package struct _TieWrap {
   
   @usableFromInline
   package typealias RawValue = _NodePtrSealing
@@ -34,7 +35,7 @@ public struct _TieWrap {
   let end: End
 
   @inlinable
-  package init(rawValue: RawValue, end: UnsafeMutablePointer<UnsafeNode>) {
+  package init(rawValue: RawValue, end: UnsafeMutablePointer<_UnsafeNode>) {
     self.rawValue = rawValue
     self.end = .init(end: end)
   }
@@ -57,7 +58,7 @@ extension _TieWrap: Hashable {
 extension _TieWrap {
 
   @inlinable
-  package var _purified: Result<Self, SealError> {
+  package var _purified: Result<Self, _SealError> {
     rawValue.isUnsealed ? .failure(.unsealed) : .success(self)
   }
 }
@@ -73,7 +74,7 @@ extension _TieWrap {
 extension _TieWrap {
 
   @usableFromInline
-  package typealias _NodePtr = UnsafeMutablePointer<UnsafeNode>
+  package typealias _NodePtr = UnsafeMutablePointer<_UnsafeNode>
 
   @inlinable
   @inline(__always)
@@ -153,7 +154,7 @@ extension _NodePtrSealing {
 extension _NodePtrSealing {
 
   @inlinable
-  package func band<Base>(_ __tree_: UnsafeTreeV2<Base>) -> Result<_TieWrap, SealError>
+  package func band<Base>(_ __tree_: UnsafeTreeV2<Base>) -> Result<_TieWrap, _SealError>
   { .success(.init(rawValue: self, end: __tree_.end)) }
 }
 #endif

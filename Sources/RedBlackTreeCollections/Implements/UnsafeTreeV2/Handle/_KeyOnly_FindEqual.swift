@@ -36,7 +36,7 @@
       self.header = header
     }
 
-    public typealias _NodePtr = UnsafeMutablePointer<UnsafeNode>
+    public typealias _NodePtr = UnsafeMutablePointer<_UnsafeNode>
     public typealias _NodeRef = UnsafeMutablePointer<_NodePtr>
 
     @usableFromInline let header: UnsafeMutablePointer<UnsafeTreeV2BufferHeader>

@@ -23,7 +23,7 @@
 extension UnsafeTreeV2: Hashable where _PayloadValue: Hashable {
 
   @inlinable
-  public func hash(into hasher: inout Hasher) {
+  package func hash(into hasher: inout Hasher) {
     hasher.combine(count)
     for __p in unsafeSequence(__begin_node_, __end_node) {
       hasher.combine(Base.__payload_(__p))

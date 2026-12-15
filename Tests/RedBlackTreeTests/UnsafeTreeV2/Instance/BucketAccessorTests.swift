@@ -18,7 +18,6 @@ final class BucketAccessorTests: RedBlackTreeTestCase {
     // Put teardown code here. This method is called after the invocation of each test method in the class.
   }
 
-  #if !DEBUG
   #if ENABLE_PERFORMANCE_TESTING && ENABLE_HEAVY_PERFORMANCE_TEST
   /// `_BucketAccessor`による要素アクセスの速度を測る性能テスト(仕様確認ではない)。
   func testPerformanceExample() throws {
@@ -44,7 +43,7 @@ final class BucketAccessorTests: RedBlackTreeTestCase {
     )
     for i in 0 ..< capacity {
       accessor[i]
-        .initialize(to: .create(tag: .zero, nullptr: UnsafeNode.nullptr))
+        .initialize(to: .create(tag: .zero, nullptr: _UnsafeNode.nullptr))
       accessor[i].__value_(as: _PayloadValue.self).initialize(to: .zero)
     }
     // This is an example of a performance test case.
@@ -57,6 +56,5 @@ final class BucketAccessorTests: RedBlackTreeTestCase {
     }
     storage.deallocate()
   }
-  #endif
   #endif
 }

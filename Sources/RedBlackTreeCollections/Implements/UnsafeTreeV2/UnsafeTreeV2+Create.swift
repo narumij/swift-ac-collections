@@ -37,7 +37,7 @@ extension UnsafeTreeV2 {
   ) -> UnsafeTreeV2 {
     nodeCapacity == 0
       ? _createWithEmptySingleton()
-      : _createWithNewBuffer(minimumCapacity: Swift.max(nodeCapacity, 1), nullptr: UnsafeNode.nullptr)
+      : _createWithNewBuffer(minimumCapacity: Swift.max(nodeCapacity, 1), nullptr: _UnsafeNode.nullptr)
   }
 
   // シングルトンバッファを用いて高速に生成する
@@ -122,7 +122,7 @@ extension UnsafeTreeV2 where _PayloadValue: Decodable {
   }
 }
 
-extension UnsafeTreeV2 where Base: ScalarValueTrait, _PayloadValue: Decodable {
+extension UnsafeTreeV2 where Base: _ScalarValueTrait, _PayloadValue: Decodable {
 
   // Set向け。重複は最初に出現した方を残して破棄する。
   @inlinable
@@ -134,7 +134,7 @@ extension UnsafeTreeV2 where Base: ScalarValueTrait, _PayloadValue: Decodable {
   }
 }
 
-extension UnsafeTreeV2 where Base: PairValueTrait, _PayloadValue: Decodable {
+extension UnsafeTreeV2 where Base: _PairValueTrait, _PayloadValue: Decodable {
 
   // Dictionary向け。重複キーがあればDecodingError.dataCorruptedを投げる。
   @inlinable

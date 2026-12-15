@@ -21,9 +21,9 @@
 //===----------------------------------------------------------------------===//
 
 @_documentation(visibility: internal)
-public enum UnsafeIterator {}
+public enum _UnsafeIterator {}
 
-extension UnsafeIterator {
+extension _UnsafeIterator {
 
   public typealias ValueObverse<Base> = _CopyOnWrite<_Payload<Base, _Obverse4>>
   where Base: ___TreeBase
@@ -31,19 +31,19 @@ extension UnsafeIterator {
   where Base: ___TreeBase
 
   public typealias KeyObverse<Base> = _CopyOnWrite<_Key<Base, _Obverse4>>
-  where Base: ___TreeBase & PairValueTrait
+  where Base: ___TreeBase & _PairValueTrait
   public typealias KeyReverse<Base> = _CopyOnWrite<_Key<Base, _Reverse4>>
-  where Base: ___TreeBase & PairValueTrait
+  where Base: ___TreeBase & _PairValueTrait
 
   public typealias MappedValueObverse<Base> = _CopyOnWrite<_MappedValue<Base, _Obverse4>>
-  where Base: ___TreeBase & PairValueTrait
+  where Base: ___TreeBase & _PairValueTrait
   public typealias MappedValueReverse<Base> = _CopyOnWrite<_MappedValue<Base, _Reverse4>>
-  where Base: ___TreeBase & PairValueTrait
+  where Base: ___TreeBase & _PairValueTrait
 
   public typealias KeyValueObverse<Base> = _CopyOnWrite<_KeyValue<Base, _Obverse4>>
-  where Base: ___TreeBase & PairValueTrait
+  where Base: ___TreeBase & _PairValueTrait
   public typealias KeyValueReverse<Base> = _CopyOnWrite<_KeyValue<Base, _Reverse4>>
-  where Base: ___TreeBase & PairValueTrait
+  where Base: ___TreeBase & _PairValueTrait
 
   public enum Trap {
 
@@ -53,18 +53,18 @@ extension UnsafeIterator {
     where Base: ___TreeBase
 
     public typealias KeyObverse<Base> = _CopyOnWrite<_Key<Base, _Trap<_Obverse4>>>
-    where Base: ___TreeBase & PairValueTrait
+    where Base: ___TreeBase & _PairValueTrait
     public typealias KeyReverse<Base> = _CopyOnWrite<_Key<Base, _Trap<_Reverse4>>>
-    where Base: ___TreeBase & PairValueTrait
+    where Base: ___TreeBase & _PairValueTrait
 
     public typealias MappedValueObverse<Base> = _CopyOnWrite<_MappedValue<Base, _Trap<_Obverse4>>>
-    where Base: ___TreeBase & PairValueTrait
+    where Base: ___TreeBase & _PairValueTrait
     public typealias MappedValueReverse<Base> = _CopyOnWrite<_MappedValue<Base, _Trap<_Reverse4>>>
-    where Base: ___TreeBase & PairValueTrait
+    where Base: ___TreeBase & _PairValueTrait
 
     public typealias KeyValueObverse<Base> = _CopyOnWrite<_KeyValue<Base, _Trap<_Obverse4>>>
-    where Base: ___TreeBase & PairValueTrait
+    where Base: ___TreeBase & _PairValueTrait
     public typealias KeyValueReverse<Base> = _CopyOnWrite<_KeyValue<Base, _Trap<_Reverse4>>>
-    where Base: ___TreeBase & PairValueTrait
+    where Base: ___TreeBase & _PairValueTrait
   }
 }

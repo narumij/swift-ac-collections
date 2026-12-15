@@ -137,7 +137,7 @@ extension RedBlackTreeBoundExpression {
     }
 
     @inlinable
-    package static func debug(_ e: SealError) -> Self {
+    package static func debug(_ e: _SealError) -> Self {
       .init(_internal: .init(.debug(e)))
     }
   #endif
@@ -209,7 +209,7 @@ extension RedBlackTreeBoundExpression {
     #if DEBUG
       // 性能問題が発生したので、デバッグ便利ケース落ち
       case index(UnsafeIndexV3)
-      case debug(SealError)
+      case debug(_SealError)
     #endif
   }
 }

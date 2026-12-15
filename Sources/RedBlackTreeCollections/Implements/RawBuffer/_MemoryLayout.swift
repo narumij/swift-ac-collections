@@ -70,8 +70,8 @@ extension _MemoryLayout {
   @inlinable
   var _allocationOverhead: Int {
     MemoryLayout<_Bucket>.stride
-      &+ MemoryLayout<UnsafeMutablePointer<UnsafeNode>>.stride
-      &+ MemoryLayout<UnsafeNode>.stride
+      &+ MemoryLayout<UnsafeMutablePointer<_UnsafeNode>>.stride
+      &+ MemoryLayout<_UnsafeNode>.stride
       &+ (alignment &- 1) &* 2
   }
 
@@ -94,7 +94,7 @@ extension MemoryLayout where T: ~Copyable {
   static var _memoryLayout: _MemoryLayout { .init(stride: stride, alignment: alignment) }
 
   @inlinable
-  static var _pairLayout: _MemoryLayout { .init(UnsafeNode.self, T.self) }
+  static var _pairLayout: _MemoryLayout { .init(_UnsafeNode.self, T.self) }
 }
 
 #if DEBUG

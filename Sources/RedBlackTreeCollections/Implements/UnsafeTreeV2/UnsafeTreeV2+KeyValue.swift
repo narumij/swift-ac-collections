@@ -20,7 +20,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-extension UnsafeTreeV2 where Base: PairValueTrait {
+extension UnsafeTreeV2 where Base: _PairValueTrait {
 
   @inlinable
   @inline(__always)
@@ -109,7 +109,7 @@ extension UnsafeTreeV2 where Base: PairValueTrait {
   }
 }
 
-extension UnsafeTreeV2 where Base: PairValueTrait {
+extension UnsafeTreeV2 where Base: _PairValueTrait {
 
   @inlinable
   internal func ___mapValues<Other>(
@@ -117,7 +117,7 @@ extension UnsafeTreeV2 where Base: PairValueTrait {
     _ __last: _NodePtr,
     _ transform: (Base._MappedValue) throws -> Other._MappedValue
   ) rethrows -> UnsafeTreeV2<Other>
-  where Other: PairValueTrait, Other._Key == Base._Key {
+  where Other: _PairValueTrait, Other._Key == Base._Key {
     var other = UnsafeTreeV2<Other>.create(minimumCapacity: count)
     var (__parent, __child) = other.___max_ref()
     for __p in unsafeSequence(__first, __last) {
@@ -138,7 +138,7 @@ extension UnsafeTreeV2 where Base: PairValueTrait {
     _ __last: _NodePtr,
     _ transform: (Base._MappedValue) throws -> Other._MappedValue?
   ) rethrows -> UnsafeTreeV2<Other>
-  where Other: PairValueTrait, Other._Key == Base._Key {
+  where Other: _PairValueTrait, Other._Key == Base._Key {
     var other = UnsafeTreeV2<Other>
       ._createWithNewBuffer(minimumCapacity: 2, nullptr: nullptr)
     var (__parent, __child) = other.___max_ref()

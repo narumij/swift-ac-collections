@@ -8,17 +8,17 @@
 import RedBlackTreeCollections
 import XCTest
 
-final class KeyValueComparerTests: RedBlackTreeTestCase, KeyValueTrait, UniqueMultiplicity, _UnsafeNodePtrType {
+final class KeyValueComparerTests: RedBlackTreeTestCase, _KeyValueTrait, UniqueMultiplicity, _UnsafeNodePtrType {
   
-  static func __get_value(_ p: UnsafeMutablePointer<UnsafeNode>) -> _Key {
+  static func __get_value(_ p: UnsafeMutablePointer<_UnsafeNode>) -> _Key {
     p.__value_(as: _PayloadValue.self).pointee.key
   }
   
-  static func __value_(_ p: UnsafeMutablePointer<RedBlackTreeCollections.UnsafeNode>) -> (key: _Key, value: _MappedValue) {
+  static func __value_(_ p: UnsafeMutablePointer<RedBlackTreeCollections._UnsafeNode>) -> (key: _Key, value: _MappedValue) {
     fatalError()
   }
 
-  static func __get_value(_ p: UnsafeMutablePointer<UnsafeNode>) -> UnsafePointer<_Key> {
+  static func __get_value(_ p: UnsafeMutablePointer<_UnsafeNode>) -> UnsafePointer<_Key> {
     __key(UnsafePointer(p.__value_(as: _PayloadValue.self)))
   }
 
@@ -34,7 +34,7 @@ final class KeyValueComparerTests: RedBlackTreeTestCase, KeyValueTrait, UniqueMu
 
   let keys: [_Key] = (0..<3).map { .init(internalKey: $0) }
 
-  // KeyValueTraitが継承する製品側の既定比較を、独自のComparableキーで確認する。
+  // _KeyValueTraitが継承する製品側の既定比較を、独自のComparableキーで確認する。
   func testDefaultValueComparisonUsesKeyOrdering() throws {
 
     XCTAssertTrue(Self.value_comp(keys[0], keys[1]))

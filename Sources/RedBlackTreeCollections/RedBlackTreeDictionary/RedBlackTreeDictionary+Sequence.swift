@@ -87,7 +87,7 @@ extension RedBlackTreeDictionary {
   /// - Returns: An iterator over the dictionary's key-value pairs.
   /// - Complexity: O(1)
   @inlinable
-  public func makeIterator() -> Tree._KeyValues {
+  public func makeIterator() -> RedBlackTreeIterator.KeyValues<Base> {
     .init(start: _start, end: _end, tree: __tree_)
   }
 }

@@ -24,10 +24,10 @@ extension UnsafeTreeV2 {
 
   @inlinable
   mutating func ___copy_range(
-    _ f: UnsafeMutablePointer<UnsafeNode>,
-    _ l: UnsafeMutablePointer<UnsafeNode>,
-    to __parent: UnsafeMutablePointer<UnsafeNode>,
-    _ __child: UnsafeMutablePointer<UnsafeMutablePointer<UnsafeNode>>
+    _ f: UnsafeMutablePointer<_UnsafeNode>,
+    _ l: UnsafeMutablePointer<_UnsafeNode>,
+    to __parent: UnsafeMutablePointer<_UnsafeNode>,
+    _ __child: UnsafeMutablePointer<UnsafeMutablePointer<_UnsafeNode>>
   ) {
     var f = f
     var (__parent, __child) = (__parent, __child)
@@ -201,12 +201,12 @@ extension UnsafeTreeV2 {
   @inlinable
   func __set_intersection_add_output_if_equal(
     _ __may_be_equal: Bool,
-    _ __first1: inout UnsafeMutablePointer<UnsafeNode>,
-    _ __first2: inout UnsafeMutablePointer<UnsafeNode>,
+    _ __first1: inout UnsafeMutablePointer<_UnsafeNode>,
+    _ __first2: inout UnsafeMutablePointer<_UnsafeNode>,
     _ other: UnsafeTreeV2,
     _ __result_: inout UnsafeTreeV2,
-    _ __parent: inout UnsafeMutablePointer<UnsafeNode>,
-    _ __child: inout UnsafeMutablePointer<UnsafeMutablePointer<UnsafeNode>>,
+    _ __parent: inout UnsafeMutablePointer<_UnsafeNode>,
+    _ __child: inout UnsafeMutablePointer<UnsafeMutablePointer<_UnsafeNode>>,
     _ __prev_may_be_equal: inout Bool
   ) {
     if __may_be_equal && __prev_may_be_equal {
@@ -225,10 +225,10 @@ extension UnsafeTreeV2 {
   /// `__value`以上の最初の位置を探す。歩幅を倍にしながら先を見て、行き過ぎたら二分探索で戻る
   @inlinable
   func ___lower_bound_onesided(
-    _ __first: UnsafeMutablePointer<UnsafeNode>,
-    _ __last: UnsafeMutablePointer<UnsafeNode>,
+    _ __first: UnsafeMutablePointer<_UnsafeNode>,
+    _ __last: UnsafeMutablePointer<_UnsafeNode>,
     _ __value: _Key
-  ) -> UnsafeMutablePointer<UnsafeNode> {
+  ) -> UnsafeMutablePointer<_UnsafeNode> {
     var __first = __first
     if __first == __last || !value_comp(__get_value(__first), __value) {
       return __first
@@ -256,10 +256,10 @@ extension UnsafeTreeV2 {
   /// libc++の`__lower_bound_bisecting`と同じ手順で、`__first`から`__len`個の範囲を二分探索する
   @inlinable
   func ___lower_bound_bisecting(
-    _ __first: UnsafeMutablePointer<UnsafeNode>,
+    _ __first: UnsafeMutablePointer<_UnsafeNode>,
     _ __value: _Key,
     _ __len: Int
-  ) -> UnsafeMutablePointer<UnsafeNode> {
+  ) -> UnsafeMutablePointer<_UnsafeNode> {
     var (__first, __len) = (__first, __len)
     while __len != 0 {
       let __l2 = __len / 2

@@ -9,7 +9,7 @@ import RedBlackTreeFixture
 #if DEBUG
   @testable import RedBlackTreeCollections
 
-  /// `UnsafeNode`(原木の参照計算、`RedBlackTreeFixture/UnsafeNodeReferenceFixture.swift`)と
+  /// `_UnsafeNode`(原木の参照計算、`RedBlackTreeFixture/UnsafeNodeReferenceFixture.swift`)と
   /// `RawBuffer`(`_BucketAllocator`の手で最適化された実装、`RawBufferHeadFixture.swift`)が、
   /// 同じpayload型・容量に対して同じメモリ配置を導くことを確認する。
   final class UnsafeNodeRawBufferCrossCheckTests: XCTestCase {
@@ -23,10 +23,10 @@ import RedBlackTreeFixture
         try checkPairStride(Int64.self, capacity: n)
         try checkPairStride(SIMD4<Float>.self, capacity: n)
         try checkPairStride(SIMD4<Int>.self, capacity: n)
-        try checkPairStride(RedBlackTreePair<Int32, Int32>.self, capacity: n)
-        try checkPairStride(RedBlackTreePair<Int32, Int>.self, capacity: n)
-        try checkPairStride(RedBlackTreePair<Int, Int32>.self, capacity: n)
-        try checkPairStride(RedBlackTreePair<Int, SIMD4<Int>>.self, capacity: n)
+        try checkPairStride(_RedBlackTreePair<Int32, Int32>.self, capacity: n)
+        try checkPairStride(_RedBlackTreePair<Int32, Int>.self, capacity: n)
+        try checkPairStride(_RedBlackTreePair<Int, Int32>.self, capacity: n)
+        try checkPairStride(_RedBlackTreePair<Int, SIMD4<Int>>.self, capacity: n)
       }
     }
 
@@ -44,7 +44,7 @@ import RedBlackTreeFixture
       XCTAssertEqual(
         reference.pairStride,
         rawBuffer.pairStride,
-        "\(Payload.self): pairStride differs between UnsafeNode reference and RawBuffer",
+        "\(Payload.self): pairStride differs between _UnsafeNode reference and RawBuffer",
         file: file,
         line: line)
     }
@@ -59,10 +59,10 @@ import RedBlackTreeFixture
         try checkOffsets(Int64.self, capacity: n)
         try checkOffsets(SIMD4<Float>.self, capacity: n)
         try checkOffsets(SIMD4<Int>.self, capacity: n)
-        try checkOffsets(RedBlackTreePair<Int32, Int32>.self, capacity: n)
-        try checkOffsets(RedBlackTreePair<Int32, Int>.self, capacity: n)
-        try checkOffsets(RedBlackTreePair<Int, Int32>.self, capacity: n)
-        try checkOffsets(RedBlackTreePair<Int, SIMD4<Int>>.self, capacity: n)
+        try checkOffsets(_RedBlackTreePair<Int32, Int32>.self, capacity: n)
+        try checkOffsets(_RedBlackTreePair<Int32, Int>.self, capacity: n)
+        try checkOffsets(_RedBlackTreePair<Int, Int32>.self, capacity: n)
+        try checkOffsets(_RedBlackTreePair<Int, SIMD4<Int>>.self, capacity: n)
       }
     }
 

@@ -9,7 +9,7 @@ final class UnsafeNodeMemoryLayoutTests: XCTestCase {
     ^ max(node.alignment, payload.alignment)
     |
     +---------+---------------------+--+---------------------+--+---------------------+--+---------------------+--+
-    |         |      UnsafeNode     |  |       Payload       |  |      UnsafeNode     |  |       Payload       |  |
+    |         |      _UnsafeNode    |  |       Payload       |  |     _UnsafeNode     |  |       Payload       |  |
     +---------+---------------------+--+---------------------+--+---------------------+--+---------------------+--+
               ^                     ^  ^                        ^
               |                     |  |                        |
@@ -41,8 +41,8 @@ final class UnsafeNodeMemoryLayoutTests: XCTestCase {
         file: StaticString = #filePath,
         line: UInt = #line
     ) {
-        let nodeAlignment = MemoryLayout<UnsafeNode>.alignment
-        let nodeStride = MemoryLayout<UnsafeNode>.stride
+        let nodeAlignment = MemoryLayout<_UnsafeNode>.alignment
+        let nodeStride = MemoryLayout<_UnsafeNode>.stride
         let payloadAlignment = MemoryLayout<Payload>.alignment
 
         // node / payload の両方が正しく alignment できる領域を確保する
@@ -58,11 +58,11 @@ final class UnsafeNodeMemoryLayoutTests: XCTestCase {
             .advanced(by: nodeStride)
             .alignedUp(toMultipleOf: payloadAlignment)
 
-        // payload の直前に UnsafeNode がある、というレイアウト
+        // payload の直前に _UnsafeNode がある、というレイアウト
         let firstNode =
             firstPayload
             .advanced(by: -nodeStride)
-            .assumingMemoryBound(to: UnsafeNode.self)
+            .assumingMemoryBound(to: _UnsafeNode.self)
 
         // 1個進める
         let secondNode =
@@ -88,7 +88,7 @@ final class UnsafeNodeMemoryLayoutTests: XCTestCase {
             line: line
         )
 
-        // UnsafeNode 自体が align されている
+        // _UnsafeNode 自体が align されている
         XCTAssertEqual(
             Int(bitPattern: firstNode) % nodeAlignment,
             0,

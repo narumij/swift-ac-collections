@@ -26,7 +26,7 @@
 /// The view preserves sorted order. Mutating it applies copy-on-write and
 /// affects only elements inside the view's bounds.
 public struct RedBlackTreeKeyOnlyRangeView<Container>: UnsafeMutableTreeHostV2
-where Container: ___Root, Container.Base: ___TreeBase & ScalarValueTrait {
+where Container: ___Root, Container.Base: ___TreeBase & _ScalarValueTrait {
 
   @inlinable
   internal init(
@@ -126,7 +126,7 @@ extension RedBlackTreeKeyOnlyRangeView {
   /// - Complexity: O(1)
   @inlinable
   public __consuming func makeIterator()
-    -> UnsafeIterator.Trap.ValueObverse<Container.Base>
+    -> _UnsafeIterator.Trap.ValueObverse<Container.Base>
   {
     let (_start, _end) = _raw_range
     return .init(start: _start, end: _end, tree: __tree_)

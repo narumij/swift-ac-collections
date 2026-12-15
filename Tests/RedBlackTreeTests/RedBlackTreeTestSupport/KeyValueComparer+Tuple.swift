@@ -10,7 +10,7 @@ import RedBlackTreeCollections
 // KeyValueの内部実装はPairに移行済み
 // 以下はテストでのみ使っている
 
-extension KeyValueTrait where _PayloadValue == (key: _Key, value: _MappedValue) {
+extension _KeyValueTrait where _PayloadValue == (key: _Key, value: _MappedValue) {
 
   @inlinable
   @inline(__always)

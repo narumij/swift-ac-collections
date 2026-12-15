@@ -69,9 +69,9 @@ extension UnsafeMutablePointer where Pointee == _Bucket {
   //        ^--begin_ptr
   // ```
   @inlinable
-  var begin_ptr: UnsafeMutablePointer<UnsafeMutablePointer<UnsafeNode>> {
+  var begin_ptr: UnsafeMutablePointer<UnsafeMutablePointer<_UnsafeNode>> {
     UnsafeMutableRawPointer(advanced(by: 1))
-      .assumingMemoryBound(to: UnsafeMutablePointer<UnsafeNode>.self)
+      .assumingMemoryBound(to: UnsafeMutablePointer<_UnsafeNode>.self)
   }
 
   // endノードの開始アドレスを返す
@@ -85,9 +85,9 @@ extension UnsafeMutablePointer where Pointee == _Bucket {
   //            ^--end_ptr
   // ```
   @inlinable
-  var end_ptr: UnsafeMutablePointer<UnsafeNode> {
+  var end_ptr: UnsafeMutablePointer<_UnsafeNode> {
     UnsafeMutableRawPointer(begin_ptr.advanced(by: 1))
-      .assumingMemoryBound(to: UnsafeNode.self)
+      .assumingMemoryBound(to: _UnsafeNode.self)
   }
 
   // アライメント調整ギャップも含めた開始アドレスを返す
@@ -152,25 +152,25 @@ extension UnsafeMutablePointer where Pointee == _Bucket {
   //
   @inlinable
   package func start(storage: UnsafeMutableRawPointer, payloadOrPairAlignment payloadAlignment: Int) -> UnsafeMutablePointer<
-    UnsafeNode
+    _UnsafeNode
   > {
-    let nodeAlignment = MemoryLayout<UnsafeNode>.alignment
+    let nodeAlignment = MemoryLayout<_UnsafeNode>.alignment
     if payloadAlignment <= nodeAlignment {
       return
         storage
-        .assumingMemoryBound(to: UnsafeNode.self)
+        .assumingMemoryBound(to: _UnsafeNode.self)
     }
     return
       storage
-      .advanced(by: MemoryLayout<UnsafeNode>.stride)
+      .advanced(by: MemoryLayout<_UnsafeNode>.stride)
       .alignedUp(toMultipleOf: payloadAlignment)
-      .advanced(by: -MemoryLayout<UnsafeNode>.stride)
-      .assumingMemoryBound(to: UnsafeNode.self)
+      .advanced(by: -MemoryLayout<_UnsafeNode>.stride)
+      .assumingMemoryBound(to: _UnsafeNode.self)
   }
   
   @inlinable
   package func start(storage: UnsafeMutableRawPointer, nodeLayout: _MemoryLayout, payloadOrPairAlignment payloadAlignment: Int) -> UnsafeMutablePointer<
-    UnsafeNode
+    _UnsafeNode
   > {
     assert(Int(bitPattern: storage) % nodeLayout.alignment == 0,
       "storage must satisfy node alignment")
@@ -178,6 +178,6 @@ extension UnsafeMutablePointer where Pointee == _Bucket {
       .advanced(by: nodeLayout.stride)
       .alignedUp(toMultipleOf: payloadAlignment)
       .advanced(by: -nodeLayout.stride)
-      .assumingMemoryBound(to: UnsafeNode.self)
+      .assumingMemoryBound(to: _UnsafeNode.self)
   }
 }

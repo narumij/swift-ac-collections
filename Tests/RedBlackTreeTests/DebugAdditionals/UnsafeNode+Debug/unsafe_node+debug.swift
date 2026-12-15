@@ -7,7 +7,7 @@
 #if DEBUG
   @testable import RedBlackTreeCollections
 
-  extension UnsafeMutablePointer where Pointee == UnsafeNode {
+  extension UnsafeMutablePointer where Pointee == _UnsafeNode {
     package var index: _TrackingTag { trackingTag }
   }
 #endif

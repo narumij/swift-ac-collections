@@ -12,16 +12,16 @@ import XCTest
 
   final class UnsafeTreeBasicTests: RedBlackTreeTestCase {
 
-    enum Base: ScalarValueTrait & UniqueMultiplicity & IntThreeWayComparator
+    enum Base: _ScalarValueTrait & UniqueMultiplicity & IntThreeWayComparator
         & _ScalarBasePayloadValue_KeyProtocol, _UnsafeNodePtrType
     {
-      static func __get_value(_ p: UnsafeMutablePointer<UnsafeNode>) -> Int {
+      static func __get_value(_ p: UnsafeMutablePointer<_UnsafeNode>) -> Int {
         p.__value_(as: _PayloadValue.self).pointee
       }
-      static func __get_value(_ p: UnsafeMutablePointer<UnsafeNode>) -> UnsafePointer<Int> {
+      static func __get_value(_ p: UnsafeMutablePointer<_UnsafeNode>) -> UnsafePointer<Int> {
         UnsafePointer(p.__value_(as: _PayloadValue.self))
       }
-      static func __value_(_ p: UnsafeMutablePointer<RedBlackTreeCollections.UnsafeNode>) -> Int {
+      static func __value_(_ p: UnsafeMutablePointer<RedBlackTreeCollections._UnsafeNode>) -> Int {
         fatalError()
       }
       typealias _Key = Int

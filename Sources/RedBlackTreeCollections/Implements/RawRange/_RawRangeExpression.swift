@@ -20,7 +20,8 @@
 //
 //===----------------------------------------------------------------------===//
 
-public enum _RawRangeExpression<Bound> {
+@usableFromInline
+package enum _RawRangeExpression<Bound> {
   // `a..<b` のこと
   case range(from: Bound, to: Bound)
   // `a...b` のこと
@@ -40,7 +41,7 @@ extension _RawRangeExpression: Sendable where Bound: Sendable {}
 extension _RawRangeExpression: Equatable where Bound: Equatable {
   
   @inlinable
-  public static func == (lhs: Self, rhs: Self) -> Bool {
+  package static func == (lhs: Self, rhs: Self) -> Bool {
     switch (lhs, rhs) {
     case (.range(let lhsFrom, let lhsTo), .range(let rhsFrom, let rhsTo)):
       lhsFrom == rhsFrom && lhsTo == rhsTo
@@ -60,7 +61,7 @@ extension _RawRangeExpression: Equatable where Bound: Equatable {
   }
 
   @inlinable
-  public static func != (lhs: Self, rhs: Self) -> Bool {
+  package static func != (lhs: Self, rhs: Self) -> Bool {
     !(lhs == rhs)
   }
 }
@@ -80,7 +81,7 @@ extension _RawRangeExpression {
 }
 
 // つまり_SafeRangeExpressionに対する拡張
-extension Result where Success == _NodeRangeExpression, Failure == SealError {
+extension Result where Success == _NodeRangeExpression, Failure == _SealError {
   
   @usableFromInline
   func relative<Base>(to tree: UnsafeTreeV2<Base>) -> _SafeRange
@@ -194,6 +195,8 @@ package func traverse<T, S, E>(
   sequence(range.map(f))
 }
 
-public typealias _NodeRangeExpression = _RawRangeExpression<UnsafeMutablePointer<UnsafeNode>>
+@usableFromInline
+package typealias _NodeRangeExpression = _RawRangeExpression<UnsafeMutablePointer<_UnsafeNode>>
 
-public typealias _SafeRangeExpression = Result<_NodeRangeExpression, SealError>
+@usableFromInline
+package typealias _SafeRangeExpression = Result<_NodeRangeExpression, _SealError>

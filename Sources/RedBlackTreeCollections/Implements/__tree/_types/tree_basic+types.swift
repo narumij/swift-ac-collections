@@ -159,9 +159,9 @@ where _PayloadValue == _Key {}
 // DictionaryやMultiMapは積載型と比較型は互いに異なり、対応値型がある
 public protocol _KeyValueBaseType: ~Copyable, _BaseType & _MappedValueType {}
 
-// DictionaryやMultiMapは積載型にRedBlackTreePairを用いる
+// DictionaryやMultiMapは積載型に_RedBlackTreePairを用いる
 public protocol _PairBaseType: ~Copyable, _KeyValueBaseType
-where _PayloadValue == RedBlackTreePair<_Key, _MappedValue> {}
+where _PayloadValue == _RedBlackTreePair<_Key, _MappedValue> {}
 
 // MARK: -
 
@@ -224,7 +224,7 @@ extension _PairBase_ElementProtocol where Self: ~Copyable {
 
   @inlinable
   public static func __payload_(_ __e: Element) -> _PayloadValue {
-    RedBlackTreePair(tuple: __e)
+    _RedBlackTreePair(tuple: __e)
   }
 }
 

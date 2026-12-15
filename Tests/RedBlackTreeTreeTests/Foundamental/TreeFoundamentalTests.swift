@@ -12,8 +12,8 @@ import RedBlackTreeCollections
 private final class TreeFoundamentalBeginFixture: RedBlackTreeCollections
     .BeginProtocol
 {
-  typealias _NodePtr = UnsafeMutablePointer<UnsafeNode>
-  typealias _NodeRef = UnsafeMutablePointer<UnsafeMutablePointer<UnsafeNode>>
+  typealias _NodePtr = UnsafeMutablePointer<_UnsafeNode>
+  typealias _NodeRef = UnsafeMutablePointer<UnsafeMutablePointer<_UnsafeNode>>
   var __begin_node_: _NodePtr
 
   init(__begin_node_: _NodePtr) { self.__begin_node_ = __begin_node_ }
@@ -32,7 +32,7 @@ final class TreeFoundamentalTests: TreeTestCase, _UnsafeNodePtrType {
   @available(*, deprecated)
   func testDeprecatedBegin_delegatesToBeginNode() {
     #if DEBUG
-    var node = UnsafeNode.create(tag: 0, nullptr: .nullptr)
+    var node = _UnsafeNode.create(tag: 0, nullptr: .nullptr)
     withUnsafeMutablePointer(to: &node) { node in
       let fixture = TreeFoundamentalBeginFixture(__begin_node_: node)
       XCTAssertEqual(fixture.begin(), node)
@@ -122,7 +122,7 @@ final class TreeFoundamentalTests: TreeTestCase, _UnsafeNodePtrType {
   // MARK: - Helpers for bulk insert/remove coverage
 
   /// BST比較挿入(+リバランス)を行う。値の対応は`values`辞書で管理する
-  /// (`UnsafeNode`自体にはpayloadが無いため)。
+  /// (`_UnsafeNode`自体にはpayloadが無いため)。
   fileprivate func insert(
     _ fixture: inout TreeNodeOnlyFixture,
     values: inout [_NodePtr: Int],
@@ -538,10 +538,10 @@ final class TreeFoundamentalTests: TreeTestCase, _UnsafeNodePtrType {
     }
     let root = end.__left_
 
-    XCTAssertTrue(UnsafeNode.nullptr.___is_null)
-    XCTAssertFalse(UnsafeNode.nullptr.___is_end)
+    XCTAssertTrue(_UnsafeNode.nullptr.___is_null)
+    XCTAssertFalse(_UnsafeNode.nullptr.___is_end)
     XCTAssertFalse(
-      UnsafeNode.nullptr.___is_root,
+      _UnsafeNode.nullptr.___is_root,
       "nullptr自身の親はnullptrなので、___is_end判定がfalseになりrootでもない"
     )
 

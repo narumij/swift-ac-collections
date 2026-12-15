@@ -6,6 +6,16 @@ import PackageDescription
 
 var defines: [String] = [
   //  "USE_OLD_FIND",
+  
+//  "_TREE_INVARIANT",
+//  "_TREE_ALLOCATION_COUNTER",
+//  "_TREE_COPY_COUNTER",
+//  "_TREE_ASSERT_INTERNAL",
+//  "_UNSAFE_TREE_ASSERT_INTERNAL",
+//  "ENABLE_EXPERIMENTAL_LRU",
+//  "ENABLE_PERFORMANCE_TESTING",
+//  "ENABLE_HEAVY_PERFORMANCE_TEST",
+
 ]
 
 var _settings: [SwiftSetting] =

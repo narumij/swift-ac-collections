@@ -24,8 +24,8 @@
 @inlinable
 package func
   __distance(
-    _ __first: UnsafeMutablePointer<UnsafeNode>,
-    _ __last: UnsafeMutablePointer<UnsafeNode>
+    _ __first: UnsafeMutablePointer<_UnsafeNode>,
+    _ __last: UnsafeMutablePointer<_UnsafeNode>
   )
   -> Int
 {
@@ -41,10 +41,10 @@ package func
 @inlinable
 package func
   ___safe_distance(
-    _ __first: UnsafeMutablePointer<UnsafeNode>,
-    _ __last: UnsafeMutablePointer<UnsafeNode>
+    _ __first: UnsafeMutablePointer<_UnsafeNode>,
+    _ __last: UnsafeMutablePointer<_UnsafeNode>
   )
-  -> Result<Int, SealError>
+  -> Result<Int, _SealError>
 {
   var __first: _SafePtr = .success(__first)
   var __r = 0

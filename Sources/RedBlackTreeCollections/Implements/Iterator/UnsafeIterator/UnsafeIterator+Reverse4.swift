@@ -20,7 +20,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-extension UnsafeIterator {
+extension _UnsafeIterator {
 
   @frozen
   public struct _Reverse4:

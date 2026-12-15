@@ -186,7 +186,7 @@ extension RedBlackTreeSetRemovalInternalXCTests {
     let range = set.__tree_.__purified_safe_(set.find(3)..<set.find(1)).relative(to: set.__tree_)
 
     XCTAssertThrowsError(try set.__tree_.___erase_range_with_many_care(_range: range)) {
-      XCTAssertEqual($0 as? SealError, .invalidRange)
+      XCTAssertEqual($0 as? _SealError, .invalidRange)
     }
     XCTAssertEqual(Array(set), [1, 2, 3])
   }

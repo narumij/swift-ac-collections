@@ -31,7 +31,7 @@
 /// on write.
 @frozen
 public struct RedBlackTreeMappedValuesView<Container>: UnsafeMutableTreeHostV2
-where Container: ___Root, Container.Base: ___TreeBase & PairValueTrait {
+where Container: ___Root, Container.Base: ___TreeBase & _PairValueTrait {
 
   @inlinable
   internal init(
@@ -134,7 +134,7 @@ extension RedBlackTreeMappedValuesView {
   /// - Complexity: O(1)
   @inlinable
   public __consuming func makeIterator()
-    -> UnsafeIterator.Trap.MappedValueObverse<Base>
+    -> _UnsafeIterator.Trap.MappedValueObverse<Base>
   {
     let (_start, _end) = _raw_range
     return .init(start: _start, end: _end, tree: __tree_)

@@ -37,9 +37,9 @@ struct ___LRUHandle<_Key, _MappedValue>: ~Copyable where _Key: Comparable {
   }
   @usableFromInline typealias _Key = _Key
   @usableFromInline typealias _PayloadValue = _LinkingPair<_Key, _MappedValue>
-  @usableFromInline typealias _NodePtr = UnsafeMutablePointer<UnsafeNode>
+  @usableFromInline typealias _NodePtr = UnsafeMutablePointer<_UnsafeNode>
   @usableFromInline typealias _Pointer = _NodePtr
-  @usableFromInline typealias _NodeRef = UnsafeMutablePointer<UnsafeMutablePointer<UnsafeNode>>
+  @usableFromInline typealias _NodeRef = UnsafeMutablePointer<UnsafeMutablePointer<_UnsafeNode>>
   @usableFromInline let header: UnsafeMutablePointer<UnsafeTreeV2BufferHeader>
   @usableFromInline let nullptr: _NodePtr
   @usableFromInline let root_ref: _NodeRef
@@ -152,7 +152,7 @@ extension ___LRUHandle {
   var capacity: Int { header.pointee.freshPoolCapacity }
 }
 
-extension UnsafeTreeV2 where Base: KeyValueTrait, Base._PayloadValue == _LinkingPair<_Key,Base._MappedValue> {
+extension UnsafeTreeV2 where Base: _KeyValueTrait, Base._PayloadValue == _LinkingPair<_Key,Base._MappedValue> {
 
   @usableFromInline
   typealias _LRUHandle = ___LRUHandle<_Key, Base._MappedValue>

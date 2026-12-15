@@ -20,7 +20,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-extension UnsafeIterator {
+extension _UnsafeIterator {
 
   @frozen
   public struct _CopyOnWrite<Source>:
@@ -28,10 +28,12 @@ extension UnsafeIterator {
     IteratorProtocol,
     Sequence
   where
-    Source: UnsafeAssosiatedIterator
+    Source: _UnsafeAssosiatedIterator
   {
     public typealias Base = Source.Base
-    public typealias Tree = UnsafeTreeV2<Source.Base>
+    
+    @usableFromInline
+    package typealias Tree = UnsafeTreeV2<Source.Base>
 
     @usableFromInline
     var tree: Tree
@@ -39,28 +41,28 @@ extension UnsafeIterator {
     @inlinable
     init(start: _NodePtr, end: _NodePtr, tree: Tree)
     where Source.Source == _Obverse4 {
-      self.source = .init(source: .init(nullptr: tree.nullptr, _start: start, _end: end))
+      self.source = .init(_source: .init(nullptr: tree.nullptr, _start: start, _end: end))
       self.tree = tree
     }
 
     @inlinable
     init(start: _NodePtr, end: _NodePtr, tree: Tree)
     where Source.Source == _Reverse4 {
-      self.source = .init(source: .init(nullptr: tree.nullptr, _start: start, _end: end))
+      self.source = .init(_source: .init(nullptr: tree.nullptr, _start: start, _end: end))
       self.tree = tree
     }
 
     @inlinable
     init(start: _NodePtr, end: _NodePtr, tree: Tree)
     where Source.Source == _Trap<_Obverse4> {
-      self.source = .init(source: .init(source: .init(nullptr: tree.nullptr, _start: start, _end: end)))
+      self.source = .init(_source: .init(source: .init(nullptr: tree.nullptr, _start: start, _end: end)))
       self.tree = tree
     }
 
     @inlinable
     init(start: _NodePtr, end: _NodePtr, tree: Tree)
     where Source.Source == _Trap<_Reverse4> {
-      self.source = .init(source: .init(source: .init(nullptr: tree.nullptr, _start: start, _end: end)))
+      self.source = .init(_source: .init(source: .init(nullptr: tree.nullptr, _start: start, _end: end)))
       self.tree = tree
     }
 
@@ -80,4 +82,4 @@ extension UnsafeIterator {
   }
 }
 
-extension UnsafeIterator._CopyOnWrite: @unchecked Sendable where Source: Sendable {}
+extension _UnsafeIterator._CopyOnWrite: @unchecked Sendable where Source: Sendable {}

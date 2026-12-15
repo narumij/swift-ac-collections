@@ -12,7 +12,7 @@ import XCTest
     }
 
     private enum PairLayout: _UnsafeNodePtrType, _PairBaseType, _KeyValueElementType {
-      typealias _PayloadValue = RedBlackTreePair<String, Int>
+      typealias _PayloadValue = _RedBlackTreePair<String, Int>
       typealias _Key = String
       typealias _MappedValue = Int
       typealias Element = (key: String, value: Int)
@@ -71,7 +71,7 @@ import XCTest
       XCTAssertEqual(deinitCount, 1)
     }
 
-    /// payloadのalignmentがUnsafeNodeより大きい場合も、型付きポインタが正しく整列すること。
+    /// payloadのalignmentが_UnsafeNodeより大きい場合も、型付きポインタが正しく整列すること。
     func testConstructNode_honorsPayloadAlignment() {
       typealias Payload = SIMD16<Double>
       let fixture = TreeOwnedNodeFixture<Payload>()
@@ -109,7 +109,7 @@ import XCTest
 
     /// pair payload用helperが、key・mapped value・elementを同一payload内の正しい位置から得ること。
     func testPairPointerHelpers_referenceFieldsInsideOwnedPayload() {
-      typealias Payload = RedBlackTreePair<String, Int>
+      typealias Payload = _RedBlackTreePair<String, Int>
       let fixture = TreeOwnedNodeFixture<Payload>()
       let node = fixture.__construct_node(.init(tuple: (key: "answer", value: 42)))
       defer { fixture.destroy(node) }

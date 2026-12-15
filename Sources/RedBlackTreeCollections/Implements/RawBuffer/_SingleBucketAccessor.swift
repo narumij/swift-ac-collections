@@ -40,7 +40,7 @@ struct _SingleBucketAccessor: ~Copyable, _UnsafeNodePtrType {
       yield
       UnsafeMutableRawPointer(startNode)
         .advanced(by: pairStride &* index)
-        .assumingMemoryBound(to: UnsafeNode.self)
+        .assumingMemoryBound(to: _UnsafeNode.self)
     }
   }
 }

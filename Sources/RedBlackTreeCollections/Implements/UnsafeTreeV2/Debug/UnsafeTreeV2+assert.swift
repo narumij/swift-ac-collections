@@ -22,16 +22,18 @@
 
 
 #if DEBUG && _UNSAFE_TREE_ASSERT_INTERNAL
+@inlinable
 @inline(__always)
-public func _UNSAFE_TREE_ASSERT_INTERNAL(
+package func _UNSAFE_TREE_ASSERT_INTERNAL(
   _ condition: @autoclosure () -> Bool,
   _ message: @autoclosure () -> String = String(),
   file: StaticString = #file,
   line: UInt = #line
 ) { assert(condition(), message(), file: file, line: line) }
 #else
+@inlinable
 @inline(__always)
-public func _UNSAFE_TREE_ASSERT_INTERNAL(
+package func _UNSAFE_TREE_ASSERT_INTERNAL(
   _ condition: @autoclosure () -> Bool,
   _ message: @autoclosure () -> String = String(),
   file: StaticString = #file,

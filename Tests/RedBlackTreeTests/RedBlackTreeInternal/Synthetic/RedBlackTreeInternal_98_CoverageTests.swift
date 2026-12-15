@@ -61,7 +61,7 @@
     }
 
     struct _PairBasePayloadValue_MappedValueProtocol_Fixture: _PairBasePayloadValue_MappedValueProtocol {
-      typealias _PayloadValue = RedBlackTreePair<Int,Int>
+      typealias _PayloadValue = _RedBlackTreePair<Int,Int>
       typealias _MappedValue = Int
       typealias _Key = Int
     }

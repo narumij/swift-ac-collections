@@ -25,14 +25,14 @@ final class HeadBucketPairingTests: RedBlackTreeTestCase {
       try checkPairedHeadBucket(SIMD16<Double>.self, capacity: n)
       try checkPairedHeadBucket(SIMD32<Int>.self, capacity: n)
       try checkPairedHeadBucket(
-        RedBlackTreePair<Int32, Int32>.self,
+        _RedBlackTreePair<Int32, Int32>.self,
         capacity: n
       )
       try checkPairedHeadBucket(
-        RedBlackTreePair<Int, SIMD4<Int>>.self,
+        _RedBlackTreePair<Int, SIMD4<Int>>.self,
         capacity: n
       )
-      try checkPairedHeadBucket(RedBlackTreePair<String, Int>.self, capacity: n)
+      try checkPairedHeadBucket(_RedBlackTreePair<String, Int>.self, capacity: n)
     }
   }
 
@@ -61,12 +61,12 @@ final class HeadBucketPairingTests: RedBlackTreeTestCase {
       )
       XCTAssertEqual(
         Int(bitPattern: head.begin_ptr)
-          % MemoryLayout<UnsafeMutablePointer<UnsafeNode>>.alignment,
+          % MemoryLayout<UnsafeMutablePointer<_UnsafeNode>>.alignment,
         0,
         label
       )
       XCTAssertEqual(
-        Int(bitPattern: head.end_ptr) % MemoryLayout<UnsafeNode>.alignment,
+        Int(bitPattern: head.end_ptr) % MemoryLayout<_UnsafeNode>.alignment,
         0,
         label
       )
@@ -86,7 +86,7 @@ final class HeadBucketPairingTests: RedBlackTreeTestCase {
         let node = accessor[i]
         let payload = node.__value_(as: _PayloadValue.self)
         XCTAssertEqual(
-          Int(bitPattern: node) % MemoryLayout<UnsafeNode>.alignment,
+          Int(bitPattern: node) % MemoryLayout<_UnsafeNode>.alignment,
           0,
           label
         )

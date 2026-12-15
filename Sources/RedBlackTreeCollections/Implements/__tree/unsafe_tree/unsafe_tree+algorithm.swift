@@ -361,7 +361,7 @@ extension TreeAlgorithmProtocol_ptr where Self: ~Copyable {
   package func
     _ptr__tree_remove(_ __root: _NodePtr, _ __z: _NodePtr)
   {
-    typealias _NodePtr = UnsafeMutablePointer<UnsafeNode>
+    typealias _NodePtr = UnsafeMutablePointer<_UnsafeNode>
     _TREE_ASSERT_INTERNAL(__root != nullptr, "Root node should not be null")
     _TREE_ASSERT_INTERNAL(__z != nullptr, "The node to remove should not be null")
     _TREE_ASSERT_INTERNAL(__tree_invariant(__root), "The tree invariants should hold")

@@ -91,7 +91,7 @@
 
     package func emptyCheck() -> Bool {
       _TREE_ASSERT_INTERNAL(__tree_invariant(__root))
-      assert(end.pointee.__left_ == UnsafeNode.nullptr)
+      assert(end.pointee.__left_ == _UnsafeNode.nullptr)
       assert(__begin_node_ == end)
       assert(end.pointee.___has_payload_content == false)
       assert(count == 0)
@@ -101,7 +101,7 @@
       assert(isReadOnly ? count == 0 : true)
       guard
         __tree_invariant(__root),
-        end.pointee.__left_ == UnsafeNode.nullptr,
+        end.pointee.__left_ == _UnsafeNode.nullptr,
         __begin_node_ == end,
         end.pointee.___has_payload_content == false,
         count == 0,
@@ -117,7 +117,7 @@
 
     @usableFromInline
     package func check() -> Bool {
-      assert(UnsafeNode.nullptr.pointee.nullCheck())
+      assert(_UnsafeNode.nullptr.pointee.nullCheck())
       assert(end.pointee.endCheck())
       assert(count == 0 ? emptyCheck() : true)
       _TREE_ASSERT_INTERNAL(__tree_invariant(__root))
@@ -127,7 +127,7 @@
       assert(initializedCount <= capacity)
       assert(isReadOnly ? count == 0 : true)
       guard
-        UnsafeNode.nullptr.pointee.nullCheck(),
+        _UnsafeNode.nullptr.pointee.nullCheck(),
         end.pointee.endCheck(),
         count == 0 ? emptyCheck() : true,
         __tree_invariant(__root),

@@ -20,17 +20,18 @@
 //
 //===----------------------------------------------------------------------===//
 
-extension UnsafeIterator {
+extension _UnsafeIterator {
 
   public struct _Trap<Source>:
     _UnsafeNodePtrType,
     IteratorProtocol,
     Sequence
   where
-    Source.Element == UnsafeMutablePointer<UnsafeNode>,
+    Source.Element == UnsafeMutablePointer<_UnsafeNode>,
     Source: IteratorProtocol
   {
-    public var _source: Source
+    @usableFromInline
+    var _source: Source
 
     @inlinable
     public init(source: Source) {
@@ -39,7 +40,7 @@ extension UnsafeIterator {
 
     @inlinable
     @inline(__always)
-    public mutating func next() -> UnsafeMutablePointer<UnsafeNode>? {
+    public mutating func next() -> UnsafeMutablePointer<_UnsafeNode>? {
       let __p = _source.next()
       precondition(__p?.___is_null != true && __p?.___is_end != true)
       return __p

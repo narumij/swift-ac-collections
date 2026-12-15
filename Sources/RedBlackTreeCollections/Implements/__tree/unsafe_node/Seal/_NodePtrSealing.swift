@@ -32,18 +32,18 @@ package struct _NodePtrSealing {
   // ご神体の御名
   //
   // 八百万な方々
-  public typealias _NodePtr = UnsafeMutablePointer<UnsafeNode>
+  public typealias _NodePtr = UnsafeMutablePointer<_UnsafeNode>
   // ご神体
   @usableFromInline
   package var pointer: _NodePtr
   // 封印
   @usableFromInline
-  package var seal: UnsafeNode.Seal
+  package var seal: _UnsafeNode.Seal
 
   @usableFromInline
   var trackingTag: _TrackingTag
 
-  // UnsafeNode.SealはUInt32となっていて、オーバーフローして一周すると、
+  // _UnsafeNode.SealはUInt32となっていて、オーバーフローして一周すると、
   // かたわれどきが生じて同一判定となるが、これは仕様
   // (USE_COMPACT_NODE_METADATAではUInt16)
 
@@ -67,7 +67,7 @@ package struct _NodePtrSealing {
 
   // 過去の状態で封印する
   @inlinable
-  init(_p: _NodePtr, _seal: UnsafeNode.Seal) {
+  init(_p: _NodePtr, _seal: _UnsafeNode.Seal) {
     _TREE_ASSERT_INTERNAL(!_p.___is_null)
     pointer = _p
     seal = _seal
@@ -84,7 +84,7 @@ package struct _NodePtrSealing {
   // 特段の意味は無い。利用箇所での可読性向上のためのフック
   // 過去の状態で封印する
   @inlinable
-  static func uncheckedSeal(_ _p: _NodePtr, _ seal: UnsafeNode.Seal) -> _NodePtrSealing {
+  static func uncheckedSeal(_ _p: _NodePtr, _ seal: _UnsafeNode.Seal) -> _NodePtrSealing {
     .init(_p: _p, _seal: seal)
   }
 

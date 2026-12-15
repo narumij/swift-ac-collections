@@ -28,7 +28,7 @@ final class TreeFoundamentalValueTests: TreeTestCase {
     _PairBasePayloadValue_KeyProtocol,
     _PairBasePayloadValue_MappedValueProtocol
   {
-    typealias _PayloadValue = RedBlackTreePair<String, Int>
+    typealias _PayloadValue = _RedBlackTreePair<String, Int>
     typealias _Key = String
     typealias _MappedValue = Int
     typealias Element = (key: String, value: Int)
@@ -36,7 +36,7 @@ final class TreeFoundamentalValueTests: TreeTestCase {
 
 #if DEBUG
   private enum NodeKeyBase: _UnsafeNodePtrType, _BaseNode_KeyProtocol {
-    typealias _PayloadValue = RedBlackTreePair<String, Int>
+    typealias _PayloadValue = _RedBlackTreePair<String, Int>
     typealias _Key = String
 
     static func __get_value(_ p: _NodePtr) -> UnsafePointer<_Key> {
@@ -61,7 +61,7 @@ final class TreeFoundamentalValueTests: TreeTestCase {
   }
 
   private struct TreeNodeKeyFixture: _UnsafeNodePtrType, _TreeNode_KeyProtocol {
-    typealias _PayloadValue = RedBlackTreePair<String, Int>
+    typealias _PayloadValue = _RedBlackTreePair<String, Int>
     typealias _Key = String
 
     var nullptr: _NodePtr { .nullptr }
@@ -117,7 +117,7 @@ final class TreeFoundamentalValueTests: TreeTestCase {
   /// staticな`_BaseNode_KeyProtocol`とinstanceの`_TreeNode_KeyProtocol`の既定実装が、
   /// ともにNode→payload→keyの順で値を取り出すこと。
   func testNodeKeyBase_defaultGetValueReadsAdjacentPayload() {
-    let fixture = UnsafeNodeReferenceFixture<RedBlackTreePair<String, Int>>(capacity: 1)
+    let fixture = UnsafeNodeReferenceFixture<_RedBlackTreePair<String, Int>>(capacity: 1)
     fixture.firstNode.initialize(to: .create(tag: 0, nullptr: .nullptr))
     fixture.payload(at: 0).initialize(to: .init(tuple: (key: "key", value: 42)))
     defer {
@@ -136,7 +136,7 @@ final class TreeFoundamentalValueTests: TreeTestCase {
     XCTAssertTrue(TreeNodeOnlyFixture.MultiSealKey.isMulti)
   }
 
-  /// `RedBlackTreePair`の同値性・hash・辞書順比較がtupleの両成分に従うこと。
+  /// `_RedBlackTreePair`の同値性・hash・辞書順比較がtupleの両成分に従うこと。
   func testRedBlackTreePair_valueSemanticsFollowTuple() {
     let a = PairBase.__payload_((key: "a", value: 2))
     let same = PairBase.__payload_((key: "a", value: 2))
@@ -156,7 +156,7 @@ final class TreeFoundamentalValueTests: TreeTestCase {
     let data = try JSONEncoder().encode(pair)
 
     XCTAssertEqual(String(decoding: data, as: UTF8.self), "[\"key\",7]")
-    XCTAssertEqual(try JSONDecoder().decode(RedBlackTreePair<String, Int>.self, from: data), pair)
+    XCTAssertEqual(try JSONDecoder().decode(_RedBlackTreePair<String, Int>.self, from: data), pair)
   }
 
   /// 標準three-way comparatorが小・等・大をそれぞれ-1・0・1へ正規化すること。

@@ -24,7 +24,7 @@ import XCTest
     }
 
     /// 先頭バケツ(headバケツ)の確保サイズで、各種payload型(整数・SIMD・
-    /// `RedBlackTreePair`の組み合わせ)に対し、ヘッダ/begin_ptr/end_node/先頭ノード/
+    /// `_RedBlackTreePair`の組み合わせ)に対し、ヘッダ/begin_ptr/end_node/先頭ノード/
     /// 先頭payloadの全てが正しくアライメントされ、書き込んだバイトパターンが
     /// 重複・越境なく一致すること。
     func testHeadAllocationSize() throws {
@@ -41,14 +41,14 @@ import XCTest
         try checkHeadAllocationSize(SIMD8<Int>.self, capacity: n)
         try checkHeadAllocationSize(SIMD16<Int>.self, capacity: n)
         try checkHeadAllocationSize(SIMD32<Int>.self, capacity: n)
-        try checkHeadAllocationSize(RedBlackTreePair<Int32, Int32>.self, capacity: n)
-        try checkHeadAllocationSize(RedBlackTreePair<Int32, Int>.self, capacity: n)
-        try checkHeadAllocationSize(RedBlackTreePair<Int, Int32>.self, capacity: n)
-        try checkHeadAllocationSize(RedBlackTreePair<Int, Int>.self, capacity: n)
-        try checkHeadAllocationSize(RedBlackTreePair<Int32, SIMD4<Float>>.self, capacity: n)
-        try checkHeadAllocationSize(RedBlackTreePair<SIMD4<Float>, Int32>.self, capacity: n)
-        try checkHeadAllocationSize(RedBlackTreePair<Int, SIMD4<Int>>.self, capacity: n)
-        try checkHeadAllocationSize(RedBlackTreePair<SIMD4<Int>, Int>.self, capacity: n)
+        try checkHeadAllocationSize(_RedBlackTreePair<Int32, Int32>.self, capacity: n)
+        try checkHeadAllocationSize(_RedBlackTreePair<Int32, Int>.self, capacity: n)
+        try checkHeadAllocationSize(_RedBlackTreePair<Int, Int32>.self, capacity: n)
+        try checkHeadAllocationSize(_RedBlackTreePair<Int, Int>.self, capacity: n)
+        try checkHeadAllocationSize(_RedBlackTreePair<Int32, SIMD4<Float>>.self, capacity: n)
+        try checkHeadAllocationSize(_RedBlackTreePair<SIMD4<Float>, Int32>.self, capacity: n)
+        try checkHeadAllocationSize(_RedBlackTreePair<Int, SIMD4<Int>>.self, capacity: n)
+        try checkHeadAllocationSize(_RedBlackTreePair<SIMD4<Int>, Int>.self, capacity: n)
       }
     }
 
@@ -73,15 +73,15 @@ import XCTest
         "\(_PayloadValue.self): primary bucket header is misaligned")
       XCTAssertEqual(
         Int(bitPattern: header.begin_ptr)
-          % MemoryLayout<UnsafeMutablePointer<UnsafeNode>>.alignment,
+          % MemoryLayout<UnsafeMutablePointer<_UnsafeNode>>.alignment,
         0,
         "\(_PayloadValue.self): begin pointer is misaligned")
       XCTAssertEqual(
-        Int(bitPattern: header.end_ptr) % MemoryLayout<UnsafeNode>.alignment, 0,
+        Int(bitPattern: header.end_ptr) % MemoryLayout<_UnsafeNode>.alignment, 0,
         "\(_PayloadValue.self): end node is misaligned")
       if capacity != 0 {
         XCTAssertEqual(
-          Int(bitPattern: start) % MemoryLayout<UnsafeNode>.alignment, 0,
+          Int(bitPattern: start) % MemoryLayout<_UnsafeNode>.alignment, 0,
           "\(_PayloadValue.self): first node is misaligned")
         XCTAssertEqual(
           Int(bitPattern: start.__value_(as: _PayloadValue.self))
@@ -95,13 +95,13 @@ import XCTest
           .advanced(by: i)
           .pointee = 1
       }
-      for i in 0..<MemoryLayout<UnsafeMutablePointer<UnsafeNode>>.stride {
+      for i in 0..<MemoryLayout<UnsafeMutablePointer<_UnsafeNode>>.stride {
         UnsafeMutableRawPointer(header.begin_ptr)
           .assumingMemoryBound(to: UInt8.self)
           .advanced(by: i)
           .pointee = 4
       }
-      for i in 0..<MemoryLayout<UnsafeNode>.stride {
+      for i in 0..<MemoryLayout<_UnsafeNode>.stride {
         UnsafeMutableRawPointer(header.end_ptr)
           .assumingMemoryBound(to: UInt8.self)
           .advanced(by: i)
@@ -110,7 +110,7 @@ import XCTest
       let accessor = _BucketAccessor(header: header, startNode: start, pairStride: allocator.pairLayout.stride)
       for i in 0..<capacity {
         XCTAssertNotEqual(UnsafeMutableRawPointer(accessor[0]), storage)
-        for j in 0..<MemoryLayout<UnsafeNode>.stride {
+        for j in 0..<MemoryLayout<_UnsafeNode>.stride {
           UnsafeMutableRawPointer(accessor[i])
             .assumingMemoryBound(to: UInt8.self)
             .advanced(by: j)
@@ -130,8 +130,8 @@ import XCTest
       }
       // 数が合わない場合、メモリ範囲が重なっている可能性がある
       XCTAssertEqual(counts[1], MemoryLayout<_Bucket>.stride)
-      XCTAssertEqual(counts[4], MemoryLayout<UnsafeMutablePointer<UnsafeNode>>.stride)
-      XCTAssertEqual(counts[2], MemoryLayout<UnsafeNode>.stride * (capacity + 1))
+      XCTAssertEqual(counts[4], MemoryLayout<UnsafeMutablePointer<_UnsafeNode>>.stride)
+      XCTAssertEqual(counts[2], MemoryLayout<_UnsafeNode>.stride * (capacity + 1))
       XCTAssertEqual(counts[3] ?? 0, MemoryLayout<_PayloadValue>.stride * capacity)
       // 最後のpayloadの末尾が確保範囲を越えないこと
       if capacity != 0 {
@@ -147,8 +147,8 @@ import XCTest
         XCTAssertLessThanOrEqual(
           byteSize,
           MemoryLayout<_Bucket>.stride
-            + MemoryLayout<UnsafeMutablePointer<UnsafeNode>>.stride
-            + MemoryLayout<UnsafeNode>.stride,
+            + MemoryLayout<UnsafeMutablePointer<_UnsafeNode>>.stride
+            + MemoryLayout<_UnsafeNode>.stride,
           "\(_PayloadValue.self)")
       }
 
@@ -173,14 +173,14 @@ import XCTest
         try checkOtherAllocationSize(SIMD8<Int>.self, capacity: n)
         try checkOtherAllocationSize(SIMD16<Int>.self, capacity: n)
         try checkOtherAllocationSize(SIMD32<Int>.self, capacity: n)
-        try checkOtherAllocationSize(RedBlackTreePair<Int32, Int32>.self, capacity: n)
-        try checkOtherAllocationSize(RedBlackTreePair<Int32, Int>.self, capacity: n)
-        try checkOtherAllocationSize(RedBlackTreePair<Int, Int32>.self, capacity: n)
-        try checkOtherAllocationSize(RedBlackTreePair<Int, Int>.self, capacity: n)
-        try checkOtherAllocationSize(RedBlackTreePair<Int32, SIMD4<Float>>.self, capacity: n)
-        try checkOtherAllocationSize(RedBlackTreePair<SIMD4<Float>, Int32>.self, capacity: n)
-        try checkOtherAllocationSize(RedBlackTreePair<Int, SIMD4<Int>>.self, capacity: n)
-        try checkOtherAllocationSize(RedBlackTreePair<SIMD4<Int>, Int>.self, capacity: n)
+        try checkOtherAllocationSize(_RedBlackTreePair<Int32, Int32>.self, capacity: n)
+        try checkOtherAllocationSize(_RedBlackTreePair<Int32, Int>.self, capacity: n)
+        try checkOtherAllocationSize(_RedBlackTreePair<Int, Int32>.self, capacity: n)
+        try checkOtherAllocationSize(_RedBlackTreePair<Int, Int>.self, capacity: n)
+        try checkOtherAllocationSize(_RedBlackTreePair<Int32, SIMD4<Float>>.self, capacity: n)
+        try checkOtherAllocationSize(_RedBlackTreePair<SIMD4<Float>, Int32>.self, capacity: n)
+        try checkOtherAllocationSize(_RedBlackTreePair<Int, SIMD4<Int>>.self, capacity: n)
+        try checkOtherAllocationSize(_RedBlackTreePair<SIMD4<Int>, Int>.self, capacity: n)
       }
     }
 
@@ -227,21 +227,21 @@ import XCTest
         checkHeadAllocationEndsAtLastPayload(SIMD4<Int>.self, capacity: capacity)
         checkHeadAllocationEndsAtLastPayload(SIMD8<Int>.self, capacity: capacity)
         checkHeadAllocationEndsAtLastPayload(
-          RedBlackTreePair<Int32, Int32>.self, capacity: capacity)
+          _RedBlackTreePair<Int32, Int32>.self, capacity: capacity)
         checkHeadAllocationEndsAtLastPayload(
-          RedBlackTreePair<Int32, Int>.self, capacity: capacity)
+          _RedBlackTreePair<Int32, Int>.self, capacity: capacity)
         checkHeadAllocationEndsAtLastPayload(
-          RedBlackTreePair<Int, Int32>.self, capacity: capacity)
+          _RedBlackTreePair<Int, Int32>.self, capacity: capacity)
         checkHeadAllocationEndsAtLastPayload(
-          RedBlackTreePair<Int, Int>.self, capacity: capacity)
+          _RedBlackTreePair<Int, Int>.self, capacity: capacity)
         checkHeadAllocationEndsAtLastPayload(
-          RedBlackTreePair<Int32, SIMD4<Float>>.self, capacity: capacity)
+          _RedBlackTreePair<Int32, SIMD4<Float>>.self, capacity: capacity)
         checkHeadAllocationEndsAtLastPayload(
-          RedBlackTreePair<SIMD4<Float>, Int32>.self, capacity: capacity)
+          _RedBlackTreePair<SIMD4<Float>, Int32>.self, capacity: capacity)
         checkHeadAllocationEndsAtLastPayload(
-          RedBlackTreePair<Int, SIMD4<Int>>.self, capacity: capacity)
+          _RedBlackTreePair<Int, SIMD4<Int>>.self, capacity: capacity)
         checkHeadAllocationEndsAtLastPayload(
-          RedBlackTreePair<SIMD4<Int>, Int>.self, capacity: capacity)
+          _RedBlackTreePair<SIMD4<Int>, Int>.self, capacity: capacity)
       }
     }
 
@@ -256,21 +256,21 @@ import XCTest
         checkOtherAllocationEndsAtLastPayload(SIMD4<Int>.self, capacity: capacity)
         checkOtherAllocationEndsAtLastPayload(SIMD8<Int>.self, capacity: capacity)
         checkOtherAllocationEndsAtLastPayload(
-          RedBlackTreePair<Int32, Int32>.self, capacity: capacity)
+          _RedBlackTreePair<Int32, Int32>.self, capacity: capacity)
         checkOtherAllocationEndsAtLastPayload(
-          RedBlackTreePair<Int32, Int>.self, capacity: capacity)
+          _RedBlackTreePair<Int32, Int>.self, capacity: capacity)
         checkOtherAllocationEndsAtLastPayload(
-          RedBlackTreePair<Int, Int32>.self, capacity: capacity)
+          _RedBlackTreePair<Int, Int32>.self, capacity: capacity)
         checkOtherAllocationEndsAtLastPayload(
-          RedBlackTreePair<Int, Int>.self, capacity: capacity)
+          _RedBlackTreePair<Int, Int>.self, capacity: capacity)
         checkOtherAllocationEndsAtLastPayload(
-          RedBlackTreePair<Int32, SIMD4<Float>>.self, capacity: capacity)
+          _RedBlackTreePair<Int32, SIMD4<Float>>.self, capacity: capacity)
         checkOtherAllocationEndsAtLastPayload(
-          RedBlackTreePair<SIMD4<Float>, Int32>.self, capacity: capacity)
+          _RedBlackTreePair<SIMD4<Float>, Int32>.self, capacity: capacity)
         checkOtherAllocationEndsAtLastPayload(
-          RedBlackTreePair<Int, SIMD4<Int>>.self, capacity: capacity)
+          _RedBlackTreePair<Int, SIMD4<Int>>.self, capacity: capacity)
         checkOtherAllocationEndsAtLastPayload(
-          RedBlackTreePair<SIMD4<Int>, Int>.self, capacity: capacity)
+          _RedBlackTreePair<SIMD4<Int>, Int>.self, capacity: capacity)
       }
     }
 
@@ -293,7 +293,7 @@ import XCTest
         payloadOrPairAlignment: MemoryLayout<Payload>.alignment)
       let lastNode = UnsafeMutableRawPointer(start)
         .advanced(by: allocator.pairLayout.stride * (capacity - 1))
-        .assumingMemoryBound(to: UnsafeNode.self)
+        .assumingMemoryBound(to: _UnsafeNode.self)
       let lastPayloadEnd = UnsafeMutableRawPointer(lastNode.__value_(as: Payload.self))
         .advanced(by: MemoryLayout<Payload>.stride)
       let allocationEnd = storage.advanced(by: byteSize)
@@ -325,7 +325,7 @@ import XCTest
         payloadOrPairAlignment: MemoryLayout<Payload>.alignment)
       let lastNode = UnsafeMutableRawPointer(start)
         .advanced(by: allocator.pairLayout.stride * (capacity - 1))
-        .assumingMemoryBound(to: UnsafeNode.self)
+        .assumingMemoryBound(to: _UnsafeNode.self)
       let lastPayloadEnd = UnsafeMutableRawPointer(lastNode.__value_(as: Payload.self))
         .advanced(by: MemoryLayout<Payload>.stride)
       let allocationEnd = storage.advanced(by: byteSize)
@@ -361,7 +361,7 @@ import XCTest
         Int(bitPattern: header) % MemoryLayout<_Bucket>.alignment, 0,
         "\(_PayloadValue.self): secondary bucket header is misaligned")
       XCTAssertEqual(
-        Int(bitPattern: start) % MemoryLayout<UnsafeNode>.alignment, 0,
+        Int(bitPattern: start) % MemoryLayout<_UnsafeNode>.alignment, 0,
         "\(_PayloadValue.self): first node is misaligned")
       XCTAssertEqual(
         Int(bitPattern: start.__value_(as: _PayloadValue.self))
@@ -377,7 +377,7 @@ import XCTest
       let accessor = _BucketAccessor(header: header, startNode: start, pairStride: allocator.pairLayout.stride)
       for i in 0..<capacity {
         XCTAssertNotEqual(UnsafeMutableRawPointer(accessor[0]), storage)
-        for j in 0..<MemoryLayout<UnsafeNode>.stride {
+        for j in 0..<MemoryLayout<_UnsafeNode>.stride {
           UnsafeMutableRawPointer(accessor[i])
             .assumingMemoryBound(to: UInt8.self)
             .advanced(by: j)
@@ -397,7 +397,7 @@ import XCTest
       }
       // 数が合わない場合、メモリ範囲が重なっている可能性がある
       XCTAssertEqual(counts[1], MemoryLayout<_Bucket>.stride)
-      XCTAssertEqual(counts[2], MemoryLayout<UnsafeNode>.stride * capacity)
+      XCTAssertEqual(counts[2], MemoryLayout<_UnsafeNode>.stride * capacity)
       XCTAssertEqual(counts[3], MemoryLayout<_PayloadValue>.stride * capacity)
       // 最後のpayloadの末尾が確保範囲を越えないこと
       let lastPayloadEnd = UnsafeMutableRawPointer(
@@ -454,8 +454,8 @@ import XCTest
       checkAllocationSizeAtMaximumCount(Int128.self)
       checkAllocationSizeAtMaximumCount(SIMD4<Float>.self)
       checkAllocationSizeAtMaximumCount(SIMD16<Double>.self)
-      checkAllocationSizeAtMaximumCount(RedBlackTreePair<Int, Int>.self)
-      checkAllocationSizeAtMaximumCount(RedBlackTreePair<Int32, SIMD4<Float>>.self)
+      checkAllocationSizeAtMaximumCount(_RedBlackTreePair<Int, Int>.self)
+      checkAllocationSizeAtMaximumCount(_RedBlackTreePair<Int32, SIMD4<Float>>.self)
     }
 
     private func checkAllocationSizeAtMaximumCount<Payload>(

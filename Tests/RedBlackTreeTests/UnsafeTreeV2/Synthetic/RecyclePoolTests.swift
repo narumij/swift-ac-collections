@@ -25,7 +25,7 @@ final class RecyclePoolTests: RedBlackTreeTestCase {
   }
 
   struct FixtureNode {
-    var node: UnsafeNode
+    var node: _UnsafeNode
     var initialized: Bool = true
     var padding: UInt64 = 0
   }
@@ -43,7 +43,7 @@ final class RecyclePoolTests: RedBlackTreeTestCase {
     for i in 0 ..< nodeCount {
       nodes.advanced(by: i)
         .initialize(
-          to: .init(node: .create(tag: i, nullptr: UnsafeNode.nullptr))
+          to: .init(node: .create(tag: i, nullptr: _UnsafeNode.nullptr))
         )
     }
     fixture.count = nodeCount
@@ -57,7 +57,7 @@ final class RecyclePoolTests: RedBlackTreeTestCase {
     try super.tearDownWithError()
   }
 
-  func nodePointer(at i: Int) -> UnsafeMutablePointer<UnsafeNode> {
+  func nodePointer(at i: Int) -> UnsafeMutablePointer<_UnsafeNode> {
     _ref(to: &nodes.advanced(by: i).pointee.node)
   }
 

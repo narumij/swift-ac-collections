@@ -79,23 +79,26 @@ package protocol _BaseNode_PtrUniqueCompInterface: ~Copyable, _UnsafeNodePtrType
   @inlinable static func ___ptr_comp_unique(_ l: _NodePtr, _ r: _NodePtr) -> Bool
 }
 
-public protocol _BaseNode_PtrCompInterface: ~Copyable, _UnsafeNodePtrType {
+@usableFromInline
+package protocol _BaseNode_PtrCompInterface: ~Copyable, _UnsafeNodePtrType {
   @inlinable static func ___ptr_comp(_ l: _NodePtr, _ r: _NodePtr) -> Bool
 }
 
-public protocol _BaseNode_PtrRangeCompInterface: ~Copyable, _NodePtrType {
+@usableFromInline
+package protocol _BaseNode_PtrRangeCompInterface: ~Copyable, _NodePtrType {
   @inlinable static func ___ptr_range_comp(_ __f: _NodePtr, _ __p: _NodePtr, _ __l: _NodePtr)
     -> Bool
 }
 
-@_documentation(visibility: internal)
-public protocol MultiplicityHelper: ~Copyable, _UnsafeNodePtrType {
+@usableFromInline
+package protocol MultiplicityHelper: ~Copyable, _UnsafeNodePtrType {
   @inlinable static func ___ptr_comp(_ l: _NodePtr, _ r: _NodePtr) -> Bool
   @inlinable static func ___ptr_range_comp(_ __f: _NodePtr, _ __p: _NodePtr, _ __l: _NodePtr)
     -> Bool
 }
 
-public protocol _Base_MultiplicityHelperInterface: ~Copyable, _UnsafeNodePtrType
+@usableFromInline
+package protocol _Base_MultiplicityHelperInterface: ~Copyable, _UnsafeNodePtrType
     & _BaseNode_KeyInterface
     & _Base_IsMultiInterface
 where _Key: Comparable {

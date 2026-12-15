@@ -172,7 +172,7 @@ extension RedBlackTreeMultiSet {
 }
 
 extension RedBlackTreeMultiSet.Base: MultiMultiplicity {}
-extension RedBlackTreeMultiSet.Base: ScalarValueTrait {}
+extension RedBlackTreeMultiSet.Base: _ScalarValueTrait {}
 extension RedBlackTreeMultiSet.Base: _ScalarBasePayload_KeyProtocol_ptr {}
 extension RedBlackTreeMultiSet.Base: _BaseNode_NodeCompareProtocol {}
 extension RedBlackTreeMultiSet.Base: _BaseNode_SignedDistanceProtocol {}

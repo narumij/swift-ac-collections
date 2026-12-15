@@ -7,7 +7,7 @@
 
 import RedBlackTreeCollections
 
-extension RedBlackTreePair {
+extension _RedBlackTreePair {
 
   public init(key: Key, value: Value) {
     self.init(tuple: (key, value))

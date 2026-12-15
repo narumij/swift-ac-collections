@@ -20,7 +20,8 @@
 //
 //===----------------------------------------------------------------------===//
 
-public struct _RawRange<Bound> {
+@usableFromInline
+package struct _RawRange<Bound> {
 
   @usableFromInline
   package var lowerBound: Bound
@@ -104,9 +105,11 @@ func liftM2<T, S, E>(_ a: Result<T, E>, _ b: Result<T, E>, _ f: (T, T) -> Result
 }
 #endif
 
-public typealias _NodeRange = _RawRange<UnsafeMutablePointer<UnsafeNode>>
+@usableFromInline
+package typealias _NodeRange = _RawRange<UnsafeMutablePointer<_UnsafeNode>>
 // _SafeNodeRangeがいいという説がある
-public typealias _SafeRange = Result<_NodeRange, SealError>
+@usableFromInline
+package typealias _SafeRange = Result<_NodeRange, _SealError>
 
 extension _RawRange where Bound: Equatable {
   

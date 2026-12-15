@@ -180,12 +180,12 @@ extension RedBlackTreeMultiMap {
     public typealias Element = (key: Key, value: Value)
     public typealias _Key = Key
     public typealias _MappedValue = Value
-    public typealias _PayloadValue = RedBlackTreePair<Key, Value>
+    public typealias _PayloadValue = _RedBlackTreePair<Key, Value>
   }
 }
 
 extension RedBlackTreeMultiMap.Base: MultiMultiplicity {}
-extension RedBlackTreeMultiMap.Base: PairValueTrait {}
+extension RedBlackTreeMultiMap.Base: _PairValueTrait {}
 extension RedBlackTreeMultiMap.Base: _PairBasePayload_KeyProtocol_ptr {}
 extension RedBlackTreeMultiMap.Base: _BaseNode_NodeCompareProtocol {}
 extension RedBlackTreeMultiMap.Base: _BaseNode_SignedDistanceProtocol {}

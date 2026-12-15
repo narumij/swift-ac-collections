@@ -31,10 +31,10 @@
 /// 値の取り出しはprojectionに任せ、ここではノードの接続だけを扱う。
 @inlinable
 package func __tree_iterate_from_root<Value>(
-  _ __break: (UnsafeMutablePointer<UnsafeNode>) -> Bool,
-  _ __root: UnsafeMutablePointer<UnsafeNode>,
+  _ __break: (UnsafeMutablePointer<_UnsafeNode>) -> Bool,
+  _ __root: UnsafeMutablePointer<_UnsafeNode>,
   _ __func: (Value) throws -> Void,
-  _ __proj: (UnsafeMutablePointer<UnsafeNode>) -> Value
+  _ __proj: (UnsafeMutablePointer<_UnsafeNode>) -> Value
 ) rethrows -> Bool {
   if __root.__left_ != .nullptr {
     if try __tree_iterate_from_root(__break, __root.__left_, __func, __proj) {
@@ -57,10 +57,10 @@ package func __tree_iterate_from_root<Value>(
 /// 走査中に木の接続を変更しない。
 @inlinable
 package func __tree_iterate_subrange<Value>(
-  _ __first: UnsafeMutablePointer<UnsafeNode>,
-  _ __last: UnsafeMutablePointer<UnsafeNode>,
+  _ __first: UnsafeMutablePointer<_UnsafeNode>,
+  _ __last: UnsafeMutablePointer<_UnsafeNode>,
   _ __func: (Value) throws -> Void,
-  _ __proj: (UnsafeMutablePointer<UnsafeNode>) -> Value
+  _ __proj: (UnsafeMutablePointer<_UnsafeNode>) -> Value
 ) rethrows {
   var __first = __first
   while true {

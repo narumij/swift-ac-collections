@@ -26,7 +26,7 @@ import Synchronization
 @frozen
 @usableFromInline
 package struct UnsafeTreeV2BufferHeader {
-  public typealias _NodePtr = UnsafeMutablePointer<UnsafeNode>
+  public typealias _NodePtr = UnsafeMutablePointer<_UnsafeNode>
   public typealias _NodeRef = UnsafeMutablePointer<_NodePtr>
 
   @inlinable
@@ -309,7 +309,7 @@ extension UnsafeTreeV2BufferHeader {
     }
     assert(p.pointee.___tracking_tag == .debug, "未使用ノードであること")
     #if USE_TEMPLATE_INITIALIZE
-    p.initialize(to: UnsafeNode.template.pointee)
+    p.initialize(to: _UnsafeNode.template.pointee)
     p.pointee.___tracking_tag = _TrackingTag(truncatingIfNeeded: freshPoolUsedCount)
     #else
     p.initialize(

@@ -29,7 +29,7 @@ package struct _BucketAccessor: ~Copyable, _UnsafeNodePtrType {
   @inlinable
   package init(
     header: UnsafeMutablePointer<_Bucket>,
-    startNode: UnsafeMutablePointer<UnsafeNode>,
+    startNode: UnsafeMutablePointer<_UnsafeNode>,
     pairStride: Int
   ) {
     self.header = header
@@ -52,7 +52,7 @@ package struct _BucketAccessor: ~Copyable, _UnsafeNodePtrType {
       yield
       UnsafeMutableRawPointer(startNode)
         .advanced(by: pairStride &* index)
-        .assumingMemoryBound(to: UnsafeNode.self)
+        .assumingMemoryBound(to: _UnsafeNode.self)
     }
   }
 

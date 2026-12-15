@@ -20,16 +20,16 @@
 //
 //===----------------------------------------------------------------------===//
 
-extension UnsafeMutablePointer where Pointee == UnsafeNode {
+extension UnsafeMutablePointer where Pointee == _UnsafeNode {
 
-  public typealias _NodePtr = UnsafeMutablePointer<UnsafeNode>
-  public typealias _NodeRef = UnsafeMutablePointer<UnsafeMutablePointer<UnsafeNode>>
+  public typealias _NodePtr = UnsafeMutablePointer<_UnsafeNode>
+  public typealias _NodeRef = UnsafeMutablePointer<UnsafeMutablePointer<_UnsafeNode>>
 
   @inlinable
   nonisolated(unsafe)
     package static var nullptr: _NodePtr
   {
-    UnsafeNode.nullptr
+    _UnsafeNode.nullptr
   }
 
   @inlinable
@@ -80,9 +80,9 @@ extension UnsafeMutablePointer where Pointee == UnsafeNode {
 
 // MARK: - Reference memory layout
 
-extension UnsafeNode {
+extension _UnsafeNode {
 
-  /// `UnsafeNode`と`Payload`を隣接配置するときに領域全体へ要求するalignmentを返す。
+  /// `_UnsafeNode`と`Payload`を隣接配置するときに領域全体へ要求するalignmentを返す。
   ///
   /// メモリ上では次の組を連続して配置する。
   ///
@@ -102,7 +102,7 @@ extension UnsafeNode {
     max(MemoryLayout<Self>.alignment, MemoryLayout<Payload>.alignment)
   }
 
-  /// `UnsafeNode`と`Payload`一組から次の組までのbyte strideを返す。
+  /// `_UnsafeNode`と`Payload`一組から次の組までのbyte strideを返す。
   ///
   /// 単純な`Node.stride + Payload.stride`を、両型に必要なalignmentの倍数へ
   /// 切り上げる。これにより先頭のNodeと直後のPayloadが整列していれば、後続する
@@ -125,7 +125,7 @@ extension UnsafeNode {
     return (size + alignment - 1) / alignment * alignment
   }
 
-  /// alignment調整前のslot領域から、最初の`UnsafeNode`の位置を求める。
+  /// alignment調整前のslot領域から、最初の`_UnsafeNode`の位置を求める。
   ///
   /// `__value_`はNode直後をPayloadとして扱う。このためNodeだけを先に整列すると、
   /// PayloadのalignmentがNodeより強い場合にPayloadが未整列になる。ここではPayloadの
@@ -147,7 +147,7 @@ extension UnsafeNode {
   ///   - payload: Nodeへ積載する型。
   /// - Returns: `node(0)`の開始アドレス。
   ///
-  /// - Important: `storage`は少なくとも`UnsafeNode`のalignmentを満たす必要がある。
+  /// - Important: `storage`は少なくとも`_UnsafeNode`のalignmentを満たす必要がある。
   ///   また呼び出し側は戻り値以降に、要求capacity分の領域が確保済みであることを
   ///   保証しなければならない。
   @inlinable
@@ -213,7 +213,7 @@ extension UnsafeNode {
   }
 }
 
-extension UnsafeMutablePointer where Pointee == UnsafeNode {
+extension UnsafeMutablePointer where Pointee == _UnsafeNode {
 
   // ゆっくりendを返す
   //
@@ -239,7 +239,7 @@ extension UnsafeMutablePointer where Pointee == UnsafeNode {
   }
 }
 
-extension UnsafeMutablePointer where Pointee == UnsafeNode {
+extension UnsafeMutablePointer where Pointee == _UnsafeNode {
 
   // ペイロードの生ポインタ
   //
@@ -290,7 +290,7 @@ extension UnsafeMutablePointer where Pointee == UnsafeNode {
   }
 }
 
-extension UnsafeMutablePointer where Pointee == UnsafeNode {
+extension UnsafeMutablePointer where Pointee == _UnsafeNode {
 
   @inlinable
   var trackingTag: _TrackingTag {
@@ -298,13 +298,13 @@ extension UnsafeMutablePointer where Pointee == UnsafeNode {
   }
 }
 
-extension UnsafeMutablePointer where Pointee == UnsafeNode {
+extension UnsafeMutablePointer where Pointee == _UnsafeNode {
 
   @inlinable
   package func _advanced(raw bytes: Int) -> UnsafeMutablePointer {
     UnsafeMutableRawPointer(self)
       .advanced(by: bytes)
-      .assumingMemoryBound(to: UnsafeNode.self)
+      .assumingMemoryBound(to: _UnsafeNode.self)
   }
 
   // 単位移動量と移動量を指定して、他のノードアドレスを取得する
@@ -316,7 +316,7 @@ extension UnsafeMutablePointer where Pointee == UnsafeNode {
   // ```
   @inlinable
   package func _advanced(with stride: Int, count: Int) -> UnsafeMutablePointer {
-    _advanced(raw: (MemoryLayout<UnsafeNode>.stride &+ stride) &* count)
+    _advanced(raw: (MemoryLayout<_UnsafeNode>.stride &+ stride) &* count)
   }
 
   // 型と移動量を指定して、他のノードアドレスを取得する
@@ -328,9 +328,9 @@ extension UnsafeMutablePointer where Pointee == UnsafeNode {
   @inlinable
   package func _advanced<_PayloadValue>(with t: _PayloadValue.Type, count: Int) -> UnsafeMutablePointer {
     let alignment = max(
-      MemoryLayout<UnsafeNode>.alignment,
+      MemoryLayout<_UnsafeNode>.alignment,
       MemoryLayout<_PayloadValue>.alignment)
-    let size = MemoryLayout<UnsafeNode>.stride &+ MemoryLayout<_PayloadValue>.stride
+    let size = MemoryLayout<_UnsafeNode>.stride &+ MemoryLayout<_PayloadValue>.stride
     let stride = (size &+ alignment &- 1) & -alignment
     return _advanced(raw: stride &* count)
   }

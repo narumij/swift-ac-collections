@@ -6,10 +6,10 @@
 
     // テストで使っている
     @inlinable
-    subscript(index: Int) -> UnsafeMutablePointer<UnsafeNode> {
+    subscript(index: Int) -> UnsafeMutablePointer<_UnsafeNode> {
       UnsafeMutableRawPointer(startNode)
         .advanced(by: pairStride &* index)
-        .assumingMemoryBound(to: UnsafeNode.self)
+        .assumingMemoryBound(to: _UnsafeNode.self)
     }
   }
 
@@ -23,7 +23,7 @@
           yield
           UnsafeMutableRawPointer(startNode)
             .advanced(by: pairStride &* index)
-            .assumingMemoryBound(to: UnsafeNode.self)
+            .assumingMemoryBound(to: _UnsafeNode.self)
         }
       }
     #else
@@ -36,7 +36,7 @@
           withUnsafePointer(
             to: UnsafeMutableRawPointer(start)
               .advanced(by: stride &* index)
-              .assumingMemoryBound(to: UnsafeNode.self)
+              .assumingMemoryBound(to: _UnsafeNode.self)
           ) {
             $0
           }
@@ -64,7 +64,7 @@
       let accessor = bucket._accessor(isPrimary: false, pairLayout: pairLayout)
       let traverser = bucket._counts(
         storage: bucket.secondaryStorage(),
-        nodeLayout: MemoryLayout<UnsafeNode>._memoryLayout,
+        nodeLayout: MemoryLayout<_UnsafeNode>._memoryLayout,
         pairLayout: pairLayout
       )
 
@@ -74,8 +74,8 @@
     }
 
     private func distance(
-      from first: UnsafeMutablePointer<UnsafeNode>,
-      to second: UnsafeMutablePointer<UnsafeNode>
+      from first: UnsafeMutablePointer<_UnsafeNode>,
+      to second: UnsafeMutablePointer<_UnsafeNode>
     ) -> Int {
       UnsafeMutableRawPointer(first).distance(to: UnsafeMutableRawPointer(second))
     }

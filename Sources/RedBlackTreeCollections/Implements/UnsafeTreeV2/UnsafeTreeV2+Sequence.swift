@@ -45,7 +45,7 @@ extension UnsafeTreeV2 {
 extension UnsafeTreeV2: Equatable where _PayloadValue: Equatable {
 
   @inlinable
-  public static func == (lhs: UnsafeTreeV2<Base>, rhs: UnsafeTreeV2<Base>) -> Bool {
+  package static func == (lhs: UnsafeTreeV2<Base>, rhs: UnsafeTreeV2<Base>) -> Bool {
 
     if lhs.count != rhs.count {
       return false
@@ -66,7 +66,7 @@ extension UnsafeTreeV2: Equatable where _PayloadValue: Equatable {
 extension UnsafeTreeV2: Comparable where _PayloadValue: Comparable {
 
   @inlinable
-  public static func < (lhs: UnsafeTreeV2<Base>, rhs: UnsafeTreeV2<Base>) -> Bool {
+  package static func < (lhs: UnsafeTreeV2<Base>, rhs: UnsafeTreeV2<Base>) -> Bool {
 
     // なぜかワンライナー気味にするとコンパイルエラーとなる。めんどくさいのでバグレポはしない
 
@@ -206,7 +206,7 @@ extension UnsafeTreeV2 {
   @usableFromInline
   internal func
     unsafeSequence(_ __first: _NodePtr, _ __last: _NodePtr)
-    -> UnsafeIterator._Obverse4
+    -> _UnsafeIterator._Obverse4
   {
     .init(nullptr: nullptr, _start: __first, _end: __last)
   }
@@ -214,8 +214,8 @@ extension UnsafeTreeV2 {
   @usableFromInline
   internal func
     unsafeValues(_ __first: _NodePtr, _ __last: _NodePtr)
-    -> UnsafeIterator._Payload<Base, UnsafeIterator._Obverse4>
+    -> _UnsafeIterator._Payload<Base, _UnsafeIterator._Obverse4>
   {
-    .init(source: .init(nullptr: nullptr, _start: __first, _end: __last))
+    .init(_source: .init(nullptr: nullptr, _start: __first, _end: __last))
   }
 }

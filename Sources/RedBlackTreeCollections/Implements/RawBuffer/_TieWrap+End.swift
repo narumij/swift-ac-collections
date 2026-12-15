@@ -32,13 +32,13 @@ extension _TieWrap {
     var pointer: UInt
     
     @usableFromInline
-    var seal: UnsafeNode.Seal
+    var seal: _UnsafeNode.Seal
   }
 }
 
 extension _TieWrap.End {
 
-  public typealias _NodePtr = UnsafeMutablePointer<UnsafeNode>
+  public typealias _NodePtr = UnsafeMutablePointer<_UnsafeNode>
   
   @inlinable
   init(end: _NodePtr) {

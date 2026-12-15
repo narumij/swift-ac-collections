@@ -77,13 +77,13 @@ class RedBlackTreeTestCase: XCTestCase {
     #endif
 
     #if DEBUG
-    assert(UnsafeNode.nullptr.pointee.__left_ == .nullptr)
-    assert(UnsafeNode.nullptr.pointee.__right_ == .nullptr)
-    assert(UnsafeNode.nullptr.pointee.__parent_ == .nullptr)
-    assert(UnsafeNode.nullptr.pointee.__is_black_ == false)
-    assert(UnsafeNode.nullptr.pointee.___has_payload_content == false)
-    assert(UnsafeNode.nullptr.pointee.___recycle_count == 0)
-    assert(UnsafeNode.nullptr.pointee.___tracking_tag == .nullptr)
+    assert(_UnsafeNode.nullptr.pointee.__left_ == .nullptr)
+    assert(_UnsafeNode.nullptr.pointee.__right_ == .nullptr)
+    assert(_UnsafeNode.nullptr.pointee.__parent_ == .nullptr)
+    assert(_UnsafeNode.nullptr.pointee.__is_black_ == false)
+    assert(_UnsafeNode.nullptr.pointee.___has_payload_content == false)
+    assert(_UnsafeNode.nullptr.pointee.___recycle_count == 0)
+    assert(_UnsafeNode.nullptr.pointee.___tracking_tag == .nullptr)
     #endif
   }
 }
@@ -92,11 +92,11 @@ extension RedBlackTreeTestCase {
 
   func keyValue<K, V>(_ k: K, _ v: V) -> (key: K, value: V) { (k, v) }
   func keyValue<K, V>(_ kv: (K, V)) -> (key: K, value: V) { (kv.0, kv.1) }
-  func _value<K, V>(_ k: K, _ v: V) -> RedBlackTreePair<K, V> {
-    RedBlackTreePair(key: k, value: v)
+  func _value<K, V>(_ k: K, _ v: V) -> _RedBlackTreePair<K, V> {
+    _RedBlackTreePair(key: k, value: v)
   }
-  func _value<K, V>(_ kv: (K, V)) -> RedBlackTreePair<K, V> {
-    RedBlackTreePair(key: kv.0, value: kv.1)
+  func _value<K, V>(_ kv: (K, V)) -> _RedBlackTreePair<K, V> {
+    _RedBlackTreePair(key: kv.0, value: kv.1)
   }
 }
 

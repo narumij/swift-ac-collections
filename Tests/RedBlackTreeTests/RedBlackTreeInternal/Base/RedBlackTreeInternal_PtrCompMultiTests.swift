@@ -10,7 +10,7 @@ import RedBlackTreeCollections
 /// 順序が壊れた要素の`distance(from:to:)`は、この判定で向きを決めている。
 final class RedBlackTreeInternalPtrCompMultiTests: RedBlackTreeTestCase {
 
-  private typealias P = UnsafeMutablePointer<UnsafeNode>
+  private typealias P = UnsafeMutablePointer<_UnsafeNode>
 
   /// 列挙した位置（終端は要素数）を返す。
   private func positions(

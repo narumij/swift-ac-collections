@@ -95,7 +95,7 @@ package struct _BucketAllocator {
   }
   #else
   // 第2引数が負の場合、第1引数を_PayloadValueとみなして初期化解除する
-  // 第2引数がゼロ又は正の場合、第1引数をUnsafeNodeと_PayloadValueのペアとみなして第2引数の個数分初期化解除する
+  // 第2引数がゼロ又は正の場合、第1引数を_UnsafeNodeと_PayloadValueのペアとみなして第2引数の個数分初期化解除する
   //
   // 第2引数をenumにして意味を鮮明にしたかったが、パフォーマンスが落ちるので泣く泣く断念
   public typealias Deinitializer = (UnsafeMutableRawPointer, Int) -> Void
@@ -119,7 +119,7 @@ package struct _BucketAllocator {
   @inlinable
   static func deinitializer<_PayloadValue: ~Copyable>(_ t: _PayloadValue.Type) -> (UnsafeMutableRawPointer, Int) -> Void {
 
-    let stride = _MemoryLayout(UnsafeNode.self, _PayloadValue.self).stride
+    let stride = _MemoryLayout(_UnsafeNode.self, _PayloadValue.self).stride
 
     return { p, c in
 
@@ -129,7 +129,7 @@ package struct _BucketAllocator {
         return
       }
 
-      var (p,c) = (p.assumingMemoryBound(to: UnsafeNode.self),c)
+      var (p,c) = (p.assumingMemoryBound(to: _UnsafeNode.self),c)
       while c > 0 {
 
         if p.pointee.___has_payload_content {
@@ -148,7 +148,7 @@ package struct _BucketAllocator {
         c &-= 1
         p = UnsafeMutableRawPointer(p)
           .advanced(by: stride)
-          .assumingMemoryBound(to: UnsafeNode.self)
+          .assumingMemoryBound(to: _UnsafeNode.self)
       }
     }
   }
@@ -160,7 +160,7 @@ package struct _BucketAllocator {
     deinitialize: @escaping Deinitializer
   ) {
     self.pairLayout = MemoryLayout<_PayloadValue>._pairLayout
-    self.nodeLayout = MemoryLayout<UnsafeNode>._memoryLayout
+    self.nodeLayout = MemoryLayout<_UnsafeNode>._memoryLayout
     self.payloadLayout = MemoryLayout<_PayloadValue>._memoryLayout
     self.deinitialize = deinitialize
   }
@@ -169,19 +169,19 @@ package struct _BucketAllocator {
   public init<_PayloadValue: ~Copyable>(
     valueType: _PayloadValue.Type) {
     self.pairLayout = MemoryLayout<_PayloadValue>._pairLayout
-    self.nodeLayout = MemoryLayout<UnsafeNode>._memoryLayout
+    self.nodeLayout = MemoryLayout<_UnsafeNode>._memoryLayout
     self.payloadLayout = MemoryLayout<_PayloadValue>._memoryLayout
     self.deinitialize = Self.deinitializer(_PayloadValue.self)
   }
 
   public typealias _BucketPointer = UnsafeMutablePointer<_Bucket>
-  public typealias _NodePtr = UnsafeMutablePointer<UnsafeNode>
+  public typealias _NodePtr = UnsafeMutablePointer<_UnsafeNode>
 
   // `Node|Payload` のペア形式でのstrideとalignment
   @usableFromInline
   package let pairLayout: _MemoryLayout
 
-  // UnsafeNode のstrideとalignement
+  // _UnsafeNode のstrideとalignement
   @usableFromInline
   let nodeLayout: _MemoryLayout
 
@@ -313,7 +313,7 @@ extension _BucketAllocator {
   package func _headAllocationSize(capacity: Int) -> Int {
     let prefix =
       MemoryLayout<_Bucket>.stride
-      &+ MemoryLayout<UnsafeMutablePointer<UnsafeNode>>.stride
+      &+ MemoryLayout<UnsafeMutablePointer<_UnsafeNode>>.stride
       &+ nodeLayout.stride
     guard capacity != 0 else { return prefix }
     return _allocationSize(prefix: prefix, capacity: capacity)
@@ -486,14 +486,14 @@ extension _BucketAllocator {
   @inlinable
   func _deinitializeBeginNode(_ b: _BucketPointer) {
     UnsafeMutableRawPointer(b.begin_ptr)
-      .assumingMemoryBound(to: UnsafeMutablePointer<UnsafeNode>.self)
+      .assumingMemoryBound(to: UnsafeMutablePointer<_UnsafeNode>.self)
       .deinitialize(count: 1)
   }
 
   @inlinable
   func _deinitializeEndNode(_ b: _BucketPointer) {
     UnsafeMutableRawPointer(b.end_ptr)
-      .assumingMemoryBound(to: UnsafeNode.self)
+      .assumingMemoryBound(to: _UnsafeNode.self)
       .deinitialize(count: 1)
     #if _TREE_ALLOCATION_COUNTER
     nodeDeinitializedCount += 1

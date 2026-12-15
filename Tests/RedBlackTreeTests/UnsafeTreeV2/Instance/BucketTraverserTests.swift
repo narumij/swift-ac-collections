@@ -38,21 +38,21 @@ import XCTest
         try checkAlignment(SIMD16<Int>.self, capacity: n, isHead: isHead)
         try checkAlignment(SIMD32<Int>.self, capacity: n, isHead: isHead)
         try checkAlignment(
-          RedBlackTreePair<Int32, Int32>.self, capacity: n, isHead: isHead)
+          _RedBlackTreePair<Int32, Int32>.self, capacity: n, isHead: isHead)
         try checkAlignment(
-          RedBlackTreePair<Int32, Int>.self, capacity: n, isHead: isHead)
+          _RedBlackTreePair<Int32, Int>.self, capacity: n, isHead: isHead)
         try checkAlignment(
-          RedBlackTreePair<Int, Int32>.self, capacity: n, isHead: isHead)
+          _RedBlackTreePair<Int, Int32>.self, capacity: n, isHead: isHead)
         try checkAlignment(
-          RedBlackTreePair<Int, Int>.self, capacity: n, isHead: isHead)
+          _RedBlackTreePair<Int, Int>.self, capacity: n, isHead: isHead)
         try checkAlignment(
-          RedBlackTreePair<Int32, SIMD4<Float>>.self, capacity: n, isHead: isHead)
+          _RedBlackTreePair<Int32, SIMD4<Float>>.self, capacity: n, isHead: isHead)
         try checkAlignment(
-          RedBlackTreePair<SIMD4<Float>, Int32>.self, capacity: n, isHead: isHead)
+          _RedBlackTreePair<SIMD4<Float>, Int32>.self, capacity: n, isHead: isHead)
         try checkAlignment(
-          RedBlackTreePair<Int, SIMD4<Int>>.self, capacity: n, isHead: isHead)
+          _RedBlackTreePair<Int, SIMD4<Int>>.self, capacity: n, isHead: isHead)
         try checkAlignment(
-          RedBlackTreePair<SIMD4<Int>, Int>.self, capacity: n, isHead: isHead)
+          _RedBlackTreePair<SIMD4<Int>, Int>.self, capacity: n, isHead: isHead)
       }
     }
 
@@ -91,7 +91,7 @@ import XCTest
 
       var counts = header._counts(
         storage: bucketStorage,
-        nodeLayout: MemoryLayout<UnsafeNode>._memoryLayout,
+        nodeLayout: MemoryLayout<_UnsafeNode>._memoryLayout,
         pairLayout: MemoryLayout<Payload>._pairLayout)
 
       for index in 0..<capacity {
@@ -144,7 +144,7 @@ import XCTest
     }
 
     private func checkAlignment<Payload>(
-      _ node: UnsafeMutablePointer<UnsafeNode>,
+      _ node: UnsafeMutablePointer<_UnsafeNode>,
       _ payloadType: Payload.Type,
       index: Int,
       kind: String,
@@ -152,7 +152,7 @@ import XCTest
       line: UInt
     ) {
       XCTAssertEqual(
-        Int(bitPattern: node) % MemoryLayout<UnsafeNode>.alignment,
+        Int(bitPattern: node) % MemoryLayout<_UnsafeNode>.alignment,
         0,
         "\(Payload.self): \(kind) node \(index) is misaligned",
         file: file,

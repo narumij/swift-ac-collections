@@ -40,21 +40,21 @@ import XCTest
         try checkQueueAlignment(SIMD16<Int>.self, capacity: n, isHead: isHead)
         try checkQueueAlignment(SIMD32<Int>.self, capacity: n, isHead: isHead)
         try checkQueueAlignment(
-          RedBlackTreePair<Int32, Int32>.self, capacity: n, isHead: isHead)
+          _RedBlackTreePair<Int32, Int32>.self, capacity: n, isHead: isHead)
         try checkQueueAlignment(
-          RedBlackTreePair<Int32, Int>.self, capacity: n, isHead: isHead)
+          _RedBlackTreePair<Int32, Int>.self, capacity: n, isHead: isHead)
         try checkQueueAlignment(
-          RedBlackTreePair<Int, Int32>.self, capacity: n, isHead: isHead)
+          _RedBlackTreePair<Int, Int32>.self, capacity: n, isHead: isHead)
         try checkQueueAlignment(
-          RedBlackTreePair<Int, Int>.self, capacity: n, isHead: isHead)
+          _RedBlackTreePair<Int, Int>.self, capacity: n, isHead: isHead)
         try checkQueueAlignment(
-          RedBlackTreePair<Int32, SIMD4<Float>>.self, capacity: n, isHead: isHead)
+          _RedBlackTreePair<Int32, SIMD4<Float>>.self, capacity: n, isHead: isHead)
         try checkQueueAlignment(
-          RedBlackTreePair<SIMD4<Float>, Int32>.self, capacity: n, isHead: isHead)
+          _RedBlackTreePair<SIMD4<Float>, Int32>.self, capacity: n, isHead: isHead)
         try checkQueueAlignment(
-          RedBlackTreePair<Int, SIMD4<Int>>.self, capacity: n, isHead: isHead)
+          _RedBlackTreePair<Int, SIMD4<Int>>.self, capacity: n, isHead: isHead)
         try checkQueueAlignment(
-          RedBlackTreePair<SIMD4<Int>, Int>.self, capacity: n, isHead: isHead)
+          _RedBlackTreePair<SIMD4<Int>, Int>.self, capacity: n, isHead: isHead)
       }
     }
 
@@ -91,7 +91,7 @@ import XCTest
         line: line)
 
       XCTAssertEqual(
-        Int(bitPattern: queue.startNode) % MemoryLayout<UnsafeNode>.alignment,
+        Int(bitPattern: queue.startNode) % MemoryLayout<_UnsafeNode>.alignment,
         0,
         "\(Payload.self): queue start node is misaligned",
         file: file,
@@ -108,10 +108,10 @@ import XCTest
       for index in 0..<capacity {
         let node = UnsafeMutableRawPointer(queue.startNode)
           .advanced(by: queue.pairStride * index)
-          .assumingMemoryBound(to: UnsafeNode.self)
+          .assumingMemoryBound(to: _UnsafeNode.self)
 
         XCTAssertEqual(
-          Int(bitPattern: node) % MemoryLayout<UnsafeNode>.alignment,
+          Int(bitPattern: node) % MemoryLayout<_UnsafeNode>.alignment,
           0,
           "\(Payload.self): queue node \(index) is misaligned",
           file: file,

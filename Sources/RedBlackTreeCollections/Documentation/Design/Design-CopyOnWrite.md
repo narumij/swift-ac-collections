@@ -24,7 +24,7 @@ RedBlackTreeSet / Dictionary / MultiSet / MultiMap
         └── UnsafeTreeV2Buffer
             ├── UnsafeTreeV2BufferHeader
             └── bucket群
-                └── UnsafeNode + Payload
+                └── _UnsafeNode + Payload
 ```
 
 コレクションのコピーでは、最初は `ManagedBufferPointer` だけが共有される。

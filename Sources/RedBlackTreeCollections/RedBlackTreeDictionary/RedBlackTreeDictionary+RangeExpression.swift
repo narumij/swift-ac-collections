@@ -271,14 +271,14 @@ extension RedBlackTreeDictionary {
   }
 
   @inlinable
-  func makeViewWithValidate(range: _SafeRange) -> Result<View, SealError> {
+  func makeViewWithValidate(range: _SafeRange) -> Result<View, _SealError> {
     range
       .flatMap(__tree_.validated(range:))
       .map(makeView(range:))
   }
 
   @inlinable
-  func makeViewWithSanitize(range: _SafeRange) -> Result<View, SealError> {
+  func makeViewWithSanitize(range: _SafeRange) -> Result<View, _SealError> {
     __tree_.sanitize(range)
       .map(makeView(range:))
   }

@@ -37,7 +37,7 @@ public struct _LinkingPair<Key, Value>: _UnsafeNodePtrType {
 }
 
 @_documentation(visibility: internal)
-public protocol LinkPairValueTrait: ~Copyable, _BaseNode_KeyProtocol & KeyValueTrait & _Base_IsMultiInterface & _UnsafeNodePtrType
+public protocol LinkPairValueTrait: ~Copyable, _BaseNode_KeyProtocol & _KeyValueTrait & _Base_IsMultiInterface & _UnsafeNodePtrType
 where _PayloadValue == _LinkingPair<_Key, _MappedValue> {}
 
 extension LinkPairValueTrait where Self: ~Copyable {

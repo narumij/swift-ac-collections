@@ -8,8 +8,8 @@ import XCTest
 
     private final class State {
       let owned = TreeOwnedNodeFixture<Int>()
-      let endNode: UnsafeMutablePointer<UnsafeNode>
-      var beginNode: UnsafeMutablePointer<UnsafeNode>
+      let endNode: UnsafeMutablePointer<_UnsafeNode>
+      var beginNode: UnsafeMutablePointer<_UnsafeNode>
       var size = 0
 
       init() {

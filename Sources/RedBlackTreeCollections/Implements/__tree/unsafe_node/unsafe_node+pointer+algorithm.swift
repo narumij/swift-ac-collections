@@ -52,7 +52,7 @@ __root, have a non-null __parent_ field.
 /// Precondition:  `__x` != nullptr.
 @inlinable
 package func
-  __tree_is_left_child(_ __x: UnsafeMutablePointer<UnsafeNode>) -> Bool
+  __tree_is_left_child(_ __x: UnsafeMutablePointer<_UnsafeNode>) -> Bool
 {
   __x == __x.__parent_.__left_
 }
@@ -62,7 +62,7 @@ package func
 ///    `__x` is an improper subtree, returns 0.
 @usableFromInline
 package func
-  __tree_sub_invariant(_ __x: UnsafeMutablePointer<UnsafeNode>) -> UInt
+  __tree_sub_invariant(_ __x: UnsafeMutablePointer<_UnsafeNode>) -> UInt
 {
   if __x == .nullptr {
     return 1
@@ -104,7 +104,7 @@ package func
 ///    red black tree, else returns false.
 @usableFromInline
 package func
-  __tree_invariant(_ __root: UnsafeMutablePointer<UnsafeNode>) -> Bool
+  __tree_invariant(_ __root: UnsafeMutablePointer<_UnsafeNode>) -> Bool
 {
   if __root == .nullptr {
     return true
@@ -127,7 +127,7 @@ package func
 /// Returns:  pointer to the left-most node under `__x`.
 @inlinable
 package func
-  __tree_min(_ __x: UnsafeMutablePointer<UnsafeNode>) -> UnsafeMutablePointer<UnsafeNode>
+  __tree_min(_ __x: UnsafeMutablePointer<_UnsafeNode>) -> UnsafeMutablePointer<_UnsafeNode>
 {
   _TREE_ASSERT_INTERNAL(__x != .nullptr, "Root node shouldn't be null")
   var __x = __x
@@ -140,7 +140,7 @@ package func
 /// Returns:  pointer to the right-most node under `__x`.
 @inlinable
 package func
-  __tree_max(_ __x: UnsafeMutablePointer<UnsafeNode>) -> UnsafeMutablePointer<UnsafeNode>
+  __tree_max(_ __x: UnsafeMutablePointer<_UnsafeNode>) -> UnsafeMutablePointer<_UnsafeNode>
 {
   _TREE_ASSERT_INTERNAL(__x != .nullptr, "Root node shouldn't be null")
   var __x = __x
@@ -153,7 +153,7 @@ package func
 /// Returns:  pointer to the next in-order node after __x.
 @inlinable
 package func
-  __tree_next(_ __x: UnsafeMutablePointer<UnsafeNode>) -> UnsafeMutablePointer<UnsafeNode>
+  __tree_next(_ __x: UnsafeMutablePointer<_UnsafeNode>) -> UnsafeMutablePointer<_UnsafeNode>
 {
   _TREE_ASSERT_INTERNAL(__x != .nullptr, "node shouldn't be null")
   var __x = __x
@@ -174,7 +174,7 @@ package func
 @inlinable
 @inline(__always)
 package func
-  __tree_next_iter(_ __x: UnsafeMutablePointer<UnsafeNode>) -> UnsafeMutablePointer<UnsafeNode>
+  __tree_next_iter(_ __x: UnsafeMutablePointer<_UnsafeNode>) -> UnsafeMutablePointer<_UnsafeNode>
 {
   _TREE_ASSERT_INTERNAL(__x != .nullptr, "node shouldn't be null")
   var __x = __x
@@ -191,7 +191,7 @@ package func
 /// Note: `__x` may be the end node.
 @inlinable
 package func
-  __tree_prev_iter(_ __x: UnsafeMutablePointer<UnsafeNode>) -> UnsafeMutablePointer<UnsafeNode>
+  __tree_prev_iter(_ __x: UnsafeMutablePointer<_UnsafeNode>) -> UnsafeMutablePointer<_UnsafeNode>
 {
   _TREE_ASSERT_INTERNAL(__x != .nullptr, "node shouldn't be null")
   if __x.__left_ != .nullptr {

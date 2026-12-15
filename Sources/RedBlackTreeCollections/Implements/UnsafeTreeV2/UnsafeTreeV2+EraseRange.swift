@@ -132,7 +132,7 @@ extension UnsafeTreeV2 where Base: _BaseNode_PtrCompInterface {
     }
     return try withEnsuredUnique(__r) { __tree, __r in
       guard __tree.isValid(range: __r) else {
-        throw SealError.invalidRange
+        throw _SealError.invalidRange
       }
       assert(__tree.count == 0 || __tree.isUnique())
       return try __tree.___erase_range(__r.lowerBound, __r.upperBound).get()

@@ -22,7 +22,8 @@
 
 @frozen
 @_documentation(visibility: internal)
-public struct UnsafeTreeV2<Base: ___TreeBase> {
+@usableFromInline
+package struct UnsafeTreeV2<Base: ___TreeBase> {
 
   @inlinable
   internal init(_buffer: ManagedBufferPointer<Header, Element>) {
@@ -37,8 +38,8 @@ extension UnsafeTreeV2 {
   public typealias Tree = UnsafeTreeV2<Base>
   public typealias _Key = Base._Key
   public typealias _PayloadValue = Base._PayloadValue
-  public typealias _NodePtr = UnsafeMutablePointer<UnsafeNode>
-  public typealias _NodeRef = UnsafeMutablePointer<UnsafeMutablePointer<UnsafeNode>>
+  public typealias _NodePtr = UnsafeMutablePointer<_UnsafeNode>
+  public typealias _NodeRef = UnsafeMutablePointer<UnsafeMutablePointer<_UnsafeNode>>
   @usableFromInline typealias Header = UnsafeTreeV2BufferHeader
   @usableFromInline typealias Element = UnsafeTreeV2BufferElement
   @usableFromInline typealias BufferPointer = ManagedBufferPointer<Header, Element>

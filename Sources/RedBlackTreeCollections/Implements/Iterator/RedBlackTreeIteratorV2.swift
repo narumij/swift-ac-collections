@@ -23,8 +23,8 @@
 public enum RedBlackTreeIterator {}
 
 extension RedBlackTreeIterator {
-  public typealias Values = UnsafeIterator.ValueObverse
-  public typealias Keys = UnsafeIterator.KeyObverse
-  public typealias KeyValues = UnsafeIterator.KeyValueObverse
-  public typealias MappedValues = UnsafeIterator.MappedValueObverse
+  public typealias Values = _UnsafeIterator.ValueObverse
+  public typealias Keys = _UnsafeIterator.KeyObverse
+  public typealias KeyValues = _UnsafeIterator.KeyValueObverse
+  public typealias MappedValues = _UnsafeIterator.MappedValueObverse
 }

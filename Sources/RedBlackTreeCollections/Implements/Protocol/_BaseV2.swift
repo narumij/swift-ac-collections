@@ -21,10 +21,11 @@
 //===----------------------------------------------------------------------===//
 
 
-public typealias ___TreeBase = _UnsafeNodePtrType & ComparableKeyTrait
+public typealias ___TreeBase = _UnsafeNodePtrType & _ComparableKeyTrait
   & _Base_IsMultiInterface
 
-public typealias ___TreeIndex = _BasePaylodValue_ElementInterface
+@usableFromInline
+package typealias ___TreeIndex = _BasePaylodValue_ElementInterface
   & _BaseNode_SignedDistanceInterface & _BaseNode_PtrCompInterface
 
 public protocol _BaseBridge {
@@ -39,8 +40,8 @@ public protocol ___Root: _BaseBridge {
 }
 
 // 木にどれを使うのかしっている
-@_documentation(visibility: internal)
-public protocol UnsafeTreeBindingV2: ___Root & _UnsafeNodePtrType
+@usableFromInline
+package protocol UnsafeTreeBindingV2: ___Root & _UnsafeNodePtrType
 where Tree == UnsafeTreeV2<Base>, Base: ___TreeBase {}
 
 // 共通生木メンバー

@@ -21,10 +21,10 @@
 //===----------------------------------------------------------------------===//
 
 #if DEBUG
-  extension UnsafeNode {
+  extension _UnsafeNode {
 
     @usableFromInline
-    package func equiv(with tree: UnsafeNode) -> Bool {
+    package func equiv(with tree: _UnsafeNode) -> Bool {
       #if false
       _ASSERT_INTERNAL(___tracking_tag == tree.___tracking_tag)
       _ASSERT_INTERNAL(__left_.pointee.___tracking_tag == tree.__left_.pointee.___tracking_tag)
@@ -47,23 +47,23 @@
     }
   }
 
-  extension UnsafeNode {
+  extension _UnsafeNode {
 
     @usableFromInline
     package func nullCheck() -> Bool {
       #if false
         assert(___tracking_tag == .nullptr)
-        assert(__left_ == UnsafeNode.nullptr)
-        assert(__right_ == UnsafeNode.nullptr)
-        assert(__parent_ == UnsafeNode.nullptr)
+        assert(__left_ == _UnsafeNode.nullptr)
+        assert(__right_ == _UnsafeNode.nullptr)
+        assert(__parent_ == _UnsafeNode.nullptr)
         assert(__is_black_ == false)
         assert(___has_payload_content == false)
       #endif
       guard
         ___tracking_tag == .nullptr,
-        __right_ == UnsafeNode.nullptr,
-        __right_ == UnsafeNode.nullptr,
-        __parent_ == UnsafeNode.nullptr,
+        __right_ == _UnsafeNode.nullptr,
+        __right_ == _UnsafeNode.nullptr,
+        __parent_ == _UnsafeNode.nullptr,
         __is_black_ == false,
         ___has_payload_content == false
       else {
@@ -76,15 +76,15 @@
     package func endCheck() -> Bool {
       #if false
         assert(___tracking_tag == .end)
-        assert(__right_ == UnsafeNode.nullptr)
-        assert(__parent_ == UnsafeNode.nullptr)
+        assert(__right_ == _UnsafeNode.nullptr)
+        assert(__parent_ == _UnsafeNode.nullptr)
         assert(__is_black_ == false)
         assert(___has_payload_content == false)
       #endif
       guard
         ___tracking_tag == .end,
-        __right_ == UnsafeNode.nullptr,
-        __parent_ == UnsafeNode.nullptr,
+        __right_ == _UnsafeNode.nullptr,
+        __parent_ == _UnsafeNode.nullptr,
         __is_black_ == false,
         ___has_payload_content == false
       else {

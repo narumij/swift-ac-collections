@@ -20,23 +20,24 @@
 //
 //===----------------------------------------------------------------------===//
 
-extension UnsafeIterator {
+extension _UnsafeIterator {
 
   public struct _Payload<Base: ___TreeBase, Source>:
     _UnsafeNodePtrType,
-    UnsafeAssosiatedIterator,
+    _UnsafeAssosiatedIterator,
     IteratorProtocol,
     Sequence
   where
     Base: _UnsafeNodePtrType,
-    Source.Element == UnsafeMutablePointer<UnsafeNode>,
+    Source.Element == UnsafeMutablePointer<_UnsafeNode>,
     Source: IteratorProtocol
   {
-    public var _source: Source
+    @usableFromInline
+    var _source: Source
 
     @inlinable
-    public init(source: Source) {
-      self._source = source
+    public init(_source: Source) {
+      self._source = _source
     }
 
     @inlinable
@@ -52,4 +53,4 @@ extension UnsafeIterator {
   }
 }
 
-extension UnsafeIterator._Payload: @unchecked Sendable where Element: Sendable {}
+extension _UnsafeIterator._Payload: @unchecked Sendable where Element: Sendable {}

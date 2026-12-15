@@ -26,7 +26,7 @@
 /// The view preserves ascending key order. Mutating it applies copy-on-write
 /// and affects only elements inside the view's bounds.
 public struct RedBlackTreeKeyValueRangeView<Container>: UnsafeMutableTreeHostV2
-where Container: ___Root, Container.Base: ___TreeBase & PairValueTrait {
+where Container: ___Root, Container.Base: ___TreeBase & _PairValueTrait {
 
   @inlinable
   internal init(
@@ -127,7 +127,7 @@ extension RedBlackTreeKeyValueRangeView {
   /// - Complexity: O(1)
   @inlinable
   public __consuming func makeIterator()
-    -> UnsafeIterator.Trap.KeyValueObverse<Base>
+    -> _UnsafeIterator.Trap.KeyValueObverse<Base>
   {
     let (_start, _end) = _raw_range
     return .init(start: _start, end: _end, tree: __tree_)
@@ -164,8 +164,8 @@ extension RedBlackTreeKeyValueRangeView {
 // 記録不十分な時期にタスク量に忙殺され、誤判断のままになっていました。編集可能なViewは消します。ごめんなさい。
 extension RedBlackTreeKeyValueRangeView {
 
-  public typealias Keys = UnsafeIterator.Trap.KeyObverse<Base>
-  public typealias Values = UnsafeIterator.Trap.MappedValueObverse<Base>
+  public typealias Keys = _UnsafeIterator.Trap.KeyObverse<Base>
+  public typealias Values = _UnsafeIterator.Trap.MappedValueObverse<Base>
 
   /// A lazy sequence of the keys inside this range, in ascending order.
   ///

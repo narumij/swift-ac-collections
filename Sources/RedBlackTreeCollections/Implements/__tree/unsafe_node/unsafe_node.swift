@@ -22,34 +22,34 @@
 
 // A red-black tree node designed for use in raw (unsafe) memory.
 //
-//  ### UnsafeNode Binary Layout Assumptions
+//  ### _UnsafeNode Binary Layout Assumptions
 //
 //  This type is designed to be embedded in a low-level allocator with the
 //  following binary memory layout per element:
 //
-//    | padding | UnsafeNode | Value |
+//    | padding | _UnsafeNode | Value |
 //
 //  Layout assumptions:
 //
 //  1. Padding before the node
-//     - Padding may exist *before* this `UnsafeNode` instance.
+//     - Padding may exist *before* this `_UnsafeNode` instance.
 //     - The padding is used to satisfy the alignment requirements of `Value`.
-//     - `UnsafeNode` itself does NOT account for this padding.
+//     - `_UnsafeNode` itself does NOT account for this padding.
 //
 //  2. Node position
-//     - `UnsafeNode` is placed at an address such that the memory immediately
+//     - `_UnsafeNode` is placed at an address such that the memory immediately
 //       following it is correctly aligned for `Value`.
-//     - This invariant is enforced by the allocator, not by `UnsafeNode`.
+//     - This invariant is enforced by the allocator, not by `_UnsafeNode`.
 //
 //  3. Value position (external invariant)
 //     - The associated `Value` is stored immediately after this node.
-//     - Given a pointer `p: UnsafeMutablePointer<UnsafeNode>`,
+//     - Given a pointer `p: UnsafeMutablePointer<_UnsafeNode>`,
 //       the corresponding value is located at:
 //
 //           p.advanced(by: 1)
 //
 //  4. Responsibility boundary
-//     - `UnsafeNode` assumes the above layout invariant is already satisfied.
+//     - `_UnsafeNode` assumes the above layout invariant is already satisfied.
 //     - It performs no alignment checks and no pointer arithmetic by itself.
 //     - Breaking this invariant results in undefined behavior.
 //
@@ -59,7 +59,7 @@
 //     - This flag is managed by higher-level allocators / pools.
 //
 //  ⚠️ IMPORTANT:
-//     - Do NOT change the size or field order of `UnsafeNode`
+//     - Do NOT change the size or field order of `_UnsafeNode`
 //       without updating the allocator that enforces this layout.
 //
 // ---
@@ -68,34 +68,34 @@
 //
 // ※ 開発者注: 「生メモリ」は研ナオコの「ナマタマゴ」と同じ発音。
 //
-// ### UnsafeNode のバイナリレイアウト前提
+// ### _UnsafeNode のバイナリレイアウト前提
 //
 // この型は、低レベルアロケータに埋め込まれることを前提として設計されており、
 // 各要素は以下のバイナリメモリレイアウトを持つ。
 //
-//   | padding | UnsafeNode | PayloadValue |
+//   | padding | _UnsafeNode | PayloadValue |
 //
 // レイアウトに関する前提条件:
 //
 // 1. ノード前のパディング
-//    - この `UnsafeNode` インスタンスの *直前* にパディングが存在する場合がある。
+//    - この `_UnsafeNode` インスタンスの *直前* にパディングが存在する場合がある。
 //    - このパディングは `PayloadValue` のアライメント要件を満たすためのものである。
-//    - `UnsafeNode` 自身は、このパディングを一切考慮しない。
+//    - `_UnsafeNode` 自身は、このパディングを一切考慮しない。
 //
 // 2. ノードの配置位置
-//    - `UnsafeNode` は、その直後のメモリが `PayloadValue` に対して
+//    - `_UnsafeNode` は、その直後のメモリが `PayloadValue` に対して
 //      正しくアラインされる位置に配置される。
-//    - この不変条件は `UnsafeNode` ではなく、アロケータによって保証される。
+//    - この不変条件は `_UnsafeNode` ではなく、アロケータによって保証される。
 //
 // 3. Value の配置位置（外部不変条件）
 //    - 対応する `PayloadValue` は、このノードの直後に連続して格納される。
-//    - `p: UnsafeMutablePointer<UnsafeNode>` が与えられた場合、
+//    - `p: UnsafeMutablePointer<_UnsafeNode>` が与えられた場合、
 //      対応する `Payload` は次の位置に存在する:
 //
 //          p.advanced(by: 1)
 //
 // 4. 責務の境界
-//    - `UnsafeNode` は、上記のレイアウト不変条件がすでに満たされていることを前提とする。
+//    - `_UnsafeNode` は、上記のレイアウト不変条件がすでに満たされていることを前提とする。
 //    - アライメントチェックやポインタ演算は一切行わない。
 //    - この不変条件が破られた場合の挙動は未定義である。
 //
@@ -106,16 +106,17 @@
 //
 // ⚠️ 重要:
 //    - このレイアウトを保証しているアロケータを更新せずに、
-//      `UnsafeNode` のサイズやフィールド順序を変更してはならない。
+//      `_UnsafeNode` のサイズやフィールド順序を変更してはならない。
 //
 @frozen
 @_documentation(visibility: internal)
-public struct UnsafeNode {
+public struct _UnsafeNode {
 
-  public typealias Pointer = UnsafeMutablePointer<UnsafeNode>
+  @usableFromInline
+  package typealias Pointer = UnsafeMutablePointer<_UnsafeNode>
 
   @inlinable
-  public init(
+  package init(
     ___tracking_tag: _TrackingTag,
     __left_: Pointer,
     __right_: Pointer,
@@ -162,12 +163,15 @@ public struct UnsafeNode {
   // 特殊値:
   // - `nullptr` は `-2`
   // - `end` は `-1`
-  public var ___tracking_tag: _TrackingTag
+  @usableFromInline
+  package var ___tracking_tag: _TrackingTag
 
   #if USE_COMPACT_NODE_METADATA
-    public typealias Seal = UInt16
+    @usableFromInline
+    package typealias Seal = UInt16
   #else
-    public typealias Seal = UInt32
+    @usableFromInline
+    package typealias Seal = UInt32
   #endif
 
   // salt付きに変更することで、まったく縁の無い木のノードを受け付けにくくすることができる
@@ -180,7 +184,8 @@ public struct UnsafeNode {
   // 循環に問題ないことが判明すると循環を選択しがち。
   // 当初は循環を想定していたが、AIからの懸念を受けて一度は上限で止める方式を導入した。
   // その後、問題の整理を進め、循環でよいことを相談・確認したうえで元の方式に戻した。
-  public var ___recycle_count: Seal = 0
+  @usableFromInline
+  package var ___recycle_count: Seal = 0
 
   // Indicates whether the payload stored after this node is currently loaded.
   //
@@ -195,7 +200,8 @@ public struct UnsafeNode {
   // `true` の場合、ペイロードは初期化済みで解放対象となる。
   // `false` の場合、ペイロードは未使用または回収済み。
   //
-  public var ___has_payload_content: Bool
+  @usableFromInline
+  package var ___has_payload_content: Bool
 
   // MARK: - Color
 
@@ -207,7 +213,8 @@ public struct UnsafeNode {
   //
   // 赤黒木ノードの色を表すフラグ。
   // `true` の場合は黒、`false` の場合は赤。
-  public var __is_black_: Bool = false
+  @usableFromInline
+  package var __is_black_: Bool = false
 
   // MARK: - Tree Links
 
@@ -216,33 +223,36 @@ public struct UnsafeNode {
   // ---
   //
   // 赤黒木ノードの左の子ノードを指すポインタ。
-  public var __left_: Pointer
+  @usableFromInline
+  package var __left_: Pointer
 
   // Right child pointer of this red-black tree node.
   //
   // ---
   //
   // 赤黒木ノードの右の子ノードを指すポインタ。
-  public var __right_: Pointer
+  @usableFromInline
+  package var __right_: Pointer
 
   // Parent pointer of this red-black tree node.
   //
   // ---
   //
   // 赤黒木ノードの親ノードを指すポインタ。
-  public var __parent_: Pointer
+  @usableFromInline
+  package var __parent_: Pointer
 }
 
-extension UnsafeNode {
+extension _UnsafeNode {
   // non optionalを選択したのは、コードのあちこちにチェックコードが自動で挟まって遅くなることを懸念しての措置
   // nullptrは定数でもなにかコストがかかっていた記憶もある
   // (comp, beqより、cbzやcbnzの方が速い説)
   // 過去のコードベースで再度調査してこういった諸々の問題が杞憂だった場合、optionalに変更してnullptrにnil変更しても良い
   //  @exclusivity(unchecked)
   //  @usableFromInline nonisolated(unsafe)
-  //    package static let nullptr: UnsafeMutablePointer<UnsafeNode> = _singletonNull.nullptr
+  //    package static let nullptr: UnsafeMutablePointer<_UnsafeNode> = _singletonNull.nullptr
   @usableFromInline nonisolated(unsafe)
-    package static var nullptr: UnsafeMutablePointer<UnsafeNode>
+    package static var nullptr: UnsafeMutablePointer<_UnsafeNode>
   { _singletonNull.nullptr }
   // 初期化のチェックコストがアクセスの都度発生し、これをどうしてもキャンセルできない。
   // このコストのキャンセルができると、各構造体に配置しているnullptrは不要になる
@@ -250,25 +260,25 @@ extension UnsafeNode {
 }
 
 @usableFromInline
-nonisolated(unsafe) package let _singletonNull: UnsafeNode.Null = .create()
+nonisolated(unsafe) package let _singletonNull: _UnsafeNode.Null = .create()
 
-extension UnsafeNode {
+extension _UnsafeNode {
 
   @frozen
   @usableFromInline
   package struct Null: ~Copyable {
     @inlinable
-    internal init(nullptr: UnsafeMutablePointer<UnsafeNode>) {
+    internal init(nullptr: UnsafeMutablePointer<_UnsafeNode>) {
       self.nullptr = nullptr
     }
     @usableFromInline
-    package var nullptr: UnsafeMutablePointer<UnsafeNode>
+    package var nullptr: UnsafeMutablePointer<_UnsafeNode>
     deinit {
       nullptr.deallocate()
     }
     @inlinable
     internal static func create() -> Null {
-      let nullptr = UnsafeMutablePointer<UnsafeNode>.allocate(capacity: 1)
+      let nullptr = UnsafeMutablePointer<_UnsafeNode>.allocate(capacity: 1)
       nullptr.initialize(
         to: .create(tag: .nullptr, nullptr: nullptr, ___has_payload_content: false))
       return .init(nullptr: nullptr)
@@ -276,14 +286,14 @@ extension UnsafeNode {
   }
 }
 
-extension UnsafeNode {
+extension _UnsafeNode {
 
   @inlinable
   package static func create(
-    tag: _TrackingTag, nullptr: UnsafeMutablePointer<UnsafeNode>,
+    tag: _TrackingTag, nullptr: UnsafeMutablePointer<_UnsafeNode>,
     ___has_payload_content: Bool = true
   )
-    -> UnsafeNode
+    -> _UnsafeNode
   {
     .init(
       ___tracking_tag: tag,
@@ -294,4 +304,4 @@ extension UnsafeNode {
   }
 }
 
-extension UnsafeNode: Equatable {}
+extension _UnsafeNode: Equatable {}

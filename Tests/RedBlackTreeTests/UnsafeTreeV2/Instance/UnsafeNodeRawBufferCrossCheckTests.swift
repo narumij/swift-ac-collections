@@ -23,10 +23,10 @@ import RedBlackTreeFixture
         try checkPairStride(Int64.self, capacity: n)
         try checkPairStride(SIMD4<Float>.self, capacity: n)
         try checkPairStride(SIMD4<Int>.self, capacity: n)
-        try checkPairStride(RedBlackTreePair<Int32, Int32>.self, capacity: n)
-        try checkPairStride(RedBlackTreePair<Int32, Int>.self, capacity: n)
-        try checkPairStride(RedBlackTreePair<Int, Int32>.self, capacity: n)
-        try checkPairStride(RedBlackTreePair<Int, SIMD4<Int>>.self, capacity: n)
+        try checkPairStride(_RedBlackTreePair<Int32, Int32>.self, capacity: n)
+        try checkPairStride(_RedBlackTreePair<Int32, Int>.self, capacity: n)
+        try checkPairStride(_RedBlackTreePair<Int, Int32>.self, capacity: n)
+        try checkPairStride(_RedBlackTreePair<Int, SIMD4<Int>>.self, capacity: n)
       }
     }
 
@@ -59,10 +59,10 @@ import RedBlackTreeFixture
         try checkOffsets(Int64.self, capacity: n)
         try checkOffsets(SIMD4<Float>.self, capacity: n)
         try checkOffsets(SIMD4<Int>.self, capacity: n)
-        try checkOffsets(RedBlackTreePair<Int32, Int32>.self, capacity: n)
-        try checkOffsets(RedBlackTreePair<Int32, Int>.self, capacity: n)
-        try checkOffsets(RedBlackTreePair<Int, Int32>.self, capacity: n)
-        try checkOffsets(RedBlackTreePair<Int, SIMD4<Int>>.self, capacity: n)
+        try checkOffsets(_RedBlackTreePair<Int32, Int32>.self, capacity: n)
+        try checkOffsets(_RedBlackTreePair<Int32, Int>.self, capacity: n)
+        try checkOffsets(_RedBlackTreePair<Int, Int32>.self, capacity: n)
+        try checkOffsets(_RedBlackTreePair<Int, SIMD4<Int>>.self, capacity: n)
       }
     }
 

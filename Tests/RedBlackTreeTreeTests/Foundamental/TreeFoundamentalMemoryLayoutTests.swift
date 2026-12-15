@@ -38,7 +38,7 @@ import RedBlackTreeFixture
       checkReferenceLayoutColoring(Int8.self)
       checkReferenceLayoutColoring(Int.self)
       checkReferenceLayoutColoring(SIMD16<Double>.self)
-      checkReferenceLayoutColoring(RedBlackTreePair<Int32, SIMD4<Float>>.self)
+      checkReferenceLayoutColoring(_RedBlackTreePair<Int32, SIMD4<Float>>.self)
     }
 
     private func checkReferenceLayoutColoring<Payload>(_ payload: Payload.Type) {
@@ -118,8 +118,8 @@ import RedBlackTreeFixture
     func testAdvancedWithPayloadType_roundTripsAndKeepsAlignment() {
       checkAdvancedWithPayloadType(Int32.self)
       checkAdvancedWithPayloadType(SIMD4<Float>.self)
-      checkAdvancedWithPayloadType(RedBlackTreePair<Int, Int>.self)
-      checkAdvancedWithPayloadType(RedBlackTreePair<Int32, SIMD4<Float>>.self)
+      checkAdvancedWithPayloadType(_RedBlackTreePair<Int, Int>.self)
+      checkAdvancedWithPayloadType(_RedBlackTreePair<Int32, SIMD4<Float>>.self)
     }
 
     private func checkAdvancedWithPayloadType<Payload>(

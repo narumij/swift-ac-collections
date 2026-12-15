@@ -25,14 +25,14 @@ final class HeadBucketPairingTests: RedBlackTreeTestCase {
       try checkPairedHeadBucket(SIMD16<Double>.self, capacity: n)
       try checkPairedHeadBucket(SIMD32<Int>.self, capacity: n)
       try checkPairedHeadBucket(
-        RedBlackTreePair<Int32, Int32>.self,
+        _RedBlackTreePair<Int32, Int32>.self,
         capacity: n
       )
       try checkPairedHeadBucket(
-        RedBlackTreePair<Int, SIMD4<Int>>.self,
+        _RedBlackTreePair<Int, SIMD4<Int>>.self,
         capacity: n
       )
-      try checkPairedHeadBucket(RedBlackTreePair<String, Int>.self, capacity: n)
+      try checkPairedHeadBucket(_RedBlackTreePair<String, Int>.self, capacity: n)
     }
   }
 

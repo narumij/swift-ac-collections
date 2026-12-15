@@ -40,7 +40,7 @@ struct UnsafeTreeV2KeyValueHandle<_Key, _MappedValue>: ~Copyable where _Key: Com
   @usableFromInline
   typealias _Key = _Key
   @usableFromInline
-  typealias _PayloadValue = RedBlackTreePair<_Key, _MappedValue>
+  typealias _PayloadValue = _RedBlackTreePair<_Key, _MappedValue>
   @usableFromInline
   typealias _NodePtr = UnsafeMutablePointer<_UnsafeNode>
   @usableFromInline

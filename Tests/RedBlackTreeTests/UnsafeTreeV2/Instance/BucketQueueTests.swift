@@ -40,21 +40,21 @@ import XCTest
         try checkQueueAlignment(SIMD16<Int>.self, capacity: n, isHead: isHead)
         try checkQueueAlignment(SIMD32<Int>.self, capacity: n, isHead: isHead)
         try checkQueueAlignment(
-          RedBlackTreePair<Int32, Int32>.self, capacity: n, isHead: isHead)
+          _RedBlackTreePair<Int32, Int32>.self, capacity: n, isHead: isHead)
         try checkQueueAlignment(
-          RedBlackTreePair<Int32, Int>.self, capacity: n, isHead: isHead)
+          _RedBlackTreePair<Int32, Int>.self, capacity: n, isHead: isHead)
         try checkQueueAlignment(
-          RedBlackTreePair<Int, Int32>.self, capacity: n, isHead: isHead)
+          _RedBlackTreePair<Int, Int32>.self, capacity: n, isHead: isHead)
         try checkQueueAlignment(
-          RedBlackTreePair<Int, Int>.self, capacity: n, isHead: isHead)
+          _RedBlackTreePair<Int, Int>.self, capacity: n, isHead: isHead)
         try checkQueueAlignment(
-          RedBlackTreePair<Int32, SIMD4<Float>>.self, capacity: n, isHead: isHead)
+          _RedBlackTreePair<Int32, SIMD4<Float>>.self, capacity: n, isHead: isHead)
         try checkQueueAlignment(
-          RedBlackTreePair<SIMD4<Float>, Int32>.self, capacity: n, isHead: isHead)
+          _RedBlackTreePair<SIMD4<Float>, Int32>.self, capacity: n, isHead: isHead)
         try checkQueueAlignment(
-          RedBlackTreePair<Int, SIMD4<Int>>.self, capacity: n, isHead: isHead)
+          _RedBlackTreePair<Int, SIMD4<Int>>.self, capacity: n, isHead: isHead)
         try checkQueueAlignment(
-          RedBlackTreePair<SIMD4<Int>, Int>.self, capacity: n, isHead: isHead)
+          _RedBlackTreePair<SIMD4<Int>, Int>.self, capacity: n, isHead: isHead)
       }
     }
 

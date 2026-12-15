@@ -10,7 +10,7 @@ import XCTest
       check(Int8.self)
       check(Int.self)
       check(SIMD16<Double>.self)
-      check(RedBlackTreePair<Int32, SIMD4<Float>>.self)
+      check(_RedBlackTreePair<Int32, SIMD4<Float>>.self)
     }
 
     private func check<Payload>(_ payload: Payload.Type) {

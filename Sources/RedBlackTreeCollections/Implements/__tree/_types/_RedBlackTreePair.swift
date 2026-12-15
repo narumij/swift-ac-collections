@@ -26,7 +26,7 @@
 //
 @frozen
 @_documentation(visibility: internal)
-public struct RedBlackTreePair<Key, Value> {
+public struct _RedBlackTreePair<Key, Value> {
 
   public typealias Element = (key: Key, value: Value)
 
@@ -39,18 +39,18 @@ public struct RedBlackTreePair<Key, Value> {
   public var tuple: Element
 }
 
-extension RedBlackTreePair {}
+extension _RedBlackTreePair {}
 
-extension RedBlackTreePair: Sendable where Key: Sendable, Value: Sendable {}
+extension _RedBlackTreePair: Sendable where Key: Sendable, Value: Sendable {}
 
-extension RedBlackTreePair: Hashable where Key: Hashable, Value: Hashable {
+extension _RedBlackTreePair: Hashable where Key: Hashable, Value: Hashable {
   public func hash(into hasher: inout Hasher) {
     hasher.combine(tuple.key)
     hasher.combine(tuple.value)
   }
 }
 
-extension RedBlackTreePair: Equatable where Key: Equatable, Value: Equatable {
+extension _RedBlackTreePair: Equatable where Key: Equatable, Value: Equatable {
   @inlinable
   public static func == (lhs: Self, rhs: Self) -> Bool {
     lhs.tuple.key == rhs.tuple.key
@@ -63,14 +63,14 @@ extension RedBlackTreePair: Equatable where Key: Equatable, Value: Equatable {
   }
 }
 
-extension RedBlackTreePair: Comparable where Key: Comparable, Value: Comparable {
+extension _RedBlackTreePair: Comparable where Key: Comparable, Value: Comparable {
   @inlinable
   public static func < (lhs: Self, rhs: Self) -> Bool {
     lhs.tuple < rhs.tuple
   }
 }
 
-extension RedBlackTreePair: Encodable where Key: Encodable, Value: Encodable {
+extension _RedBlackTreePair: Encodable where Key: Encodable, Value: Encodable {
 
   @inlinable
   public func encode(to encoder: Encoder) throws {
@@ -80,7 +80,7 @@ extension RedBlackTreePair: Encodable where Key: Encodable, Value: Encodable {
   }
 }
 
-extension RedBlackTreePair: Decodable where Key: Decodable, Value: Decodable {
+extension _RedBlackTreePair: Decodable where Key: Decodable, Value: Decodable {
   @inlinable
   public init(from decoder: Decoder) throws {
     var container = try decoder.unkeyedContainer()

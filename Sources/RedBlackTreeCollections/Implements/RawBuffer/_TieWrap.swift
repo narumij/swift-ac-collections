@@ -22,7 +22,8 @@
 
 // 結束バンド V3
 @frozen
-public struct _TieWrap {
+@usableFromInline
+package struct _TieWrap {
   
   @usableFromInline
   package typealias RawValue = _NodePtrSealing

@@ -44,9 +44,11 @@
 // - `-999` : デバッグ用途のダミー値
 //
 #if USE_COMPACT_NODE_METADATA
-public typealias _TrackingTag = Int32
+@usableFromInline
+package typealias _TrackingTag = Int32
 #else
-public typealias _TrackingTag = Int
+@usableFromInline
+package typealias _TrackingTag = Int
 #endif
 
 extension _TrackingTag {

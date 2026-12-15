@@ -20,16 +20,16 @@
 //
 //===----------------------------------------------------------------------===//
 
-extension UnsafeMutablePointer where Pointee == UnsafeNode {
+extension UnsafeMutablePointer where Pointee == _UnsafeNode {
 
-  public typealias _NodePtr = UnsafeMutablePointer<UnsafeNode>
-  public typealias _NodeRef = UnsafeMutablePointer<UnsafeMutablePointer<UnsafeNode>>
+  public typealias _NodePtr = UnsafeMutablePointer<_UnsafeNode>
+  public typealias _NodeRef = UnsafeMutablePointer<UnsafeMutablePointer<_UnsafeNode>>
 
   @inlinable
   nonisolated(unsafe)
     package static var nullptr: _NodePtr
   {
-    UnsafeNode.nullptr
+    _UnsafeNode.nullptr
   }
 
   @inlinable
@@ -80,7 +80,7 @@ extension UnsafeMutablePointer where Pointee == UnsafeNode {
 
 // MARK: - Reference memory layout
 
-extension UnsafeNode {
+extension _UnsafeNode {
 
   /// `UnsafeNode`と`Payload`を隣接配置するときに領域全体へ要求するalignmentを返す。
   ///
@@ -213,7 +213,7 @@ extension UnsafeNode {
   }
 }
 
-extension UnsafeMutablePointer where Pointee == UnsafeNode {
+extension UnsafeMutablePointer where Pointee == _UnsafeNode {
 
   // ゆっくりendを返す
   //
@@ -239,7 +239,7 @@ extension UnsafeMutablePointer where Pointee == UnsafeNode {
   }
 }
 
-extension UnsafeMutablePointer where Pointee == UnsafeNode {
+extension UnsafeMutablePointer where Pointee == _UnsafeNode {
 
   // ペイロードの生ポインタ
   //
@@ -290,7 +290,7 @@ extension UnsafeMutablePointer where Pointee == UnsafeNode {
   }
 }
 
-extension UnsafeMutablePointer where Pointee == UnsafeNode {
+extension UnsafeMutablePointer where Pointee == _UnsafeNode {
 
   @inlinable
   var trackingTag: _TrackingTag {
@@ -298,13 +298,13 @@ extension UnsafeMutablePointer where Pointee == UnsafeNode {
   }
 }
 
-extension UnsafeMutablePointer where Pointee == UnsafeNode {
+extension UnsafeMutablePointer where Pointee == _UnsafeNode {
 
   @inlinable
   package func _advanced(raw bytes: Int) -> UnsafeMutablePointer {
     UnsafeMutableRawPointer(self)
       .advanced(by: bytes)
-      .assumingMemoryBound(to: UnsafeNode.self)
+      .assumingMemoryBound(to: _UnsafeNode.self)
   }
 
   // 単位移動量と移動量を指定して、他のノードアドレスを取得する
@@ -316,7 +316,7 @@ extension UnsafeMutablePointer where Pointee == UnsafeNode {
   // ```
   @inlinable
   package func _advanced(with stride: Int, count: Int) -> UnsafeMutablePointer {
-    _advanced(raw: (MemoryLayout<UnsafeNode>.stride &+ stride) &* count)
+    _advanced(raw: (MemoryLayout<_UnsafeNode>.stride &+ stride) &* count)
   }
 
   // 型と移動量を指定して、他のノードアドレスを取得する
@@ -328,9 +328,9 @@ extension UnsafeMutablePointer where Pointee == UnsafeNode {
   @inlinable
   package func _advanced<_PayloadValue>(with t: _PayloadValue.Type, count: Int) -> UnsafeMutablePointer {
     let alignment = max(
-      MemoryLayout<UnsafeNode>.alignment,
+      MemoryLayout<_UnsafeNode>.alignment,
       MemoryLayout<_PayloadValue>.alignment)
-    let size = MemoryLayout<UnsafeNode>.stride &+ MemoryLayout<_PayloadValue>.stride
+    let size = MemoryLayout<_UnsafeNode>.stride &+ MemoryLayout<_PayloadValue>.stride
     let stride = (size &+ alignment &- 1) & -alignment
     return _advanced(raw: stride &* count)
   }

@@ -18,7 +18,7 @@ package func _ref<T>(to a: inout T) -> UnsafeMutablePointer<T> {
 final class UnsafeNodeTests: PointerRedBlackTreeTestCase {
 
   class Fixture: InsertNodeAtProtocol_ptr {
-    init(_ end: inout UnsafeNode) {
+    init(_ end: inout _UnsafeNode) {
       let e_p = _ref(to: &end)
       __begin_node_ = e_p
       __end_node = e_p
@@ -30,14 +30,14 @@ final class UnsafeNodeTests: PointerRedBlackTreeTestCase {
     var nullptr: _NodePtr { .nullptr }
   }
 
-  var end: UnsafeNode = .create(tag: .end, nullptr: UnsafeNode.nullptr)
-  var nodes: [UnsafeNode] = []
+  var end: _UnsafeNode = .create(tag: .end, nullptr: _UnsafeNode.nullptr)
+  var nodes: [_UnsafeNode] = []
   let count = 10
 
   override func setUpWithError() throws {
-    end = .create(tag: .end, nullptr: UnsafeNode.nullptr)
+    end = .create(tag: .end, nullptr: _UnsafeNode.nullptr)
     nodes = .init(
-      repeating: .create(tag: .debug, nullptr: UnsafeNode.nullptr),
+      repeating: .create(tag: .debug, nullptr: _UnsafeNode.nullptr),
       count: count
     )
     try super.setUpWithError()
@@ -51,17 +51,17 @@ final class UnsafeNodeTests: PointerRedBlackTreeTestCase {
     typealias Payload = SIMD4<Float>
 
     let pairSize =
-      MemoryLayout<UnsafeNode>.stride + MemoryLayout<Payload>.stride
+      MemoryLayout<_UnsafeNode>.stride + MemoryLayout<Payload>.stride
     let storage = UnsafeMutableRawPointer.allocate(
       byteCount: pairSize * 2 + MemoryLayout<Payload>.alignment,
       alignment: MemoryLayout<Payload>.alignment
     )
     defer { storage.deallocate() }
 
-    let firstPayload = storage.advanced(by: MemoryLayout<UnsafeNode>.stride)
+    let firstPayload = storage.advanced(by: MemoryLayout<_UnsafeNode>.stride)
       .alignedUp(toMultipleOf: MemoryLayout<Payload>.alignment)
-    let first = firstPayload.advanced(by: -MemoryLayout<UnsafeNode>.stride)
-      .assumingMemoryBound(to: UnsafeNode.self)
+    let first = firstPayload.advanced(by: -MemoryLayout<_UnsafeNode>.stride)
+      .assumingMemoryBound(to: _UnsafeNode.self)
     let second = first._advanced(with: Payload.self, count: 1)
 
     XCTAssertEqual(

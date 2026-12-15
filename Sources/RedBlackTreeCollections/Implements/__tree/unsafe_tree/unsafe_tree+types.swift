@@ -23,8 +23,8 @@
 // ポインタベースの木の基本型定義
 public protocol _UnsafeNodePtrType: ~Copyable, _NodePtrType
 where
-  _NodePtr == UnsafeMutablePointer<UnsafeNode>,
-  _NodeRef == UnsafeMutablePointer<UnsafeMutablePointer<UnsafeNode>>
+  _NodePtr == UnsafeMutablePointer<_UnsafeNode>,
+  _NodeRef == UnsafeMutablePointer<UnsafeMutablePointer<_UnsafeNode>>
 {}
 
 // MARK: -
@@ -57,7 +57,7 @@ extension _UnsafeNodePtrType where Self: ~Copyable, Self: _PayloadValueType {
   // ```
   // ...|Node|Payload|Node...
   //    |    ^--__payload_
-  //    ^-- UnsafeMutablePointer<UnsafeNode>
+  //    ^-- UnsafeMutablePointer<_UnsafeNode>
   // ```
   @inlinable
   static func __payload_ptr(_ p: _NodePtr) -> _MutablePayloadPtr {
@@ -88,7 +88,7 @@ extension _UnsafeNodePtrType where Self: ~Copyable, Self: _ScalarBaseType {
   // ```
   // ...|Node|Key|Node...
   //    |    ^--__key_ptr
-  //    ^-- UnsafeMutablePointer<UnsafeNode>
+  //    ^-- UnsafeMutablePointer<_UnsafeNode>
   // ```
   @inlinable
   static func __key_ptr(_ p: _NodePtr) -> _MutableKeyPtr {
@@ -116,7 +116,7 @@ extension _UnsafeNodePtrType where Self: ~Copyable, Self: _PairBaseType {
   // ```
   // ...|Node|Key|MappedValue|Node...
   //    |    ^--__key_ptr
-  //    ^-- UnsafeMutablePointer<UnsafeNode>
+  //    ^-- UnsafeMutablePointer<_UnsafeNode>
   // ```
   @inlinable
   static func __key_ptr(_ p: _NodePtr) -> _MutableKeyPtr {
@@ -141,7 +141,7 @@ extension _UnsafeNodePtrType where Self: ~Copyable, Self: _PairBaseType {
   // ```
   // ...|Node|Key|MappedValue|Node...
   //    |        ^--__mapped_value_ptr
-  //    ^-- UnsafeMutablePointer<UnsafeNode>
+  //    ^-- UnsafeMutablePointer<_UnsafeNode>
   // ```
   @inlinable
   static func __mapped_value_ptr(_ p: _NodePtr) -> _MutableMappedValuePtr {

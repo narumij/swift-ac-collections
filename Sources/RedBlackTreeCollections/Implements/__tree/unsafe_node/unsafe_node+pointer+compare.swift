@@ -22,8 +22,8 @@
 
 @inlinable
 package func ___ptr_comp_multi(
-  _ __l: UnsafeMutablePointer<UnsafeNode>,
-  _ __r: UnsafeMutablePointer<UnsafeNode>
+  _ __l: UnsafeMutablePointer<_UnsafeNode>,
+  _ __r: UnsafeMutablePointer<_UnsafeNode>
 )
   -> Bool
 {
@@ -68,7 +68,7 @@ package func ___ptr_comp_multi(
 
 // ノードの高さを数える
 @inlinable
-package func ___ptr_height(_ __p: UnsafeMutablePointer<UnsafeNode>) -> Int {
+package func ___ptr_height(_ __p: UnsafeMutablePointer<_UnsafeNode>) -> Int {
   _TREE_ASSERT_INTERNAL(!__p.___is_null, "Node shouldn't be null")
   var __h = 0
   var __p = __p
@@ -79,7 +79,7 @@ package func ___ptr_height(_ __p: UnsafeMutablePointer<UnsafeNode>) -> Int {
   return __h
 }
 
-extension UnsafeMutablePointer where Pointee == UnsafeNode {
+extension UnsafeMutablePointer where Pointee == _UnsafeNode {
 
   // 128bit幅でかつ、必要なレジスタ数が削減されている
   // ルートからノードまでのパスをビットでコード化した値を返す
@@ -121,8 +121,8 @@ extension UnsafeMutablePointer where Pointee == UnsafeNode {
 
 @inlinable
 package func ___ptr_comp_path_bitmap(
-  _ __l: UnsafeMutablePointer<UnsafeNode>,
-  _ __r: UnsafeMutablePointer<UnsafeNode>
+  _ __l: UnsafeMutablePointer<_UnsafeNode>,
+  _ __r: UnsafeMutablePointer<_UnsafeNode>
 ) -> Bool {
   _TREE_ASSERT_INTERNAL(!__l.___is_null, "Left node shouldn't be null")
   _TREE_ASSERT_INTERNAL(!__r.___is_null, "Right node shouldn't be null")
@@ -138,8 +138,8 @@ package func ___ptr_comp_path_bitmap(
 
 //@inlinable
 //func lessThan(
-//  lhs: (node: UnsafeMutablePointer<UnsafeNode>, bitmap: _NodePathBitmap?),
-//  rhs: (node: UnsafeMutablePointer<UnsafeNode>, bitmap: _NodePathBitmap?)
+//  lhs: (node: UnsafeMutablePointer<_UnsafeNode>, bitmap: _NodePathBitmap?),
+//  rhs: (node: UnsafeMutablePointer<_UnsafeNode>, bitmap: _NodePathBitmap?)
 //)
 //  -> (
 //    result: Bool,

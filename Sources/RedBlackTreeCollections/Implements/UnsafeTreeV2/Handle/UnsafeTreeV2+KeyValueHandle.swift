@@ -42,11 +42,11 @@ struct UnsafeTreeV2KeyValueHandle<_Key, _MappedValue>: ~Copyable where _Key: Com
   @usableFromInline
   typealias _PayloadValue = RedBlackTreePair<_Key, _MappedValue>
   @usableFromInline
-  typealias _NodePtr = UnsafeMutablePointer<UnsafeNode>
+  typealias _NodePtr = UnsafeMutablePointer<_UnsafeNode>
   @usableFromInline
   typealias _Pointer = _NodePtr
   @usableFromInline
-  typealias _NodeRef = UnsafeMutablePointer<UnsafeMutablePointer<UnsafeNode>>
+  typealias _NodeRef = UnsafeMutablePointer<UnsafeMutablePointer<_UnsafeNode>>
   @usableFromInline
   let header: UnsafeMutablePointer<UnsafeTreeV2BufferHeader>
   @usableFromInline

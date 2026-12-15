@@ -61,12 +61,12 @@ final class HeadBucketPairingTests: RedBlackTreeTestCase {
       )
       XCTAssertEqual(
         Int(bitPattern: head.begin_ptr)
-          % MemoryLayout<UnsafeMutablePointer<UnsafeNode>>.alignment,
+          % MemoryLayout<UnsafeMutablePointer<_UnsafeNode>>.alignment,
         0,
         label
       )
       XCTAssertEqual(
-        Int(bitPattern: head.end_ptr) % MemoryLayout<UnsafeNode>.alignment,
+        Int(bitPattern: head.end_ptr) % MemoryLayout<_UnsafeNode>.alignment,
         0,
         label
       )
@@ -86,7 +86,7 @@ final class HeadBucketPairingTests: RedBlackTreeTestCase {
         let node = accessor[i]
         let payload = node.__value_(as: _PayloadValue.self)
         XCTAssertEqual(
-          Int(bitPattern: node) % MemoryLayout<UnsafeNode>.alignment,
+          Int(bitPattern: node) % MemoryLayout<_UnsafeNode>.alignment,
           0,
           label
         )

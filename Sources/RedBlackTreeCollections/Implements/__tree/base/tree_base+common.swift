@@ -22,7 +22,7 @@
 
 public protocol _BaseNode_PayloadValueProtocol:
   ~Copyable, _UnsafeNodePtrType & _PayloadValueType & _BaseNode_PayloadValueInterface
-where _NodePtr == UnsafeMutablePointer<UnsafeNode> {}
+where _NodePtr == UnsafeMutablePointer<_UnsafeNode> {}
 
 extension _BaseNode_PayloadValueProtocol where Self: ~Copyable {
 

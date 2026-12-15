@@ -2,7 +2,7 @@
   @testable import RedBlackTreeCollections
 
   /// 原木のallocation/deallocation系プロトコルを、生木やRawBufferを経由せず検査するFixture。
-  /// 各ノードは`UnsafeNode`とpayloadを同じ生メモリ領域へ構築し、所有権をFixtureに集約する。
+  /// 各ノードは`_UnsafeNode`とpayloadを同じ生メモリ領域へ構築し、所有権をFixtureに集約する。
   @available(macOS 26.0, iOS 26.0, tvOS 26.0, watchOS 26.0, visionOS 26.0, *)
   struct TreeOwnedNodeFixture<Payload>: ~Copyable, _UnsafeNodePtrType,
     _PayloadValueType, AllocationInterface, DellocationInterface
@@ -12,7 +12,7 @@
     private final class Storage {
       struct Allocation {
         let raw: UnsafeMutableRawPointer
-        let node: UnsafeMutablePointer<UnsafeNode>
+        let node: UnsafeMutablePointer<_UnsafeNode>
       }
 
       var allocations: [Allocation] = []
@@ -26,12 +26,12 @@
     private let storage = Storage()
 
     func __construct_node(_ value: Payload) -> _NodePtr {
-      let alignment = UnsafeNode._referenceAlignment(with: Payload.self)
-      let byteCount = UnsafeNode._referenceAllocationByteCount(
+      let alignment = _UnsafeNode._referenceAlignment(with: Payload.self)
+      let byteCount = _UnsafeNode._referenceAllocationByteCount(
         with: Payload.self,
         capacity: 1)
       let raw = UnsafeMutableRawPointer.allocate(byteCount: byteCount, alignment: alignment)
-      let node = UnsafeNode._referenceFirstNode(in: raw, with: Payload.self)
+      let node = _UnsafeNode._referenceFirstNode(in: raw, with: Payload.self)
 
       #if os(Linux)
         let payload = node.__value_(as: Payload.self)

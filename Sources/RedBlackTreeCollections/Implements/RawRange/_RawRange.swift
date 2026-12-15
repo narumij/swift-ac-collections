@@ -105,7 +105,7 @@ func liftM2<T, S, E>(_ a: Result<T, E>, _ b: Result<T, E>, _ f: (T, T) -> Result
 #endif
 
 @usableFromInline
-package typealias _NodeRange = _RawRange<UnsafeMutablePointer<UnsafeNode>>
+package typealias _NodeRange = _RawRange<UnsafeMutablePointer<_UnsafeNode>>
 // _SafeNodeRangeがいいという説がある
 @usableFromInline
 package typealias _SafeRange = Result<_NodeRange, SealError>

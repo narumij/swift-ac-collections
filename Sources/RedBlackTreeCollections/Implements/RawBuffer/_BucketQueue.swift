@@ -30,7 +30,7 @@ struct _BucketQueue {
   @inlinable
   internal init(
     header: UnsafeMutablePointer<_Bucket>,
-    startNode: UnsafeMutablePointer<UnsafeNode>,
+    startNode: UnsafeMutablePointer<_UnsafeNode>,
     pairStride: Int
   ) {
     self.header = header
@@ -39,16 +39,16 @@ struct _BucketQueue {
   }
 
   @usableFromInline let header: UnsafeMutablePointer<_Bucket>
-  @usableFromInline let startNode: UnsafeMutablePointer<UnsafeNode>
+  @usableFromInline let startNode: UnsafeMutablePointer<_UnsafeNode>
   @usableFromInline let pairStride: Int
 
   @inlinable
-  mutating func pop() -> UnsafeMutablePointer<UnsafeNode>? {
+  mutating func pop() -> UnsafeMutablePointer<_UnsafeNode>? {
     guard header.count < header.capacity else { return nil }
     defer { header.pointee.count &+= 1 }
     return UnsafeMutableRawPointer(startNode)
       .advanced(by: pairStride &* header.count)
-      .assumingMemoryBound(to: UnsafeNode.self)
+      .assumingMemoryBound(to: _UnsafeNode.self)
   }
 
   @inlinable

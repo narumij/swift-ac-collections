@@ -30,7 +30,7 @@ extension UnsafeIterator {
   where
     Base: ___TreeBase & PairValueTrait,
     Source: IteratorProtocol,
-    Source.Element == UnsafeMutablePointer<UnsafeNode>
+    Source.Element == UnsafeMutablePointer<_UnsafeNode>
   {
     public
       var _source: Source

@@ -12,7 +12,7 @@ struct TreeFoundamentalDeathTests {
 
   private struct AlgorithmHarness: TreeAlgorithmBaseProtocol_ptr,
     TreeAlgorithmProtocol_ptr
-  { var nullptr: UnsafeMutablePointer<UnsafeNode> { .nullptr } }
+  { var nullptr: UnsafeMutablePointer<_UnsafeNode> { .nullptr } }
 
   enum NullPrecondition: String, CaseIterable, Codable, Sendable {
     case freeMinimum
@@ -47,7 +47,7 @@ struct TreeFoundamentalDeathTests {
   @Test
   func comparingMultiWithNullLeftPointer_terminatesProcess() async {
     await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
-      let node = UnsafeMutablePointer<UnsafeNode>.allocate(capacity: 1)
+      let node = UnsafeMutablePointer<_UnsafeNode>.allocate(capacity: 1)
       node.initialize(to: .create(tag: 0, nullptr: .nullptr))
       _ = ___ptr_comp_multi(.nullptr, node)
     }
@@ -56,7 +56,7 @@ struct TreeFoundamentalDeathTests {
   @Test
   func comparingMultiWithNullRightPointer_terminatesProcess() async {
     await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
-      let node = UnsafeMutablePointer<UnsafeNode>.allocate(capacity: 1)
+      let node = UnsafeMutablePointer<_UnsafeNode>.allocate(capacity: 1)
       node.initialize(to: .create(tag: 0, nullptr: .nullptr))
       _ = ___ptr_comp_multi(node, .nullptr)
     }
@@ -72,14 +72,14 @@ struct TreeFoundamentalDeathTests {
   @Test
   func creatingBitmapForNullPointer_terminatesProcess() async {
     await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
-      _ = UnsafeMutablePointer<UnsafeNode>.nullptr.___ptr_path_bitmap_64()
+      _ = UnsafeMutablePointer<_UnsafeNode>.nullptr.___ptr_path_bitmap_64()
     }
   }
 
   @Test
   func comparingBitmapWithNullLeftPointer_terminatesProcess() async {
     await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
-      let node = UnsafeMutablePointer<UnsafeNode>.allocate(capacity: 1)
+      let node = UnsafeMutablePointer<_UnsafeNode>.allocate(capacity: 1)
       node.initialize(to: .create(tag: 0, nullptr: .nullptr))
       _ = ___ptr_comp_path_bitmap(.nullptr, node)
     }
@@ -88,7 +88,7 @@ struct TreeFoundamentalDeathTests {
   @Test
   func comparingBitmapWithNullRightPointer_terminatesProcess() async {
     await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
-      let node = UnsafeMutablePointer<UnsafeNode>.allocate(capacity: 1)
+      let node = UnsafeMutablePointer<_UnsafeNode>.allocate(capacity: 1)
       node.initialize(to: .create(tag: 0, nullptr: .nullptr))
       _ = ___ptr_comp_path_bitmap(node, .nullptr)
     }
@@ -97,7 +97,7 @@ struct TreeFoundamentalDeathTests {
   @Test
   func creating128BitBitmapForNullPointer_terminatesProcess() async {
     await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
-      _ = UnsafeMutablePointer<UnsafeNode>.nullptr.___ptr_path_bitmap_128()
+      _ = UnsafeMutablePointer<_UnsafeNode>.nullptr.___ptr_path_bitmap_128()
     }
   }
 
@@ -164,7 +164,7 @@ struct TreeFoundamentalDeathTests {
     case .leftRotateMissingRightChild:
       await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
         let harness = AlgorithmHarness()
-        let node = UnsafeMutablePointer<UnsafeNode>.allocate(capacity: 1)
+        let node = UnsafeMutablePointer<_UnsafeNode>.allocate(capacity: 1)
         node.initialize(to: .create(tag: 0, nullptr: .nullptr))
         harness.__tree_left_rotate(node)
       }
@@ -176,7 +176,7 @@ struct TreeFoundamentalDeathTests {
     case .rightRotateMissingLeftChild:
       await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
         let harness = AlgorithmHarness()
-        let node = UnsafeMutablePointer<UnsafeNode>.allocate(capacity: 1)
+        let node = UnsafeMutablePointer<_UnsafeNode>.allocate(capacity: 1)
         node.initialize(to: .create(tag: 0, nullptr: .nullptr))
         harness.__tree_right_rotate(node)
       }
@@ -188,7 +188,7 @@ struct TreeFoundamentalDeathTests {
     case .balanceInsertedNode:
       await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
         let harness = AlgorithmHarness()
-        let node = UnsafeMutablePointer<UnsafeNode>.allocate(capacity: 1)
+        let node = UnsafeMutablePointer<_UnsafeNode>.allocate(capacity: 1)
         node.initialize(to: .create(tag: 0, nullptr: .nullptr))
         harness._ptr__tree_balance_after_insert(node, .nullptr)
       }
@@ -200,14 +200,14 @@ struct TreeFoundamentalDeathTests {
     case .removeNode:
       await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
         let harness = AlgorithmHarness()
-        let node = UnsafeMutablePointer<UnsafeNode>.allocate(capacity: 1)
+        let node = UnsafeMutablePointer<_UnsafeNode>.allocate(capacity: 1)
         node.initialize(to: .create(tag: 0, nullptr: .nullptr))
         harness._ptr__tree_remove(node, .nullptr)
       }
     case .removeMalformedTree:
       await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
         let harness = AlgorithmHarness()
-        let node = UnsafeMutablePointer<UnsafeNode>.allocate(capacity: 1)
+        let node = UnsafeMutablePointer<_UnsafeNode>.allocate(capacity: 1)
         node.initialize(to: .create(tag: 0, nullptr: .nullptr))
         harness._ptr__tree_remove(node, node)
       }

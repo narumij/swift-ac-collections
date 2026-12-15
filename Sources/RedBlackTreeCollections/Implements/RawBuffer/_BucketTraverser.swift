@@ -30,7 +30,7 @@ struct _BucketTraverser: _UnsafeNodePtrType {
   @inlinable
   internal init(
     header: UnsafeMutablePointer<_Bucket>,
-    startNode: UnsafeMutablePointer<UnsafeNode>,
+    startNode: UnsafeMutablePointer<_UnsafeNode>,
     pairStride: Int,
     count: Int
   ) {
@@ -53,7 +53,7 @@ struct _BucketTraverser: _UnsafeNodePtrType {
 
     return UnsafeMutableRawPointer(startNode)
       .advanced(by: pairStride &* it)
-      .assumingMemoryBound(to: UnsafeNode.self)
+      .assumingMemoryBound(to: _UnsafeNode.self)
   }
 
   @inlinable
@@ -68,7 +68,7 @@ extension UnsafeMutablePointer where Pointee == _Bucket {
   @inlinable
   func _start(
     storage: UnsafeMutableRawPointer, nodeLayout: _MemoryLayout, pairLayout: _MemoryLayout
-  ) -> UnsafeMutablePointer<UnsafeNode> {
+  ) -> UnsafeMutablePointer<_UnsafeNode> {
     start(storage: storage,
           nodeLayout: nodeLayout,
           payloadOrPairAlignment: pairLayout.alignment)

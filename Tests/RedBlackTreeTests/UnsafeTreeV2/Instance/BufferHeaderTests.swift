@@ -21,12 +21,12 @@ extension UnsafeTreeV2BufferHeader {
 final class BufferHeaderTests: PointerRedBlackTreeTestCase {
 
   typealias Fixture = UnsafeTreeV2BufferHeader
-  let null_back = UnsafeNode.nullptr.pointee
+  let null_back = _UnsafeNode.nullptr.pointee
 
   override func setUpWithError() throws { try super.setUpWithError() }
 
   override func tearDownWithError() throws {
-    UnsafeNode.nullptr.pointee = null_back
+    _UnsafeNode.nullptr.pointee = null_back
     try super.tearDownWithError()
   }
 
@@ -51,7 +51,7 @@ final class BufferHeaderTests: PointerRedBlackTreeTestCase {
       for _ in 0 ..< i {
         // capacity回数popできること
         let p = header.freshBucketCurrent?.pop()
-        p?.initialize(to: UnsafeNode.nullptr.pointee)
+        p?.initialize(to: _UnsafeNode.nullptr.pointee)
         p?.__value_().initialize(to: 0)
         p?.pointee.___has_payload_content = true
         #if _TREE_ALLOCATION_COUNTER
@@ -70,7 +70,7 @@ final class BufferHeaderTests: PointerRedBlackTreeTestCase {
   }
 
   func testFromZero() throws {
-    let _ = UnsafeNode.nullptr.pointee
+    let _ = _UnsafeNode.nullptr.pointee
     var header = Fixture(Int.self, nullptr: .nullptr, capacity: 0)
     let _ = header.end_ptr.pointee
 
@@ -128,7 +128,7 @@ final class BufferHeaderTests: PointerRedBlackTreeTestCase {
   /// 呼び出し側がその事前条件を満たしながらfresh/recycleを正しく選ぶことを確認する。
   /// あわせて、空のrecycle poolを誤ってpopしてnullノードを変更していないことも確認する。
   func testConstructNodeSelectsAvailablePool() throws {
-    let nullBack = UnsafeNode.nullptr.pointee
+    let nullBack = _UnsafeNode.nullptr.pointee
     var header = Fixture(Int.self, nullptr: .nullptr, capacity: 1)
 
     // recycle poolが空の場合、`___popRecycle()` を呼ばずfresh poolから取得する。
@@ -136,7 +136,7 @@ final class BufferHeaderTests: PointerRedBlackTreeTestCase {
     XCTAssertNotEqual(fresh, .nullptr)
     XCTAssertEqual(header.recycleHead, .nullptr)
     XCTAssertEqual(header.count, 1)
-    XCTAssertEqual(nullBack, UnsafeNode.nullptr.pointee)
+    XCTAssertEqual(nullBack, _UnsafeNode.nullptr.pointee)
 
     // recycle poolに在庫がある場合はfresh poolへ進まず、同じノードを再利用する。
     header.___pushRecycle(fresh)
@@ -147,7 +147,7 @@ final class BufferHeaderTests: PointerRedBlackTreeTestCase {
     XCTAssertEqual(recycled, fresh)
     XCTAssertEqual(header.recycleHead, .nullptr)
     XCTAssertEqual(header.count, 1)
-    XCTAssertEqual(nullBack, UnsafeNode.nullptr.pointee)
+    XCTAssertEqual(nullBack, _UnsafeNode.nullptr.pointee)
 
     header.___deallocFreshPool_FreeingHead()
   }

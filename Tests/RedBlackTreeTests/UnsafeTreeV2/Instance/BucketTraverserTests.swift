@@ -91,7 +91,7 @@ import XCTest
 
       var counts = header._counts(
         storage: bucketStorage,
-        nodeLayout: MemoryLayout<UnsafeNode>._memoryLayout,
+        nodeLayout: MemoryLayout<_UnsafeNode>._memoryLayout,
         pairLayout: MemoryLayout<Payload>._pairLayout)
 
       for index in 0..<capacity {
@@ -144,7 +144,7 @@ import XCTest
     }
 
     private func checkAlignment<Payload>(
-      _ node: UnsafeMutablePointer<UnsafeNode>,
+      _ node: UnsafeMutablePointer<_UnsafeNode>,
       _ payloadType: Payload.Type,
       index: Int,
       kind: String,
@@ -152,7 +152,7 @@ import XCTest
       line: UInt
     ) {
       XCTAssertEqual(
-        Int(bitPattern: node) % MemoryLayout<UnsafeNode>.alignment,
+        Int(bitPattern: node) % MemoryLayout<_UnsafeNode>.alignment,
         0,
         "\(Payload.self): \(kind) node \(index) is misaligned",
         file: file,

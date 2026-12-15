@@ -240,10 +240,10 @@ import XCTest
       let parent = fixture.node(2)
       parent.pointee.___tracking_tag = 30
 
-      let a = UnsafeNode(
+      let a = _UnsafeNode(
         ___tracking_tag: 1, __left_: left, __right_: right, __parent_: parent,
         __is_black_: true, ___has_payload_content: true)
-      let b = UnsafeNode(
+      let b = _UnsafeNode(
         ___tracking_tag: 1, __left_: left, __right_: right, __parent_: parent,
         __is_black_: true, ___has_payload_content: true)
       XCTAssertTrue(a.equiv(with: b))
@@ -252,7 +252,7 @@ import XCTest
     /// `nullCheck()`が、正規のnullptr番兵(タグ`.nullptr`・全リンクnullptr・赤・payload無し)に
     /// 対して`true`を返すこと。
     func testNullCheck_trueForProperNullSentinel() {
-      let properNull = UnsafeNode.nullptr.pointee
+      let properNull = _UnsafeNode.nullptr.pointee
       XCTAssertTrue(properNull.nullCheck())
     }
 
@@ -270,11 +270,11 @@ import XCTest
       var fixture = makeFixture()
       let node = fixture.node(0)
 
-      let lhs = UnsafeNode.create(tag: 0, nullptr: .nullptr)
-      let rhs = UnsafeNode.create(tag: 1, nullptr: .nullptr)
+      let lhs = _UnsafeNode.create(tag: 0, nullptr: .nullptr)
+      let rhs = _UnsafeNode.create(tag: 1, nullptr: .nullptr)
       XCTAssertFalse(lhs.equiv(with: rhs))
 
-      var invalidNull = UnsafeNode.nullptr.pointee
+      var invalidNull = _UnsafeNode.nullptr.pointee
       invalidNull.___tracking_tag = .end
       XCTAssertFalse(invalidNull.nullCheck())
 

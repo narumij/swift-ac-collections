@@ -10,15 +10,15 @@ import XCTest
 
 final class KeyValueComparerTests: RedBlackTreeTestCase, KeyValueTrait, UniqueMultiplicity, _UnsafeNodePtrType {
   
-  static func __get_value(_ p: UnsafeMutablePointer<UnsafeNode>) -> _Key {
+  static func __get_value(_ p: UnsafeMutablePointer<_UnsafeNode>) -> _Key {
     p.__value_(as: _PayloadValue.self).pointee.key
   }
   
-  static func __value_(_ p: UnsafeMutablePointer<RedBlackTreeCollections.UnsafeNode>) -> (key: _Key, value: _MappedValue) {
+  static func __value_(_ p: UnsafeMutablePointer<RedBlackTreeCollections._UnsafeNode>) -> (key: _Key, value: _MappedValue) {
     fatalError()
   }
 
-  static func __get_value(_ p: UnsafeMutablePointer<UnsafeNode>) -> UnsafePointer<_Key> {
+  static func __get_value(_ p: UnsafeMutablePointer<_UnsafeNode>) -> UnsafePointer<_Key> {
     __key(UnsafePointer(p.__value_(as: _PayloadValue.self)))
   }
 

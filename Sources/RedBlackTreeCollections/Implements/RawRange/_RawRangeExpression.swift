@@ -195,7 +195,7 @@ package func traverse<T, S, E>(
 }
 
 @usableFromInline
-package typealias _NodeRangeExpression = _RawRangeExpression<UnsafeMutablePointer<UnsafeNode>>
+package typealias _NodeRangeExpression = _RawRangeExpression<UnsafeMutablePointer<_UnsafeNode>>
 
 @usableFromInline
 package typealias _SafeRangeExpression = Result<_NodeRangeExpression, SealError>

@@ -34,7 +34,7 @@ public struct _TieWrap {
   let end: End
 
   @inlinable
-  package init(rawValue: RawValue, end: UnsafeMutablePointer<UnsafeNode>) {
+  package init(rawValue: RawValue, end: UnsafeMutablePointer<_UnsafeNode>) {
     self.rawValue = rawValue
     self.end = .init(end: end)
   }
@@ -73,7 +73,7 @@ extension _TieWrap {
 extension _TieWrap {
 
   @usableFromInline
-  package typealias _NodePtr = UnsafeMutablePointer<UnsafeNode>
+  package typealias _NodePtr = UnsafeMutablePointer<_UnsafeNode>
 
   @inlinable
   @inline(__always)

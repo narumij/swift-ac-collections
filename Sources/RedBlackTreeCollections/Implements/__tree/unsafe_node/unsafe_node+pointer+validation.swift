@@ -20,7 +20,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-extension UnsafeMutablePointer where Pointee == UnsafeNode {
+extension UnsafeMutablePointer where Pointee == _UnsafeNode {
 
   @inlinable
   package var ___is_null: Bool {

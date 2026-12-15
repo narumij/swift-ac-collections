@@ -24,12 +24,12 @@
 // ノードさえ生きてれば比較自体は可能だが未定義動作
 @usableFromInline
 package enum _NodeKey<Base: ~Copyable & _BaseNode_KeyInterface>
-where Base._NodePtr == UnsafeMutablePointer<UnsafeNode>, Base._Key: Comparable {
+where Base._NodePtr == UnsafeMutablePointer<_UnsafeNode>, Base._Key: Comparable {
 
   case key(Base._Key)
   case end
 
-  public typealias _NodePtr = UnsafeMutablePointer<UnsafeNode>
+  public typealias _NodePtr = UnsafeMutablePointer<_UnsafeNode>
 
   @inlinable
   package init(_ p: _NodePtr) {
@@ -43,15 +43,15 @@ extension _NodeKey {
 
   @inlinable
   package static func lessThan(
-    lhs: (node: UnsafeMutablePointer<UnsafeNode>, bitmap: _NodePathBitmap?),
-    rhs: (node: UnsafeMutablePointer<UnsafeNode>, bitmap: _NodePathBitmap?)
+    lhs: (node: UnsafeMutablePointer<_UnsafeNode>, bitmap: _NodePathBitmap?),
+    rhs: (node: UnsafeMutablePointer<_UnsafeNode>, bitmap: _NodePathBitmap?)
   )
     -> (
       result: Bool,
       lhsBitmap: _NodePathBitmap?,
       rhsBitmap: _NodePathBitmap?
     )
-  where Base._NodePtr == UnsafeMutablePointer<UnsafeNode>, Base._Key: Comparable {
+  where Base._NodePtr == UnsafeMutablePointer<_UnsafeNode>, Base._Key: Comparable {
     if lhs.node == rhs.node {
       return (false, lhs.bitmap, rhs.bitmap)
     }
@@ -72,9 +72,9 @@ extension _NodeKey {
 
   @inlinable
   package static func isInHalfOpenRange(
-    first: (node: UnsafeMutablePointer<UnsafeNode>, bitmap: _NodePathBitmap?),
-    position: (node: UnsafeMutablePointer<UnsafeNode>, bitmap: _NodePathBitmap?),
-    last: (node: UnsafeMutablePointer<UnsafeNode>, bitmap: _NodePathBitmap?)
+    first: (node: UnsafeMutablePointer<_UnsafeNode>, bitmap: _NodePathBitmap?),
+    position: (node: UnsafeMutablePointer<_UnsafeNode>, bitmap: _NodePathBitmap?),
+    last: (node: UnsafeMutablePointer<_UnsafeNode>, bitmap: _NodePathBitmap?)
   )
     -> (
       result: Bool,
@@ -82,7 +82,7 @@ extension _NodeKey {
       positionBitmap: _NodePathBitmap?,
       lastBitmap: _NodePathBitmap?
     )
-  where Base._NodePtr == UnsafeMutablePointer<UnsafeNode>, Base._Key: Comparable {
+  where Base._NodePtr == UnsafeMutablePointer<_UnsafeNode>, Base._Key: Comparable {
     let belowFirst = lessThan(lhs: position, rhs: first)
     guard !belowFirst.result else {
       return (
@@ -107,10 +107,10 @@ extension _NodeKey {
 
   @inlinable
   package static func containsRange(
-    outerFirst: (node: UnsafeMutablePointer<UnsafeNode>, bitmap: _NodePathBitmap?),
-    outerLast: (node: UnsafeMutablePointer<UnsafeNode>, bitmap: _NodePathBitmap?),
-    innerFirst: (node: UnsafeMutablePointer<UnsafeNode>, bitmap: _NodePathBitmap?),
-    innerLast: (node: UnsafeMutablePointer<UnsafeNode>, bitmap: _NodePathBitmap?)
+    outerFirst: (node: UnsafeMutablePointer<_UnsafeNode>, bitmap: _NodePathBitmap?),
+    outerLast: (node: UnsafeMutablePointer<_UnsafeNode>, bitmap: _NodePathBitmap?),
+    innerFirst: (node: UnsafeMutablePointer<_UnsafeNode>, bitmap: _NodePathBitmap?),
+    innerLast: (node: UnsafeMutablePointer<_UnsafeNode>, bitmap: _NodePathBitmap?)
   )
     -> (
       result: Bool,
@@ -119,7 +119,7 @@ extension _NodeKey {
       innerFirstBitmap: _NodePathBitmap?,
       innerLastBitmap: _NodePathBitmap?
     )
-  where Base._NodePtr == UnsafeMutablePointer<UnsafeNode>, Base._Key: Comparable {
+  where Base._NodePtr == UnsafeMutablePointer<_UnsafeNode>, Base._Key: Comparable {
     let innerStartsBeforeOuter = lessThan(lhs: innerFirst, rhs: outerFirst)
     guard !innerStartsBeforeOuter.result else {
       return (

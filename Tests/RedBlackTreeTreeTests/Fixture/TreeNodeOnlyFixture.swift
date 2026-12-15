@@ -9,8 +9,8 @@ import RedBlackTreeCollections
 
 @available(macOS 26.0, iOS 26.0, tvOS 26.0, watchOS 26.0, visionOS 26.0, *)
 struct TreeNodeOnlyFixture: ~Copyable {
-  var end_node: UnsafeNode
-  var storage: InlineArray<128, UnsafeNode>
+  var end_node: _UnsafeNode
+  var storage: InlineArray<128, _UnsafeNode>
 }
 
 @available(macOS 26.0, iOS 26.0, tvOS 26.0, watchOS 26.0, visionOS 26.0, *)
@@ -75,7 +75,7 @@ extension TreeNodeOnlyFixture: TreeAlgorithmProtocol_ptr {}
 @available(macOS 26.0, iOS 26.0, tvOS 26.0, watchOS 26.0, visionOS 26.0, *)
 extension TreeNodeOnlyFixture {
   
-//  enum PointerKey: _UnsafeNodePtrType & _BaseNode_KeyInterface {
+//  enum PointerKey: __UnsafeNodePtrType & _BaseNode_KeyInterface {
 //    typealias _Key = _NodePtr
 //    static func __get_value(_ p: _NodePtr) -> _NodePtr {
 //      p
@@ -98,11 +98,11 @@ extension TreeNodeOnlyFixture {
   enum UniqueSealKey: _UnsafeNodePtrType & _BaseNode_KeyInterface & UniqueMultiplicity
     & _BaseNode_NodeCompareProtocol
   {
-    typealias _Key = UnsafeNode.Seal
-    static func __get_value(_ p: _NodePtr) -> UnsafeNode.Seal {
+    typealias _Key = _UnsafeNode.Seal
+    static func __get_value(_ p: _NodePtr) -> _UnsafeNode.Seal {
       p.pointee.___recycle_count
     }
-    static func __get_value(_ p: _NodePtr) -> UnsafePointer<UnsafeNode.Seal> {
+    static func __get_value(_ p: _NodePtr) -> UnsafePointer<_UnsafeNode.Seal> {
       p.pointer(to: \.___recycle_count)!
     }
   }
@@ -110,11 +110,11 @@ extension TreeNodeOnlyFixture {
   enum MultiSealKey: _UnsafeNodePtrType & _BaseNode_KeyInterface & MultiMultiplicity
     & _BaseNode_NodeCompareProtocol
   {
-    typealias _Key = UnsafeNode.Seal
-    static func __get_value(_ p: _NodePtr) -> UnsafeNode.Seal {
+    typealias _Key = _UnsafeNode.Seal
+    static func __get_value(_ p: _NodePtr) -> _UnsafeNode.Seal {
       p.pointee.___recycle_count
     }
-    static func __get_value(_ p: _NodePtr) -> UnsafePointer<UnsafeNode.Seal> {
+    static func __get_value(_ p: _NodePtr) -> UnsafePointer<_UnsafeNode.Seal> {
       p.pointer(to: \.___recycle_count)!
     }
   }

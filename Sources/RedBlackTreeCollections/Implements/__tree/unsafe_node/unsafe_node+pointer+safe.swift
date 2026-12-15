@@ -82,9 +82,9 @@
 
 // エラー補足付きポインタ
 @usableFromInline
-package typealias _SafePtr = Result<UnsafeMutablePointer<UnsafeNode>, SealError>
+package typealias _SafePtr = Result<UnsafeMutablePointer<_UnsafeNode>, SealError>
 
-extension Result where Success == UnsafeMutablePointer<UnsafeNode>, Failure == SealError {
+extension Result where Success == UnsafeMutablePointer<_UnsafeNode>, Failure == SealError {
 
   @inlinable
   package static func == (lhs: Self, rhs: Self) -> Bool {
@@ -104,7 +104,7 @@ extension Result where Success == UnsafeMutablePointer<UnsafeNode>, Failure == S
   }
 }
 
-extension UnsafeMutablePointer where Pointee == UnsafeNode {
+extension UnsafeMutablePointer where Pointee == _UnsafeNode {
 
   // 木側は無効な生ポインタを返さないようにできているので、これで足りる
   @inlinable
@@ -122,10 +122,10 @@ extension UnsafeMutablePointer where Pointee == UnsafeNode {
   }
 }
 
-extension Result where Success == UnsafeMutablePointer<UnsafeNode>, Failure == SealError {
+extension Result where Success == UnsafeMutablePointer<_UnsafeNode>, Failure == SealError {
 
   @inlinable
-  package var pointer: UnsafeMutablePointer<UnsafeNode>? {
+  package var pointer: UnsafeMutablePointer<_UnsafeNode>? {
     try? map { $0 }.get()
   }
 
@@ -155,7 +155,7 @@ extension Result where Success == UnsafeMutablePointer<UnsafeNode>, Failure == S
   }
 }
 
-extension Result where Success == UnsafeMutablePointer<UnsafeNode>, Failure == SealError {
+extension Result where Success == UnsafeMutablePointer<_UnsafeNode>, Failure == SealError {
 
   // 内部的に不正なポインタを返す場合、それは返す側のバグなので、ケアとしては最低限で足りる
   @inlinable
@@ -191,7 +191,7 @@ extension Result where Success == _NodePtrSealing, Failure == SealError {
   }
 }
 
-extension UnsafeMutablePointer where Pointee == UnsafeNode {
+extension UnsafeMutablePointer where Pointee == _UnsafeNode {
 
   // 内部的に不正なポインタを返す場合、それは返す側のバグなので、ケアとしては最低限で足りる
   @inlinable
@@ -222,7 +222,7 @@ extension Result where Success == _NodePtrSealing, Failure == SealError {
 extension Result where Success == _NodePtrSealing, Failure == SealError {
 
   @inlinable
-  package var pointer: UnsafeMutablePointer<UnsafeNode>? {
+  package var pointer: UnsafeMutablePointer<_UnsafeNode>? {
     // TODO: 利用側でpurified十分か繰り返し確認すること
     try? map { $0.pointer }.get()
     // このtodoは、この先も戒めになることと、未完を残すことで末永く在ることを祈る日本的な何かとして、残す。
@@ -237,5 +237,5 @@ extension Result where Success == _NodePtrSealing, Failure == SealError {
 extension Result {
 
   @usableFromInline
-  package typealias _NodePtr = UnsafeMutablePointer<UnsafeNode>
+  package typealias _NodePtr = UnsafeMutablePointer<_UnsafeNode>
 }

@@ -32,7 +32,7 @@ extension TreeAdvanceProtocol_ptr where Self: ~Copyable {
 
   @inlinable
   func
-    ___tree_next_iter(_ __x: UnsafeMutablePointer<UnsafeNode>) -> _SafePtr
+    ___tree_next_iter(_ __x: UnsafeMutablePointer<_UnsafeNode>) -> _SafePtr
   {
     if __x == __end_node {
       // endへの操作は失敗

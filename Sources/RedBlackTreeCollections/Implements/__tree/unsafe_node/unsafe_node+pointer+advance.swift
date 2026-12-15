@@ -22,7 +22,7 @@
 
 @inlinable
 package func
-  ___tree_next_iter(_ __x: UnsafeMutablePointer<UnsafeNode>) -> _SafePtr
+  ___tree_next_iter(_ __x: UnsafeMutablePointer<_UnsafeNode>) -> _SafePtr
 {
   if __x.___is_end {
     // endへの操作は失敗
@@ -39,7 +39,7 @@ package func
 /// Note: `__x` may be the end node.
 @inlinable
 package func
-  ___tree_prev_iter(_ __x: UnsafeMutablePointer<UnsafeNode>) -> _SafePtr
+  ___tree_prev_iter(_ __x: UnsafeMutablePointer<_UnsafeNode>) -> _SafePtr
 {
   let __x = __tree_prev_iter(__x)
   // nullptrの発生は失敗
@@ -50,7 +50,7 @@ package func
 
 @inlinable
 package func
-  ___tree_adv_iter(_ __x: UnsafeMutablePointer<UnsafeNode>, _ __n: Int)
+  ___tree_adv_iter(_ __x: UnsafeMutablePointer<_UnsafeNode>, _ __n: Int)
   -> _SafePtr
 {
   var __x: _SafePtr = .success(__x)
@@ -75,7 +75,7 @@ package func
 
 @inlinable
 package func
-  ___tree_adv_iter(_ __x: UnsafeMutablePointer<UnsafeNode>, _ __n: Int, _ __l: _SafePtr)
+  ___tree_adv_iter(_ __x: UnsafeMutablePointer<_UnsafeNode>, _ __n: Int, _ __l: _SafePtr)
   -> _SafePtr
 {
   var __x: _SafePtr = .success(__x)

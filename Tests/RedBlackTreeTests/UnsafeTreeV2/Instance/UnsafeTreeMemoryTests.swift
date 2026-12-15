@@ -18,10 +18,10 @@ final class UnsafeTreeMemoryTests: RedBlackTreeTestCase {
     // Put teardown code here. This method is called after the invocation of each test method in the class.
   }
 
-  /// `UnsafeNode`/`_Bucket`のサイズが64バイト以内であり、各`RedBlackTreePair`の
+  /// `_UnsafeNode`/`_Bucket`のサイズが64バイト以内であり、各`RedBlackTreePair`の
   /// 組み合わせが期待通りのサイズになること。
   func testSizes() throws {
-    XCTAssertLessThanOrEqual(MemoryLayout<UnsafeNode>.size, 64)
+    XCTAssertLessThanOrEqual(MemoryLayout<_UnsafeNode>.size, 64)
     XCTAssertLessThanOrEqual(MemoryLayout<_Bucket>.size, 64)
 
     XCTAssertEqual(MemoryLayout<RedBlackTreePair<Int32, Int32>>.size, 8)
@@ -34,7 +34,7 @@ final class UnsafeTreeMemoryTests: RedBlackTreeTestCase {
     XCTAssertEqual(MemoryLayout<RedBlackTreePair<SIMD4<Int>, Int>>.size, 40)
   }
 
-  /// Releaseビルドでの`_Bucket`/`UnsafeNode`のサイズ・歩幅が、
+  /// Releaseビルドでの`_Bucket`/`_UnsafeNode`のサイズ・歩幅が、
   /// `USE_COMPACT_NODE_METADATA`の有無それぞれで期待値と一致すること。
   func testStride() throws {
 
@@ -43,18 +43,18 @@ final class UnsafeTreeMemoryTests: RedBlackTreeTestCase {
     #endif
 
     #if !DEBUG && USE_COMPACT_NODE_METADATA
-    XCTAssertEqual(MemoryLayout<UnsafeNode>.stride, 32)
+    XCTAssertEqual(MemoryLayout<_UnsafeNode>.stride, 32)
     #endif
 
     #if !DEBUG && !USE_COMPACT_NODE_METADATA
-    XCTAssertEqual(MemoryLayout<UnsafeNode>.stride, 40)
+    XCTAssertEqual(MemoryLayout<_UnsafeNode>.stride, 40)
     #endif
   }
 
-  /// `UnsafeNode`と`UnsafeTreeV2BufferHeader`のアライメントが一致すること。
+  /// `_UnsafeNode`と`UnsafeTreeV2BufferHeader`のアライメントが一致すること。
   func testAligments0() throws {
     XCTAssertEqual(
-      MemoryLayout<UnsafeNode>.alignment,
+      MemoryLayout<_UnsafeNode>.alignment,
       MemoryLayout<UnsafeTreeV2BufferHeader>.alignment
     )
   }

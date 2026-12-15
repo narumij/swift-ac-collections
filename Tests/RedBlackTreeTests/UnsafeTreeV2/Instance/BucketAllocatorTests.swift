@@ -73,15 +73,15 @@ import XCTest
         "\(_PayloadValue.self): primary bucket header is misaligned")
       XCTAssertEqual(
         Int(bitPattern: header.begin_ptr)
-          % MemoryLayout<UnsafeMutablePointer<UnsafeNode>>.alignment,
+          % MemoryLayout<UnsafeMutablePointer<_UnsafeNode>>.alignment,
         0,
         "\(_PayloadValue.self): begin pointer is misaligned")
       XCTAssertEqual(
-        Int(bitPattern: header.end_ptr) % MemoryLayout<UnsafeNode>.alignment, 0,
+        Int(bitPattern: header.end_ptr) % MemoryLayout<_UnsafeNode>.alignment, 0,
         "\(_PayloadValue.self): end node is misaligned")
       if capacity != 0 {
         XCTAssertEqual(
-          Int(bitPattern: start) % MemoryLayout<UnsafeNode>.alignment, 0,
+          Int(bitPattern: start) % MemoryLayout<_UnsafeNode>.alignment, 0,
           "\(_PayloadValue.self): first node is misaligned")
         XCTAssertEqual(
           Int(bitPattern: start.__value_(as: _PayloadValue.self))
@@ -95,13 +95,13 @@ import XCTest
           .advanced(by: i)
           .pointee = 1
       }
-      for i in 0..<MemoryLayout<UnsafeMutablePointer<UnsafeNode>>.stride {
+      for i in 0..<MemoryLayout<UnsafeMutablePointer<_UnsafeNode>>.stride {
         UnsafeMutableRawPointer(header.begin_ptr)
           .assumingMemoryBound(to: UInt8.self)
           .advanced(by: i)
           .pointee = 4
       }
-      for i in 0..<MemoryLayout<UnsafeNode>.stride {
+      for i in 0..<MemoryLayout<_UnsafeNode>.stride {
         UnsafeMutableRawPointer(header.end_ptr)
           .assumingMemoryBound(to: UInt8.self)
           .advanced(by: i)
@@ -110,7 +110,7 @@ import XCTest
       let accessor = _BucketAccessor(header: header, startNode: start, pairStride: allocator.pairLayout.stride)
       for i in 0..<capacity {
         XCTAssertNotEqual(UnsafeMutableRawPointer(accessor[0]), storage)
-        for j in 0..<MemoryLayout<UnsafeNode>.stride {
+        for j in 0..<MemoryLayout<_UnsafeNode>.stride {
           UnsafeMutableRawPointer(accessor[i])
             .assumingMemoryBound(to: UInt8.self)
             .advanced(by: j)
@@ -130,8 +130,8 @@ import XCTest
       }
       // 数が合わない場合、メモリ範囲が重なっている可能性がある
       XCTAssertEqual(counts[1], MemoryLayout<_Bucket>.stride)
-      XCTAssertEqual(counts[4], MemoryLayout<UnsafeMutablePointer<UnsafeNode>>.stride)
-      XCTAssertEqual(counts[2], MemoryLayout<UnsafeNode>.stride * (capacity + 1))
+      XCTAssertEqual(counts[4], MemoryLayout<UnsafeMutablePointer<_UnsafeNode>>.stride)
+      XCTAssertEqual(counts[2], MemoryLayout<_UnsafeNode>.stride * (capacity + 1))
       XCTAssertEqual(counts[3] ?? 0, MemoryLayout<_PayloadValue>.stride * capacity)
       // 最後のpayloadの末尾が確保範囲を越えないこと
       if capacity != 0 {
@@ -147,8 +147,8 @@ import XCTest
         XCTAssertLessThanOrEqual(
           byteSize,
           MemoryLayout<_Bucket>.stride
-            + MemoryLayout<UnsafeMutablePointer<UnsafeNode>>.stride
-            + MemoryLayout<UnsafeNode>.stride,
+            + MemoryLayout<UnsafeMutablePointer<_UnsafeNode>>.stride
+            + MemoryLayout<_UnsafeNode>.stride,
           "\(_PayloadValue.self)")
       }
 
@@ -293,7 +293,7 @@ import XCTest
         payloadOrPairAlignment: MemoryLayout<Payload>.alignment)
       let lastNode = UnsafeMutableRawPointer(start)
         .advanced(by: allocator.pairLayout.stride * (capacity - 1))
-        .assumingMemoryBound(to: UnsafeNode.self)
+        .assumingMemoryBound(to: _UnsafeNode.self)
       let lastPayloadEnd = UnsafeMutableRawPointer(lastNode.__value_(as: Payload.self))
         .advanced(by: MemoryLayout<Payload>.stride)
       let allocationEnd = storage.advanced(by: byteSize)
@@ -325,7 +325,7 @@ import XCTest
         payloadOrPairAlignment: MemoryLayout<Payload>.alignment)
       let lastNode = UnsafeMutableRawPointer(start)
         .advanced(by: allocator.pairLayout.stride * (capacity - 1))
-        .assumingMemoryBound(to: UnsafeNode.self)
+        .assumingMemoryBound(to: _UnsafeNode.self)
       let lastPayloadEnd = UnsafeMutableRawPointer(lastNode.__value_(as: Payload.self))
         .advanced(by: MemoryLayout<Payload>.stride)
       let allocationEnd = storage.advanced(by: byteSize)
@@ -361,7 +361,7 @@ import XCTest
         Int(bitPattern: header) % MemoryLayout<_Bucket>.alignment, 0,
         "\(_PayloadValue.self): secondary bucket header is misaligned")
       XCTAssertEqual(
-        Int(bitPattern: start) % MemoryLayout<UnsafeNode>.alignment, 0,
+        Int(bitPattern: start) % MemoryLayout<_UnsafeNode>.alignment, 0,
         "\(_PayloadValue.self): first node is misaligned")
       XCTAssertEqual(
         Int(bitPattern: start.__value_(as: _PayloadValue.self))
@@ -377,7 +377,7 @@ import XCTest
       let accessor = _BucketAccessor(header: header, startNode: start, pairStride: allocator.pairLayout.stride)
       for i in 0..<capacity {
         XCTAssertNotEqual(UnsafeMutableRawPointer(accessor[0]), storage)
-        for j in 0..<MemoryLayout<UnsafeNode>.stride {
+        for j in 0..<MemoryLayout<_UnsafeNode>.stride {
           UnsafeMutableRawPointer(accessor[i])
             .assumingMemoryBound(to: UInt8.self)
             .advanced(by: j)
@@ -397,7 +397,7 @@ import XCTest
       }
       // 数が合わない場合、メモリ範囲が重なっている可能性がある
       XCTAssertEqual(counts[1], MemoryLayout<_Bucket>.stride)
-      XCTAssertEqual(counts[2], MemoryLayout<UnsafeNode>.stride * capacity)
+      XCTAssertEqual(counts[2], MemoryLayout<_UnsafeNode>.stride * capacity)
       XCTAssertEqual(counts[3], MemoryLayout<_PayloadValue>.stride * capacity)
       // 最後のpayloadの末尾が確保範囲を越えないこと
       let lastPayloadEnd = UnsafeMutableRawPointer(

@@ -49,7 +49,7 @@ extension UnsafeTreeV2Buffer {
   internal static func create<_PayloadValue>(
     _ t: _PayloadValue.Type,
     minimumCapacity nodeCapacity: Int,
-    nullptr: UnsafeMutablePointer<UnsafeNode>
+    nullptr: UnsafeMutablePointer<_UnsafeNode>
   ) -> UnsafeTreeV2Buffer {
     return create(
       allocator: .init(valueType: _PayloadValue.self),
@@ -62,7 +62,7 @@ extension UnsafeTreeV2Buffer {
   internal static func create(
     allocator: _BucketAllocator,
     minimumCapacity nodeCapacity: Int,
-    nullptr: UnsafeMutablePointer<UnsafeNode>
+    nullptr: UnsafeMutablePointer<_UnsafeNode>
   ) -> UnsafeTreeV2Buffer {
 
     #if !DISABLE_OFFSET_OVERFLOW_GUARD

@@ -10,11 +10,11 @@ import XCTest
 @testable import RedBlackTreeCollections
 
 extension _TieWrap {
-  var __recycle_count: UnsafeNode.Seal? {
+  var __recycle_count: _UnsafeNode.Seal? {
     rawValue.pointer.pointee.___recycle_count
   }
 
-  var seal: UnsafeNode.Seal? { rawValue.seal }
+  var seal: _UnsafeNode.Seal? { rawValue.seal }
 
   var ___tracking_tag: _TrackingTag? {
     rawValue.pointer.pointee.___tracking_tag
@@ -22,8 +22,8 @@ extension _TieWrap {
 }
 
 extension RedBlackTreeKeyOnlyIndex {
-  var __recycle_count: UnsafeNode.Seal? { _index.__recycle_count }
-  var seal: UnsafeNode.Seal? { _index.seal }
+  var __recycle_count: _UnsafeNode.Seal? { _index.__recycle_count }
+  var seal: _UnsafeNode.Seal? { _index.seal }
   var ___tracking_tag: _TrackingTag? { _index.___tracking_tag }
 }
 

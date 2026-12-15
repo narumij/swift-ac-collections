@@ -25,7 +25,7 @@
 @usableFromInline
 package enum _NodePathBitmap {
 
-  public typealias _NodePtr = UnsafeMutablePointer<UnsafeNode>
+  public typealias _NodePtr = UnsafeMutablePointer<_UnsafeNode>
 
   #if USE_PATH_BITMAP_64
   public typealias NodePathBitmap = UInt64
@@ -48,8 +48,8 @@ extension _NodePathBitmap {
 
   @inlinable
   package static func lessThan(
-    lhs: (node: UnsafeMutablePointer<UnsafeNode>, bitmap: _NodePathBitmap?),
-    rhs: (node: UnsafeMutablePointer<UnsafeNode>, bitmap: _NodePathBitmap?)
+    lhs: (node: UnsafeMutablePointer<_UnsafeNode>, bitmap: _NodePathBitmap?),
+    rhs: (node: UnsafeMutablePointer<_UnsafeNode>, bitmap: _NodePathBitmap?)
   )
     -> (
       result: Bool,
@@ -63,7 +63,7 @@ extension _NodePathBitmap {
   }
 }
 
-extension UnsafeMutablePointer where Pointee == UnsafeNode {
+extension UnsafeMutablePointer where Pointee == _UnsafeNode {
 
   #if USE_PATH_BITMAP_64
   @inlinable

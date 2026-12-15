@@ -280,7 +280,7 @@ import XCTest
 
     private func makeThreeNodeTree(
       _ fixture: inout TreeNodeOnlyFixture
-    ) -> UnsafeMutablePointer<UnsafeNode> {
+    ) -> UnsafeMutablePointer<_UnsafeNode> {
       let end = fixture.endPtr()
       let left = fixture.node(0)
       let root = fixture.node(1)
@@ -309,15 +309,15 @@ import XCTest
       let instanceTree = InstanceInjectedTree(endNode: end, probe: probe, descending: false)
 
       for key in [5, 20, 25, 35] as [_TrackingTag] {
-        var staticLowParent = UnsafeMutablePointer<UnsafeNode>.nullptr
-        var instanceLowParent = UnsafeMutablePointer<UnsafeNode>.nullptr
+        var staticLowParent = UnsafeMutablePointer<_UnsafeNode>.nullptr
+        var instanceLowParent = UnsafeMutablePointer<_UnsafeNode>.nullptr
         let staticLow = staticTree.__find_leaf_low(&staticLowParent, key)
         let instanceLow = instanceTree.__find_leaf_low(&instanceLowParent, key)
         XCTAssertEqual(staticLowParent, instanceLowParent)
         XCTAssertEqual(staticLow, instanceLow)
 
-        var staticHighParent = UnsafeMutablePointer<UnsafeNode>.nullptr
-        var instanceHighParent = UnsafeMutablePointer<UnsafeNode>.nullptr
+        var staticHighParent = UnsafeMutablePointer<_UnsafeNode>.nullptr
+        var instanceHighParent = UnsafeMutablePointer<_UnsafeNode>.nullptr
         let staticHigh = staticTree.__find_leaf_high(&staticHighParent, key)
         let instanceHigh = instanceTree.__find_leaf_high(&instanceHighParent, key)
         XCTAssertEqual(staticHighParent, instanceHighParent)
@@ -335,13 +335,13 @@ import XCTest
       let probe = ComparisonProbe()
       let instanceTree = InstanceInjectedTree(endNode: end, probe: probe, descending: false)
 
-      var staticParent = UnsafeMutablePointer<UnsafeNode>.nullptr
-      var instanceParent = UnsafeMutablePointer<UnsafeNode>.nullptr
+      var staticParent = UnsafeMutablePointer<_UnsafeNode>.nullptr
+      var instanceParent = UnsafeMutablePointer<_UnsafeNode>.nullptr
       let staticLeaf = staticTree.__find_leaf_low(&staticParent, 20)
       let instanceLeaf = instanceTree.__find_leaf_low(&instanceParent, 20)
 
-      var staticHighParent = UnsafeMutablePointer<UnsafeNode>.nullptr
-      var instanceHighParent = UnsafeMutablePointer<UnsafeNode>.nullptr
+      var staticHighParent = UnsafeMutablePointer<_UnsafeNode>.nullptr
+      var instanceHighParent = UnsafeMutablePointer<_UnsafeNode>.nullptr
       let staticHighLeaf = staticTree.__find_leaf_high(&staticHighParent, 20)
       let instanceHighLeaf = instanceTree.__find_leaf_high(&instanceHighParent, 20)
 
@@ -377,7 +377,7 @@ import XCTest
 
       let probe = ComparisonProbe()
       let tree = InstanceInjectedTree(endNode: end, probe: probe, descending: true)
-      var parent = UnsafeMutablePointer<UnsafeNode>.nullptr
+      var parent = UnsafeMutablePointer<_UnsafeNode>.nullptr
       let leaf = tree.__find_leaf_low(&parent, 25)
 
       XCTAssertEqual(parent, higher)
@@ -597,7 +597,7 @@ import XCTest
       let probe = ComparisonProbe()
       let instanceTree = InstanceInjectedTree(endNode: end, probe: probe, descending: false)
 
-      let leafCases: [(hint: UnsafeMutablePointer<UnsafeNode>, key: _TrackingTag)] = [
+      let leafCases: [(hint: UnsafeMutablePointer<_UnsafeNode>, key: _TrackingTag)] = [
         (end, 35),
         (left, 5),
         (root, 15),
@@ -605,15 +605,15 @@ import XCTest
         (right, 5),
       ]
       for item in leafCases {
-        var staticParent = UnsafeMutablePointer<UnsafeNode>.nullptr
-        var instanceParent = UnsafeMutablePointer<UnsafeNode>.nullptr
+        var staticParent = UnsafeMutablePointer<_UnsafeNode>.nullptr
+        var instanceParent = UnsafeMutablePointer<_UnsafeNode>.nullptr
         let staticLeaf = staticTree.__find_leaf(item.hint, &staticParent, item.key)
         let instanceLeaf = instanceTree.__find_leaf(item.hint, &instanceParent, item.key)
         XCTAssertEqual(staticParent, instanceParent)
         XCTAssertEqual(staticLeaf, instanceLeaf)
       }
 
-      let equalCases: [(hint: UnsafeMutablePointer<UnsafeNode>, key: _TrackingTag)] = [
+      let equalCases: [(hint: UnsafeMutablePointer<_UnsafeNode>, key: _TrackingTag)] = [
         (end, 35),
         (left, 10),
         (left, 15),
@@ -625,8 +625,8 @@ import XCTest
         (right, 5),
       ]
       for item in equalCases {
-        var staticDummy = UnsafeMutablePointer<UnsafeNode>.nullptr
-        var instanceDummy = UnsafeMutablePointer<UnsafeNode>.nullptr
+        var staticDummy = UnsafeMutablePointer<_UnsafeNode>.nullptr
+        var instanceDummy = UnsafeMutablePointer<_UnsafeNode>.nullptr
         withUnsafeMutablePointer(to: &staticDummy) { staticDummyRef in
           withUnsafeMutablePointer(to: &instanceDummy) { instanceDummyRef in
             let staticResult = staticTree.__find_equal(item.hint, staticDummyRef, item.key)

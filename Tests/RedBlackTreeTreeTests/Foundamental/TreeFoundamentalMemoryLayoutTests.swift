@@ -12,21 +12,21 @@ import RedBlackTreeFixture
     /// 参照計算がNodeより強いpayload alignmentも満たすこと。
     func testReferenceLayout_accountsForStrongPayloadAlignment() {
       typealias Payload = SIMD16<Double>
-      let alignment = UnsafeNode._referenceAlignment(with: Payload.self)
-      let stride = UnsafeNode._referenceStride(with: Payload.self)
-      let byteCount = UnsafeNode._referenceAllocationByteCount(with: Payload.self, capacity: 3)
+      let alignment = _UnsafeNode._referenceAlignment(with: Payload.self)
+      let stride = _UnsafeNode._referenceStride(with: Payload.self)
+      let byteCount = _UnsafeNode._referenceAllocationByteCount(with: Payload.self, capacity: 3)
 
       XCTAssertEqual(
         alignment,
-        max(MemoryLayout<UnsafeNode>.alignment, MemoryLayout<Payload>.alignment))
+        max(MemoryLayout<_UnsafeNode>.alignment, MemoryLayout<Payload>.alignment))
       XCTAssertEqual(stride % alignment, 0)
       XCTAssertLessThanOrEqual(byteCount, stride * 3 + alignment - 1)
 
       let raw = UnsafeMutableRawPointer.allocate(byteCount: byteCount, alignment: alignment)
       defer { raw.deallocate() }
-      let first = UnsafeNode._referenceFirstNode(in: raw, with: Payload.self)
+      let first = _UnsafeNode._referenceFirstNode(in: raw, with: Payload.self)
 
-      XCTAssertEqual(Int(bitPattern: first) % MemoryLayout<UnsafeNode>.alignment, 0)
+      XCTAssertEqual(Int(bitPattern: first) % MemoryLayout<_UnsafeNode>.alignment, 0)
       XCTAssertEqual(
         Int(bitPattern: first.__value_(as: Payload.self)) % MemoryLayout<Payload>.alignment,
         0)
@@ -51,12 +51,12 @@ import RedBlackTreeFixture
 
       for prefix in [0, MemoryLayout<UInt>.stride, 3 * MemoryLayout<UInt>.stride] {
         for capacity in [1, 2, 3, 16] {
-          let byteCount = UnsafeNode._referenceAllocationByteCount(
+          let byteCount = _UnsafeNode._referenceAllocationByteCount(
             prefix: prefix,
             with: payload,
             capacity: capacity)
-          let alignment = UnsafeNode._referenceAlignment(with: payload)
-          let stride = UnsafeNode._referenceStride(with: payload)
+          let alignment = _UnsafeNode._referenceAlignment(with: payload)
+          let stride = _UnsafeNode._referenceStride(with: payload)
           let raw = UnsafeMutableRawPointer.allocate(
             byteCount: byteCount + guardByteCount,
             alignment: alignment)
@@ -67,7 +67,7 @@ import RedBlackTreeFixture
             .initializeMemory(as: UInt8.self, repeating: guardColor, count: guardByteCount)
           raw.initializeMemory(as: UInt8.self, repeating: prefixColor, count: prefix)
 
-          let first = UnsafeNode._referenceFirstNode(
+          let first = _UnsafeNode._referenceFirstNode(
             in: raw.advanced(by: prefix),
             with: payload)
           for index in 0..<capacity {
@@ -75,8 +75,8 @@ import RedBlackTreeFixture
             node.initializeMemory(
               as: UInt8.self,
               repeating: nodeColor,
-              count: MemoryLayout<UnsafeNode>.stride)
-            node.advanced(by: MemoryLayout<UnsafeNode>.stride)
+              count: MemoryLayout<_UnsafeNode>.stride)
+            node.advanced(by: MemoryLayout<_UnsafeNode>.stride)
               .initializeMemory(
                 as: UInt8.self,
                 repeating: payloadColor,
@@ -90,7 +90,7 @@ import RedBlackTreeFixture
           XCTAssertEqual(counts[prefixColor] ?? 0, prefix, "\(Payload.self), prefix \(prefix)")
           XCTAssertEqual(
             counts[nodeColor] ?? 0,
-            MemoryLayout<UnsafeNode>.stride * capacity,
+            MemoryLayout<_UnsafeNode>.stride * capacity,
             "\(Payload.self), prefix \(prefix)")
           XCTAssertEqual(
             counts[payloadColor] ?? 0,
@@ -99,7 +99,7 @@ import RedBlackTreeFixture
           XCTAssertEqual(
             counts[poison] ?? 0,
             byteCount - prefix
-              - MemoryLayout<UnsafeNode>.stride * capacity
+              - MemoryLayout<_UnsafeNode>.stride * capacity
               - MemoryLayout<Payload>.stride * capacity,
             "\(Payload.self), prefix \(prefix)")
 
@@ -137,7 +137,7 @@ import RedBlackTreeFixture
         second._advanced(with: Payload.self, count: -1), first,
         "\(Payload.self): 往復で元の位置に戻らない", file: file, line: line)
       XCTAssertEqual(
-        Int(bitPattern: second) % MemoryLayout<UnsafeNode>.alignment, 0,
+        Int(bitPattern: second) % MemoryLayout<_UnsafeNode>.alignment, 0,
         "\(Payload.self): 2個目のノードがアライメントされていない", file: file, line: line)
       XCTAssertEqual(
         Int(bitPattern: fixture.payload(at: 1)) % MemoryLayout<Payload>.alignment, 0,
@@ -145,7 +145,7 @@ import RedBlackTreeFixture
     }
 
     /// `_advanced(with stride: Int, count:)`(歩幅を直接指定するオーバーロード)が、
-    /// `MemoryLayout<UnsafeNode>.stride + stride`を1単位として進むこと。
+    /// `MemoryLayout<_UnsafeNode>.stride + stride`を1単位として進むこと。
     func testAdvancedWithRawStride_movesByNodeStridePlusGivenStride() {
       let fixture = UnsafeNodeReferenceFixture<Int64>(capacity: 4)
 //      defer { fixture.deallocate() }
@@ -156,7 +156,7 @@ import RedBlackTreeFixture
 
       XCTAssertEqual(
         UnsafeMutableRawPointer(first).distance(to: UnsafeMutableRawPointer(advanced)),
-        MemoryLayout<UnsafeNode>.stride + extraStride)
+        MemoryLayout<_UnsafeNode>.stride + extraStride)
       XCTAssertEqual(advanced._advanced(with: extraStride, count: -1), first)
     }
 

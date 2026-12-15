@@ -54,7 +54,7 @@ where Key: Comparable {
 
 extension LRUCache {
 
-  public typealias _NodePtr = UnsafeMutablePointer<UnsafeNode>
+  public typealias _NodePtr = UnsafeMutablePointer<_UnsafeNode>
 
   @inlinable
   public init(minimumCapacity: Int = 0, maxCount: Int = Int.max) {

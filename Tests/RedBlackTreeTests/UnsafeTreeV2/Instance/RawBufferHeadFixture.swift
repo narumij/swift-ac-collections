@@ -32,7 +32,7 @@
         header: header, startNode: start, pairStride: allocator.pairLayout.stride)
     }
 
-    func node(at index: Int) -> UnsafeMutablePointer<UnsafeNode> {
+    func node(at index: Int) -> UnsafeMutablePointer<_UnsafeNode> {
       accessor[index]
     }
 

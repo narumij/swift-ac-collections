@@ -30,7 +30,7 @@ final class MemoryLayoutTests: XCTestCase {
         line: UInt = #line
     ) {
         let layout = MemoryLayout<Payload>._pairLayout
-        let nodeStride = MemoryLayout<UnsafeNode>.stride
+        let nodeStride = MemoryLayout<_UnsafeNode>.stride
         let pairSize = nodeStride + MemoryLayout<Payload>.stride
 
         let storage = UnsafeMutableRawPointer.allocate(
@@ -44,14 +44,14 @@ final class MemoryLayoutTests: XCTestCase {
             .alignedUp(toMultipleOf: MemoryLayout<Payload>.alignment)
         let firstNode = firstPayload
             .advanced(by: -nodeStride)
-            .assumingMemoryBound(to: UnsafeNode.self)
+            .assumingMemoryBound(to: _UnsafeNode.self)
         let secondNode = UnsafeMutableRawPointer(firstNode)
             .advanced(by: layout.stride)
-            .assumingMemoryBound(to: UnsafeNode.self)
+            .assumingMemoryBound(to: _UnsafeNode.self)
 
         XCTAssertEqual(
             layout.alignment,
-            max(MemoryLayout<UnsafeNode>.alignment, MemoryLayout<Payload>.alignment),
+            max(MemoryLayout<_UnsafeNode>.alignment, MemoryLayout<Payload>.alignment),
             "\(Payload.self): layout alignment is wrong",
             file: file,
             line: line
@@ -65,7 +65,7 @@ final class MemoryLayoutTests: XCTestCase {
         )
         XCTAssertGreaterThanOrEqual(
             layout.alignment,
-            MemoryLayout<UnsafeMutablePointer<UnsafeNode>>.alignment,
+            MemoryLayout<UnsafeMutablePointer<_UnsafeNode>>.alignment,
             "\(Payload.self): layout alignment does not satisfy begin pointer alignment",
             file: file,
             line: line
@@ -86,7 +86,7 @@ final class MemoryLayoutTests: XCTestCase {
             line: line
         )
         XCTAssertEqual(
-            Int(bitPattern: secondNode) % MemoryLayout<UnsafeNode>.alignment,
+            Int(bitPattern: secondNode) % MemoryLayout<_UnsafeNode>.alignment,
             0,
             "\(Payload.self): second node is not aligned",
             file: file,

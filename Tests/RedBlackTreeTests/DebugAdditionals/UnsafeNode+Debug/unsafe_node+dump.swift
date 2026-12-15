@@ -23,7 +23,7 @@
 #if DEBUG
   @testable import RedBlackTreeCollections
 
-  extension UnsafeNode {
+  extension _UnsafeNode {
 
     @inlinable
     func dumpNode() -> String {

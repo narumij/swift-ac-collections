@@ -33,7 +33,7 @@ final class NodeGenerationBoundaryTests: RedBlackTreeTestCase {
     var set = RedBlackTreeSet([1, 2, 3])
     let slot = set.firstIndex(of: 2)!
     NodeGenerationFixture.set(.max - 1, at: slot)
-    for expected: UnsafeNode.Seal in [.max, 0, 1] {
+    for expected: _UnsafeNode.Seal in [.max, 0, 1] {
       XCTAssertEqual(set.remove(2), 2)
       XCTAssertEqual(NodeGenerationFixture.generation(at: slot), expected)
       set.insert(2)

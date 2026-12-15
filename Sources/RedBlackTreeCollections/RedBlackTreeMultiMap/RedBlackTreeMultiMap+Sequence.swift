@@ -144,7 +144,7 @@ extension RedBlackTreeMultiMap {
   ///
   /// - Complexity: O(1) to create the sequence; O(`count`) to traverse it.
   @inlinable
-  public var keys: UnsafeIterator.KeyObverse<Base> {
+  public var keys: Keys {
     .init(start: _start, end: _end, tree: __tree_)
   }
 

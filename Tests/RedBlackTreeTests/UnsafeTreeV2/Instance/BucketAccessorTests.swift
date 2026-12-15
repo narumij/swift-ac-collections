@@ -18,7 +18,6 @@ final class BucketAccessorTests: RedBlackTreeTestCase {
     // Put teardown code here. This method is called after the invocation of each test method in the class.
   }
 
-  #if !DEBUG
   #if ENABLE_PERFORMANCE_TESTING && ENABLE_HEAVY_PERFORMANCE_TEST
   /// `_BucketAccessor`による要素アクセスの速度を測る性能テスト(仕様確認ではない)。
   func testPerformanceExample() throws {
@@ -57,6 +56,5 @@ final class BucketAccessorTests: RedBlackTreeTestCase {
     }
     storage.deallocate()
   }
-  #endif
   #endif
 }

@@ -44,7 +44,7 @@ package func
     _ __first: UnsafeMutablePointer<_UnsafeNode>,
     _ __last: UnsafeMutablePointer<_UnsafeNode>
   )
-  -> Result<Int, SealError>
+  -> Result<Int, _SealError>
 {
   var __first: _SafePtr = .success(__first)
   var __r = 0

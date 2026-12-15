@@ -8,7 +8,7 @@
 #if DEBUG
 @testable import RedBlackTreeCollections
 
-extension Result where Success == _TieWrap, Failure == SealError {
+extension Result where Success == _TieWrap, Failure == _SealError {
 
   @inlinable
   package static func == (lhs: Self, rhs: Self) -> Bool {
@@ -23,7 +23,7 @@ extension Result where Success == _TieWrap, Failure == SealError {
   package static func != (lhs: Self, rhs: Self) -> Bool { !(lhs == rhs) }
 }
 
-extension Result where Success == _TieWrap, Failure == SealError {
+extension Result where Success == _TieWrap, Failure == _SealError {
 
   @inlinable
   package var value: _TrackingTag {

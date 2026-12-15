@@ -98,7 +98,7 @@ extension RedBlackTreeSet {
 
   /// - Complexity: O(1)
   @inlinable
-  package subscript(_result position: Index) -> Result<Element, SealError> {
+  package subscript(_result position: Index) -> Result<Element, _SealError> {
     // なぜpublicにしたのか思い出せない
     __tree_.__purified_(position).map { $0.pointer.__value_().pointee }
   }
@@ -140,6 +140,6 @@ extension RedBlackTreeSet {
 
   package func _error(
     _ bound: RedBlackTreeBoundExpression<Element>
-  ) -> SealError? { bound.evaluate(__tree_).uncheckedSeal.error }
+  ) -> _SealError? { bound.evaluate(__tree_).uncheckedSeal.error }
 }
 #endif

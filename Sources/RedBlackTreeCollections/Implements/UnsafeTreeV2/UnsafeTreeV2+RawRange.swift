@@ -34,7 +34,7 @@ extension UnsafeTreeV2 where Base: _BaseNode_PtrCompInterface {
   }
 
   @inlinable
-  func validated(range: _NodeRange) -> Result<_NodeRange, SealError> {
+  func validated(range: _NodeRange) -> Result<_NodeRange, _SealError> {
     isValid(range: range) ? .success(range) : .failure(.invalidRange)
   }
 

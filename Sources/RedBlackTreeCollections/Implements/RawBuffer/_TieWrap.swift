@@ -58,7 +58,7 @@ extension _TieWrap: Hashable {
 extension _TieWrap {
 
   @inlinable
-  package var _purified: Result<Self, SealError> {
+  package var _purified: Result<Self, _SealError> {
     rawValue.isUnsealed ? .failure(.unsealed) : .success(self)
   }
 }
@@ -154,7 +154,7 @@ extension _NodePtrSealing {
 extension _NodePtrSealing {
 
   @inlinable
-  package func band<Base>(_ __tree_: UnsafeTreeV2<Base>) -> Result<_TieWrap, SealError>
+  package func band<Base>(_ __tree_: UnsafeTreeV2<Base>) -> Result<_TieWrap, _SealError>
   { .success(.init(rawValue: self, end: __tree_.end)) }
 }
 #endif

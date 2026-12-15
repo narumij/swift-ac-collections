@@ -21,7 +21,7 @@
 //===----------------------------------------------------------------------===//
 
 @usableFromInline
-package enum SealError: Error {
+package enum _SealError: Error {
 
   // nullptrが生じた
   //
@@ -71,15 +71,15 @@ package enum SealError: Error {
   case inaccessible
 }
 
-extension SealError: Equatable {}
-extension SealError: Comparable {}
-extension SealError: Hashable {}
+extension _SealError: Equatable {}
+extension _SealError: Comparable {}
+extension _SealError: Hashable {}
 
 
-extension Result where Failure == SealError {
+extension Result where Failure == _SealError {
 
   @usableFromInline
-  package var error: SealError? {
+  package var error: _SealError? {
     switch self {
     case .success:
       return nil
@@ -91,7 +91,7 @@ extension Result where Failure == SealError {
 
 @usableFromInline
 package func errorMessage<E: Error>(_ e: E) -> String {
-  switch e as? SealError {
+  switch e as? _SealError {
   case .null:
     "Unexpected null pointer"
   case .garbaged:
@@ -117,7 +117,7 @@ package func errorMessage<E: Error>(_ e: E) -> String {
   }
 }
 
-extension Result where Failure == SealError {
+extension Result where Failure == _SealError {
 
   @inlinable
   func unsafeGet() -> Success {

@@ -29,7 +29,7 @@ extension UnsafeTreeV2 where Base: ___TreeIndex {
 extension UnsafeTreeV2 {
 
   @inlinable
-  func index(_ p: _NodePtr) -> Result<_TieWrap, SealError> {
+  func index(_ p: _NodePtr) -> Result<_TieWrap, _SealError> {
     _buffer.withUnsafeMutablePointerToHeader { $0.index(p) }
   }
 
@@ -48,7 +48,7 @@ extension UnsafeTreeV2 where Base: _UnsafeNodePtrType & _BaseNode_SignedDistance
 
   @inlinable
   internal func
-    distance(from start: UnsafeIndexV3, to end: UnsafeIndexV3) -> Result<Int, SealError>
+    distance(from start: UnsafeIndexV3, to end: UnsafeIndexV3) -> Result<Int, _SealError>
   {
     liftA2(
       __purified_(start).map(\.pointer),
@@ -61,7 +61,7 @@ extension UnsafeTreeV2 where Base: _UnsafeNodePtrType & _BaseNode_SignedDistance
   internal func
     distance(
       from start: RedBlackTreeBoundExpression<_Key>, to end: RedBlackTreeBoundExpression<_Key>
-    ) -> Result<Int, SealError>
+    ) -> Result<Int, _SealError>
   {
     liftA2(
       start.evaluate(self),
@@ -76,7 +76,7 @@ extension UnsafeTreeV2 where Base: _ScalarBaseType & _UnsafeNodePtrType & _BaseN
   @inlinable
   internal func distance(
     from start: RedBlackTreeKeyOnlyIndex<Base>, to end: RedBlackTreeKeyOnlyIndex<Base>
-  ) -> Result<Int, SealError> {
+  ) -> Result<Int, _SealError> {
     distance(from: start._index, to: end._index)
   }
 }
@@ -86,7 +86,7 @@ extension UnsafeTreeV2 where Base: _KeyValueBaseType & _UnsafeNodePtrType & _Bas
   @inlinable
   internal func distance(
     from start: RedBlackTreeKeyValueIndex<Base>, to end: RedBlackTreeKeyValueIndex<Base>
-  ) -> Result<Int, SealError> {
+  ) -> Result<Int, _SealError> {
     distance(from: start._index, to: end._index)
   }
 }
@@ -121,7 +121,7 @@ extension UnsafeTreeV2 {
   func adv_iter(
     _ i: _TieWrap, offsetBy distance: Int, limitedBy limit: _TieWrap
   )
-  -> Result<_TieWrap, SealError>
+  -> Result<_TieWrap, _SealError>
   {
     __purified_(limit).flatMap { limit in
       __purified_(i)

@@ -82,9 +82,9 @@
 
 // エラー補足付きポインタ
 @usableFromInline
-package typealias _SafePtr = Result<UnsafeMutablePointer<_UnsafeNode>, SealError>
+package typealias _SafePtr = Result<UnsafeMutablePointer<_UnsafeNode>, _SealError>
 
-extension Result where Success == UnsafeMutablePointer<_UnsafeNode>, Failure == SealError {
+extension Result where Success == UnsafeMutablePointer<_UnsafeNode>, Failure == _SealError {
 
   @inlinable
   package static func == (lhs: Self, rhs: Self) -> Bool {
@@ -122,7 +122,7 @@ extension UnsafeMutablePointer where Pointee == _UnsafeNode {
   }
 }
 
-extension Result where Success == UnsafeMutablePointer<_UnsafeNode>, Failure == SealError {
+extension Result where Success == UnsafeMutablePointer<_UnsafeNode>, Failure == _SealError {
 
   @inlinable
   package var pointer: UnsafeMutablePointer<_UnsafeNode>? {
@@ -155,7 +155,7 @@ extension Result where Success == UnsafeMutablePointer<_UnsafeNode>, Failure == 
   }
 }
 
-extension Result where Success == UnsafeMutablePointer<_UnsafeNode>, Failure == SealError {
+extension Result where Success == UnsafeMutablePointer<_UnsafeNode>, Failure == _SealError {
 
   // 内部的に不正なポインタを返す場合、それは返す側のバグなので、ケアとしては最低限で足りる
   @inlinable
@@ -169,9 +169,9 @@ extension Result where Success == UnsafeMutablePointer<_UnsafeNode>, Failure == 
 // 外部的には、これをさらに寿命管理付きでラップして用いる
 // 内部的にはこれを用いる理由は特にない、はず
 @usableFromInline
-package typealias _SealedPtr = Result<_NodePtrSealing, SealError>
+package typealias _SealedPtr = Result<_NodePtrSealing, _SealError>
 
-extension Result where Success == _NodePtrSealing, Failure == SealError {
+extension Result where Success == _NodePtrSealing, Failure == _SealError {
 
   @inlinable
   package static func == (lhs: Self, rhs: Self) -> Bool {
@@ -201,7 +201,7 @@ extension UnsafeMutablePointer where Pointee == _UnsafeNode {
   }
 }
 
-extension Result where Success == _NodePtrSealing, Failure == SealError {
+extension Result where Success == _NodePtrSealing, Failure == _SealError {
 
   // ポインタを利用する際に用いる
   @inlinable
@@ -211,7 +211,7 @@ extension Result where Success == _NodePtrSealing, Failure == SealError {
   package var deepPurified: Result { flatMap { $0.deepPurified } }
 }
 
-extension Result where Success == _NodePtrSealing, Failure == SealError {
+extension Result where Success == _NodePtrSealing, Failure == _SealError {
 
   @inlinable
   package var tag: _SealedTag {
@@ -219,7 +219,7 @@ extension Result where Success == _NodePtrSealing, Failure == SealError {
   }
 }
 
-extension Result where Success == _NodePtrSealing, Failure == SealError {
+extension Result where Success == _NodePtrSealing, Failure == _SealError {
 
   @inlinable
   package var pointer: UnsafeMutablePointer<_UnsafeNode>? {

@@ -23,7 +23,7 @@
 @usableFromInline
 package protocol _BaseNode_SignedDistanceInterface: ~Copyable, _NodePtrType {
   static func ___signed_distance(_: _NodePtr, _: _NodePtr) -> Int
-  static func ___signed_safe_distance(_: _NodePtr, _: _NodePtr) -> Result<Int, SealError>
+  static func ___signed_safe_distance(_: _NodePtr, _: _NodePtr) -> Result<Int, _SealError>
   static func ___signed_stable_distance(_: _NodePtr, _: _NodePtr) -> Int
   static func ___signed_bitmap64_distance(_: _NodePtr, _: _NodePtr) -> Int
   static func ___signed_bitmap128_distance(_: _NodePtr, _: _NodePtr) -> Int
@@ -63,7 +63,7 @@ extension _BaseNode_SignedDistanceProtocol where Self: ~Copyable {
   @inlinable
   package static func
     ___signed_safe_distance(_ __first: _InputIter, _ __last: _InputIter)
-    -> Result<difference_type, SealError>
+    -> Result<difference_type, _SealError>
   {
     guard __first != __last else { return .success(0) }
     var (__first, __last) = (__first, __last)

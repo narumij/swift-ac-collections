@@ -21,7 +21,7 @@
 //===----------------------------------------------------------------------===//
 
 @usableFromInline
-package typealias _SealedTag = Result<_TrackingTagSealing, SealError>
+package typealias _SealedTag = Result<_TrackingTagSealing, _SealError>
 
 // トラッキング番号解決の補助データ構造
 @frozen

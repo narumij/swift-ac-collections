@@ -81,7 +81,7 @@ extension _RawRangeExpression {
 }
 
 // つまり_SafeRangeExpressionに対する拡張
-extension Result where Success == _NodeRangeExpression, Failure == SealError {
+extension Result where Success == _NodeRangeExpression, Failure == _SealError {
   
   @usableFromInline
   func relative<Base>(to tree: UnsafeTreeV2<Base>) -> _SafeRange
@@ -199,4 +199,4 @@ package func traverse<T, S, E>(
 package typealias _NodeRangeExpression = _RawRangeExpression<UnsafeMutablePointer<_UnsafeNode>>
 
 @usableFromInline
-package typealias _SafeRangeExpression = Result<_NodeRangeExpression, SealError>
+package typealias _SafeRangeExpression = Result<_NodeRangeExpression, _SealError>

@@ -86,7 +86,7 @@ extension RedBlackTreeMultiMap {
 
   /// - Complexity: O(1)
   @inlinable
-  public subscript(_result position: Index) -> Result<Element, SealError> {
+  public subscript(_result position: Index) -> Result<Element, _SealError> {
     __tree_.__purified_(position).map { $0.pointer.__value_().pointee }
   }
 }

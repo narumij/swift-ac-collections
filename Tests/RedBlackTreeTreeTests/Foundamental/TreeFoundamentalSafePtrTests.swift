@@ -7,7 +7,7 @@ import XCTest
 #endif
 
 /// `Implements/__tree/unsafe_node/unsafe_node+pointer+safe.swift`のテスト。
-/// `_SafePtr`/`_SealedPtr`(`Result<..., SealError>`)のヘルパーと、`errorMessage`を検証する。
+/// `_SafePtr`/`_SealedPtr`(`Result<..., _SealError>`)のヘルパーと、`errorMessage`を検証する。
 @available(macOS 26.0, iOS 26.0, tvOS 26.0, watchOS 26.0, visionOS 26.0, *)
 final class TreeFoundamentalSafePtrTests: TreeTestCase, _UnsafeNodePtrType {
 
@@ -15,7 +15,7 @@ final class TreeFoundamentalSafePtrTests: TreeTestCase, _UnsafeNodePtrType {
     .makeEmpty()
   }
 
-  // MARK: - _SafePtr(Result<_NodePtr, SealError>)
+  // MARK: - _SafePtr(Result<_NodePtr, _SealError>)
 
   /// `_SafePtr`が`.failure`の場合、`___is_end`は常にfalseになること。
   func testSafePtr_isEnd_isFalseForAnyFailure() {
@@ -138,7 +138,7 @@ final class TreeFoundamentalSafePtrTests: TreeTestCase, _UnsafeNodePtrType {
     XCTAssertEqual(error, .null)
   }
 
-  // MARK: - _SealedPtr(Result<_NodePtrSealing, SealError>)
+  // MARK: - _SealedPtr(Result<_NodePtrSealing, _SealError>)
 
   /// `_SealedPtr`の`==`/`!=`が、同一ポインタのシールなら等しく、
   /// 異なるポインタのシールなら等しくないと判定すること。
@@ -245,10 +245,10 @@ final class TreeFoundamentalSafePtrTests: TreeTestCase, _UnsafeNodePtrType {
     case oops
   }
 
-  /// `errorMessage`が、`SealError`それぞれに対して
+  /// `errorMessage`が、`_SealError`それぞれに対して
   /// 期待される人間向けメッセージを返すこと。
-  func testErrorMessage_coversEachDocumentedSealErrorCase() {
-    let cases: [(SealError, String)] = [
+  func testErrorMessage_coversEachDocumented_SealErrorCase() {
+    let cases: [(_SealError, String)] = [
       (.null, "Unexpected null pointer"),
       (.garbaged, "Unexpected pointer to deallocated memory"),
       (.missing, "No node matches the tracking tag in this tree"),
@@ -265,8 +265,8 @@ final class TreeFoundamentalSafePtrTests: TreeTestCase, _UnsafeNodePtrType {
     }
   }
 
-  /// `SealError`以外の`Error`が渡された場合も、キャストに失敗して`default`にフォールバックする。
-  func testErrorMessage_nonSealErrorFallsBackToDescription() {
+  /// `_SealError`以外の`Error`が渡された場合も、キャストに失敗して`default`にフォールバックする。
+  func testErrorMessage_non_SealErrorFallsBackToDescription() {
     let other = _OtherError.oops
     XCTAssertEqual(errorMessage(other), "\(other)")
   }

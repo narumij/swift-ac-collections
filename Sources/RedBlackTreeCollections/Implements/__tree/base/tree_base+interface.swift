@@ -79,7 +79,8 @@ package protocol _BaseNode_PtrUniqueCompInterface: ~Copyable, _UnsafeNodePtrType
   @inlinable static func ___ptr_comp_unique(_ l: _NodePtr, _ r: _NodePtr) -> Bool
 }
 
-public protocol _BaseNode_PtrCompInterface: ~Copyable, _UnsafeNodePtrType {
+@usableFromInline
+package protocol _BaseNode_PtrCompInterface: ~Copyable, _UnsafeNodePtrType {
   @inlinable static func ___ptr_comp(_ l: _NodePtr, _ r: _NodePtr) -> Bool
 }
 

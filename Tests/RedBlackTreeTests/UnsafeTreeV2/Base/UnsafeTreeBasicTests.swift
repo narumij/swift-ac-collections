@@ -12,7 +12,7 @@ import XCTest
 
   final class UnsafeTreeBasicTests: RedBlackTreeTestCase {
 
-    enum Base: ScalarValueTrait & UniqueMultiplicity & IntThreeWayComparator
+    enum Base: _ScalarValueTrait & UniqueMultiplicity & IntThreeWayComparator
         & _ScalarBasePayloadValue_KeyProtocol, _UnsafeNodePtrType
     {
       static func __get_value(_ p: UnsafeMutablePointer<_UnsafeNode>) -> Int {

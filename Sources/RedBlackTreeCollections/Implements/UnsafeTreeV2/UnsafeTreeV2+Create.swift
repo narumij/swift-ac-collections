@@ -122,7 +122,7 @@ extension UnsafeTreeV2 where _PayloadValue: Decodable {
   }
 }
 
-extension UnsafeTreeV2 where Base: ScalarValueTrait, _PayloadValue: Decodable {
+extension UnsafeTreeV2 where Base: _ScalarValueTrait, _PayloadValue: Decodable {
 
   // Set向け。重複は最初に出現した方を残して破棄する。
   @inlinable
@@ -134,7 +134,7 @@ extension UnsafeTreeV2 where Base: ScalarValueTrait, _PayloadValue: Decodable {
   }
 }
 
-extension UnsafeTreeV2 where Base: PairValueTrait, _PayloadValue: Decodable {
+extension UnsafeTreeV2 where Base: _PairValueTrait, _PayloadValue: Decodable {
 
   // Dictionary向け。重複キーがあればDecodingError.dataCorruptedを投げる。
   @inlinable

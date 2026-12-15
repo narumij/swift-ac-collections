@@ -26,7 +26,7 @@
 /// The view preserves sorted order. Mutating it applies copy-on-write and
 /// affects only elements inside the view's bounds.
 public struct RedBlackTreeKeyOnlyRangeView<Container>: UnsafeMutableTreeHostV2
-where Container: ___Root, Container.Base: ___TreeBase & ScalarValueTrait {
+where Container: ___Root, Container.Base: ___TreeBase & _ScalarValueTrait {
 
   @inlinable
   internal init(

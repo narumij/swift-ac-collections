@@ -26,7 +26,7 @@
 /// The view preserves ascending key order. Mutating it applies copy-on-write
 /// and affects only elements inside the view's bounds.
 public struct RedBlackTreeKeyValueRangeView<Container>: UnsafeMutableTreeHostV2
-where Container: ___Root, Container.Base: ___TreeBase & PairValueTrait {
+where Container: ___Root, Container.Base: ___TreeBase & _PairValueTrait {
 
   @inlinable
   internal init(

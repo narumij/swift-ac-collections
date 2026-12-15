@@ -159,7 +159,7 @@ extension RedBlackTreeSet {
 }
 
 extension RedBlackTreeSet.Base: UniqueMultiplicity {}
-extension RedBlackTreeSet.Base: ScalarValueTrait & _UnsafeNodePtrType {}
+extension RedBlackTreeSet.Base: _ScalarValueTrait & _UnsafeNodePtrType {}
 extension RedBlackTreeSet.Base: _ScalarBasePayload_KeyProtocol_ptr {}
 extension RedBlackTreeSet.Base: _BaseNode_NodeCompareProtocol {}
 extension RedBlackTreeSet.Base: _BaseNode_SignedDistanceProtocol {}

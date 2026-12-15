@@ -152,7 +152,7 @@ extension ___LRUHandle {
   var capacity: Int { header.pointee.freshPoolCapacity }
 }
 
-extension UnsafeTreeV2 where Base: KeyValueTrait, Base._PayloadValue == _LinkingPair<_Key,Base._MappedValue> {
+extension UnsafeTreeV2 where Base: _KeyValueTrait, Base._PayloadValue == _LinkingPair<_Key,Base._MappedValue> {
 
   @usableFromInline
   typealias _LRUHandle = ___LRUHandle<_Key, Base._MappedValue>

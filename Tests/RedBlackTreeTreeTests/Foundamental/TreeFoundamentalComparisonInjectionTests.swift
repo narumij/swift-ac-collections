@@ -7,7 +7,7 @@ import XCTest
   final class TreeFoundamentalComparisonInjectionTests: TreeTestCase {
 
     /// 現行の`Base`注入経路で使うstatic比較・key取得の最小実装。
-    private enum StaticBase: _UnsafeNodePtrType, ScalarValueTrait, UniqueMultiplicity,
+    private enum StaticBase: _UnsafeNodePtrType, _ScalarValueTrait, UniqueMultiplicity,
       _ScalarBasePayload_KeyProtocol_ptr
     {
       typealias _PayloadValue = _TrackingTag

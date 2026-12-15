@@ -21,7 +21,7 @@
 //===----------------------------------------------------------------------===//
 
 
-public typealias ___TreeBase = _UnsafeNodePtrType & ComparableKeyTrait
+public typealias ___TreeBase = _UnsafeNodePtrType & _ComparableKeyTrait
   & _Base_IsMultiInterface
 
 @usableFromInline

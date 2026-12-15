@@ -28,7 +28,7 @@ extension _UnsafeIterator {
     IteratorProtocol,
     Sequence
   where
-    Base: ___TreeBase & PairValueTrait,
+    Base: ___TreeBase & _PairValueTrait,
     Source: IteratorProtocol,
     Source.Element == UnsafeMutablePointer<_UnsafeNode>
   {

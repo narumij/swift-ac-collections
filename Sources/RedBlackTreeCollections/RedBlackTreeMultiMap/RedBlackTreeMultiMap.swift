@@ -185,7 +185,7 @@ extension RedBlackTreeMultiMap {
 }
 
 extension RedBlackTreeMultiMap.Base: MultiMultiplicity {}
-extension RedBlackTreeMultiMap.Base: PairValueTrait {}
+extension RedBlackTreeMultiMap.Base: _PairValueTrait {}
 extension RedBlackTreeMultiMap.Base: _PairBasePayload_KeyProtocol_ptr {}
 extension RedBlackTreeMultiMap.Base: _BaseNode_NodeCompareProtocol {}
 extension RedBlackTreeMultiMap.Base: _BaseNode_SignedDistanceProtocol {}

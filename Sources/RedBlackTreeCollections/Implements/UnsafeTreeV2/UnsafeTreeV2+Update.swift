@@ -20,7 +20,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-extension UnsafeTreeV2 where Base: PairValueTrait {
+extension UnsafeTreeV2 where Base: _PairValueTrait {
 
   @inlinable
   mutating func __update_hint_unique_mapped_value_if_not_present(
@@ -65,7 +65,7 @@ extension UnsafeTreeV2 {
   
   @inlinable
   mutating func __replace_mapped_value(_ __r: _NodePtr, _ value: Base._MappedValue) -> Base._MappedValue
-  where Base: PairValueTrait {
+  where Base: _PairValueTrait {
     withEnsuredUnique(__r) { __r in
       let oldMember = Base.__mapped_value_(__r)
       Base.__mapped_value_ptr(__r).pointee = value

@@ -25,7 +25,7 @@
 //  llvmのソース由来の名前となっている
 //
 @_documentation(visibility: internal)
-public protocol ValueComparer: ~Copyable,
+public protocol _ValueComparer: ~Copyable,
   _BaseKey_LessThanInterface
     & _BaseNode_PayloadValueInterface
     & _BasePayloadValue_KeyInterface
@@ -39,8 +39,8 @@ public protocol ValueComparer: ~Copyable,
 // 比較実装を実際に使うかは、各実行形態側で決まり、ここで決めるわけではない
 //
 @_documentation(visibility: internal)
-public protocol ComparableKeyTrait: ~Copyable,
-  ValueComparer
+public protocol _ComparableKeyTrait: ~Copyable,
+  _ValueComparer
     & _BaseNode_PayloadValueProtocol
     & _BaseComparableKey_LessThanProtocol
 where
@@ -49,8 +49,8 @@ where
 
 // 要素とキーが一致する場合のひな形
 @_documentation(visibility: internal)
-public protocol ScalarValueTrait: ~Copyable,
-  ComparableKeyTrait
+public protocol _ScalarValueTrait: ~Copyable,
+  _ComparableKeyTrait
     & _ScalarBaseType
     & _ScalarBasePayloadValue_KeyProtocol
     & _ScalarBase_ElementProtocol
@@ -58,8 +58,8 @@ public protocol ScalarValueTrait: ~Copyable,
 
 // 要素がキーバリューの場合のひな形
 @_documentation(visibility: internal)
-public protocol KeyValueTrait: ~Copyable,
-  ComparableKeyTrait
+public protocol _KeyValueTrait: ~Copyable,
+  _ComparableKeyTrait
     & _KeyValueBaseType
     & _BasePayloadValue_KeyInterface
     & _BasePayloadValue_MappedValueInterface
@@ -67,8 +67,8 @@ public protocol KeyValueTrait: ~Copyable,
 
 // 要素がキーバリューでペイロードがペアの場合のひな形
 @_documentation(visibility: internal)
-public protocol PairValueTrait: ~Copyable,
-  KeyValueTrait
+public protocol _PairValueTrait: ~Copyable,
+  _KeyValueTrait
     & _PairBasePayloadValue_KeyProtocol
     & _PairBasePayloadValue_MappedValueProtocol
     & _PairBase_ElementProtocol

@@ -170,7 +170,7 @@ extension RedBlackTreeDictionary {
 }
 
 extension RedBlackTreeDictionary.Base: UniqueMultiplicity {}
-extension RedBlackTreeDictionary.Base: PairValueTrait {}
+extension RedBlackTreeDictionary.Base: _PairValueTrait {}
 extension RedBlackTreeDictionary.Base: _PairBasePayload_KeyProtocol_ptr {}
 extension RedBlackTreeDictionary.Base: _BaseNode_NodeCompareProtocol {}
 extension RedBlackTreeDictionary.Base: _BaseNode_SignedDistanceProtocol {}

@@ -123,7 +123,7 @@ extension UnsafeTreeV2 {
   }
 }
 
-extension UnsafeTreeV2 where Base: PairValueTrait {
+extension UnsafeTreeV2 where Base: _PairValueTrait {
 
   @inlinable
   internal mutating func ___insert_range_unique<Other>(
@@ -175,7 +175,7 @@ extension UnsafeTreeV2 where Base: PairValueTrait {
   }
 }
 
-extension UnsafeTreeV2 where Base: PairValueTrait {
+extension UnsafeTreeV2 where Base: _PairValueTrait {
 
   @inlinable
   internal mutating func ___insert_range_unique_if_not_present(
@@ -391,7 +391,7 @@ extension UnsafeTreeV2 {
   }
 }
 
-extension UnsafeTreeV2 where Base: PairValueTrait {
+extension UnsafeTreeV2 where Base: _PairValueTrait {
   
   @inlinable
   internal mutating func ___insert_range_unique<S>(
@@ -503,7 +503,7 @@ extension UnsafeTreeV2 where Base: PairValueTrait {
   }
 }
 
-extension UnsafeTreeV2 where Base: PairValueTrait {
+extension UnsafeTreeV2 where Base: _PairValueTrait {
 
   @inlinable
   internal mutating func ___insert_range_unique_if_not_present<S>(
@@ -552,7 +552,7 @@ extension UnsafeTreeV2 where Base: PairValueTrait {
   }
 }
 
-extension UnsafeTreeV2 where Base: PairValueTrait {
+extension UnsafeTreeV2 where Base: _PairValueTrait {
 
   // MEMO: ___insert_range_uniqueと混ぜてDRYしていたが、最適化アンラッキーが発生したので、分けた
   @inlinable

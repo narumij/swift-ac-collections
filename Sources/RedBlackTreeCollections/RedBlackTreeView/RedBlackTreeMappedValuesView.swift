@@ -31,7 +31,7 @@
 /// on write.
 @frozen
 public struct RedBlackTreeMappedValuesView<Container>: UnsafeMutableTreeHostV2
-where Container: ___Root, Container.Base: ___TreeBase & PairValueTrait {
+where Container: ___Root, Container.Base: ___TreeBase & _PairValueTrait {
 
   @inlinable
   internal init(

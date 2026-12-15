@@ -20,7 +20,7 @@
 //
 //===----------------------------------------------------------------------===//
 
-extension UnsafeTreeV2 where Base: ScalarValueTrait {
+extension UnsafeTreeV2 where Base: _ScalarValueTrait {
 
   @usableFromInline
   typealias Handle = UnsafeTreeV2KeyOnlyHandle<UnsafeTreeV2<Base>._PayloadValue>
@@ -46,7 +46,7 @@ extension UnsafeTreeV2 where Base: ScalarValueTrait {
   }
 }
 
-extension UnsafeTreeV2 where Base: PairValueTrait {
+extension UnsafeTreeV2 where Base: _PairValueTrait {
 
   @usableFromInline
   typealias KeyValueHandle = UnsafeTreeV2KeyValueHandle<_Key, Base._MappedValue>

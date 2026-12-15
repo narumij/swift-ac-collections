@@ -8,7 +8,7 @@
 import RedBlackTreeCollections
 import XCTest
 
-final class KeyValueComparerTests: RedBlackTreeTestCase, KeyValueTrait, UniqueMultiplicity, _UnsafeNodePtrType {
+final class KeyValueComparerTests: RedBlackTreeTestCase, _KeyValueTrait, UniqueMultiplicity, _UnsafeNodePtrType {
   
   static func __get_value(_ p: UnsafeMutablePointer<_UnsafeNode>) -> _Key {
     p.__value_(as: _PayloadValue.self).pointee.key

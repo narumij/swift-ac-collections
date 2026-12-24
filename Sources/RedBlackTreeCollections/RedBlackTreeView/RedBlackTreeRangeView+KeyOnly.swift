@@ -45,7 +45,7 @@ where Container: ___Root, Container.Base: ___TreeBase & _ScalarValueTrait {
   public typealias Element = Container.Base._PayloadValue
 
   @usableFromInline
-  internal var __tree_: Tree
+  internal var __tree_: _Tree
 
   /// The position of the first element in a nonempty view.
   ///
@@ -82,7 +82,7 @@ extension RedBlackTreeKeyOnlyRangeView {
   }
 
   @inlinable
-  internal mutating func _ensureUniqueKeepingPrevious() -> Tree? {
+  internal mutating func _ensureUniqueKeepingPrevious() -> _Tree? {
     // 異なる木のインデックスを無効扱いにするための準備措置
     // Viewだけはインデックス引き継ぎが必要
 

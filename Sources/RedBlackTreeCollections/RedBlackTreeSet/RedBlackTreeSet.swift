@@ -142,10 +142,10 @@ public struct RedBlackTreeSet<Element: Comparable> {
     typealias Element = Element
 
   @usableFromInline
-  package var __tree_: Tree
+  package var __tree_: _Tree
 
   @inlinable
-  package init(__tree_: Tree) {
+  package init(__tree_: _Tree) {
     self.__tree_ = __tree_
   }
 }

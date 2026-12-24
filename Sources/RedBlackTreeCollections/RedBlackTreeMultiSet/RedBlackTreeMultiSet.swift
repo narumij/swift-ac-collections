@@ -155,10 +155,10 @@ public struct RedBlackTreeMultiSet<Element: Comparable> {
   public typealias Element = Element
 
   @usableFromInline
-  package var __tree_: Tree
+  package var __tree_: _Tree
 
   @inlinable
-  internal init(__tree_: Tree) {
+  internal init(__tree_: _Tree) {
     self.__tree_ = __tree_
   }
 }

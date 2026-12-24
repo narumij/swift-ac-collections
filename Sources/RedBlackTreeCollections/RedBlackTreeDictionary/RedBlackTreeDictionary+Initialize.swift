@@ -48,7 +48,7 @@ extension RedBlackTreeDictionary {
   @inlinable
   public init<S>(uniqueKeysWithValues keysAndValues: __owned S)
   where S: Sequence, S.Element == (Key, Value) {
-    var tree = Tree.create()
+    var tree = _Tree.create()
     tree.___insert_range_unique(keysAndValues) {
       Base.__payload_($0)
     }
@@ -68,7 +68,7 @@ extension RedBlackTreeDictionary {
   @inlinable
   public init<S>(uniqueKeysWithValues keysAndValues: __owned S)
   where S: Collection, S.Element == (Key, Value) {
-    var tree = Tree.create(minimumCapacity: keysAndValues.count)
+    var tree = _Tree.create(minimumCapacity: keysAndValues.count)
     tree.___insert_range_unique(keysAndValues) {
       Base.__payload_($0)
     }
@@ -92,7 +92,7 @@ extension RedBlackTreeDictionary {
     _ keysAndValues: __owned S,
     uniquingKeysWith combine: (Value, Value) throws -> Value
   ) rethrows where S: Sequence, S.Element == (Key, Value) {
-    var tree = Tree.create()
+    var tree = _Tree.create()
     try tree.___insert_range_unique(keysAndValues, uniquingKeysWith: combine) {
       Base.__payload_($0)
     }
@@ -116,7 +116,7 @@ extension RedBlackTreeDictionary {
     grouping values: __owned S,
     by keyForValue: (S.Element) throws -> Key
   ) rethrows where Value == [S.Element] {
-    var tree = Tree.create()
+    var tree = _Tree.create()
     try tree.___insert_range_unique(grouping: values, by: keyForValue)
     self.init(__tree_: tree)
   }

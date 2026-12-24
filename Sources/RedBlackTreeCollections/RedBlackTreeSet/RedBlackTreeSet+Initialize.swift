@@ -48,7 +48,7 @@ extension RedBlackTreeSet {
   @inlinable
   public init<Source>(_ sequence: __owned Source)
   where Element == Source.Element, Source: Sequence {
-    var tree = Tree.create()
+    var tree = _Tree.create()
     tree.___insert_range_unique(sequence)
     self.init(__tree_: tree)
   }

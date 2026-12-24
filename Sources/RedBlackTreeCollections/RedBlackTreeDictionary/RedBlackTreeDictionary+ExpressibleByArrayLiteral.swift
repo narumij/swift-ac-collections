@@ -39,7 +39,7 @@ extension RedBlackTreeDictionary: ExpressibleByArrayLiteral {
   /// - Complexity: O(*n* log *n*), where *n* is the number of literal pairs.
   @inlinable
   public init(arrayLiteral elements: (Key, Value)...) {
-    var tree = Tree.create(minimumCapacity: elements.count)
+    var tree = _Tree.create(minimumCapacity: elements.count)
     tree.___insert_dictionary_literal(elements) {
       Base.__payload_($0)
     }

@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - 赤黒木の内部型`UnsafeTreeV2`・`UnsafeTreeBindingV2`・`MultiplicityHelper`などのアクセスレベルを`public`から`package`へ変更。`SealError`も`_SealError`に改名し、パッケージ外からの参照を不可とした
+- 赤黒木の4型の`Iterator.Tree`と、`RedBlackTreeDictionary`・`RedBlackTreeMultiMap`の`Keys.Tree`は、型別名`Tree`のアクセスレベルを`public`から`package`へ変更したため、パッケージ外から参照できなくなった
 - `public`に残る内部型のうち、`UnsafeNode`・`UnsafeIterator`・`RedBlackTreePair`・`ValueComparer`などの名前に接頭辞`_`を追加。旧名を直接参照するコードは修正が必要
 - `RedBlackTreeMultiMap.keys`の戻り値の型表記を`Keys`に統一
 

@@ -47,7 +47,7 @@ extension RedBlackTreeMultiMap {
   @inlinable
   public init<S>(keysWithValues keysAndValues: __owned S)
   where S: Sequence, S.Element == (Key, Value) {
-    var tree = Tree.create()
+    var tree = _Tree.create()
     tree.___insert_range_multi(keysAndValues) {
       Base.__payload_($0)
     }
@@ -67,7 +67,7 @@ extension RedBlackTreeMultiMap {
   @inlinable
   public init<S>(keysWithValues keysAndValues: __owned S)
   where S: Collection, S.Element == (Key, Value) {
-    var tree = Tree.create(minimumCapacity: keysAndValues.count)
+    var tree = _Tree.create(minimumCapacity: keysAndValues.count)
     tree.___insert_range_multi(keysAndValues) {
       Base.__payload_($0)
     }
@@ -92,7 +92,7 @@ extension RedBlackTreeMultiMap {
     grouping values: __owned S,
     by keyForValue: (S.Element) throws -> Key
   ) rethrows where Value == S.Element {
-    var tree = Tree.create()
+    var tree = _Tree.create()
     try tree.___insert_range_multi(values) {
       Base.__payload_((key: try keyForValue($0), value: $0))
     }

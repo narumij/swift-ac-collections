@@ -151,10 +151,10 @@ public struct RedBlackTreeDictionary<Key: Comparable, Value> {
     typealias Element = (key: Key, value: Value)
 
   @usableFromInline
-  package var __tree_: Tree
+  package var __tree_: _Tree
 
   @inlinable
-  internal init(__tree_: Tree) {
+  internal init(__tree_: _Tree) {
     self.__tree_ = __tree_
   }
 }

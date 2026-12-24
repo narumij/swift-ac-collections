@@ -9,9 +9,9 @@ import RedBlackTreeCollections
 final class AllocationTests: RedBlackTreeTestCase {
 
   #if DEBUG
-  typealias Tree = RedBlackTreeSet<Int>.Tree
-  typealias Storage = RedBlackTreeSet<Int>.Tree
-  typealias Header = RedBlackTreeSet<Int>.Tree.Header
+  typealias Tree = RedBlackTreeSet<Int>._Tree
+  typealias Storage = RedBlackTreeSet<Int>._Tree
+  typealias Header = RedBlackTreeSet<Int>._Tree.Header
 
   func test0() throws {
     do {
@@ -100,7 +100,7 @@ final class AllocationTests: RedBlackTreeTestCase {
 
   func test3() throws {
     for i in 0 ..< 1000 {
-      let src = RedBlackTreeSet<Int>.Tree.create(minimumCapacity: i)
+      let src = RedBlackTreeSet<Int>._Tree.create(minimumCapacity: i)
       for _ in 0 ..< 100 {
         let dst = src.copy(minimumCapacity: src.capacity)
         XCTAssertEqual(src.capacity, dst.capacity)

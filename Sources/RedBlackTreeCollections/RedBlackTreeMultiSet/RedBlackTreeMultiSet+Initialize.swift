@@ -47,7 +47,7 @@ extension RedBlackTreeMultiSet {
   @inlinable
   public init<Source>(_ sequence: __owned Source)
   where Element == Source.Element, Source: Sequence {
-    var tree = Tree.create()
+    var tree = _Tree.create()
     tree.___insert_range_multi(sequence) { $0 }
     self.init(__tree_: tree)
   }
@@ -68,7 +68,7 @@ extension RedBlackTreeMultiSet {
     if collection.isEmpty {
       self.init()
     } else {
-      var tree = Tree.create(minimumCapacity: collection.count)
+      var tree = _Tree.create(minimumCapacity: collection.count)
       tree.___insert_range_multi(collection) { $0 }
       self.init(__tree_: tree)
     }

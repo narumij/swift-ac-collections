@@ -36,22 +36,22 @@ public protocol _BaseBridge {
 // コレクション実装の基点
 public protocol ___Root: _BaseBridge {
   // 木
-  associatedtype Tree
+  associatedtype _Tree
 }
 
 // 木にどれを使うのかしっている
 @usableFromInline
 package protocol UnsafeTreeBindingV2: ___Root & _UnsafeNodePtrType
-where Tree == UnsafeTreeV2<Base>, Base: ___TreeBase {}
+where _Tree == UnsafeTreeV2<Base>, Base: ___TreeBase {}
 
 // 共通生木メンバー
 @usableFromInline
-protocol UnsafeTreeHostV2: UnsafeTreeBindingV2 { var __tree_: Tree { get set } }
+protocol UnsafeTreeHostV2: UnsafeTreeBindingV2 { var __tree_: _Tree { get set } }
 
 // 変更可能共通生木メンバー
 @usableFromInline
 protocol UnsafeMutableTreeHostV2: UnsafeTreeHostV2 & _PayloadValueBride {
-  var __tree_: Tree { get set }
+  var __tree_: _Tree { get set }
 }
 
 // 区間指定メンバー

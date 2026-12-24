@@ -90,7 +90,7 @@ extension RedBlackTreeDictionary {
   /// Creates a dictionary, keeping the last key-value pair for each equivalent key.
   @inlinable
   public init<S: Sequence>(keysWithValues pairs: S) where S.Element == (key: Key, value: Value) {
-    var tree = Tree.create()
+    var tree = _Tree.create()
     tree.___insert_range_unique_replacing_key(pairs, uniquingKeysWith: { $1 }) {
       Base.__payload_($0)
     }

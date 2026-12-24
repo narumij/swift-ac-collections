@@ -21,7 +21,7 @@
       set { __tree_.__begin_node_ = newValue }
     }
     @inlinable
-    var ___header: Tree.Header {
+    var ___header: _Tree.Header {
       get { __tree_._buffer.header }
       set { __tree_._buffer.header = newValue }
     }

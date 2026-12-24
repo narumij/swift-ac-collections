@@ -69,7 +69,7 @@ Swift 6.2以降が必要です。
 ```swift
 .package(
   url: "https://github.com/narumij/swift-ac-collections",
-  from: "0.9.9")
+  from: "1.0.0")
 ```
 
 利用するターゲットの依存に追加します。
@@ -106,7 +106,7 @@ import AcCollections
 ```swift
 .package(
   url: "https://github.com/narumij/swift-ac-collections",
-  from: "0.9.9",
+  from: "1.0.0",
   traits: ["ENABLE_OPTIONAL_ELEMENT_BUFFER"]),
 ```
 

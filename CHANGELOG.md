@@ -5,10 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.0] - 2026-12-24
+
+### Changed
+- 赤黒木の内部実装用の関連型`Tree`を`_Tree`に改名。赤黒木の4型と各型の`SubSequence`、`RedBlackTreeDictionary`・`RedBlackTreeMultiMap`の`Values`を通じて`.Tree`を参照していたコードは修正が必要
+
 ## [0.9.9] - 2026-12-15
 
 ### Changed
 - 赤黒木の内部型`UnsafeTreeV2`・`UnsafeTreeBindingV2`・`MultiplicityHelper`などのアクセスレベルを`public`から`package`へ変更。`SealError`も`_SealError`に改名し、パッケージ外からの参照を不可とした
+- 赤黒木の4型の`Iterator.Tree`と、`RedBlackTreeDictionary`・`RedBlackTreeMultiMap`の`Keys.Tree`は、型別名`Tree`のアクセスレベルを`public`から`package`へ変更したため、パッケージ外から参照できなくなった
 - `public`に残る内部型のうち、`UnsafeNode`・`UnsafeIterator`・`RedBlackTreePair`・`ValueComparer`などの名前に接頭辞`_`を追加。旧名を直接参照するコードは修正が必要
 - `RedBlackTreeMultiMap.keys`の戻り値の型表記を`Keys`に統一
 

@@ -7,7 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.0.0] - Unreleased
 
-0.9.9 から公開 API と実装に変更はありません。
+### Changed
+- 赤黒木の内部実装用の関連型`Tree`を`_Tree`に改名。赤黒木の4型と各型の`SubSequence`、`RedBlackTreeDictionary`・`RedBlackTreeMultiMap`の`Values`を通じて`.Tree`を参照していたコードは修正が必要
 
 ## [0.9.9] - 2026-12-15
 

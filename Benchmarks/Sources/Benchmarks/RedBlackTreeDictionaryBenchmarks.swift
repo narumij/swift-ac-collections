@@ -487,14 +487,14 @@ extension Benchmark {
     /// - Complexity: O(1)
     @inlinable
     @inline(__always)
-    public var keys: KeyIterator<Tree, Key, Value> {
+    public var keys: KeyIterator<_Tree, Key, Value> {
       keys()
     }
 
     /// - Complexity: O(1)
     @inlinable
     @inline(__always)
-    public var values: ValueIterator<Tree, Key, Value> {
+    public var values: ValueIterator<_Tree, Key, Value> {
       values()
     }
   }

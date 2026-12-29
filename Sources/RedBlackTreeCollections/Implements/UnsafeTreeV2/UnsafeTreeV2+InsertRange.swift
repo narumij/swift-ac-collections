@@ -51,7 +51,7 @@ extension UnsafeTreeV2 {
 
     while __first != __last {
       unsafeEnsureCapacity()
-      let __nd = nodeHolder(__construct_node(__source.__value_(__first).pointee))
+      let __nd: __node_holder = __construct_node(__source.__value_(__first).pointee)
       __first = __source.__tree_next_iter(__first)
 
       if value_comp(__get_value(__max_node).pointee, __get_value(__nd.get()).pointee) {  // __node > __max_node
@@ -152,7 +152,7 @@ extension UnsafeTreeV2 where Base: _PairValueTrait {
 
     while __i != __last {
       unsafeEnsureCapacity()
-      let __nd = nodeHolder(__construct_node(__source.__value_(__i).pointee))
+      let __nd: __node_holder = __construct_node(__source.__value_(__i).pointee)
       __i = __source.__tree_next_iter(__i)
 
       if value_comp(__get_value(__max_node).pointee, __get_value(__nd.get()).pointee) {  // __node > __max_node
@@ -292,7 +292,7 @@ extension UnsafeTreeV2 {
 
     while let __element = it.next() {
       unsafeEnsureCapacity()
-      let __nd = nodeHolder(__construct_node(__element))
+      let __nd: __node_holder = __construct_node(__element)
       if value_comp(__get_value(__max_node).pointee, __get_value(__nd.get()).pointee) {  // __node > __max_node
         __insert_node_at(__max_node, __max_node.__right_ref, __nd.get())
         __max_node = __nd.release()
@@ -435,7 +435,7 @@ extension UnsafeTreeV2 where Base: _PairValueTrait {
 
     while let __element = it.next().map(__t_) {
       unsafeEnsureCapacity()
-      let __nd = nodeHolder(__construct_node(__element))
+      let __nd: __node_holder = __construct_node(__element)
       if value_comp(__get_value(__max_node).pointee, __get_value(__nd.get()).pointee) {  // __node > __max_node
         __insert_node_at(__max_node, __max_node.__right_ref, __nd.get())
         __max_node = __nd.release()
@@ -480,7 +480,7 @@ extension UnsafeTreeV2 where Base: _PairValueTrait {
 
     while let __element = it.next() {
       unsafeEnsureCapacity()
-      let __nd = nodeHolder(__construct_node(try __payload(__element)))
+      let __nd: __node_holder = __construct_node(try __payload(__element))
       if value_comp(__get_value(__max_node).pointee, __get_value(__nd.get()).pointee) {  // __node > __max_node
         __insert_node_at(__max_node, __max_node.__right_ref, __nd.get())
         __max_node = __nd.release()
@@ -573,7 +573,7 @@ extension UnsafeTreeV2 where Base: _PairValueTrait {
 
     while let __element = it.next().map(__t_) {
       unsafeEnsureCapacity()
-      let __nd = nodeHolder(__construct_node(__element))
+      let __nd: __node_holder = __construct_node(__element)
       if value_comp(__get_value(__max_node).pointee, __get_value(__nd.get()).pointee) {
         __insert_node_at(__max_node, __max_node.__right_ref, __nd.get())
         __max_node = __nd.release()

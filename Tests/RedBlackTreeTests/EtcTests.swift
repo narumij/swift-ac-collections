@@ -28,7 +28,7 @@ final class EtcTests: RedBlackTreeTestCase, _UnsafeNodePtrType {
       let node = set.__tree_.__begin_node_
       let generation = node.pointee.___recycle_count
       _ = set.__tree_.__remove_node_pointer(node)
-      let taken = set.__tree_.nodeHolder(node).release()
+      let taken = set.__tree_.__node_holder_(node).release()
       XCTAssertEqual(taken, node)
       XCTAssertEqual(set.__tree_.__begin_node_, set.__tree_.__end_node)
       XCTAssertEqual(set.__tree_.__size_, 1)

@@ -154,6 +154,7 @@ extension UnsafeTreeV2: FindHintLeafProtocol_ptr {}
 extension UnsafeTreeV2: EmplaceHintMultiProtocol_ptr {}
 
 extension UnsafeTreeV2: TreeNodeHolderProtocol_ptr {}
+extension UnsafeTreeV2: TreeNodeHolderAllocationProtocol_ptr {}
 
 extension UnsafeTreeV2 {
 

@@ -1,3 +1,5 @@
+
+// C++と似た書き味にするためだけに用意したものであって、extractを実現するためのものではない
 @usableFromInline
 package protocol NodeHolderInterface: ~Copyable, _NodePtrType {
   func get() -> _NodePtr
@@ -6,25 +8,43 @@ package protocol NodeHolderInterface: ~Copyable, _NodePtrType {
 
 @usableFromInline
 package protocol TreeNodeHolderInterface: ~Copyable, _NodePtrType {
-  associatedtype _NodeHolder: NodeHolderInterface & ~Copyable
-  mutating func nodeHolder(_: _NodePtr) -> _NodeHolder
+  associatedtype __node_holder: NodeHolderInterface & ~Copyable
+  mutating func __node_holder_(_: _NodePtr) -> __node_holder
+}
+
+@usableFromInline
+protocol AllocationNodeHolderInterface: ~Copyable, AllocationInterface & TreeNodeHolderInterface {
+  // ノードを構築する
+  @inlinable mutating func __construct_node(_ k: _PayloadValue) -> __node_holder
 }
 
 @usableFromInline
 package protocol TreeNodeHolderProtocol_ptr: ~Copyable, TreeNodeHolderInterface & DellocationInterface & _UnsafeNodePtrType
-where _NodeHolder == NodeHolder<Self> {
+where __node_holder == NodeHolder<Self> {
 }
 
 extension TreeNodeHolderProtocol_ptr where Self: ~Copyable {
 
-  @usableFromInline
-  package mutating func nodeHolder(_ __p: _NodePtr) -> _NodeHolder {
+  @inlinable
+  package mutating func __node_holder_(_ __p: _NodePtr) -> __node_holder {
     return withUnsafeMutablePointer(to: &self) { __owner in
       NodeHolder<Self>(__owner, __p)
     }
   }
 }
 
+@usableFromInline
+protocol TreeNodeHolderAllocationProtocol_ptr: ~Copyable, AllocationNodeHolderInterface { }
+
+extension TreeNodeHolderAllocationProtocol_ptr where Self: ~Copyable {
+  
+  @inlinable
+  mutating func __construct_node(_ k: _PayloadValue) -> __node_holder {
+      __node_holder_(__construct_node(k))
+  }
+}
+
+// C++と似た書き味にするためだけに用意したものであって、extractを実現するためのものではない
 @usableFromInline
 @frozen
 package struct NodeHolder<Owner: DellocationInterface & ~Copyable>: ~Copyable, NodeHolderInterface & _UnsafeNodePtrType

@@ -23,6 +23,7 @@
 @usableFromInline
 protocol EraseInterface: ~Copyable, _NodePtrType {
   @inlinable mutating func erase(_ __p: _NodePtr) -> _NodePtr
+  @inlinable mutating func remove(_ __p: _NodePtr)
   @inlinable mutating func erase(_ __f: _NodePtr, _ __l: _NodePtr) -> _NodePtr
 }
 

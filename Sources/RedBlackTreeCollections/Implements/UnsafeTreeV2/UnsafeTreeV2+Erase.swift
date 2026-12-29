@@ -45,7 +45,7 @@ extension UnsafeTreeV2 {
   @inlinable
   package mutating func ___unchecked_remove_(at ptr: _NodePtr) -> _PayloadValue {
     let ___e = Base.__payload_(ptr)
-    _ = erase(ptr)
+    remove(ptr)
     return ___e
   }
 }
@@ -87,8 +87,8 @@ extension UnsafeTreeV2 {
     if __i == end {
       return false
     }
-    _ = withEnsuredUnique(__i) { __tree, __i in
-      __tree.erase(__i)
+    withEnsuredUnique(__i) { __tree, __i in
+      __tree.remove(__i)
     }
     return true
   }

@@ -69,7 +69,7 @@ extension EraseUniqueProtocol where Self: ~Copyable {
     if __i == end {
       return false
     }
-    _ = erase(__i)
+    remove(__i)
     return true
   }
 }

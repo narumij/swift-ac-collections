@@ -127,8 +127,7 @@ protocol SizeInterface: ~Copyable {
 // 型の名前にねじれがあるので注意
 @usableFromInline
 protocol ValueInterface: ~Copyable,
-  TreeNodeAccessInterface
-    & _TreeNode_KeyInterface
+    _TreeNode_KeyInterface
     & _TreeKey_CompInterface
     & _end_interface
 {}

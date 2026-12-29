@@ -25,7 +25,7 @@ let package = Package(
     //      .package(
     //        url: "https://github.com/narumij/swift-ac-collections",
     //        branch: "release/AtCoder/2025"),
-    .package(url: "https://github.com/apple/swift-collections-benchmark", from: "0.0.4"),
+    .package(url: "https://github.com/apple/swift-collections-benchmark", from: "0.0.5"),
     .package(url: "https://github.com/iShape-Swift/iTree", from: "0.5.0"),
   ],
   targets: [

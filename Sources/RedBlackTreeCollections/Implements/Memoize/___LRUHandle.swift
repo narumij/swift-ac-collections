@@ -143,6 +143,8 @@ extension ___LRUHandle: EraseProtocol {}
 extension ___LRUHandle: TreeAlgorithmBaseProtocol_ptr {}
 extension ___LRUHandle: TreeAlgorithmProtocol_ptr {}
 
+extension ___LRUHandle: TreeNodeHolderProtocol_ptr {}
+
 extension ___LRUHandle {
 
   @inlinable

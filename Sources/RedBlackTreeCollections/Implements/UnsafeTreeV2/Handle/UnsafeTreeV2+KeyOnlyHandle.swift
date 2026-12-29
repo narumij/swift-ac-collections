@@ -180,3 +180,5 @@ extension UnsafeTreeV2KeyOnlyHandle: TreeAlgorithmBaseProtocol_ptr {}
 extension UnsafeTreeV2KeyOnlyHandle: TreeAlgorithmProtocol_ptr {}
 
 extension UnsafeTreeV2KeyOnlyHandle: FindHintEqualProtocol_ptr {}
+
+extension UnsafeTreeV2KeyOnlyHandle: TreeNodeHolderProtocol_ptr {}

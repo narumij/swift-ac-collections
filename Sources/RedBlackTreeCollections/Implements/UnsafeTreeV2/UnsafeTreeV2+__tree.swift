@@ -153,6 +153,8 @@ extension UnsafeTreeV2: EmplaceHintUniqueProtocol_ptr {}
 extension UnsafeTreeV2: FindHintLeafProtocol_ptr {}
 extension UnsafeTreeV2: EmplaceHintMultiProtocol_ptr {}
 
+extension UnsafeTreeV2: TreeNodeHolderProtocol_ptr {}
+
 extension UnsafeTreeV2 {
 
   #if false

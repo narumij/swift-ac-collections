@@ -82,7 +82,10 @@ var _settings: [SwiftSetting] =
 
   ] + defines.map { .define($0) }
 
-var _treeSettings = _settings + [SwiftSetting.enableExperimentalFeature("Lifetimes")]
+var _treeSettings: [SwiftSetting] = _settings + [
+  .enableExperimentalFeature("Lifetimes"),
+  .enableExperimentalFeature("BuiltinModule"),
+]
 #if compiler(<6.4)
   _treeSettings.append(.enableExperimentalFeature("SuppressedAssociatedTypes"))
 #endif

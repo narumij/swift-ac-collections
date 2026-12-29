@@ -1,3 +1,5 @@
+import Builtin
+
 @usableFromInline
 protocol AllocationNodeHolderInterface: ~Copyable, AllocationInterface & TreeNodeHolderInterface {
   // ノードを構築する
@@ -15,9 +17,7 @@ extension TreeNodeHolderProtocol_ptr where Self: ~Copyable {
 
   @inlinable
   package mutating func __node_holder_(_ __p: _NodePtr) -> __node_holder {
-    return withUnsafeMutablePointer(to: &self) { __owner in
-      NodeHolder<Self>(__owner, __p)
-    }
+    NodeHolder<Self>(UnsafeMutablePointer(Builtin.addressof(&self)), __p)
   }
 }
 

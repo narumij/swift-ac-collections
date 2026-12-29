@@ -1,5 +1,6 @@
 
 // C++と似た書き味にするためだけに用意したものであって、extractを実現するためのものではない
+// ~Escapableにはなってないが、木の外に渡してはならない。
 @usableFromInline
 package protocol NodeHolderInterface: ~Copyable, _NodePtrType {
   func get() -> _NodePtr
@@ -45,6 +46,7 @@ extension TreeNodeHolderAllocationProtocol_ptr where Self: ~Copyable {
 }
 
 // C++と似た書き味にするためだけに用意したものであって、extractを実現するためのものではない
+// ~Escapableにはなってないが、木の外に渡してはならない。
 @usableFromInline
 @frozen
 package struct NodeHolder<Owner: DellocationInterface & ~Copyable>: ~Copyable, NodeHolderInterface & _UnsafeNodePtrType

@@ -27,7 +27,7 @@
 //
 @frozen
 @usableFromInline
-struct UnsafeTreeV2KeyOnlyHandle<_Key: Comparable>: ~Copyable, _UnsafeNodePtrType {
+struct UnsafeTreeV2KeyOnlyHandle<_Key: Comparable>: ~Copyable, _UnsafeNodePtrType & _UnsafeNodeHolderType {
 
   @inlinable
   internal init(
@@ -174,7 +174,7 @@ extension UnsafeTreeV2KeyOnlyHandle: InsertMultiProtocol {}
 
 extension UnsafeTreeV2KeyOnlyHandle: EraseProtocol {}
 extension UnsafeTreeV2KeyOnlyHandle: EraseUniqueProtocol {}
-extension UnsafeTreeV2KeyOnlyHandle: RemoveInteface, RemoveProtocol_ptr {}
+extension UnsafeTreeV2KeyOnlyHandle: RemoveNodePointerInterface, RemoveNodePointerProtocol_ptr {}
 
 extension UnsafeTreeV2KeyOnlyHandle: TreeAlgorithmBaseProtocol_ptr {}
 extension UnsafeTreeV2KeyOnlyHandle: TreeAlgorithmProtocol_ptr {}

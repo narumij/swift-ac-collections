@@ -138,7 +138,7 @@ extension UnsafeTreeV2: InsertUniqueInterface, InsertUniqueProtocol_ptr {}
 extension UnsafeTreeV2: InsertMultiProtocol {}
 extension UnsafeTreeV2: BoundBothProtocol, BoundAlgorithmProtocol_ptr {}
 extension UnsafeTreeV2: EqualProtocol_ptr {}
-extension UnsafeTreeV2: RemoveInteface, RemoveProtocol_ptr {}
+extension UnsafeTreeV2: RemoveNodePointerInterface, RemoveNodePointerProtocol_ptr {}
 extension UnsafeTreeV2: EraseProtocol {}
 extension UnsafeTreeV2: EraseUniqueProtocol {}
 extension UnsafeTreeV2: EraseMultiProtocol {}

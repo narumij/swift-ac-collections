@@ -31,7 +31,7 @@ import XCTest
     private struct MutationTree: ~Copyable, _UnsafeNodePtrType, TreeAlgorithmBaseProtocol_ptr,
       TreeAlgorithmProtocol_ptr, InsertNodeAtProtocol_ptr, FindLeafProtocol_ptr,
       FindEqualInterface, FindEqualProtocol_ptr_old, InsertUniqueProtocol_ptr,
-      InsertMultiProtocol, RemoveProtocol_ptr, EraseProtocol, FindProtocol_find_equal_ptr,
+      InsertMultiProtocol, RemoveNodePointerProtocol_ptr, EraseProtocol, FindProtocol_find_equal_ptr,
       EraseUniqueProtocol, InsertLastProtocol_ptr, FindHintEqualProtocol_ptr,
       EmplaceHintUniqueProtocol_ptr, FindHintLeafProtocol_ptr, EmplaceHintMultiProtocol_ptr
     {
@@ -91,7 +91,7 @@ import XCTest
     /// 同じStateへ接続するCopyableアダプター。
     private struct CopyableMultiEraseTree: _UnsafeNodePtrType, TreeAlgorithmBaseProtocol_ptr,
       TreeAlgorithmProtocol_ptr, BoundAlgorithmProtocol_legacy_ptr, EqualProtocol_ptr,
-      RemoveProtocol_ptr, EraseProtocol, EraseMultiProtocol
+      RemoveNodePointerProtocol_ptr, EraseProtocol, EraseMultiProtocol
     {
       typealias _Key = Int
       typealias __node_value_type = Int

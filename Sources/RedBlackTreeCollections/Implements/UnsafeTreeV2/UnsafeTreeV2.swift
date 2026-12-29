@@ -40,6 +40,7 @@ extension UnsafeTreeV2 {
   public typealias _PayloadValue = Base._PayloadValue
   public typealias _NodePtr = UnsafeMutablePointer<_UnsafeNode>
   public typealias _NodeRef = UnsafeMutablePointer<UnsafeMutablePointer<_UnsafeNode>>
+  public typealias __node_holder = NodeHolder<Self>
   @usableFromInline typealias Header = UnsafeTreeV2BufferHeader
   @usableFromInline typealias Element = UnsafeTreeV2BufferElement
   @usableFromInline typealias BufferPointer = ManagedBufferPointer<Header, Element>

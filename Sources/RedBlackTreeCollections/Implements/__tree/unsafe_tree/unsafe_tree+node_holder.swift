@@ -1,14 +1,14 @@
 import Builtin
 
 @usableFromInline
-protocol AllocationNodeHolderInterface: ~Copyable, AllocationInterface & TreeNodeHolderInterface {
+protocol AllocationNodeHolderInterface: ~Copyable, AllocationInterface & NodeHolderInterface {
   // ノードを構築する
   @inlinable
   mutating func __construct_node(_ k: _PayloadValue) -> __node_holder
 }
 
 @usableFromInline
-package protocol TreeNodeHolderProtocol_ptr: ~Copyable, TreeNodeHolderInterface & DellocationInterface
+package protocol TreeNodeHolderProtocol_ptr: ~Copyable, NodeHolderInterface & DellocationInterface
     & _UnsafeNodePtrType
 where __node_holder == NodeHolder<Self> {
 }

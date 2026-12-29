@@ -21,17 +21,17 @@
 //===----------------------------------------------------------------------===//
 
 @usableFromInline
-protocol RemoveProtocol_ptr: ~Copyable,
+protocol RemoveNodePointerProtocol_ptr: ~Copyable,
   _UnsafeNodePtrType
     & BeginNodeInterface
     & EndNodeInterface
     & RootInterface
     & SizeInterface
-    & RemoveInteface
+    & RemoveNodePointerInterface
     & TreeAlgorithmProtocol_ptr
 {}
 
-extension RemoveProtocol_ptr where Self: ~Copyable {
+extension RemoveNodePointerProtocol_ptr where Self: ~Copyable {
 
   @inlinable
   internal mutating func __remove_node_pointer(_ __ptr: _NodePtr) -> _NodePtr {

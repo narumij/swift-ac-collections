@@ -4,7 +4,7 @@
 // ~Escapableにはなってないが、木の外に渡してはならない。
 @usableFromInline
 @frozen
-package struct NodeHolder<Owner: DellocationInterface & ~Copyable>: ~Copyable, NodeHolderInterface & _UnsafeNodePtrType
+package struct NodeHolder<Owner: DellocationInterface & ~Copyable>: ~Copyable, _NodeHolder & _UnsafeNodePtrType
 where Owner._NodePtr == UnsafeMutablePointer<_UnsafeNode> {
   @usableFromInline
   let __owner: UnsafeMutablePointer<Owner>

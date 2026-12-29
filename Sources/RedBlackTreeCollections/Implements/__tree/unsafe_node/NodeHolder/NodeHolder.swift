@@ -43,6 +43,11 @@ where Owner._NodePtr == UnsafeMutablePointer<_UnsafeNode> {
   }
 
   @inlinable
+  func get() -> UnsafeMutablePointer<_UnsafeNode> {
+    __node
+  }
+
+  @inlinable
   consuming func release() -> UnsafeMutablePointer<_UnsafeNode> {
     let __p = __node
     discard self

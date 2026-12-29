@@ -328,35 +328,15 @@ jobs:
           # results compare scores only tasks with measurements in both files.
           # Added, removed, or renamed tasks are reported but excluded from the gate.
           BENCHMARK_EXECUTABLE="$(cat ../benchmark-results/executable.txt)"
-          OUTPUT="$(
-            swift run -c release "$BENCHMARK_EXECUTABLE" results compare \
-              ../../baseline/benchmark-results/baseline.json \
-              ../benchmark-results/candidate.json
-          )"
-
-          printf '%s\n' "$OUTPUT" \
+          RESULTS=(
+            ../../baseline/benchmark-results/baseline.json
+            ../benchmark-results/candidate.json
+          )
+          swift run -c release "$BENCHMARK_EXECUTABLE" results compare "${RESULTS[@]}" \
             | tee ../benchmark-results/comparison.txt
-
-          printf '%s\n' "$OUTPUT" |
-          awk '
-            /^[[:space:]]*[0-9]/ {
-              regression = $4
-              sub(/\(.*/, "", regression)
-
-              # 30% slower:
-              # candidate / baseline >= 1.30
-              # => baseline / candidate <= 1 / 1.30
-              if ((regression + 0) <= 0.769231) {
-                print ""
-                print "Performance regression >= 30%: " $0
-                failed = 1
-              }
-            }
-
-            END {
-              exit failed ? 1 : 0
-            }
-          '
+          swift run -c release --skip-build "$BENCHMARK_EXECUTABLE" results compare \
+            --table-format csv "${RESULTS[@]}" > ../benchmark-results/comparison.csv
+          python3 check-performance.py ../benchmark-results/comparison.csv
 
       - name: Collect benchmark binaries and symbols
         if: always()

@@ -215,6 +215,7 @@ let package = Package(
       path: "Sources/RedBlackTreeCollections",
       exclude: ["Documentation"],
       swiftSettings: _settings + [
+        .enableExperimentalFeature("Lifetimes"),
       ]
     ),
     .target(

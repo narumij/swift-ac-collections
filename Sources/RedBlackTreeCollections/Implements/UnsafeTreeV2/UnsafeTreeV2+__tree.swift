@@ -105,7 +105,7 @@ extension UnsafeTreeV2 {
   }
 
   @inlinable
-  internal mutating func destroy(_ p: _NodePtr) {
+  package mutating func destroy(_ p: _NodePtr) {
     withMutableHeader {
       $0.___pushRecycle(p)
     }

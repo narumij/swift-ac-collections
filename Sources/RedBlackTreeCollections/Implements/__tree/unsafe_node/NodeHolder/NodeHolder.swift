@@ -1,23 +1,24 @@
 @usableFromInline
-protocol NodeHolderInterface: ~Copyable {
-  consuming func release() -> UnsafeMutablePointer<_UnsafeNode>
+package protocol NodeHolderInterface: ~Copyable, _NodePtrType {
+  func get() -> _NodePtr
+  consuming func release() -> _NodePtr
 }
 
 @usableFromInline
-protocol TreeNodeHolderInterface: ~Copyable, _NodePtrType {
+package protocol TreeNodeHolderInterface: ~Copyable, _NodePtrType {
   associatedtype _NodeHolder: NodeHolderInterface & ~Copyable
   mutating func nodeHolder(_: _NodePtr) -> _NodeHolder
 }
 
 @usableFromInline
-protocol TreeNodeHolderProtocol_ptr: ~Copyable, TreeNodeHolderInterface & DellocationInterface & _UnsafeNodePtrType
+package protocol TreeNodeHolderProtocol_ptr: ~Copyable, TreeNodeHolderInterface & DellocationInterface & _UnsafeNodePtrType
 where _NodeHolder == NodeHolder<Self> {
 }
 
 extension TreeNodeHolderProtocol_ptr where Self: ~Copyable {
 
   @usableFromInline
-  mutating func nodeHolder(_ __p: _NodePtr) -> _NodeHolder {
+  package mutating func nodeHolder(_ __p: _NodePtr) -> _NodeHolder {
     return withUnsafeMutablePointer(to: &self) { __owner in
       NodeHolder<Self>(__owner, __p)
     }
@@ -26,7 +27,7 @@ extension TreeNodeHolderProtocol_ptr where Self: ~Copyable {
 
 @usableFromInline
 @frozen
-internal struct NodeHolder<Owner: DellocationInterface & ~Copyable>: ~Copyable, NodeHolderInterface
+package struct NodeHolder<Owner: DellocationInterface & ~Copyable>: ~Copyable, NodeHolderInterface & _UnsafeNodePtrType
 where Owner._NodePtr == UnsafeMutablePointer<_UnsafeNode> {
   @usableFromInline let __owner: UnsafeMutablePointer<Owner>
   @usableFromInline let __node: UnsafeMutablePointer<_UnsafeNode>
@@ -43,12 +44,12 @@ where Owner._NodePtr == UnsafeMutablePointer<_UnsafeNode> {
   }
 
   @inlinable
-  func get() -> UnsafeMutablePointer<_UnsafeNode> {
+  package func get() -> UnsafeMutablePointer<_UnsafeNode> {
     __node
   }
 
   @inlinable
-  consuming func release() -> UnsafeMutablePointer<_UnsafeNode> {
+  package consuming func release() -> UnsafeMutablePointer<_UnsafeNode> {
     let __p = __node
     discard self
     return __p

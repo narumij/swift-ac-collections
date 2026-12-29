@@ -27,7 +27,7 @@ protocol AllocationInterface:  ~Copyable, _NodePtrType & _PayloadValueType {
 }
 
 @usableFromInline
-protocol DellocationInterface:  ~Copyable, _NodePtrType {
+package protocol DellocationInterface:  ~Copyable, _NodePtrType {
   // ノードを破壊する
   @inlinable mutating func destroy(_ p: _NodePtr)
 }

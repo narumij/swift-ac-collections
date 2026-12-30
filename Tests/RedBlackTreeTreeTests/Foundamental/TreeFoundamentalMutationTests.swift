@@ -33,6 +33,7 @@ import XCTest
       FindEqualInterface, FindEqualProtocol_ptr_old, InsertUniqueProtocol_ptr,
       InsertMultiProtocol, RemoveNodePointerProtocol_ptr, EraseProtocol, FindProtocol_find_equal_ptr,
       EraseUniqueProtocol, InsertLastProtocol_ptr, FindHintEqualProtocol_ptr,
+      TreeNodeHolderProtocol_ptr, TreeNodeHolderAllocationProtocol_ptr,
       EmplaceHintUniqueProtocol_ptr, FindHintLeafProtocol_ptr, EmplaceHintMultiProtocol_ptr
     {
       typealias _PayloadValue = Int

@@ -187,13 +187,13 @@ extension InsertLastProtocol_ptr where Self: ~Copyable {
 @usableFromInline
 protocol EmplaceHintUniqueProtocol_ptr: ~Copyable,
   _UnsafeNodePtrType
+    & _UnsafeNodeHolderType
     & _TreePayloadValue_KeyInterface
     & _TreeNode_KeyInterface
     & InsertNodeAtInterface
     & FindHintEqualInterface
-    & AllocationInterface
-    & DellocationInterface
     & NullPtrInterface
+    & AllocationNodeHolderInterface
 {}
 
 extension EmplaceHintUniqueProtocol_ptr where Self: ~Copyable {
@@ -216,26 +216,24 @@ extension EmplaceHintUniqueProtocol_ptr where Self: ~Copyable {
       var __r = __child.pointee
       var __inserted = false
       if __child.pointee == nullptr {
-        let __h = __construct_node(__v())
-        __insert_node_at(__parent, __child, __h)
-        __r = __h
+        let __h: __node_holder = __construct_node(__v())
+        __insert_node_at(__parent, __child, __h.get())
+        __r = __h.release()
         __inserted = true
       }
       return (__r, __inserted)
     } else {
-      let __h = __construct_node(__v())
+      let __h: __node_holder = __construct_node(__v())
       var __dummy = nullptr
       let (__parent, __child) = withUnsafeMutablePointer(to: &__dummy) { __dummy in
-        __find_equal(__p, __dummy, __get_value(__h).pointee)
+        __find_equal(__p, __dummy, __get_value(__h.get()).pointee)
       }
       var __r = __child.pointee
       var __inserted = false
       if __child.pointee == nullptr {
-        __insert_node_at(__parent, __child, __h)
-        __r = __h
+        __insert_node_at(__parent, __child, __h.get())
+        __r = __h.release()
         __inserted = true
-      } else {
-        destroy(__h)
       }
       return (__r, __inserted)
     }
@@ -256,9 +254,9 @@ extension EmplaceHintUniqueProtocol_ptr where Self: ~Copyable {
     var __r = __child.pointee
     var __inserted = false
     if __child.pointee == nullptr {
-      let __h = __construct_node(__v())
-      __insert_node_at(__parent, __child, __h)
-      __r = __h
+      let __h: __node_holder = __construct_node(__v())
+      __insert_node_at(__parent, __child, __h.get())
+      __r = __h.release()
       __inserted = true
     }
     return (__r, __inserted)
@@ -267,28 +265,26 @@ extension EmplaceHintUniqueProtocol_ptr where Self: ~Copyable {
   #if false
     // __get_valueでしかキーが取れないケースに使う分割後半バージョン
     @inlinable
-    internal func ___emplace_hint_unique_(
+    internal mutating func ___emplace_hint_unique_(
       _ __p: _NodePtr,
       _ __v: @autoclosure () -> _PayloadValue
     ) -> (__r: _NodePtr, __inserted: Bool) {
-      let __h = __construct_node(__v())
+      let __h: __node_holder = __construct_node(__v())
 
       var __dummy = nullptr
 
       // 簡略記法もあるが、ここが若干あぶないことに気づけるよう、with記法を採用
       let (__parent, __child) = withUnsafeMutablePointer(to: &__dummy) { __dummy in
-        __find_equal(__p, __dummy, __get_value(__h))
+        __find_equal(__p, __dummy, __get_value(__h.get()).pointee)
       }
 
       var __r = __child.pointee
       var __inserted = false
 
       if __child.pointee == nullptr {
-        __insert_node_at(__parent, __child, __h)
-        __r = __h
+        __insert_node_at(__parent, __child, __h.get())
+        __r = __h.release()
         __inserted = true
-      } else {
-        destroy(__h)
       }
 
       return (__r, __inserted)
@@ -299,12 +295,13 @@ extension EmplaceHintUniqueProtocol_ptr where Self: ~Copyable {
 @usableFromInline
 protocol EmplaceHintMultiProtocol_ptr: ~Copyable,
   _UnsafeNodePtrType
+    & _UnsafeNodeHolderType
     & _TreePayloadValue_KeyInterface
     & _TreeNode_KeyInterface
     & InsertNodeAtInterface
     & FindHintLeafInterface
-    & AllocationInterface
     & NullPtrInterface
+    & AllocationNodeHolderInterface
 {}
 
 extension EmplaceHintMultiProtocol_ptr where Self: ~Copyable {
@@ -313,10 +310,10 @@ extension EmplaceHintMultiProtocol_ptr where Self: ~Copyable {
   internal mutating func __emplace_hint_multi(_ __p: _NodePtr, _ value: @autoclosure () -> _PayloadValue)
     -> _NodePtr
   {
-    let __h = __construct_node(value())
+    let __h: __node_holder = __construct_node(value())
     var parent = nullptr
-    let __child = __find_leaf(__p, &parent, __get_value(__h).pointee)
-    __insert_node_at(parent, __child, __h)
-    return __h
+    let __child = __find_leaf(__p, &parent, __get_value(__h.get()).pointee)
+    __insert_node_at(parent, __child, __h.get())
+    return __h.release()
   }
 }

@@ -43,7 +43,7 @@ extension UnsafeTreeV2 {
       ensureCapacity()
       __insert_node_at(
         end, end.__left_ref,
-        __construct_node(__source.__value_(__first).pointee))
+        __construct_node(__source.__value_(__first).pointee).release())
       __first = __source.__tree_next_iter(__first)
     }
 
@@ -246,24 +246,24 @@ extension UnsafeTreeV2 {
       // Make sure we always have a root node
       __insert_node_at(
         end, end.__left_ref,
-        __construct_node(__source.__value_(__first).pointee))
+        __construct_node(__source.__value_(__first).pointee).release())
       __first = __source.__tree_next_iter(__first)
     }
 
     var __max_node = __tree_max(__root)
 
     while __first != __last {
-      let __nd = __construct_node(__source.__value_(__first).pointee)
+      let __nd: __node_holder = __construct_node(__source.__value_(__first).pointee)
       __first = __source.__tree_next_iter(__first)
 
       // Always check the max node first. This optimizes for sorted ranges inserted at the end.
-      if !value_comp(__get_value(__nd).pointee, __get_value(__max_node).pointee) {  // __node >= __max_val
-        __insert_node_at(__max_node, __max_node.__right_ref, __nd)
-        __max_node = __nd
+      if !value_comp(__get_value(__nd.get()).pointee, __get_value(__max_node).pointee) {  // __node >= __max_val
+        __insert_node_at(__max_node, __max_node.__right_ref, __nd.get())
+        __max_node = __nd.release()
       } else {
         var __parent: _NodePtr = nullptr
-        let __child = __find_leaf_high(&__parent, __get_value(__nd).pointee)
-        __insert_node_at(__parent, __child, __nd)
+        let __child = __find_leaf_high(&__parent, __get_value(__nd.get()).pointee)
+        __insert_node_at(__parent, __child, __nd.release())
       }
     }
   }
@@ -282,7 +282,7 @@ extension UnsafeTreeV2 {
     if __root == nullptr, let __element = it.next() {  // Make sure we always have a root node
       ensureCapacity()
       __insert_node_at(
-        end, end.__left_ref, __construct_node(__element)
+        end, end.__left_ref, __construct_node(__element).release()
       )
     }
 

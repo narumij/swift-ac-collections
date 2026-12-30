@@ -20,11 +20,14 @@
 //
 //===----------------------------------------------------------------------===//
 
-@usableFromInline
-protocol InsertNodeAtProtocol_ptr: ~Copyable, InsertNodeAtProtocol_current_ptr {}
+//@usableFromInline
+//protocol InsertNodeAtProtocol_ptr: ~Copyable, InsertNodeAtProtocol_current_ptr {}
 
 //@usableFromInline
 //protocol InsertNodeAtProtocol_ptr: ~Copyable, InsertNodeAtProtocol_attache_ptr {}
+
+@usableFromInline
+protocol InsertNodeAtProtocol_ptr: ~Copyable, InsertNodeAtProtocol_attach_leaf_root_ptr {}
 
 @usableFromInline
 protocol InsertNodeAtProtocol_current_ptr: ~Copyable,

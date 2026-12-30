@@ -21,7 +21,13 @@
 //===----------------------------------------------------------------------===//
 
 @usableFromInline
-protocol InsertNodeAtProtocol_ptr: ~Copyable,
+protocol InsertNodeAtProtocol_ptr: ~Copyable, InsertNodeAtProtocol_current_ptr {}
+
+//@usableFromInline
+//protocol InsertNodeAtProtocol_ptr: ~Copyable, InsertNodeAtProtocol_attache_ptr {}
+
+@usableFromInline
+protocol InsertNodeAtProtocol_current_ptr: ~Copyable,
   _UnsafeNodePtrType
     & InsertNodeAtInterface
     & BeginNodeInterface
@@ -30,10 +36,9 @@ protocol InsertNodeAtProtocol_ptr: ~Copyable,
     & SizeInterface
     & NullPtrInterface
     & TreeAlgorithmProtocol_ptr
-    & TreeAlgorithmBaseProtocol_ptr
 {}
 
-extension InsertNodeAtProtocol_ptr where Self: ~Copyable {
+extension InsertNodeAtProtocol_current_ptr where Self: ~Copyable {
 
   @inlinable
   internal mutating func

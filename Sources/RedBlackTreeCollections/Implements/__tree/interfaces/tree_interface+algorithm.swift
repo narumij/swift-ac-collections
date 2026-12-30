@@ -34,9 +34,13 @@ package protocol TreeAlgorithmBaseInterface: ~Copyable, _NodePtrType {
 }
 
 @usableFromInline
-protocol TreeAlgorithmInterface: ~Copyable, _NodePtrType {
+package protocol TreeAlgorithmRotateInterface: ~Copyable, _NodePtrType {
   @inlinable func __tree_left_rotate(_ __x: _NodePtr)
   @inlinable func __tree_right_rotate(_ __x: _NodePtr)
+}
+
+@usableFromInline
+protocol TreeAlgorithmInterface: ~Copyable, _NodePtrType {
   @inlinable func __tree_balance_after_insert(_ __root: _NodePtr, _ __x: _NodePtr)
   @inlinable func __tree_remove(_ __root: _NodePtr, _ __z: _NodePtr)
 }

@@ -26,7 +26,10 @@
 //
 @frozen
 @usableFromInline
-struct UnsafeTreeV2KeyValueHandle<_Key, _MappedValue>: ~Copyable where _Key: Comparable {
+struct UnsafeTreeV2KeyValueHandle<_Key, _MappedValue>:
+  ~Copyable, _UnsafeNodePtrType & _UnsafeNodeHolderType
+where _Key: Comparable {
+  
   @inlinable
   internal init(
     header: UnsafeMutablePointer<UnsafeTreeV2BufferHeader>,
@@ -41,12 +44,6 @@ struct UnsafeTreeV2KeyValueHandle<_Key, _MappedValue>: ~Copyable where _Key: Com
   typealias _Key = _Key
   @usableFromInline
   typealias _PayloadValue = _RedBlackTreePair<_Key, _MappedValue>
-  @usableFromInline
-  typealias _Pointer = _NodePtr
-  @usableFromInline
-  typealias _NodeRef = UnsafeMutablePointer<UnsafeMutablePointer<_UnsafeNode>>
-  @usableFromInline
-  typealias __node_holder = NodeHolder<Self>
   @usableFromInline
   let header: UnsafeMutablePointer<UnsafeTreeV2BufferHeader>
   @usableFromInline
@@ -170,3 +167,4 @@ extension UnsafeTreeV2KeyValueHandle: TreeAlgorithmProtocol_ptr {}
 extension UnsafeTreeV2KeyValueHandle: FindHintEqualProtocol_ptr {}
 
 extension UnsafeTreeV2KeyValueHandle: TreeNodeHolderProtocol_ptr {}
+extension UnsafeTreeV2KeyValueHandle: TreeNodeHolderAllocationProtocol_ptr {}

@@ -23,17 +23,16 @@
 import Builtin
 
 @usableFromInline
-protocol AllocationNodeHolderInterface: ~Copyable, AllocationInterface & NodeHolderInterface {
+protocol AllocationNodeHolderInterface: ~Copyable, _PayloadValueType & _NodeHolderType {
   // ノードを構築する
   @inlinable
   mutating func __construct_node(_ k: _PayloadValue) -> __node_holder
 }
 
 @usableFromInline
-package protocol TreeNodeHolderProtocol_ptr: ~Copyable, NodeHolderInterface & DellocationInterface
-    & _UnsafeNodePtrType
-where __node_holder == NodeHolder<Self> {
-}
+package protocol TreeNodeHolderProtocol_ptr: ~Copyable, _UnsafeNodeHolderType & NodeHolderInterface
+    & DellocationInterface
+{}
 
 extension TreeNodeHolderProtocol_ptr where Self: ~Copyable {
 
@@ -44,7 +43,9 @@ extension TreeNodeHolderProtocol_ptr where Self: ~Copyable {
 }
 
 @usableFromInline
-protocol TreeNodeHolderAllocationProtocol_ptr: ~Copyable, AllocationNodeHolderInterface {}
+protocol TreeNodeHolderAllocationProtocol_ptr: ~Copyable, AllocationNodeHolderInterface & AllocationInterface
+    & NodeHolderInterface
+{}
 
 extension TreeNodeHolderAllocationProtocol_ptr where Self: ~Copyable {
 

@@ -27,7 +27,9 @@
 //
 @frozen
 @usableFromInline
-struct UnsafeTreeV2KeyOnlyHandle<_Key: Comparable>: ~Copyable, _UnsafeNodePtrType & _UnsafeNodeHolderType {
+struct UnsafeTreeV2KeyOnlyHandle<_Key: Comparable>:
+  ~Copyable, _UnsafeNodePtrType & _UnsafeNodeHolderType
+{
 
   @inlinable
   internal init(
@@ -182,3 +184,4 @@ extension UnsafeTreeV2KeyOnlyHandle: TreeAlgorithmProtocol_ptr {}
 extension UnsafeTreeV2KeyOnlyHandle: FindHintEqualProtocol_ptr {}
 
 extension UnsafeTreeV2KeyOnlyHandle: TreeNodeHolderProtocol_ptr {}
+extension UnsafeTreeV2KeyOnlyHandle: TreeNodeHolderAllocationProtocol_ptr {}

@@ -141,7 +141,7 @@ extension ___LRUHandle: RemoveNodePointerInterface, RemoveNodePointerProtocol_pt
 extension ___LRUHandle: EraseProtocol {}
 
 extension ___LRUHandle: TreeAlgorithmBaseProtocol_ptr {}
-extension ___LRUHandle: TreeAlgorithmProtocol_ptr {}
+extension ___LRUHandle: TreeAlgorithmRotateProtocol_ptr {}
 
 extension ___LRUHandle: TreeNodeHolderProtocol_ptr {}
 

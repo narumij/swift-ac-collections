@@ -59,7 +59,7 @@ final class TreeFoundamentalSealTests: TreeTestCase, _UnsafeNodePtrType {
           }
         }
       }
-      fixture._ptr__tree_balance_after_insert(end.__left_, newNode)
+      fixture.__tree_balance_after_insert(end.__left_, newNode)
     }
   }
 

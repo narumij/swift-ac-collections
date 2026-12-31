@@ -17,7 +17,7 @@ package func _ref<T>(to a: inout T) -> UnsafeMutablePointer<T> {
 
 final class UnsafeNodeTests: PointerRedBlackTreeTestCase {
 
-  class Fixture: InsertNodeAtProtocol_ptr {
+  class Fixture: TreeAlgorithmBaseProtocol_ptr, TreeAlgorithmRotateProtocol_ptr, InsertNodeAtProtocol_ptr {
     init(_ end: inout _UnsafeNode) {
       let e_p = _ref(to: &end)
       __begin_node_ = e_p

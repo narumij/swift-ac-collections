@@ -145,7 +145,7 @@ extension UnsafeTreeV2: EraseMultiProtocol {}
 extension UnsafeTreeV2: CountProtocol_ptr {}
 extension UnsafeTreeV2: InsertLastProtocol_ptr {}
 extension UnsafeTreeV2: TreeAlgorithmBaseProtocol_ptr {}
-extension UnsafeTreeV2: TreeAlgorithmProtocol_ptr {}
+extension UnsafeTreeV2: TreeAlgorithmRotateProtocol_ptr {}
 
 extension UnsafeTreeV2: FindHintEqualProtocol_ptr {}
 extension UnsafeTreeV2: EmplaceHintUniqueProtocol_ptr {}

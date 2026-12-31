@@ -232,20 +232,20 @@ extension TreeAlgorithmBaseProtocol_ptr where Self: ~Copyable {
 // MARK: -
 
 @usableFromInline
-package protocol TreeAlgorithmProtocol_ptr:
+package protocol TreeAlgorithmRotateProtocol_ptr:
   ~Copyable,
   _UnsafeNodePtrType
     & NullPtrInterface
     & TreeAlgorithmBaseInterface
 {}
 
-extension TreeAlgorithmProtocol_ptr where Self: ~Copyable {
-
+extension TreeAlgorithmRotateProtocol_ptr where Self: ~Copyable {
+  
   /// Effects:  Makes `__x`->`__right_` the subtree root with `__x` as its left child
   ///           while preserving in-order order.
   @inlinable
   package func
-    __tree_left_rotate(_ __x: _NodePtr)
+  __tree_left_rotate(_ __x: _NodePtr)
   {
     let __x = __x
     _TREE_ASSERT_INTERNAL(__x != nullptr, "node shouldn't be null")
@@ -264,12 +264,12 @@ extension TreeAlgorithmProtocol_ptr where Self: ~Copyable {
     __y.__left_ = __x
     __x.__parent_ = __y
   }
-
+  
   /// Effects:  Makes `__x`->`__left_` the subtree root with `__x` as its right child
   ///           while preserving in-order order.
   @inlinable
   package func
-    __tree_right_rotate(_ __x: _NodePtr)
+  __tree_right_rotate(_ __x: _NodePtr)
   {
     let __x = __x
     _TREE_ASSERT_INTERNAL(__x != nullptr, "node shouldn't be null")
@@ -288,7 +288,20 @@ extension TreeAlgorithmProtocol_ptr where Self: ~Copyable {
     __y.__right_ = __x
     __x.__parent_ = __y
   }
+}
 
+@usableFromInline
+package protocol TreeAlgorithmInsertBalancingProtocol_ptr:
+  ~Copyable,
+  _UnsafeNodePtrType
+    & NullPtrInterface
+    & TreeAlgorithmBaseInterface
+    & TreeAlgorithmRotateInterface
+{}
+
+extension TreeAlgorithmInsertBalancingProtocol_ptr where Self: ~Copyable {
+
+  
   /// Effects:  Rebalances `__root` after attaching `__x` to a leaf.
   /// Precondition:  `__x` has no children.
   ///                `__x` == `__root` or == a direct or indirect child of `__root`.
@@ -299,7 +312,7 @@ extension TreeAlgorithmProtocol_ptr where Self: ~Copyable {
   @inlinable
   //  @inline(never)
   package func
-    _ptr__tree_balance_after_insert(_ __root: _NodePtr, _ __x: _NodePtr)
+    __tree_balance_after_insert(_ __root: _NodePtr, _ __x: _NodePtr)
   {
     var __x = __x
     _TREE_ASSERT_INTERNAL(__root != nullptr, "Root of the tree shouldn't be null")
@@ -350,6 +363,18 @@ extension TreeAlgorithmProtocol_ptr where Self: ~Copyable {
       }
     }
   }
+}
+
+@usableFromInline
+package protocol TreeAlgorithmRemoveBalancingProtocol_ptr:
+  ~Copyable,
+  _UnsafeNodePtrType
+    & NullPtrInterface
+    & TreeAlgorithmBaseInterface
+    & TreeAlgorithmRotateInterface
+{}
+
+extension TreeAlgorithmRemoveBalancingProtocol_ptr where Self: ~Copyable {
 
   /// Precondition:  `__z` == `__root` or == a direct or indirect child of `__root`.
   /// Effects:  unlinks `__z` from the tree rooted at `__root`, rebalancing as needed.
@@ -359,7 +384,7 @@ extension TreeAlgorithmProtocol_ptr where Self: ~Copyable {
   @inlinable
   //  @inline(never)
   package func
-    _ptr__tree_remove(_ __root: _NodePtr, _ __z: _NodePtr)
+    __tree_remove(_ __root: _NodePtr, _ __z: _NodePtr)
   {
     typealias _NodePtr = UnsafeMutablePointer<_UnsafeNode>
     _TREE_ASSERT_INTERNAL(__root != nullptr, "Root node should not be null")
@@ -534,3 +559,16 @@ extension TreeAlgorithmProtocol_ptr where Self: ~Copyable {
     }
   }
 }
+
+// MARK: -
+
+//@usableFromInline
+//package protocol TreeAlgorithmProtocol_ptr:
+//  ~Copyable,
+//  _UnsafeNodePtrType
+//    & NullPtrInterface
+//    & TreeAlgorithmBaseInterface
+//    & TreeAlgorithmRotateProtocol_ptr
+////    & TreeAlgorithmInsertBalancingProtocol_ptr
+////    & TreeAlgorithmBalanceRemoveRedParentSideProtocol_ptr
+//{}

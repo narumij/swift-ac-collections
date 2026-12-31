@@ -218,6 +218,29 @@ import XCTest
       XCTAssertEqual(tree.__begin_node_, tree.end)
     }
 
+    /// 二子のある4を消すと、右の子6の左にある5が、同じノードのまま残る。
+    func testErase_preservesSuccessorIdentityWithAndWithoutReturningIt() {
+      for returningNext in [true, false] {
+        let state = State()
+        var tree = MutationTree(state: state)
+        for value in [4, 2, 6, 1, 3, 5, 7] {
+          _ = tree.__insert_unique(value)
+        }
+        let successor = tree.find(5)
+        if returningNext {
+          let target = tree.find(4)
+          XCTAssertEqual(tree.erase(target), successor)
+        } else {
+          XCTAssertTrue(tree.___erase_unique(4))
+        }
+        XCTAssertEqual(tree.find(5), successor)
+        XCTAssertEqual(values(tree), [1, 2, 3, 5, 6, 7])
+        XCTAssertTrue(tree.__tree_invariant(tree.__root))
+        _ = tree.erase(tree.__begin_node_, tree.end)
+        XCTAssertEqual(state.owned.allocationCount, 0)
+      }
+    }
+
     /// 末尾挿入位置の計算が空木と非空木で正しいparent/child参照を返すこと。
     func testMaximumReference_handlesEmptyAndNonEmptyTree() {
       let state = State()

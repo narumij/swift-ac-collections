@@ -48,3 +48,25 @@ extension RemoveNodePointerProtocol_current_ptr where Self: ~Copyable {
     return __r
   }
 }
+
+extension RemoveProtocol_ptr where Self: ~Copyable & DellocationInterface {
+
+  @inlinable
+  internal mutating func remove(_ __p: _NodePtr) {
+    if __begin_node_ == __p {
+      if __p.__right_ != nullptr {
+        __begin_node_ = __p.__right_
+      } else {
+        __begin_node_ = __p.__parent_
+      }
+    }
+    __size_ &-= 1
+    _ptr__tree_remove(__root, __p)
+    __node_holder(__p)
+  }
+
+  @inlinable
+  internal mutating func __node_holder(_ __p: _NodePtr) {
+    destroy(__p)
+  }
+}

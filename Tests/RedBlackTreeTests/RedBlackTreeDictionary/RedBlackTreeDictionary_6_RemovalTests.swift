@@ -147,6 +147,24 @@ final class RedBlackTreeDictionaryRemovalTests: RedBlackTreeTestCase {
     XCTAssertEqual(dictionary.map(\.key), [2, 3])
   }
 
+  func test_popLast_keepsFirstUntilEmptyAndPreservesSharedOriginal() {
+    let original: RedBlackTreeDictionary<Int, String> = [
+      4: "d", 2: "b", 6: "f", 1: "a", 3: "c", 5: "e", 7: "g",
+    ]
+    var copy = original
+
+    for key in (1...7).reversed() {
+      XCTAssertEqual(copy.first?.key, 1)
+      let removed = copy.popLast()
+      XCTAssertEqual(removed?.key, key)
+      XCTAssertEqual(removed?.value, original[key])
+      XCTAssertEqual(copy.count, key - 1)
+    }
+    XCTAssertEqual(copy.startIndex, copy.endIndex)
+    XCTAssertNil(copy.popLast())
+    XCTAssertEqual(original.map(\.value), ["a", "b", "c", "d", "e", "f", "g"])
+  }
+
   /// 空のコンテナに対する削除操作で、バッファをコピーしないこと。
   func test_removalMethods_onEmptyDictionary_doNotTriggerCopyOnWrite() {
     var empty = RedBlackTreeDictionary<Int, String>()

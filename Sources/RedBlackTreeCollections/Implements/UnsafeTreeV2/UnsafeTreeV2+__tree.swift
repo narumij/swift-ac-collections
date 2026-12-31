@@ -105,7 +105,7 @@ extension UnsafeTreeV2 {
   }
 
   @inlinable
-  internal mutating func destroy(_ p: _NodePtr) {
+  package mutating func destroy(_ p: _NodePtr) {
     withMutableHeader {
       $0.___pushRecycle(p)
     }
@@ -138,7 +138,7 @@ extension UnsafeTreeV2: InsertUniqueInterface, InsertUniqueProtocol_ptr {}
 extension UnsafeTreeV2: InsertMultiProtocol {}
 extension UnsafeTreeV2: BoundBothProtocol, BoundAlgorithmProtocol_ptr {}
 extension UnsafeTreeV2: EqualProtocol_ptr {}
-extension UnsafeTreeV2: RemoveNodePointerInteface, RemoveNodePointerProtocol_ptr {}
+extension UnsafeTreeV2: RemoveNodePointerInterface, RemoveNodePointerProtocol_ptr {}
 extension UnsafeTreeV2: EraseProtocol {}
 extension UnsafeTreeV2: EraseUniqueProtocol {}
 extension UnsafeTreeV2: EraseMultiProtocol {}
@@ -152,6 +152,9 @@ extension UnsafeTreeV2: EmplaceHintUniqueProtocol_ptr {}
 
 extension UnsafeTreeV2: FindHintLeafProtocol_ptr {}
 extension UnsafeTreeV2: EmplaceHintMultiProtocol_ptr {}
+
+extension UnsafeTreeV2: TreeNodeHolderProtocol_ptr {}
+extension UnsafeTreeV2: TreeNodeHolderAllocationProtocol_ptr {}
 
 extension UnsafeTreeV2 {
 

@@ -30,7 +30,7 @@ protocol RemoveNodePointerProtocol_current_ptr: ~Copyable,
     & EndNodeInterface
     & RootInterface
     & SizeInterface
-    & RemoveNodePointerInteface
+    & RemoveNodePointerInterface
     & TreeAlgorithmRemoveBalancingInterface
 {}
 

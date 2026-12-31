@@ -137,11 +137,13 @@ extension ___LRUHandle: FindInteface, FindProtocol_find_equal_ptr {}
 // (これに関してとは、KeyValueアクセスのケース)
 extension ___LRUHandle: FindEqualInterface, FindEqualProtocol_ptr_old {}
 extension ___LRUHandle: InsertNodeAtInterface, InsertNodeAtProtocol_ptr {}
-extension ___LRUHandle: RemoveNodePointerInteface, RemoveNodePointerProtocol_ptr {}
+extension ___LRUHandle: RemoveNodePointerInterface, RemoveNodePointerProtocol_ptr {}
 extension ___LRUHandle: EraseProtocol {}
 
 extension ___LRUHandle: TreeAlgorithmBaseProtocol_ptr {}
 extension ___LRUHandle: TreeAlgorithmRotateProtocol_ptr {}
+
+extension ___LRUHandle: TreeNodeHolderProtocol_ptr {}
 
 extension ___LRUHandle {
 

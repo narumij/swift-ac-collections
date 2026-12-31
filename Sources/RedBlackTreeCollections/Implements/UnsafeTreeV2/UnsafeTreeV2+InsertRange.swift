@@ -43,7 +43,7 @@ extension UnsafeTreeV2 {
       ensureCapacity()
       __insert_node_at(
         end, end.__left_ref,
-        __construct_node(__source.__value_(__first).pointee))
+        __construct_node(__source.__value_(__first).pointee).release())
       __first = __source.__tree_next_iter(__first)
     }
 
@@ -51,18 +51,16 @@ extension UnsafeTreeV2 {
 
     while __first != __last {
       unsafeEnsureCapacity()
-      let __nd = __construct_node(__source.__value_(__first).pointee)
+      let __nd: __node_holder = __construct_node(__source.__value_(__first).pointee)
       __first = __source.__tree_next_iter(__first)
 
-      if value_comp(__get_value(__max_node).pointee, __get_value(__nd).pointee) {  // __node > __max_node
-        __insert_node_at(__max_node, __max_node.__right_ref, __nd)
-        __max_node = __nd
+      if value_comp(__get_value(__max_node).pointee, __get_value(__nd.get()).pointee) {  // __node > __max_node
+        __insert_node_at(__max_node, __max_node.__right_ref, __nd.get())
+        __max_node = __nd.release()
       } else {
-        let (__parent, __child) = __find_equal(__get_value(__nd).pointee)
+        let (__parent, __child) = __find_equal(__get_value(__nd.get()).pointee)
         if __child.pointee == nullptr {
-          __insert_node_at(__parent, __child, __nd)
-        } else {
-          destroy(__nd)
+          __insert_node_at(__parent, __child, __nd.release())
         }
       }
     }
@@ -154,21 +152,20 @@ extension UnsafeTreeV2 where Base: _PairValueTrait {
 
     while __i != __last {
       unsafeEnsureCapacity()
-      let __nd = __construct_node(__source.__value_(__i).pointee)
+      let __nd: __node_holder = __construct_node(__source.__value_(__i).pointee)
       __i = __source.__tree_next_iter(__i)
 
-      if value_comp(__get_value(__max_node).pointee, __get_value(__nd).pointee) {  // __node > __max_node
-        __insert_node_at(__max_node, __max_node.__right_ref, __nd)
-        __max_node = __nd
+      if value_comp(__get_value(__max_node).pointee, __get_value(__nd.get()).pointee) {  // __node > __max_node
+        __insert_node_at(__max_node, __max_node.__right_ref, __nd.get())
+        __max_node = __nd.release()
       } else {
-        let (__parent, __child) = __find_equal(__get_value(__nd).pointee)
+        let (__parent, __child) = __find_equal(__get_value(__nd.get()).pointee)
         if __child.pointee == nullptr {
-          __insert_node_at(__parent, __child, __nd)
+          __insert_node_at(__parent, __child, __nd.release())
         } else {
-          defer { destroy(__nd) }
           Base.__mapped_value_ptr(__child).pointee = try combine(
             Base.__mapped_value_(__child),
-            Base.__mapped_value_(__nd))
+            Base.__mapped_value_(__nd.get()))
         }
       }
     }
@@ -249,24 +246,24 @@ extension UnsafeTreeV2 {
       // Make sure we always have a root node
       __insert_node_at(
         end, end.__left_ref,
-        __construct_node(__source.__value_(__first).pointee))
+        __construct_node(__source.__value_(__first).pointee).release())
       __first = __source.__tree_next_iter(__first)
     }
 
     var __max_node = __tree_max(__root)
 
     while __first != __last {
-      let __nd = __construct_node(__source.__value_(__first).pointee)
+      let __nd: __node_holder = __construct_node(__source.__value_(__first).pointee)
       __first = __source.__tree_next_iter(__first)
 
       // Always check the max node first. This optimizes for sorted ranges inserted at the end.
-      if !value_comp(__get_value(__nd).pointee, __get_value(__max_node).pointee) {  // __node >= __max_val
-        __insert_node_at(__max_node, __max_node.__right_ref, __nd)
-        __max_node = __nd
+      if !value_comp(__get_value(__nd.get()).pointee, __get_value(__max_node).pointee) {  // __node >= __max_val
+        __insert_node_at(__max_node, __max_node.__right_ref, __nd.get())
+        __max_node = __nd.release()
       } else {
         var __parent: _NodePtr = nullptr
-        let __child = __find_leaf_high(&__parent, __get_value(__nd).pointee)
-        __insert_node_at(__parent, __child, __nd)
+        let __child = __find_leaf_high(&__parent, __get_value(__nd.get()).pointee)
+        __insert_node_at(__parent, __child, __nd.release())
       }
     }
   }
@@ -285,7 +282,7 @@ extension UnsafeTreeV2 {
     if __root == nullptr, let __element = it.next() {  // Make sure we always have a root node
       ensureCapacity()
       __insert_node_at(
-        end, end.__left_ref, __construct_node(__element)
+        end, end.__left_ref, __construct_node(__element).release()
       )
     }
 
@@ -295,16 +292,14 @@ extension UnsafeTreeV2 {
 
     while let __element = it.next() {
       unsafeEnsureCapacity()
-      let __nd = __construct_node(__element)
-      if value_comp(__get_value(__max_node).pointee, __get_value(__nd).pointee) {  // __node > __max_node
-        __insert_node_at(__max_node, __max_node.__right_ref, __nd)
-        __max_node = __nd
+      let __nd: __node_holder = __construct_node(__element)
+      if value_comp(__get_value(__max_node).pointee, __get_value(__nd.get()).pointee) {  // __node > __max_node
+        __insert_node_at(__max_node, __max_node.__right_ref, __nd.get())
+        __max_node = __nd.release()
       } else {
-        let (__parent, __child) = __find_equal(__get_value(__nd).pointee)
+        let (__parent, __child) = __find_equal(__get_value(__nd.get()).pointee)
         if __child.pointee == nullptr {
-          __insert_node_at(__parent, __child, __nd)
-        } else {
-          destroy(__nd)
+          __insert_node_at(__parent, __child, __nd.release())
         }
       }
     }
@@ -440,19 +435,18 @@ extension UnsafeTreeV2 where Base: _PairValueTrait {
 
     while let __element = it.next().map(__t_) {
       unsafeEnsureCapacity()
-      let __nd = __construct_node(__element)
-      if value_comp(__get_value(__max_node).pointee, __get_value(__nd).pointee) {  // __node > __max_node
-        __insert_node_at(__max_node, __max_node.__right_ref, __nd)
-        __max_node = __nd
+      let __nd: __node_holder = __construct_node(__element)
+      if value_comp(__get_value(__max_node).pointee, __get_value(__nd.get()).pointee) {  // __node > __max_node
+        __insert_node_at(__max_node, __max_node.__right_ref, __nd.get())
+        __max_node = __nd.release()
       } else {
-        let (__parent, __child) = __find_equal(__get_value(__nd).pointee)
+        let (__parent, __child) = __find_equal(__get_value(__nd.get()).pointee)
         if __child.pointee == nullptr {
-          __insert_node_at(__parent, __child, __nd)
+          __insert_node_at(__parent, __child, __nd.release())
         } else {
-          defer { destroy(__nd) }
           Base.__mapped_value_ptr(__child).pointee = try combine(
             Base.__mapped_value_(__child),
-            Base.__mapped_value_(__nd))
+            Base.__mapped_value_(__nd.get()))
         }
       }
     }
@@ -486,17 +480,16 @@ extension UnsafeTreeV2 where Base: _PairValueTrait {
 
     while let __element = it.next() {
       unsafeEnsureCapacity()
-      let __nd = __construct_node(try __payload(__element))
-      if value_comp(__get_value(__max_node).pointee, __get_value(__nd).pointee) {  // __node > __max_node
-        __insert_node_at(__max_node, __max_node.__right_ref, __nd)
-        __max_node = __nd
+      let __nd: __node_holder = __construct_node(try __payload(__element))
+      if value_comp(__get_value(__max_node).pointee, __get_value(__nd.get()).pointee) {  // __node > __max_node
+        __insert_node_at(__max_node, __max_node.__right_ref, __nd.get())
+        __max_node = __nd.release()
       } else {
-        let (__parent, __child) = __find_equal(__get_value(__nd).pointee)
+        let (__parent, __child) = __find_equal(__get_value(__nd.get()).pointee)
         if __child.pointee == nullptr {
-          __insert_node_at(__parent, __child, __nd)
+          __insert_node_at(__parent, __child, __nd.release())
         } else {
           Base.__mapped_value_ptr(__child).pointee.append(__element)
-          destroy(__nd)
         }
       }
     }
@@ -580,20 +573,19 @@ extension UnsafeTreeV2 where Base: _PairValueTrait {
 
     while let __element = it.next().map(__t_) {
       unsafeEnsureCapacity()
-      let __nd = __construct_node(__element)
-      if value_comp(__get_value(__max_node).pointee, __get_value(__nd).pointee) {
-        __insert_node_at(__max_node, __max_node.__right_ref, __nd)
-        __max_node = __nd
+      let __nd: __node_holder = __construct_node(__element)
+      if value_comp(__get_value(__max_node).pointee, __get_value(__nd.get()).pointee) {
+        __insert_node_at(__max_node, __max_node.__right_ref, __nd.get())
+        __max_node = __nd.release()
       } else {
-        let (__parent, __child) = __find_equal(__get_value(__nd).pointee)
+        let (__parent, __child) = __find_equal(__get_value(__nd.get()).pointee)
         if __child.pointee == nullptr {
-          __insert_node_at(__parent, __child, __nd)
+          __insert_node_at(__parent, __child, __nd.release())
         } else {
-          defer { destroy(__nd) }
           Base.__mapped_value_ptr(__child).pointee = try combine(
             Base.__mapped_value_(__child),
-            Base.__mapped_value_(__nd))
-          Base.__key_ptr(__child).pointee = Base.__key_(__nd)
+            Base.__mapped_value_(__nd.get()))
+          Base.__key_ptr(__child).pointee = Base.__key_(__nd.get())
         }
       }
     }

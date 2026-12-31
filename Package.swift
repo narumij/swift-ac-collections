@@ -82,6 +82,14 @@ var _settings: [SwiftSetting] =
 
   ] + defines.map { .define($0) }
 
+var _treeSettings: [SwiftSetting] = _settings + [
+  .enableExperimentalFeature("Lifetimes"),
+  .enableExperimentalFeature("BuiltinModule"),
+]
+#if compiler(<6.4)
+  _treeSettings.append(.enableExperimentalFeature("SuppressedAssociatedTypes"))
+#endif
+
 let package = Package(
   name: "swift-ac-collections",
   platforms: [
@@ -214,8 +222,7 @@ let package = Package(
       name: "RedBlackTreeCollections",
       path: "Sources/RedBlackTreeCollections",
       exclude: ["Documentation"],
-      swiftSettings: _settings + [
-      ]
+      swiftSettings: _treeSettings
     ),
     .target(
       name: "RedBlackTreeFixture",

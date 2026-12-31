@@ -27,6 +27,13 @@ where
   _NodeRef == UnsafeMutablePointer<UnsafeMutablePointer<_UnsafeNode>>
 {}
 
+@usableFromInline
+package protocol _UnsafeNodeHolderType: ~Copyable & DellocationInterface & _NodeHolderType
+where
+  _NodePtr == UnsafeMutablePointer<_UnsafeNode>,
+  __node_holder == NodeHolder<Self>
+{}
+
 // MARK: -
 // 以下はヘルパー類
 

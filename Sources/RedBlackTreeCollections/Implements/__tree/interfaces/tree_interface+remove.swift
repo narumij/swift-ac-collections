@@ -21,6 +21,13 @@
 //===----------------------------------------------------------------------===//
 
 @usableFromInline
-protocol RemoveNodePointerInteface: ~Copyable, _NodePtrType {
+protocol RemoveNodePointerInterface: ~Copyable, _NodePtrType {
   @inlinable mutating func __remove_node_pointer(_ __ptr: _NodePtr) -> _NodePtr
+}
+
+@usableFromInline
+protocol RemoveInterface: ~Copyable, _NodePtrType & _NodeHolderType {
+  @inlinable
+  @discardableResult
+  mutating func remove(_ __p: _NodePtr) -> __node_holder
 }

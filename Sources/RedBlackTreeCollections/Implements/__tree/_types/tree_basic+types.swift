@@ -138,6 +138,22 @@ public protocol _MappedValueType: ~Copyable {
   associatedtype _MappedValue
 }
 
+// MARK: - __node_holder
+
+// C++と似た書き味にするためだけに用意したものであって、extractを実現するためのものではない
+// ~Escapableにはなってないが、木の外に渡してはならない。
+@usableFromInline
+package protocol _NodeHolder: ~Copyable, _NodePtrType {
+  func get() -> _NodePtr
+  // C++のunique_ptrの模倣であり、Objc的なreleaseとは挙動が異なる
+  consuming func release() -> _NodePtr
+}
+
+@usableFromInline
+package protocol _NodeHolderType: ~Copyable {
+  associatedtype __node_holder: _NodeHolder & ~Copyable
+}
+
 // MARK: - Conditions
 
 // 基本型

@@ -62,8 +62,7 @@ extension InsertNodeAtProtocol_current_ptr where Self: ~Copyable {
     if __begin_node_.__left_ != nullptr {
       __begin_node_ = __begin_node_.__left_
     }
-    // _std__tree_balance_after_insert(__end_node.__left_, __child.pointee)
-    _ptr__tree_balance_after_insert(__root, __child.pointee)
+    __tree_balance_after_insert(__root, __child.pointee)
     __size_ &+= 1
   }
 }

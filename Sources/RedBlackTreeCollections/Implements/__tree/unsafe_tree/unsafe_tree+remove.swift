@@ -44,8 +44,7 @@ extension RemoveNodePointerProtocol_current_ptr where Self: ~Copyable {
       __begin_node_ = __r
     }
     __size_ &-= 1
-    // _legacy__tree_remove(__end_node.__left_, __ptr)
-    _ptr__tree_remove(__root, __ptr)
+    __tree_remove(__root, __ptr)
     return __r
   }
 }

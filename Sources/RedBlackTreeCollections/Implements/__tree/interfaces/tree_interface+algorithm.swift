@@ -41,12 +41,12 @@ package protocol TreeAlgorithmRotateInterface: ~Copyable, _NodePtrType {
 
 @usableFromInline
 protocol TreeAlgorithmInsertBalancingInterface: ~Copyable, _NodePtrType {
-  @inlinable func _ptr__tree_balance_after_insert(_ __root: _NodePtr, _ __x: _NodePtr)
+  @inlinable func __tree_balance_after_insert(_ __root: _NodePtr, _ __x: _NodePtr)
 }
 
 @usableFromInline
 protocol TreeAlgorithmRemoveBalancingInterface: ~Copyable, _NodePtrType {
-  @inlinable func _ptr__tree_remove(_ __root: _NodePtr, _ __z: _NodePtr)
+  @inlinable func __tree_remove(_ __root: _NodePtr, _ __z: _NodePtr)
 }
 
 @usableFromInline

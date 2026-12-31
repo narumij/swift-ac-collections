@@ -312,7 +312,7 @@ extension TreeAlgorithmInsertBalancingProtocol_ptr where Self: ~Copyable {
   @inlinable
   //  @inline(never)
   package func
-  _ptr__tree_balance_after_insert(_ __root: _NodePtr, _ __x: _NodePtr)
+    __tree_balance_after_insert(_ __root: _NodePtr, _ __x: _NodePtr)
   {
     var __x = __x
     _TREE_ASSERT_INTERNAL(__root != nullptr, "Root of the tree shouldn't be null")
@@ -384,7 +384,7 @@ extension TreeAlgorithmRemoveBalancingProtocol_ptr where Self: ~Copyable {
   @inlinable
   //  @inline(never)
   package func
-    _ptr__tree_remove(_ __root: _NodePtr, _ __z: _NodePtr)
+    __tree_remove(_ __root: _NodePtr, _ __z: _NodePtr)
   {
     typealias _NodePtr = UnsafeMutablePointer<_UnsafeNode>
     _TREE_ASSERT_INTERNAL(__root != nullptr, "Root node should not be null")

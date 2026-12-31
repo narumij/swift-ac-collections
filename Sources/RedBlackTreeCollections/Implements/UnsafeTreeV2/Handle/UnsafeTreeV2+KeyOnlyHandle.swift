@@ -174,9 +174,9 @@ extension UnsafeTreeV2KeyOnlyHandle: InsertMultiProtocol {}
 
 extension UnsafeTreeV2KeyOnlyHandle: EraseProtocol {}
 extension UnsafeTreeV2KeyOnlyHandle: EraseUniqueProtocol {}
-extension UnsafeTreeV2KeyOnlyHandle: RemoveInteface, RemoveProtocol_ptr {}
+extension UnsafeTreeV2KeyOnlyHandle: RemoveNodePointerInteface, RemoveNodePointerProtocol_ptr {}
 
 extension UnsafeTreeV2KeyOnlyHandle: TreeAlgorithmBaseProtocol_ptr {}
-extension UnsafeTreeV2KeyOnlyHandle: TreeAlgorithmProtocol_ptr {}
+extension UnsafeTreeV2KeyOnlyHandle: TreeAlgorithmRotateProtocol_ptr {}
 
 extension UnsafeTreeV2KeyOnlyHandle: FindHintEqualProtocol_ptr {}

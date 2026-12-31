@@ -21,17 +21,20 @@
 //===----------------------------------------------------------------------===//
 
 @usableFromInline
-protocol RemoveProtocol_ptr: ~Copyable,
+protocol RemoveNodePointerProtocol_ptr: ~Copyable, RemoveNodePointerProtocol_current_ptr & TreeAlgorithmRemoveBalancingProtocol_ptr {}
+
+@usableFromInline
+protocol RemoveNodePointerProtocol_current_ptr: ~Copyable,
   _UnsafeNodePtrType
     & BeginNodeInterface
     & EndNodeInterface
     & RootInterface
     & SizeInterface
-    & RemoveInteface
-    & TreeAlgorithmProtocol_ptr
+    & RemoveNodePointerInteface
+    & TreeAlgorithmRemoveBalancingInterface
 {}
 
-extension RemoveProtocol_ptr where Self: ~Copyable {
+extension RemoveNodePointerProtocol_current_ptr where Self: ~Copyable {
 
   @inlinable
   internal mutating func __remove_node_pointer(_ __ptr: _NodePtr) -> _NodePtr {
@@ -41,8 +44,7 @@ extension RemoveProtocol_ptr where Self: ~Copyable {
       __begin_node_ = __r
     }
     __size_ &-= 1
-    // _legacy__tree_remove(__end_node.__left_, __ptr)
-    _ptr__tree_remove(__root, __ptr)
+    __tree_remove(__root, __ptr)
     return __r
   }
 }

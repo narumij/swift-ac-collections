@@ -29,9 +29,9 @@ import XCTest
     /// 生のノード所有fixtureへ原木の探索・挿入・削除プロトコルだけを合成したハーネス。
     /// 生木や公開Collectionを経由せず、payloadの構築・破棄まで同じ経路で検査する。
     private struct MutationTree: ~Copyable, _UnsafeNodePtrType, TreeAlgorithmBaseProtocol_ptr,
-      TreeAlgorithmProtocol_ptr, InsertNodeAtProtocol_ptr, FindLeafProtocol_ptr,
+      TreeAlgorithmRotateProtocol_ptr, InsertNodeAtProtocol_ptr, FindLeafProtocol_ptr,
       FindEqualInterface, FindEqualProtocol_ptr_old, InsertUniqueProtocol_ptr,
-      InsertMultiProtocol, RemoveProtocol_ptr, EraseProtocol, FindProtocol_find_equal_ptr,
+      InsertMultiProtocol, RemoveNodePointerProtocol_ptr, EraseProtocol, FindProtocol_find_equal_ptr,
       EraseUniqueProtocol, InsertLastProtocol_ptr, FindHintEqualProtocol_ptr,
       EmplaceHintUniqueProtocol_ptr, FindHintLeafProtocol_ptr, EmplaceHintMultiProtocol_ptr
     {
@@ -90,8 +90,9 @@ import XCTest
     /// `EqualProtocol_ptr`がまだ`~Copyable`ではない現行制約のため、multi eraseだけを
     /// 同じStateへ接続するCopyableアダプター。
     private struct CopyableMultiEraseTree: _UnsafeNodePtrType, TreeAlgorithmBaseProtocol_ptr,
-      TreeAlgorithmProtocol_ptr, BoundAlgorithmProtocol_legacy_ptr, EqualProtocol_ptr,
-      RemoveProtocol_ptr, EraseProtocol, EraseMultiProtocol
+      TreeAlgorithmRotateProtocol_ptr, TreeAlgorithmInsertBalancingProtocol_ptr,
+      BoundAlgorithmProtocol_legacy_ptr, EqualProtocol_ptr,
+      RemoveNodePointerProtocol_ptr, EraseProtocol, EraseMultiProtocol
     {
       typealias _Key = Int
       typealias __node_value_type = Int

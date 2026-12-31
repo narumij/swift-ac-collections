@@ -138,14 +138,14 @@ extension UnsafeTreeV2: InsertUniqueInterface, InsertUniqueProtocol_ptr {}
 extension UnsafeTreeV2: InsertMultiProtocol {}
 extension UnsafeTreeV2: BoundBothProtocol, BoundAlgorithmProtocol_ptr {}
 extension UnsafeTreeV2: EqualProtocol_ptr {}
-extension UnsafeTreeV2: RemoveInteface, RemoveProtocol_ptr {}
+extension UnsafeTreeV2: RemoveNodePointerInteface, RemoveNodePointerProtocol_ptr {}
 extension UnsafeTreeV2: EraseProtocol {}
 extension UnsafeTreeV2: EraseUniqueProtocol {}
 extension UnsafeTreeV2: EraseMultiProtocol {}
 extension UnsafeTreeV2: CountProtocol_ptr {}
 extension UnsafeTreeV2: InsertLastProtocol_ptr {}
 extension UnsafeTreeV2: TreeAlgorithmBaseProtocol_ptr {}
-extension UnsafeTreeV2: TreeAlgorithmProtocol_ptr {}
+extension UnsafeTreeV2: TreeAlgorithmRotateProtocol_ptr {}
 
 extension UnsafeTreeV2: FindHintEqualProtocol_ptr {}
 extension UnsafeTreeV2: EmplaceHintUniqueProtocol_ptr {}

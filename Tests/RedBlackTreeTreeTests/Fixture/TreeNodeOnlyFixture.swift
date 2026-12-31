@@ -70,7 +70,8 @@ extension TreeNodeOnlyFixture: _UnsafeNodePtrType & NullPtrInterface {
 extension TreeNodeOnlyFixture: TreeAlgorithmBaseProtocol_ptr {}
 
 @available(macOS 26.0, iOS 26.0, tvOS 26.0, watchOS 26.0, visionOS 26.0, *)
-extension TreeNodeOnlyFixture: TreeAlgorithmProtocol_ptr {}
+extension TreeNodeOnlyFixture: TreeAlgorithmRotateProtocol_ptr,
+  TreeAlgorithmInsertBalancingProtocol_ptr, TreeAlgorithmRemoveBalancingProtocol_ptr {}
 
 @available(macOS 26.0, iOS 26.0, tvOS 26.0, watchOS 26.0, visionOS 26.0, *)
 extension TreeNodeOnlyFixture {

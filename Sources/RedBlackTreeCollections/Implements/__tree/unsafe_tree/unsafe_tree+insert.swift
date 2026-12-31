@@ -21,7 +21,18 @@
 //===----------------------------------------------------------------------===//
 
 @usableFromInline
-protocol InsertNodeAtProtocol_ptr: ~Copyable,
+protocol InsertNodeAtProtocol_ptr:
+  ~Copyable, InsertNodeAtProtocol_current_ptr
+    & TreeAlgorithmInsertBalancingProtocol_ptr {}
+
+//@usableFromInline
+//protocol InsertNodeAtProtocol_ptr: ~Copyable, InsertNodeAtProtocol_attache_ptr {}
+
+//@usableFromInline
+//protocol InsertNodeAtProtocol_ptr: ~Copyable, InsertNodeAtProtocol_attach_leaf_root_ptr {}
+
+@usableFromInline
+protocol InsertNodeAtProtocol_current_ptr: ~Copyable,
   _UnsafeNodePtrType
     & InsertNodeAtInterface
     & BeginNodeInterface
@@ -29,11 +40,11 @@ protocol InsertNodeAtProtocol_ptr: ~Copyable,
     & RootInterface
     & SizeInterface
     & NullPtrInterface
-    & TreeAlgorithmProtocol_ptr
-    & TreeAlgorithmBaseProtocol_ptr
+    & TreeAlgorithmInsertBalancingInterface
+//    & TreeAlgorithmProtocol_ptr
 {}
 
-extension InsertNodeAtProtocol_ptr where Self: ~Copyable {
+extension InsertNodeAtProtocol_current_ptr where Self: ~Copyable {
 
   @inlinable
   internal mutating func
@@ -51,8 +62,7 @@ extension InsertNodeAtProtocol_ptr where Self: ~Copyable {
     if __begin_node_.__left_ != nullptr {
       __begin_node_ = __begin_node_.__left_
     }
-    // _std__tree_balance_after_insert(__end_node.__left_, __child.pointee)
-    _ptr__tree_balance_after_insert(__root, __child.pointee)
+    __tree_balance_after_insert(__root, __child.pointee)
     __size_ &+= 1
   }
 }

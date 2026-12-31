@@ -61,7 +61,7 @@ final class TreeFoundamentalTests: TreeTestCase, _UnsafeNodePtrType {
     n0.__parent_ = end
     end.__left_ = n0
 
-    fixture._ptr__tree_balance_after_insert(end.__left_, n0)
+    fixture.__tree_balance_after_insert(end.__left_, n0)
 
     XCTAssertTrue(n0.__is_black_)
     XCTAssertTrue(fixture.__tree_invariant(end.__left_))
@@ -88,13 +88,13 @@ final class TreeFoundamentalTests: TreeTestCase, _UnsafeNodePtrType {
     resetLeaf(n0)
     n0.__parent_ = end
     end.__left_ = n0
-    fixture._ptr__tree_balance_after_insert(end.__left_, n0)
+    fixture.__tree_balance_after_insert(end.__left_, n0)
 
     // 2番目: 値2は値1より大きいので、値1の右に挿入
     resetLeaf(n1)
     n1.__parent_ = n0
     n0.__right_ = n1
-    fixture._ptr__tree_balance_after_insert(end.__left_, n1)
+    fixture.__tree_balance_after_insert(end.__left_, n1)
 
     // 3番目: 値3は値1より大きく値2より大きいので、挿入時点での値2の右に挿入
     // (2番目挿入後の実木構造上の右端ノードに繋ぐ)
@@ -102,7 +102,7 @@ final class TreeFoundamentalTests: TreeTestCase, _UnsafeNodePtrType {
     resetLeaf(n2)
     n2.__parent_ = rightMost
     rightMost.__right_ = n2
-    fixture._ptr__tree_balance_after_insert(end.__left_, n2)
+    fixture.__tree_balance_after_insert(end.__left_, n2)
 
     XCTAssertTrue(fixture.__tree_invariant(end.__left_))
 
@@ -162,7 +162,7 @@ final class TreeFoundamentalTests: TreeTestCase, _UnsafeNodePtrType {
         }
       }
     }
-    fixture._ptr__tree_balance_after_insert(end.__left_, newNode)
+    fixture.__tree_balance_after_insert(end.__left_, newNode)
   }
 
   fileprivate func find(
@@ -334,7 +334,7 @@ final class TreeFoundamentalTests: TreeTestCase, _UnsafeNodePtrType {
     child.__parent_ = parent
     parent.__left_ = child
 
-    fixture._ptr__tree_balance_after_insert(end.__left_, child)
+    fixture.__tree_balance_after_insert(end.__left_, child)
 
     XCTAssertTrue(fixture.__tree_invariant(end.__left_))
     XCTAssertEqual(end.__left_, grandparent, "回転していないのでrootは変わらない")
@@ -395,7 +395,7 @@ final class TreeFoundamentalTests: TreeTestCase, _UnsafeNodePtrType {
 
       for target in removalOrder {
         let node = find(values: values, end: end, target: target)
-        fixture._ptr__tree_remove(end.__left_, node)
+        fixture.__tree_remove(end.__left_, node)
         values.removeValue(forKey: node)
 
         XCTAssertTrue(fixture.__tree_invariant(end.__left_), "target=\(target)")
@@ -513,7 +513,7 @@ final class TreeFoundamentalTests: TreeTestCase, _UnsafeNodePtrType {
 
         for target in removalOrder {
           let node = find(values: values, end: end, target: target)
-          fixture._ptr__tree_remove(end.__left_, node)
+          fixture.__tree_remove(end.__left_, node)
           values.removeValue(forKey: node)
           XCTAssertTrue(
             fixture.__tree_invariant(end.__left_),

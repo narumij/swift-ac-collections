@@ -23,7 +23,7 @@
 @usableFromInline
 protocol EraseProtocol: ~Copyable,
   EraseInterface
-    & RemoveInteface
+    & RemoveNodePointerInteface
     & DellocationInterface
 {}
 

@@ -21,6 +21,6 @@
 //===----------------------------------------------------------------------===//
 
 @usableFromInline
-protocol RemoveInteface: ~Copyable, _NodePtrType {
+protocol RemoveNodePointerInteface: ~Copyable, _NodePtrType {
   @inlinable mutating func __remove_node_pointer(_ __ptr: _NodePtr) -> _NodePtr
 }

@@ -291,7 +291,7 @@ extension TreeAlgorithmRotateProtocol_ptr where Self: ~Copyable {
 }
 
 @usableFromInline
-package protocol TreeAlgorithmBalanceInsertProtocol_ptr:
+package protocol TreeAlgorithmInsertBalancingProtocol_ptr:
   ~Copyable,
   _UnsafeNodePtrType
     & NullPtrInterface
@@ -299,7 +299,7 @@ package protocol TreeAlgorithmBalanceInsertProtocol_ptr:
     & TreeAlgorithmRotateInterface
 {}
 
-extension TreeAlgorithmBalanceInsertProtocol_ptr where Self: ~Copyable {
+extension TreeAlgorithmInsertBalancingProtocol_ptr where Self: ~Copyable {
 
   
   /// Effects:  Rebalances `__root` after attaching `__x` to a leaf.
@@ -366,7 +366,7 @@ extension TreeAlgorithmBalanceInsertProtocol_ptr where Self: ~Copyable {
 }
 
 @usableFromInline
-package protocol TreeAlgorithmBalanceRemoveProtocol_ptr:
+package protocol TreeAlgorithmRemoveBalancingProtocol_ptr:
   ~Copyable,
   _UnsafeNodePtrType
     & NullPtrInterface
@@ -374,7 +374,7 @@ package protocol TreeAlgorithmBalanceRemoveProtocol_ptr:
     & TreeAlgorithmRotateInterface
 {}
 
-extension TreeAlgorithmBalanceRemoveProtocol_ptr where Self: ~Copyable {
+extension TreeAlgorithmRemoveBalancingProtocol_ptr where Self: ~Copyable {
 
   /// Precondition:  `__z` == `__root` or == a direct or indirect child of `__root`.
   /// Effects:  unlinks `__z` from the tree rooted at `__root`, rebalancing as needed.
@@ -562,13 +562,13 @@ extension TreeAlgorithmBalanceRemoveProtocol_ptr where Self: ~Copyable {
 
 // MARK: -
 
-@usableFromInline
-package protocol TreeAlgorithmProtocol_ptr:
-  ~Copyable,
-  _UnsafeNodePtrType
-    & NullPtrInterface
-    & TreeAlgorithmBaseInterface
-    & TreeAlgorithmRotateProtocol_ptr
-    & TreeAlgorithmBalanceInsertProtocol_ptr
-    & TreeAlgorithmBalanceRemoveProtocol_ptr
-{}
+//@usableFromInline
+//package protocol TreeAlgorithmProtocol_ptr:
+//  ~Copyable,
+//  _UnsafeNodePtrType
+//    & NullPtrInterface
+//    & TreeAlgorithmBaseInterface
+//    & TreeAlgorithmRotateProtocol_ptr
+////    & TreeAlgorithmInsertBalancingProtocol_ptr
+////    & TreeAlgorithmBalanceRemoveRedParentSideProtocol_ptr
+//{}

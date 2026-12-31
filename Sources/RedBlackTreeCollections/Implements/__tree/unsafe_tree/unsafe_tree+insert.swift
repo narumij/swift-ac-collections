@@ -20,14 +20,16 @@
 //
 //===----------------------------------------------------------------------===//
 
-//@usableFromInline
-//protocol InsertNodeAtProtocol_ptr: ~Copyable, InsertNodeAtProtocol_current_ptr {}
+@usableFromInline
+protocol InsertNodeAtProtocol_ptr:
+  ~Copyable, InsertNodeAtProtocol_current_ptr
+    & TreeAlgorithmInsertBalancingProtocol_ptr {}
 
 //@usableFromInline
 //protocol InsertNodeAtProtocol_ptr: ~Copyable, InsertNodeAtProtocol_attache_ptr {}
 
-@usableFromInline
-protocol InsertNodeAtProtocol_ptr: ~Copyable, InsertNodeAtProtocol_attach_leaf_root_ptr {}
+//@usableFromInline
+//protocol InsertNodeAtProtocol_ptr: ~Copyable, InsertNodeAtProtocol_attach_leaf_root_ptr {}
 
 @usableFromInline
 protocol InsertNodeAtProtocol_current_ptr: ~Copyable,
@@ -38,7 +40,8 @@ protocol InsertNodeAtProtocol_current_ptr: ~Copyable,
     & RootInterface
     & SizeInterface
     & NullPtrInterface
-    & TreeAlgorithmProtocol_ptr
+    & TreeAlgorithmInsertBalancingInterface
+//    & TreeAlgorithmProtocol_ptr
 {}
 
 extension InsertNodeAtProtocol_current_ptr where Self: ~Copyable {

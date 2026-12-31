@@ -184,33 +184,33 @@ struct TreeFoundamentalDeathTests {
     case .balanceRoot:
       await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
         let harness = AlgorithmHarness()
-        harness._ptr__tree_balance_after_insert(.nullptr, .nullptr)
+        harness.__tree_balance_after_insert(.nullptr, .nullptr)
       }
     case .balanceInsertedNode:
       await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
         let harness = AlgorithmHarness()
         let node = UnsafeMutablePointer<_UnsafeNode>.allocate(capacity: 1)
         node.initialize(to: .create(tag: 0, nullptr: .nullptr))
-        harness._ptr__tree_balance_after_insert(node, .nullptr)
+        harness.__tree_balance_after_insert(node, .nullptr)
       }
     case .removeRoot:
       await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
         let harness = AlgorithmHarness()
-        harness._ptr__tree_remove(.nullptr, .nullptr)
+        harness.__tree_remove(.nullptr, .nullptr)
       }
     case .removeNode:
       await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
         let harness = AlgorithmHarness()
         let node = UnsafeMutablePointer<_UnsafeNode>.allocate(capacity: 1)
         node.initialize(to: .create(tag: 0, nullptr: .nullptr))
-        harness._ptr__tree_remove(node, .nullptr)
+        harness.__tree_remove(node, .nullptr)
       }
     case .removeMalformedTree:
       await #expect(processExitsWith: .signal(expectedSwiftTrapSignal)) {
         let harness = AlgorithmHarness()
         let node = UnsafeMutablePointer<_UnsafeNode>.allocate(capacity: 1)
         node.initialize(to: .create(tag: 0, nullptr: .nullptr))
-        harness._ptr__tree_remove(node, node)
+        harness.__tree_remove(node, node)
       }
     }
   }

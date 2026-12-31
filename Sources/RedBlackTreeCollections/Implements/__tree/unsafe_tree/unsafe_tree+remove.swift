@@ -31,7 +31,7 @@ protocol RemoveNodePointerProtocol_current_ptr: ~Copyable,
     & RootInterface
     & SizeInterface
     & RemoveNodePointerInteface
-    & TreeAlgorithmInterface
+    & TreeAlgorithmRemoveBalancingInterface
 {}
 
 extension RemoveNodePointerProtocol_current_ptr where Self: ~Copyable {

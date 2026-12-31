@@ -48,7 +48,3 @@ protocol TreeAlgorithmInsertBalancingInterface: ~Copyable, _NodePtrType {
 protocol TreeAlgorithmRemoveBalancingInterface: ~Copyable, _NodePtrType {
   @inlinable func __tree_remove(_ __root: _NodePtr, _ __z: _NodePtr)
 }
-
-@usableFromInline
-protocol TreeAlgorithmInterface: ~Copyable, TreeAlgorithmInsertBalancingInterface & TreeAlgorithmRemoveBalancingInterface {
-}

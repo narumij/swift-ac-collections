@@ -11,7 +11,8 @@ import Testing
 struct TreeFoundamentalDeathTests {
 
   private struct AlgorithmHarness: TreeAlgorithmBaseProtocol_ptr,
-    TreeAlgorithmProtocol_ptr
+    TreeAlgorithmRotateProtocol_ptr, TreeAlgorithmInsertBalancingProtocol_ptr,
+    TreeAlgorithmRemoveBalancingProtocol_ptr
   { var nullptr: UnsafeMutablePointer<_UnsafeNode> { .nullptr } }
 
   enum NullPrecondition: String, CaseIterable, Codable, Sendable {
